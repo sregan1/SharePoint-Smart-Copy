@@ -506,7 +506,8 @@ public class LibraryCopyService(SharePointService spService)
         // they are held back until the content has been copied (ApplyPendingSettingsAsync), not set on the empty new list.
         string[] deferredNames = ["EnableModeration", "ForceCheckout", "DraftVersionVisibility"];
         var deferred = settings.Where(s => deferredNames.Contains(s.Name) && !(s.Value is bool b && !b) && !(s.Value is int i && i == 0)).ToList();
-        if (deferred.Count > 0) _pendingSettings[title] = (tgtBase, tgtSite, deferred);
+        // Keyed by target site as well as title: a multi-site run holds back the settings of several sites, and two sites can both have a "Documents".
+        if (deferred.Count > 0) _pendingSettings[$"{tgtSite}|{title}"] = (tgtBase, tgtSite, deferred);
         settings = settings.Where(s => !deferredNames.Contains(s.Name)).ToList();
 
         var failed = new List<string>();
@@ -538,7 +539,7 @@ public class LibraryCopyService(SharePointService spService)
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException) { failed.Add(name); }
             }
-            if (failed.Count > 0) notes.Add($"{title}: {Loc.T("Svc_Set_Failed", string.Join(", ", failed))}");
+            if (failed.Count > 0) notes.Add($"{title[(title.IndexOf('|') + 1)..]}: {Loc.T("Svc_Set_Failed", string.Join(", ", failed))}");
         }
         return notes;
     }

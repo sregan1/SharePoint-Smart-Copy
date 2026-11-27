@@ -59,6 +59,8 @@ public partial class CopyResult : ObservableObject
     [ObservableProperty] private string _fileName = string.Empty;
     [ObservableProperty] private string _sourcePath = string.Empty;
     [ObservableProperty] private string _targetPath = string.Empty;
+    // Which site pair of a multi-site run this row belongs to (empty for a single-site or non-Site run).
+    public string SiteLabel { get; set; } = string.Empty;
     // Captured from CopyJob.SourceSize at creation (byte-accurate ETA needs it) — null for rows
     // that don't represent a single sized file (permission-only rows, library/list metadata rows).
     // Always the CURRENT version's size only, even when version history is copied — ETA pacing

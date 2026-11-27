@@ -35,7 +35,7 @@ public partial class MainViewModel : ObservableObject
             {
                 FileName          = Loc.T("VM_TaxonomySummaryTitle"),
                 SourcePath        = string.Empty,
-                TargetPath        = TargetUrl.TrimEnd('/'),
+                TargetPath        = _runSitePairs.Count > 1 ? Loc.T("VM_AllSites") : TargetUrl.TrimEnd('/'),
                 Status            = taxSkipped > 0 ? CopyStatus.Failed : CopyStatus.Success,
                 ErrorMessage      = string.Join(" ", parts),
                 IsLibraryCreation = true,
@@ -51,7 +51,7 @@ public partial class MainViewModel : ObservableObject
             {
                 FileName          = Loc.T("VM_LookupSummaryTitle"),
                 SourcePath        = string.Empty,
-                TargetPath        = TargetUrl.TrimEnd('/'),
+                TargetPath        = _runSitePairs.Count > 1 ? Loc.T("VM_AllSites") : TargetUrl.TrimEnd('/'),
                 Status            = unresolved > 0 ? CopyStatus.Failed : CopyStatus.Success,
                 ErrorMessage      = text,
                 IsLibraryCreation = true,
@@ -299,7 +299,30 @@ public partial class MainViewModel : ObservableObject
             return new Progress<bool>(OnOneMetadataPassDone);
         }
 
-        try
+        // One pass per source/target site pair (a single-site copy is one pass). Everything below up to the loop is that pass.
+        var pairs     = BuildRunSitePairs();
+        var multiSite = pairs.Count > 1;
+        _runSitePairs = multiSite ? pairs : [];
+        SiteFilterOptions.Clear();
+        SiteResultFilter = string.Empty;
+        if (multiSite)
+        {
+            SiteFilterOptions.Add(Loc.T("VM_AllSites"));
+            foreach (var p in pairs) SiteFilterOptions.Add(p.Label);
+            SiteResultFilter = Loc.T("VM_AllSites");
+            foreach (var p in pairs) { p.RunStatus = string.Empty; p.Summary = string.Empty; }
+        }
+        OnPropertyChanged(nameof(IsMultiSiteRun));
+        var currentSiteLabel = string.Empty;
+        System.Collections.Specialized.NotifyCollectionChangedEventHandler stampSite = (_, e) =>
+        {
+            if (!multiSite || e.NewItems == null) return;
+            foreach (CopyResult r in e.NewItems)
+                if (string.IsNullOrEmpty(r.SiteLabel)) r.SiteLabel = currentSiteLabel;
+        };
+        CopyResults.CollectionChanged += stampSite;
+
+        async Task CopyOnePairAsync()
         {
             // Pre-warm permission cache once before any copy loops.
             // For Site scope, also copy the web-level permissions.
@@ -1117,10 +1140,67 @@ public partial class MainViewModel : ObservableObject
                 StatusMessage = string.Empty;
             }
         }
-        catch (OperationCanceledException) { StatusMessage = Loc.T("VM_CopyCancelled"); }
+
+        try
+        {
+            for (var i = 0; i < pairs.Count; i++)
+            {
+                var pair = pairs[i];
+                _copyCts.Token.ThrowIfCancellationRequested();
+                if (multiSite)
+                {
+                    SelectRunPair(pair);
+                    currentSiteLabel = pair.Label;
+                    pair.RunStatus   = Loc.T("VM_SiteRunCopying");
+                    PushActivity(Loc.T("VM_SiteRunStart", i + 1, pairs.Count, pair.Label));
+                }
+                try
+                {
+                    await CopyOnePairAsync();
+                    if (multiSite) { pair.RunStatus = Loc.T("VM_SiteRunDone"); pair.Summary = SummarizePair(pair); }
+                }
+                catch (OperationCanceledException)
+                {
+                    if (multiSite) pair.RunStatus = Loc.T("VM_SiteRunCancelled");
+                    throw;
+                }
+                catch (Exception ex) when (multiSite)
+                {
+                    // One site failing must not stop the others: record it and carry on.
+                    pair.RunStatus = Loc.T("VM_SiteRunFailed");
+                    var failed = new CopyResult
+                    {
+                        FileName = pair.Label, SourcePath = pair.SourceUrl, TargetPath = pair.TargetUrl, SiteLabel = pair.Label,
+                        Status = CopyStatus.Failed, ErrorMessage = ex.Message, IsLibraryCreation = true,
+                    };
+                    System.Windows.Application.Current.Dispatcher.Invoke(() => CopyResults.Add(failed));
+                    PushActivity(Loc.T("VM_SiteRunFailedActivity", pair.Label, ex.Message));
+                }
+            }
+            // Links from one copied site to another are not rewritten (yet): say so once, rather than leave it to be found.
+            if (multiSite && !_copyCts.IsCancellationRequested)
+            {
+                var note = new CopyResult
+                {
+                    FileName = Loc.T("VM_CrossSiteLinksTitle"), SourcePath = string.Empty, TargetPath = Loc.T("VM_AllSites"),
+                    Status = CopyStatus.Success, ErrorMessage = Loc.T("VM_CrossSiteLinksNote"), IsLibraryCreation = true,
+                    SiteLabel = Loc.T("VM_AllSites"),
+                };
+                System.Windows.Application.Current.Dispatcher.Invoke(() => CopyResults.Add(note));
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            StatusMessage = Loc.T("VM_CopyCancelled");
+            // The sites that were never reached.
+            foreach (var p in pairs.Where(p => multiSite && string.IsNullOrEmpty(p.RunStatus))) p.RunStatus = Loc.T("VM_SiteRunCancelled");
+        }
         catch (Exception ex)              { StatusMessage = Loc.T("VM_LibraryCopyError", ex.Message); }
         finally
         {
+            CopyResults.CollectionChanged -= stampSite;
+            if (multiSite) SelectRunPair(pairs[0]);
+            OnPropertyChanged(nameof(IsMultiSiteRun));
             // Release the scheduling sentinel (see its declaration above) now that every
             // MakeMetadataProgress() call this run will ever make has already happened — on any exit
             // path (success, cancellation, or exception). If no library/page copy ever ran, this is
@@ -1149,5 +1229,34 @@ public partial class MainViewModel : ObservableObject
             OnPropertyChanged(nameof(CustomFieldWarningCount));
             SaveReport();
         }
+    }
+
+    // ── Multi-site runs ───────────────────────────────────────────────────────
+
+    // The site pairs picked for a Site-scope run. Empty = single-site copy of SourceUrl into TargetUrl.
+    public ObservableCollection<SitePair> SitePairs { get; } = [];
+    private List<SitePair> _runSitePairs = [];
+    private bool _applyingPair;
+
+    // The pairs one run will copy: the picked list for Site scope, otherwise the single connected pair.
+    private List<SitePair> BuildRunSitePairs()
+    {
+        if (IsSiteScope && SitePairs.Count > 0) return [.. SitePairs];
+        return [new SitePair { SourceUrl = SourceUrl, SourceSiteId = SourceSiteId, TargetUrl = TargetUrl, TargetSiteId = TargetSiteId }];
+    }
+
+    // Points the run's source/target fields at one pair. The URL setters would otherwise treat this as the user retyping the
+    // target (DisconnectTarget), so that reaction is suppressed while a pair is being applied.
+    private void SelectRunPair(SitePair pair)
+    {
+        _applyingPair = true;
+        try
+        {
+            SourceUrl    = pair.SourceUrl;
+            SourceSiteId = pair.SourceSiteId;
+            TargetUrl    = pair.TargetUrl;
+            TargetSiteId = pair.TargetSiteId;
+        }
+        finally { _applyingPair = false; }
     }
 }

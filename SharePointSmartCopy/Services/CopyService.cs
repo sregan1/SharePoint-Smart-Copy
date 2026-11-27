@@ -344,6 +344,39 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
             return !await spService.ChildExistsAsync(driveId, parentId, name);
         }
 
+        // A special container (Document Set, OneNote notebook) that already exists at the target on a re-run (Skip / If newer): the
+        // native copy cannot merge into it, and skipping it whole lost every change inside (new or newer files, repairs to its own
+        // dates and people). So it is walked like a plain folder instead, and the ordinary per-file and folder handling does the
+        // rest. A container that is missing at the target still gets the native copy; Overwrite replaces it whole, as before.
+        // Read-only check: nothing is written to the target during the scan.
+        async Task<bool> TargetContainerExistsAsync(CopyJob copyJob, string relativePath)
+        {
+            if (overwriteMode == OverwriteMode.Overwrite) return false;
+            var targetPath = ComputeTargetFolderPath(relativePath, copyJob.SourceName, copyJob.IsLibrary, copyJob.TargetSubFolderPath);
+            return await spService.ResolveItemIdByPathAsync(copyJob.TargetDriveId, copyJob.TargetParentItemId, targetPath) != null;
+        }
+
+        // The source walk, with each special container that already exists at the target replaced by a plain-folder walk of its
+        // contents (the container becomes an ordinary folder entry, so its own dates and people are repaired by the folder pass).
+        async IAsyncEnumerable<SharePointService.SourceFileEntry> ScanEntriesAsync(
+            CopyJob copyJob, string driveId, string rootItemId, string basePath,
+            [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken ct = default)
+        {
+            await foreach (var entry in spService.EnumerateFilesForCopyAsync(driveId, rootItemId, basePath, scanController, ct))
+            {
+                if (entry.IsSpecialFolder && await TargetContainerExistsAsync(copyJob, entry.RelativePath))
+                {
+                    yield return entry with { IsSpecialFolder = false, IsFolder = true };
+                    await foreach (var inner in ScanEntriesAsync(copyJob, entry.DriveId, entry.ItemId, entry.RelativePath, ct))
+                        yield return inner;
+                }
+                else
+                {
+                    yield return entry;
+                }
+            }
+        }
+
         // The native copy itself, then (Preserve metadata on) the dates and authors of the folder and everything inside it:
         // the native copy stamps all of them with the copy time and the running account. Version history rides along with the
         // copy when versions are being copied. A restore that falls short is a warning on a successful row, not a failure.
@@ -403,7 +436,8 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
                     }
                     allTasks.Add((job, result));
                 }
-                else if (await spService.IsRootFolderSpecialContainerAsync(job.SourceDriveId, job.SourceItemId))
+                else if (await spService.IsRootFolderSpecialContainerAsync(job.SourceDriveId, job.SourceItemId)
+                         && !await TargetContainerExistsAsync(job, ""))
                 {
                     var rootProblem = CheckName(
                         job.TargetLibraryServerRelativeUrl, $"{job.TargetSubFolderPath}/{job.SourceName}");
@@ -495,8 +529,8 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
                     // to this top-level job (ComputeTargetSubFolder's other inputs are fixed per job).
                     var targetSubFolderCache = new Dictionary<string, string>(StringComparer.Ordinal);
 
-                    await foreach (var entry in spService.EnumerateFilesForCopyAsync(
-                        job.SourceDriveId, job.SourceItemId, "", scanController, cancellationToken))
+                    await foreach (var entry in ScanEntriesAsync(
+                        job, job.SourceDriveId, job.SourceItemId, "", cancellationToken))
                     {
                         cancellationToken.ThrowIfCancellationRequested();
                         var (driveId, itemId, name, relativePath) = (entry.DriveId, entry.ItemId, entry.Name, entry.RelativePath);

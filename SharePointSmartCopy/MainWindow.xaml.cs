@@ -490,6 +490,7 @@ public partial class MainWindow : Window
     {
         VM.ColumnMappings.Clear();
         VM.CopyScope = CopyScope.Site;
+        VM.PrepareSitePicker();
         _ = VM.LoadLibrariesAsync();
     }
 

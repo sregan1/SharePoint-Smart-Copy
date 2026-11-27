@@ -8,6 +8,8 @@ public class SavedReportItem
     public string FileName { get; set; } = string.Empty;
     public string SourcePath { get; set; } = string.Empty;
     public string TargetPath { get; set; } = string.Empty;
+    // The site pair of a multi-site run this item belongs to (empty otherwise).
+    public string SiteLabel { get; set; } = string.Empty;
 
     [JsonConverter(typeof(JsonStringEnumConverter))]
     public CopyStatus Status { get; set; }
@@ -93,6 +95,9 @@ public class SavedReport
     public CopyMode CopyMode { get; set; }
 
     public List<SavedReportItem> Items { get; set; } = [];
+
+    // A multi-site run: one entry per source/target site pair with its outcome (empty for a single-site run).
+    public List<SavedReportSite> Sites { get; set; } = [];
 
     // Populated from CopyJobs at save time. Empty for reports saved before verification support
     // shipped — that's the signal used to disable the History "Verify" button for old reports.
@@ -181,4 +186,13 @@ public class SavedReportSummary
         : Loc.T("VM_Summary", SuccessCount, FailedCount, SkippedCount, DurationDisplay, SizeSummarySuffix);
 
     private string SizeSummarySuffix => TotalSize > 0 ? $"   ·  {SizeDisplay}" : string.Empty;
+}
+
+public class SavedReportSite
+{
+    public string Label { get; set; } = string.Empty;
+    public string SourceUrl { get; set; } = string.Empty;
+    public string TargetUrl { get; set; } = string.Empty;
+    public string Status { get; set; } = string.Empty;
+    public string Summary { get; set; } = string.Empty;
 }

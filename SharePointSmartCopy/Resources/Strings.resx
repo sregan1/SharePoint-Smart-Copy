@@ -565,6 +565,37 @@ Cancel: go back</value></data>
   <data name="Svc_Mig_FolderSFailedThe" xml:space="preserve"><value>⚠ {0:N0} folder(s) failed the Graph metadata lookup — they will show a placeholder date. Example(s): {1}</value></data>
   <data name="Svc_Mig_FolderSCouldNot" xml:space="preserve"><value>⚠ {0:N0} folder(s) could not be dated (Graph lookup failed after retries) — they will show a 2000-01-01 placeholder date instead of their real source date</value></data>
   <data name="Svc_Meta_BothUnresolved" xml:space="preserve"><value>Created By ({0}) and Modified By ({1}) could not be found on the target: both were stamped as the System Account instead of the importing account</value></data>
+  <data name="VM_SiteRunStart" xml:space="preserve"><value>Site {0} of {1}: {2}</value></data>
+  <data name="VM_SiteRunCopying" xml:space="preserve"><value>Copying</value></data>
+  <data name="VM_SiteRunDone" xml:space="preserve"><value>Done</value></data>
+  <data name="VM_SiteRunFailed" xml:space="preserve"><value>Failed</value></data>
+  <data name="VM_SiteRunCancelled" xml:space="preserve"><value>Cancelled</value></data>
+  <data name="VM_SiteRunFailedActivity" xml:space="preserve"><value>Site {0} failed: {1}. Continuing with the next site.</value></data>
+  <data name="VM_AllSites" xml:space="preserve"><value>All sites</value></data>
+  <data name="VM_SitesSearching" xml:space="preserve"><value>Searching for sites...</value></data>
+  <data name="VM_SitesFound" xml:space="preserve"><value>{0} site(s) found. Tick the ones to copy.</value></data>
+  <data name="VM_SitesSearchFailed" xml:space="preserve"><value>Could not search for sites: {0}</value></data>
+  <data name="VM_SitesWrongHost" xml:space="preserve"><value>Enter the full address of a site on the same SharePoint host as the connected source site.</value></data>
+  <data name="VM_SiteTargetMissing" xml:space="preserve"><value>Enter the target site address.</value></data>
+  <data name="VM_SiteTargetSameAsSource" xml:space="preserve"><value>The target must be a different site than the source.</value></data>
+  <data name="VM_SiteSummary" xml:space="preserve"><value>{0} copied, {1} failed, {2} skipped</value></data>
+  <data name="Ui_SiteSearch" xml:space="preserve"><value>Search sites</value></data>
+  <data name="Ui_SiteFilterHint" xml:space="preserve"><value>Filter sites</value></data>
+  <data name="Ui_SiteAddByUrl" xml:space="preserve"><value>Add a site by address</value></data>
+  <data name="Ui_SiteAdd" xml:space="preserve"><value>Add</value></data>
+  <data name="Ui_SiteSelectedCount" xml:space="preserve"><value>Sites selected:</value></data>
+  <data name="Ui_SiteMapTitle" xml:space="preserve"><value>Target for each site</value></data>
+  <data name="Ui_SiteMapHint" xml:space="preserve"><value>Each source site is copied into an existing target site. The target address was filled in from the same path on the target; change it where the sites are named differently, then check the targets.</value></data>
+  <data name="Ui_SiteMapCheck" xml:space="preserve"><value>Check targets</value></data>
+  <data name="Ui_SiteColumnSource" xml:space="preserve"><value>Source site</value></data>
+  <data name="Ui_SiteColumnTarget" xml:space="preserve"><value>Target site</value></data>
+  <data name="Ui_SiteColumn" xml:space="preserve"><value>Site</value></data>
+  <data name="Ui_SiteConnectedTag" xml:space="preserve"><value>(connected)</value></data>
+  <data name="VM_SitesListSummary" xml:space="preserve"><value>{0} sites: {1}</value></data>
+  <data name="VM_CrossSiteLinksTitle" xml:space="preserve"><value>Links between the copied sites</value></data>
+  <data name="VM_CrossSiteLinksNote" xml:space="preserve"><value>Each site was copied on its own. A link from one copied site to another (a lookup column on a list in a sibling site, navigation or page web part links) still points at the source site and was not rewritten.</value></data>
+  <data name="VM_SitesProblems" xml:space="preserve"><value>Some sources failed: {0}</value></data>
+  <data name="Svc_Meta_StampBumpedVersion" xml:space="preserve"><value>Created By / Modified By were set, but doing so changed the file's version from {0} to {1} (SharePoint adds a minor version when a published file is updated)</value></data>
   <data name="Svc_Meta_EditorUnresolved" xml:space="preserve"><value>Modified By ({0}) could not be found on the target: it follows the Created By instead of becoming the importing account</value></data>
   <data name="Svc_Meta_AuthorUnresolved" xml:space="preserve"><value>Created By ({0}) could not be found on the target: it was stamped as the System Account instead of the importing account</value></data>
   <data name="Svc_Mig_FolderPeopleMissing" xml:space="preserve"><value>ℹ {0:N0} folder(s) (including Document Sets) had no email for their Created By and/or Modified By (a system account, SharePoint App or a deleted account): each such person is stamped as the System Account, like files, instead of the importing account</value></data>

@@ -347,7 +347,10 @@ public partial class SharePointService
                 if (specialIds.Contains(item.Id))
                 {
                     yield return new SourceFileEntry(
-                        driveId, item.Id, item.Name, relativePath, item.LastModifiedDateTime, IsSpecialFolder: true);
+                        driveId, item.Id, item.Name, relativePath, item.LastModifiedDateTime, IsSpecialFolder: true,
+                        Created: item.CreatedDateTime,
+                        CreatedByEmail: GetIdentityEmail(item.CreatedBy?.User),
+                        ModifiedByEmail: GetIdentityEmail(item.LastModifiedBy?.User));
                 }
                 else
                 {
@@ -414,8 +417,13 @@ public partial class SharePointService
                 // already in this listing — see IsSpecialContainer. This replaced a per-folder ProgID
                 // probe that cost two extra round-trips on EVERY folder in the tree.
                 if (IsSpecialContainer(item))
+                    // Carries the folder's own dates and people too (free from this listing): a re-run into an existing
+                    // target walks the container as a plain folder (see CopyService), which needs them for its folder pass.
                     await writer.WriteAsync(new SourceFileEntry(
-                        driveId, item.Id, item.Name, childPath, item.LastModifiedDateTime, IsSpecialFolder: true), ct);
+                        driveId, item.Id, item.Name, childPath, item.LastModifiedDateTime, IsSpecialFolder: true,
+                        Created: item.CreatedDateTime,
+                        CreatedByEmail: GetIdentityEmail(item.CreatedBy?.User),
+                        ModifiedByEmail: GetIdentityEmail(item.LastModifiedBy?.User)), ct);
                 else
                 {
                     // Metadata-only entry for this ordinary folder (see SourceFileEntry.IsFolder) —

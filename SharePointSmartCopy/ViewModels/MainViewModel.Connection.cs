@@ -87,6 +87,7 @@ public partial class MainViewModel : ObservableObject
             ct.ThrowIfCancellationRequested();
             SourceStatus    = Loc.T("VM_SourceConnectedAs", SignedInUser);
             SourceConnected = true;
+            EnsureConnectedSiteListed();
             Settings.SourceUrl = SourceUrl.Trim();
             Settings.Save();
             CurrentStep = 1;
@@ -373,7 +374,7 @@ public partial class MainViewModel : ObservableObject
     // `TargetConnected && SelectedTargetFolder != null` — both already true from the stale
     // connection — so nothing forced a re-pick before Next. Observed 2026-07-20: a copy intended for
     // one site instead copied into an unrelated, previously-connected site because of exactly this gap.
-    partial void OnTargetUrlChanged(string value) => DisconnectTarget();
+    partial void OnTargetUrlChanged(string value) { if (!_applyingPair) DisconnectTarget(); }
 
     [RelayCommand]
     private async Task ConnectTargetAsync()

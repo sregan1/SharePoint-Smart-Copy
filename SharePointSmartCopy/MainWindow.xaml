@@ -854,6 +854,71 @@
                         </TreeView.ItemContainerStyle>
                     </TreeView>
                 </Border>
+
+                <!-- Site scope: choose one or more source sites -->
+                <Grid Grid.Row="5" Visibility="{Binding IsSiteScope, Converter={StaticResource BoolToVis}}">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                        <Button Content="{loc:Loc Ui_SiteSearch}" Style="{StaticResource PrimaryBtn}"
+                                Command="{Binding SearchSitesCommand}"
+                                IsEnabled="{Binding IsSearchingSites, Converter={StaticResource InvBool}}"/>
+                        <TextBox Width="220" Margin="12,0,0,0" VerticalContentAlignment="Center"
+                                 Text="{Binding SiteFilter, UpdateSourceTrigger=PropertyChanged}"
+                                 ToolTip="{loc:Loc Ui_SiteFilterHint}"/>
+                        <Button Content="{loc:Loc Ui_SelectAll}" Style="{StaticResource LinkBtn}" Margin="12,0,0,0" Command="{Binding SelectAllSitesCommand}"/>
+                        <TextBlock Text=" | " Foreground="{DynamicResource BorderLightBrush}" VerticalAlignment="Center"/>
+                        <Button Content="{loc:Loc Ui_DeselectAll}" Style="{StaticResource LinkBtn}" Command="{Binding DeselectAllSitesCommand}"/>
+                        <ProgressBar IsIndeterminate="True" Width="80" Height="4" Margin="16,0,0,0" VerticalAlignment="Center"
+                                     Visibility="{Binding IsSearchingSites, Converter={StaticResource BoolToVis}}"/>
+                        <TextBlock Margin="12,0,0,0" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}">
+                            <Run Text="{loc:Loc Ui_SiteSelectedCount}"/>
+                            <Run Text="{Binding SelectedSiteCount, Mode=OneWay}" FontWeight="SemiBold"/>
+                        </TextBlock>
+                    </StackPanel>
+                    <Border Grid.Row="1" BorderBrush="{DynamicResource BorderLightBrush}" BorderThickness="1"
+                            Background="{DynamicResource SurfaceBrush}" MinHeight="160" MaxHeight="360">
+                        <ListBox ItemsSource="{Binding AvailableSitesView}" BorderThickness="0" Background="Transparent"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <CheckBox Margin="4,3" IsChecked="{Binding IsChecked, Mode=TwoWay}">
+                                        <CheckBox.Style>
+                                            <Style TargetType="CheckBox">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsConnectedSource}" Value="True">
+                                                        <Setter Property="IsEnabled" Value="False"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </CheckBox.Style>
+                                        <TextBlock TextTrimming="CharacterEllipsis">
+                                            <Run Text="{Binding Title, Mode=OneWay}" FontWeight="SemiBold"/>
+                                            <Run Text="{Binding Url, Mode=OneWay}" Foreground="{DynamicResource TextTertiaryBrush}"/>
+                                        </TextBlock>
+                                    </CheckBox>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </Border>
+                    <StackPanel Grid.Row="2" Margin="0,8,0,0">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{loc:Loc Ui_SiteAddByUrl}" VerticalAlignment="Center" FontSize="12" Margin="0,0,8,0"/>
+                            <TextBox Width="360" VerticalContentAlignment="Center" Text="{Binding SiteAddUrl, UpdateSourceTrigger=PropertyChanged}">
+                                <TextBox.InputBindings>
+                                    <KeyBinding Key="Return" Command="{Binding AddSiteByUrlCommand}"/>
+                                </TextBox.InputBindings>
+                            </TextBox>
+                            <Button Content="{loc:Loc Ui_SiteAdd}" Margin="8,0,0,0" Padding="12,2" Command="{Binding AddSiteByUrlCommand}"
+                                    IsEnabled="{Binding IsSearchingSites, Converter={StaticResource InvBool}}"/>
+                        </StackPanel>
+                        <TextBlock Text="{Binding SitesStatus}" Margin="0,6,0,0" FontSize="12" TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TextTertiaryBrush}"/>
+                    </StackPanel>
+                </Grid>
             </Grid>
             </ScrollViewer>
 
@@ -1022,6 +1087,38 @@
                                 <Run Text="{Binding TargetUrl}"/>
                             </TextBlock>
                         </Border>
+
+                        <!-- Site scope with several sites: the target site for each one -->
+                        <StackPanel Margin="0,16,0,0" Visibility="{Binding HasMultipleSites, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Text="{loc:Loc Ui_SiteMapTitle}" FontWeight="SemiBold" FontSize="13" Margin="0,0,0,6"/>
+                            <TextBlock TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}"
+                                       Margin="0,0,0,8" Text="{loc:Loc Ui_SiteMapHint}"/>
+                            <ItemsControl ItemsSource="{Binding SitePairs}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Margin="0,0,0,8">
+                                            <TextBlock FontSize="12" FontWeight="SemiBold" Text="{Binding Label}" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}" Text="{Binding SourceUrl}" TextTrimming="CharacterEllipsis"/>
+                                            <DockPanel Margin="0,3,0,0">
+                                                <TextBlock DockPanel.Dock="Right" Margin="8,0,0,0" VerticalAlignment="Center" FontFamily="{StaticResource GlyphFont}"
+                                                           Text="&#xE73E;" Foreground="{DynamicResource SuccessBrush}"
+                                                           Visibility="{Binding TargetResolved, Converter={StaticResource BoolToVis}}"/>
+                                                <TextBox VerticalContentAlignment="Center" Text="{Binding TargetUrl, UpdateSourceTrigger=PropertyChanged}"/>
+                                            </DockPanel>
+                                            <TextBlock FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource DangerBrush}"
+                                                       Text="{Binding TargetProblem}"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <StackPanel Orientation="Horizontal">
+                                <Button Content="{loc:Loc Ui_SiteMapCheck}" Style="{StaticResource PrimaryBtn}"
+                                        Command="{Binding CheckSitePairsCommand}"
+                                        IsEnabled="{Binding IsCheckingSitePairs, Converter={StaticResource InvBool}}"/>
+                                <ProgressBar IsIndeterminate="True" Width="80" Height="4" Margin="12,0,0,0" VerticalAlignment="Center"
+                                             Visibility="{Binding IsCheckingSitePairs, Converter={StaticResource BoolToVis}}"/>
+                            </StackPanel>
+                        </StackPanel>
 
                         <!-- Destination list picker — only when individual items are selected -->
                         <StackPanel Visibility="{Binding IsItemSelectionActive, Converter={StaticResource BoolToVis}}"
@@ -1879,6 +1976,9 @@
                 <Grid Grid.Row="2" Margin="0,0,0,6">
                     <TextBlock Text="{loc:Loc Ui_CopyLog}" Style="{StaticResource CardHeader}"/>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <ComboBox Width="190" Margin="0,0,10,0" ItemsSource="{Binding SiteFilterOptions}"
+                                  SelectedItem="{Binding SiteResultFilter, Mode=TwoWay}"
+                                  Visibility="{Binding IsMultiSiteRun, Converter={StaticResource BoolToVis}}"/>
                         <RadioButton Style="{StaticResource FilterChip}" GroupName="LogFilter4" Content="{loc:Loc Ui_All}"
                                      IsChecked="{Binding ResultFilter, Converter={StaticResource EqToBool}, ConverterParameter=All}"
                                      />
@@ -1903,6 +2003,7 @@
                         <ListView.View>
                             <GridView>
                                 <GridViewColumn Header="{loc:Loc Ui_Item}"     Width="220" DisplayMemberBinding="{Binding FileName}"/>
+                                <GridViewColumn Header="{loc:Loc Ui_SiteColumn}" Width="140" DisplayMemberBinding="{Binding SiteLabel}"/>
                                 <GridViewColumn Header="{loc:Loc Ui_Status}"   Width="110">
                                     <GridViewColumn.CellTemplate>
                                         <DataTemplate>

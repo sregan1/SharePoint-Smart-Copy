@@ -513,10 +513,17 @@ public partial class SharePointService
                     foreach (var kv in local)
                     {
                         var versions = kv.Value.Item2;
-                        // Single-version → keep metadata, drop the version object (producer synthesizes it).
-                        cache[kv.Key] = versions.Count <= 1
-                            ? (kv.Value.Item1, (List<DriveItemVersion>?)null)
-                            : (kv.Value.Item1, versions);
+                        // Single-version → keep metadata, drop the version object (producer synthesizes it) but keep its
+                        // id: that label is what tells a draft (0.1) from a published 1.0 in a library with minor
+                        // versions, and without it the file arrives as a published 1.0.
+                        cache[kv.Key] = versions.Count switch
+                        {
+                            0 => (kv.Value.Item1, (List<DriveItemVersion>?)null),
+                            1 when !string.IsNullOrEmpty(versions[0].Id)
+                                  => (kv.Value.Item1, new List<DriveItemVersion> { new() { Id = versions[0].Id } }),
+                            1 => (kv.Value.Item1, (List<DriveItemVersion>?)null),
+                            _ => (kv.Value.Item1, versions)
+                        };
                     }
                     ReportProgress();
                 });

@@ -224,7 +224,7 @@ public partial class MainViewModel : ObservableObject
                 _copyResultsView.Filter = o =>
                 {
                     var r = (CopyResult)o;
-                    return ResultFilter switch
+                    return MatchesSite(r) && ResultFilter switch
                     {
                         ResultFilterKind.Success => r.Status == CopyStatus.Success,
                         // Cancelled items surface under Failed too — they represent unfinished
@@ -252,7 +252,7 @@ public partial class MainViewModel : ObservableObject
                 {
                     var r = (CopyResult)o;
                     if (r.IsPermissionResult) return false;
-                    return FileResultFilter switch
+                    return MatchesSite(r) && FileResultFilter switch
                     {
                         ResultFilterKind.Success => r.Status == CopyStatus.Success,
                         // Cancelled items surface under Failed too — they represent unfinished

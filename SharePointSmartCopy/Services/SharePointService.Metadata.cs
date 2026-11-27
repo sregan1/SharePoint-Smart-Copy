@@ -215,9 +215,37 @@ public partial class SharePointService
             if (!resp.IsSuccessStatusCode) return $"System Account stamp: could not find the item (HTTP {(int)resp.StatusCode})";
             using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
             if (!doc.RootElement.TryGetProperty("Id", out var idEl)) return null;
-            return await StampSystemAccountCoreAsync(siteUrl, listId, idEl.GetInt32(), meta, unresolvedAsSystemAccount);
+            // Writing a published file (1.0) creates a new minor version (1.1); a draft (0.3) keeps its label. Compare the label around
+            // the write so a bumped version is reported instead of passing silently as a clean copy.
+            var labelBefore = await GetFileVersionLabelAsync(siteUrl, serverRelativeUrl);
+            var stampError = await StampSystemAccountCoreAsync(siteUrl, listId, idEl.GetInt32(), meta, unresolvedAsSystemAccount);
+            if (stampError != null || labelBefore == null) return stampError;
+            var labelAfter = await GetFileVersionLabelAsync(siteUrl, serverRelativeUrl);
+            return labelAfter != null && labelAfter != labelBefore
+                ? Loc.T("Svc_Meta_StampBumpedVersion", labelBefore, labelAfter)
+                : null;
         }
         catch (Exception ex) when (ex is HttpRequestException or JsonException) { return "System Account stamp: " + ex.Message; }
+    }
+
+    // The file's version label as the library shows it ("0.3", "1.0"), or null when it cannot be read.
+    private async Task<string?> GetFileVersionLabelAsync(string siteUrl, string serverRelativeUrl)
+    {
+        var url = $"{siteUrl.TrimEnd('/')}/_api/web/GetFileByServerRelativePath({ServerRelativePathArg(serverRelativeUrl)})?{ServerRelativePathAliasQuery(serverRelativeUrl)}&$select=UIVersionLabel";
+        try
+        {
+            using var resp = await SendSharePointRequestAsync(token =>
+            {
+                var r = new HttpRequestMessage(HttpMethod.Get, url);
+                r.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+                r.Headers.Accept.ParseAdd("application/json;odata=nometadata");
+                return r;
+            }, siteUrl);
+            if (!resp.IsSuccessStatusCode) return null;
+            using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
+            return doc.RootElement.TryGetProperty("UIVersionLabel", out var el) ? el.GetString() : null;
+        }
+        catch (Exception ex) when (ex is HttpRequestException or JsonException) { return null; }
     }
 
     private static bool NeedsSystemAccount(FileMetadata meta)
@@ -273,8 +301,6 @@ public partial class SharePointService
     // The target site's System Account, the user a person with no email is stamped as. Its id is the same on every site, but ask the site
     // first (ensureuser registers it) and fall back to the well-known id.
     public const int WellKnownSystemAccountId = 1073741823;
-    private async Task<string?> GetSystemAccountLoginAsync(string siteUrl)
-        => await EnsureUserAsync(siteUrl, "SHAREPOINT\\system") != null && _ensuredLoginCache.TryGetValue($"{siteUrl}|SHAREPOINT\\system", out var login) ? login : null;
     private async Task<int> GetSystemAccountIdAsync(string siteUrl)
         => await EnsureUserAsync(siteUrl, "SHAREPOINT\\system") ?? WellKnownSystemAccountId;
 
@@ -1633,10 +1659,12 @@ public partial class SharePointService
             }
         }
         // This write (ValidateUpdateListItem) does not apply Author on its own: with Editor missing the item keeps the running account as
-        // BOTH. So when only the author resolved, the editor goes with it: the System Account when the source editor has no email,
-        // otherwise the author (the editor could not be resolved here, for instance a deleted account).
+        // BOTH. So when only the author resolved, the editor goes with it, as the author. (Never as the System Account's login:
+        // ValidateUpdateListItem rejects it with "Editor: no exact match", which is reported as a warning on an item that ends up
+        // correct. A source editor with no email is stamped as the System Account afterwards by StampSystemAccountOnItemAsync,
+        // which writes by user id through CSOM and so overrides this placeholder.)
         if (!string.IsNullOrEmpty(createdLogin) && string.IsNullOrEmpty(modifiedLogin))
-            modifiedLogin = string.IsNullOrEmpty(modifiedByEmail) ? await GetSystemAccountLoginAsync(siteUrl) ?? createdLogin : createdLogin;
+            modifiedLogin = createdLogin;
         if (modified.HasValue)
             values.Add(("Modified", await FormatAsSiteLocalDateStringAsync(siteUrl, modified.Value)));
         if (created.HasValue)

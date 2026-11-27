@@ -207,6 +207,7 @@ public partial class MainViewModel : ObservableObject
             case 1:
                 OnPropertyChanged(nameof(IsItemSelectionActive));
                 RebuildItemDestinations();
+                RebuildSitePairs();
                 CurrentStep = 2;
                 break;
             case 2 when (TargetConnected && (NeedsTargetFolder ? SelectedTargetFolder != null : true)) || IsDemoMode:
@@ -280,7 +281,7 @@ public partial class MainViewModel : ObservableObject
         1 => IsSiteScope
                ? SourceConnected
                : SourceLibraries.Any(l => l.GetCheckedNodes().Any()),
-        2 => TargetConnected &&
+        2 => TargetConnected && SitePairsReady() &&
              (NeedsTargetFolder ? SelectedTargetFolder != null : true) &&
              (!IsItemSelectionActive || (ItemDestinationNodes.Count > 0 && ItemDestinationNodes.All(n => n.HasValidDestination))),
         3 => IsLibraryOrSiteScope || CopyJobs.Count > 0,
@@ -308,6 +309,7 @@ public partial class MainViewModel : ObservableObject
         FileName           = r.FileName,
         SourcePath         = r.SourcePath,
         TargetPath         = r.TargetPath,
+        SiteLabel          = r.SiteLabel,
         Status             = r.Status,
         VersionsCopied     = r.VersionsCopied,
         VersionsTotal      = r.VersionsTotal,
@@ -384,6 +386,12 @@ public partial class MainViewModel : ObservableObject
         if (complete) journal.Complete(); else journal.Dispose();
     }
 
+    private static string SiteListText(IEnumerable<string> names)
+    {
+        var l = names.ToList();
+        return Loc.T("VM_SitesListSummary", l.Count, string.Join(", ", l.Take(3)) + (l.Count > 3 ? "..." : ""));
+    }
+
     private void SaveReport()
     {
         try
@@ -393,8 +401,9 @@ public partial class MainViewModel : ObservableObject
                 Id           = _copyStartTime.ToString("yyyyMMdd_HHmmss"),
                 Timestamp    = _copyStartTime,
                 Duration     = DateTimeOffset.Now - _copyStartTime,
-                SourceUrl    = SourceUrl,
-                TargetUrl    = TargetUrl,
+                // A multi-site run lists its sites ("3 sites: A, B, C"); the per-site detail is in Sites.
+                SourceUrl    = _runSitePairs.Count > 1 ? SiteListText(_runSitePairs.Select(p => p.Label)) : SourceUrl,
+                TargetUrl    = _runSitePairs.Count > 1 ? SiteListText(_runSitePairs.Select(p => SitePair.ShortUrl(p.TargetUrl))) : TargetUrl,
                 SuccessCount   = SuccessCount,
                 FailedCount    = FailedCount,
                 SkippedCount   = SkippedCount,
@@ -403,6 +412,7 @@ public partial class MainViewModel : ObservableObject
                 TotalSize      = HasKnownTotalSize ? _bytesFinalTally : 0,
                 CopyMode     = CopyMode,
                 Items        = CopyResults.Select(ToSavedItem).ToList(),
+                Sites        = _runSitePairs.Select(p => new SavedReportSite { Label = p.Label, SourceUrl = p.SourceUrl, TargetUrl = p.TargetUrl, Status = p.RunStatus, Summary = p.Summary }).ToList(),
                 Roots        = BuildSavedRoots(),
                 // Kept with the run so History can offer "Map unresolved users" later, not just this screen.
                 UnresolvedUsers = [.. SpService.Unresolved.Snapshot()],
