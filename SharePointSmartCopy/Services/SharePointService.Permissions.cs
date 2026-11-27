@@ -61,7 +61,7 @@ public partial class SharePointService
         string siteUrl, string apiPath, CancellationToken ct = default)
     {
         var url = $"{siteUrl.TrimEnd('/')}/_api/{apiPath}/roleassignments" +
-                  "?$expand=Member,RoleDefinitionBindings&$select=Member/Id,Member/LoginName,Member/Title,Member/PrincipalType,RoleDefinitionBindings/Name";
+                  "?$expand=Member,RoleDefinitionBindings&$select=Member/Id,Member/LoginName,Member/Title,Member/PrincipalType,RoleDefinitionBindings/Name,RoleDefinitionBindings/RoleTypeKind";
         try
         {
             using var resp = await SendSharePointRequestAsync(token =>
@@ -85,11 +85,17 @@ public partial class SharePointService
                 var title      = member.TryGetProperty("Title",         out var tEl)    ? tEl.GetString()  ?? ""   : "";
                 var ptype      = member.TryGetProperty("PrincipalType", out var ptEl)   ? ptEl.GetInt32()          : 0;
                 var roleNames  = new List<string>();
+                var roleKinds  = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
                 if (el.TryGetProperty("RoleDefinitionBindings", out var rdbs))
                     foreach (var rdb in rdbs.EnumerateArray())
                         if (rdb.TryGetProperty("Name", out var nm))
-                            roleNames.Add(nm.GetString() ?? "");
-                result.Add(new RoleAssignmentInfo(pid, ptype, loginName, title, roleNames));
+                        {
+                            var roleName = nm.GetString() ?? "";
+                            roleNames.Add(roleName);
+                            if (rdb.TryGetProperty("RoleTypeKind", out var rk) && rk.ValueKind == JsonValueKind.Number)
+                                roleKinds[roleName] = rk.GetInt32();
+                        }
+                result.Add(new RoleAssignmentInfo(pid, ptype, loginName, title, roleNames, roleKinds));
             }
             return result;
         }
@@ -278,11 +284,12 @@ public partial class SharePointService
         catch { return null; }
     }
 
-    // Loads all role definitions for the site and returns a name→ID dictionary.
-    public async Task<Dictionary<string, int>> GetAllRoleDefinitionsAsync(
+    // Loads all role definitions for the site: name -> ID, and RoleTypeKind -> ID for the built-in roles (kind 0 is a custom role and
+    // is not unique, so it is left out of the kind map).
+    public async Task<(Dictionary<string, int> ByName, Dictionary<int, int> ByKind)> GetAllRoleDefinitionsAsync(
         string siteUrl, CancellationToken ct = default)
     {
-        var url = $"{siteUrl.TrimEnd('/')}/_api/web/roledefinitions?$select=Id,Name";
+        var url = $"{siteUrl.TrimEnd('/')}/_api/web/roledefinitions?$select=Id,Name,RoleTypeKind";
         try
         {
             using var resp = await SendSharePointRequestAsync(token =>
@@ -292,21 +299,24 @@ public partial class SharePointService
                 r.Headers.Accept.ParseAdd("application/json;odata=nometadata");
                 return r;
             }, siteUrl, cancellationToken: ct);
-            if (!resp.IsSuccessStatusCode) return [];
+            if (!resp.IsSuccessStatusCode) return ([], []);
             var body = await resp.Content.ReadAsStringAsync(ct);
             using var doc = JsonDocument.Parse(body);
-            if (!doc.RootElement.TryGetProperty("value", out var vals)) return [];
-            var result = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            if (!doc.RootElement.TryGetProperty("value", out var vals)) return ([], []);
+            var byName = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            var byKind = new Dictionary<int, int>();
             foreach (var el in vals.EnumerateArray())
             {
                 var id   = el.TryGetProperty("Id",   out var idEl)   ? idEl.GetInt32()        : 0;
                 var name = el.TryGetProperty("Name", out var nameEl) ? nameEl.GetString() ?? "" : "";
                 if (id > 0 && !string.IsNullOrEmpty(name))
-                    result[name] = id;
+                    byName[name] = id;
+                if (id > 0 && el.TryGetProperty("RoleTypeKind", out var rk) && rk.ValueKind == JsonValueKind.Number && rk.GetInt32() is > 0 and var kind)
+                    byKind.TryAdd(kind, id);
             }
-            return result;
+            return (byName, byKind);
         }
-        catch { return []; }
+        catch { return ([], []); }
     }
 
     private sealed class TokenProvider : IAccessTokenProvider

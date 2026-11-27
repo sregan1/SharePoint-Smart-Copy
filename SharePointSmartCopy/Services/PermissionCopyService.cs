@@ -7,6 +7,9 @@ public class PermissionCopyService(SharePointService spService)
 {
     // name→ID cache pre-loaded from the target site once per copy session
     private Dictionary<string, int> _targetRoleDefs = [];
+    // RoleTypeKind -> ID of the target's built-in roles (Reader, Contributor, ...), the fallback when a role's NAME is not found
+    // (a target site in another language calls "Full Control" something else).
+    private Dictionary<int, int> _targetRoleKinds = [];
 
     // principal resolution caches for the duration of the copy session.
     // Concurrent — CopyObjectPermissionsAsync is called from parallel file-copy tasks.
@@ -44,7 +47,7 @@ public class PermissionCopyService(SharePointService spService)
     // Call once before copy loops start. Pre-loads target role definitions in one request.
     public async Task InitializeAsync(string targetSiteUrl, CancellationToken ct = default)
     {
-        _targetRoleDefs = await spService.GetAllRoleDefinitionsAsync(targetSiteUrl, ct);
+        (_targetRoleDefs, _targetRoleKinds) = await spService.GetAllRoleDefinitionsAsync(targetSiteUrl, ct);
         _userCache.Clear();
         _groupCache.Clear();
     }
@@ -96,26 +99,14 @@ public class PermissionCopyService(SharePointService spService)
         if (assignments.Count == 0)
             return new PermissionCopyResult(itemDisplayName, 0, []);
 
-        // The root web is already the top of the permission hierarchy — BreakRoleInheritance is
-        // not valid on it and SharePoint returns 500 "Cannot change permissions of root web".
         bool isRootWeb = string.Equals(targetApiPath, "web", StringComparison.OrdinalIgnoreCase);
-        if (!isRootWeb)
-        {
-            try
-            {
-                await spService.BreakPermissionInheritanceAsync(targetSiteUrl, targetApiPath, ct, targetAliasQuery);
-            }
-            catch (OperationCanceledException) { throw; }
-            catch (Exception ex)
-            {
-                return new PermissionCopyResult(itemDisplayName, 0, [], Loc.T("Svc_Perm_BreakFailed", ex.Message));
-            }
-        }
 
-        int applied = 0;
+        // Work out everything that can be granted BEFORE touching the target: breaking inheritance first and then finding that no
+        // principal or role can be resolved (cross-tenant users without a mapping, a role that is named differently on the target)
+        // left the object reachable only by the migrating account.
         var skipped = new List<string>();
         var failed  = new List<string>();
-
+        var plan    = new List<(string Title, string RoleName, int PrincipalId, int RoleDefId)>();
         foreach (var assignment in assignments)
         {
             int? principalId = await ResolvePrincipalAsync(targetSiteUrl, assignment, ct);
@@ -133,36 +124,70 @@ public class PermissionCopyService(SharePointService spService)
 
             foreach (var roleName in assignment.RoleNames)
             {
-                if (!_targetRoleDefs.TryGetValue(roleName, out var roleDefId))
-                {
+                if (TryResolveRoleDefinition(assignment, roleName, out var roleDefId))
+                    plan.Add((assignment.Title, roleName, principalId.Value, roleDefId));
+                else
                     // Role definition doesn't exist on target — record so the user sees it.
                     failed.Add(Loc.T("Svc_Perm_NoRoleSuffix", assignment.Title, roleName));
-                    continue;
-                }
-
-                try
-                {
-                    await spService.AddRoleAssignmentAsync(targetSiteUrl, targetApiPath, principalId.Value, roleDefId, ct, targetAliasQuery);
-                    applied++;
-                }
-                catch (OperationCanceledException) { throw; }
-                catch (Exception ex)
-                {
-                    failed.Add(Loc.T("Svc_Perm_RoleError", assignment.Title, roleName, ex.Message));
-                }
             }
         }
 
-        // Inheritance was broken but nothing could be applied — the target object is now
-        // accessible only to the migrating account. This includes the all-principals-unresolvable
-        // case (cross-tenant users, missing groups), which used to report Success.
+        if (plan.Count == 0)
+        {
+            // Nothing can be applied: leave the target as it is (still inheriting) and say why.
+            var why = failed.Count > 0 ? string.Join("; ", failed.Take(3)) : string.Join("; ", skipped.Take(3));
+            return new PermissionCopyResult(itemDisplayName, 0, skipped,
+                isRootWeb ? null : Loc.T("Svc_Perm_NothingApplicableKept", why), failed);
+        }
+
+        // The root web is already the top of the permission hierarchy — BreakRoleInheritance is
+        // not valid on it and SharePoint returns 500 "Cannot change permissions of root web".
+        if (!isRootWeb)
+        {
+            try
+            {
+                await spService.BreakPermissionInheritanceAsync(targetSiteUrl, targetApiPath, ct, targetAliasQuery);
+            }
+            catch (OperationCanceledException) { throw; }
+            catch (Exception ex)
+            {
+                return new PermissionCopyResult(itemDisplayName, 0, [], Loc.T("Svc_Perm_BreakFailed", ex.Message));
+            }
+        }
+
+        int applied = 0;
+        foreach (var (title, roleName, principalId, roleDefId) in plan)
+        {
+            try
+            {
+                await spService.AddRoleAssignmentAsync(targetSiteUrl, targetApiPath, principalId, roleDefId, ct, targetAliasQuery);
+                applied++;
+            }
+            catch (OperationCanceledException) { throw; }
+            catch (Exception ex)
+            {
+                failed.Add(Loc.T("Svc_Perm_RoleError", title, roleName, ex.Message));
+            }
+        }
+
+        // Inheritance was broken and every grant then failed — the target object is now accessible only to the migrating account.
         string? error = null;
-        if (!isRootWeb && applied == 0 && (failed.Count > 0 || skipped.Count > 0))
-            error = failed.Count > 0
-                ? Loc.T("Svc_Perm_NoneApplied", string.Join("; ", failed.Take(3)))
-                : Loc.T("Svc_Perm_NoPrincipals", string.Join("; ", skipped.Take(3)));
+        if (!isRootWeb && applied == 0 && failed.Count > 0)
+            error = Loc.T("Svc_Perm_NoneApplied", string.Join("; ", failed.Take(3)));
 
         return new PermissionCopyResult(itemDisplayName, applied, skipped, error, failed);
+    }
+
+    // The target role for one of the source's roles: by name first (also right for custom roles), then, for a built-in role, by its
+    // RoleTypeKind so a target site in another language still gets Reader / Contributor / Full Control / Edit.
+    private bool TryResolveRoleDefinition(RoleAssignmentInfo assignment, string roleName, out int roleDefId)
+    {
+        if (_targetRoleDefs.TryGetValue(roleName, out roleDefId)) return true;
+        if (assignment.RoleKinds != null && assignment.RoleKinds.TryGetValue(roleName, out var kind) &&
+            kind > 0 && _targetRoleKinds.TryGetValue(kind, out roleDefId))
+            return true;
+        roleDefId = 0;
+        return false;
     }
 
     private async Task<int?> ResolvePrincipalAsync(

@@ -316,7 +316,13 @@ public partial class FormsDialog : Window
                     result = new FormCopyResult(false, null, 0, 0, [], [], ex.Message);
                 }
 
-                if (result.Success && result.NewId is not null)
+                if (result.Success && result.NewId is not null && result.QuestionsCopied < result.QuestionsTotal)
+                {
+                    // Some questions are missing: the copy is usable but incomplete, so it is NOT saved in the ID map (the Flows tool
+                    // would point flows at a form with missing questions); copying again makes a complete one.
+                    result = result with { Warnings = [.. result.Warnings, Loc.T("Forms_Cp_PartialNotMapped", result.QuestionsCopied, result.QuestionsTotal)] };
+                }
+                else if (result.Success && result.NewId is not null)
                 {
                     // The copy itself succeeded; a locked or unwritable map file must not turn that into a crash.
                     try

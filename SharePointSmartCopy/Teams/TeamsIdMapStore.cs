@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.IO;
 using System.Text.Json;
+using SharePointSmartCopy.Localization;
 
 namespace SharePointSmartCopy.Teams;
 
@@ -22,6 +23,9 @@ public static class TeamsIdMapStore
         public ConcurrentDictionary<string, bool> MessagesDone { get; set; } = new(StringComparer.Ordinal);
         // source channel (or chat) id -> true once its migration mode was started (a later start takes no date)
         public ConcurrentDictionary<string, bool> MessagesStarted { get; set; } = new(StringComparer.Ordinal);
+        // source channel (or chat) id -> true once its migration was completed (people can post in it again). Started but not completed
+        // means the thread is still in import mode and locked, which is what a copy that stopped part-way leaves behind.
+        public ConcurrentDictionary<string, bool> MessagesCompleted { get; set; } = new(StringComparer.Ordinal);
         // source message id -> imported message id, so the replies of an already imported message can still be added
         public ConcurrentDictionary<string, string> Messages { get; set; } = new(StringComparer.Ordinal);
     }
@@ -36,56 +40,88 @@ public static class TeamsIdMapStore
     private static string Key(string sourceTeamId, string? targetAccount) =>
         sourceTeamId + "|" + (targetAccount ?? "").Trim().ToLowerInvariant();
 
-    public static TeamMap? Find(string sourceTeamId, string? targetAccount, string? path = null)
+    // The map holds every team's resume data in ONE file, and Save/Forget read-modify-write it. Besides the in-process lock, a named
+    // mutex makes a second copy of the app take turns too (two writers would overwrite each other's teams).
+    private static T WithGate<T>(Func<T> action)
     {
-        lock (Gate) return Read(path ?? DefaultPath).GetValueOrDefault(Key(sourceTeamId, targetAccount));
+        lock (Gate)
+        {
+            using var gate = new Mutex(false, @"Local\SharePointSmartCopy.TeamsIdMap");
+            var held = false;
+            try
+            {
+                try { held = gate.WaitOne(TimeSpan.FromSeconds(10)); }
+                catch (AbandonedMutexException) { held = true; }   // the other process died holding it: the file is still ours to write
+                if (!held) throw new IOException(Loc.T("Teams_MapInUse"));
+                return action();
+            }
+            finally { if (held) gate.ReleaseMutex(); }
+        }
     }
+
+    public static TeamMap? Find(string sourceTeamId, string? targetAccount, string? path = null)
+        => WithGate(() => ReadForWrite(path ?? DefaultPath).GetValueOrDefault(Key(sourceTeamId, targetAccount)));
 
     // Writes the whole map for one team (the caller mutates a TeamMap and saves it after each step, so a crash loses at most one step).
     public static void Save(string sourceTeamId, string? targetAccount, TeamMap map, string? path = null)
-    {
-        lock (Gate)
+        => WithGate<object?>(() =>
         {
             path ??= DefaultPath;
-            var all = Read(path);
+            var all = ReadForWrite(path);
             all[Key(sourceTeamId, targetAccount)] = map;
-            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-            var tmp = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
-            try
-            {
-                File.WriteAllText(tmp, JsonSerializer.Serialize(all, Json));
-                File.Move(tmp, path, overwrite: true);
-            }
-            catch
-            {
-                try { File.Delete(tmp); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { /* best effort */ }
-                throw;
-            }
-        }
-    }
+            Write(path, all);
+            return null;
+        });
 
     public static void Forget(string sourceTeamId, string? targetAccount, string? path = null)
-    {
-        lock (Gate)
+        => WithGate<object?>(() =>
         {
             path ??= DefaultPath;
-            var all = Read(path);
-            if (all.Remove(Key(sourceTeamId, targetAccount)))
-                File.WriteAllText(path, JsonSerializer.Serialize(all, Json));
+            var all = ReadForWrite(path);
+            if (all.Remove(Key(sourceTeamId, targetAccount))) Write(path, all);
+            return null;
+        });
+
+    private static void Write(string path, Dictionary<string, TeamMap> all)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        var tmp = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        try
+        {
+            File.WriteAllText(tmp, JsonSerializer.Serialize(all, Json));
+            File.Move(tmp, path, overwrite: true);
+        }
+        catch
+        {
+            try { File.Delete(tmp); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { /* best effort */ }
+            throw;
         }
     }
 
-    private static Dictionary<string, TeamMap> Read(string path)
+    // Reads the map for a caller that may write it back. A file that is only LOCKED right now (antivirus, OneDrive, another process)
+    // is retried and then reported as an error: reading it as empty and writing that back replaced every other team's resume data with
+    // just the current team, so a re-run created duplicate teams. A file that is really damaged is moved aside (kept for repair) and
+    // the copy starts from an empty map; a damaged map must never block a copy.
+    private static Dictionary<string, TeamMap> ReadForWrite(string path)
     {
-        try
+        for (var attempt = 1; ; attempt++)
         {
-            if (!File.Exists(path)) return new(StringComparer.Ordinal);
-            return JsonSerializer.Deserialize<Dictionary<string, TeamMap>>(File.ReadAllText(path)) ?? new(StringComparer.Ordinal);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
-        {
-            // An unreadable map only means a resume starts over (a new team); it must never block a copy.
-            return new(StringComparer.Ordinal);
+            try
+            {
+                if (!File.Exists(path)) return new(StringComparer.Ordinal);
+                try
+                {
+                    return JsonSerializer.Deserialize<Dictionary<string, TeamMap>>(File.ReadAllText(path)) ?? new(StringComparer.Ordinal);
+                }
+                catch (JsonException)
+                {
+                    try { File.Move(path, path + ".corrupt-" + DateTime.Now.ToString("yyyyMMdd-HHmmss"), overwrite: true); }
+                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { /* best effort */ }
+                    return new(StringComparer.Ordinal);
+                }
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException && attempt < 4) { Thread.Sleep(250 * attempt); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { throw new IOException(Loc.T("Teams_MapInUse"), ex); }
         }
     }
 }

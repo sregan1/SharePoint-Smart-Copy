@@ -137,6 +137,12 @@ public partial class TeamsDialog : Window
         _getRoot = getRoot;
         _signInTarget = signInTarget;
         _api = _delegatedApi = new TeamsApiClient((ct, force) => source.GetGraphTokenAsync(TeamsApiClient.ReadScopes, ct, force));
+        // Closing during a copy stops it mid-way and leaves channels and chats being imported locked (in import mode) until the copy is run again.
+        Closing += (_, e) =>
+        {
+            if (_running && MessageBox.Show(this, Loc.T("Teams_CloseWhileCopying"), Title, MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+                e.Cancel = true;
+        };
         Closed += (_, _) => { _loadCts?.Cancel(); _copyCts?.Cancel(); _peopleCts?.Cancel(); _srcSignInCts?.Cancel(); _tgtSignInCts?.Cancel(); _addChatsCts?.Cancel(); };
 
         // Messages and chats are imported with an application sign-in, which needs the target registration's client secret.
@@ -732,7 +738,7 @@ public partial class TeamsDialog : Window
             if (HasChats) await CopyChatsAsync(ct);
             headline = ComposeHeadline();
         }
-        catch (OperationCanceledException) { headline = Loc.T("Teams_CopyCancelled"); _copyCanceled = true; Report(headline); }
+        catch (OperationCanceledException) { headline = Loc.T("Teams_CopyCancelled"); _copyCanceled = true; Report(headline); Report(Loc.T("Teams_CancelStillImporting")); }
         catch (Microsoft.Identity.Client.MsalServiceException ex)
         {
             headline = Loc.T("Teams_CopyPermissionTip", TargetRegistrationLabel);

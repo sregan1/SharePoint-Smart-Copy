@@ -407,11 +407,46 @@ public static partial class FlowRewriter
                 bytes = (hasBom ? Encoding.UTF8.GetPreamble() : []).Concat(Encoding.UTF8.GetBytes(text)).ToArray();
             }
 
+            // The solution's environment variables hold the site / list a flow takes from @parameters(...): rewrite their values with
+            // the same mapping, so the package does not keep pointing at the source (and the leftover check below can see them).
+            if (FlowScanner.IsEnvironmentVariableEntry(entry.FullName))
+            {
+                var (rewritten, envChanges) = RewriteEnvironmentVariableText(bytes, map);
+                if (envChanges.Count > 0)
+                {
+                    bytes = rewritten;
+                    results.Add((FlowScanner.EnvironmentVariablesName, envChanges));
+                }
+            }
+
             var outEntry = dst.CreateEntry(entry.FullName, CompressionLevel.Optimal);
             using var os = outEntry.Open();
             os.Write(bytes);
         }
         return results;
+    }
+
+    // Applies the value mapping to the text of an environment-variable file (XML or JSON), keeping its encoding and BOM.
+    private static (byte[] Bytes, List<Change> Changes) RewriteEnvironmentVariableText(byte[] bytes, FlowMapping map)
+    {
+        var (valueRx, rules) = BuildValueRules(map);
+        if (valueRx is null) return (bytes, []);
+        var hasBom = bytes.Length >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF;
+        var text = Encoding.UTF8.GetString(bytes, hasBom ? 3 : 0, bytes.Length - (hasBom ? 3 : 0));
+        var counts = new Dictionary<(string Cat, string From, string To), int>();
+        var rewritten = valueRx.Replace(text, m =>
+        {
+            for (var i = 0; i < rules.Count; i++)
+                if (m.Groups["r" + i].Success)
+                {
+                    counts[(rules[i].Category, rules[i].From, rules[i].To)] = counts.GetValueOrDefault((rules[i].Category, rules[i].From, rules[i].To)) + 1;
+                    return rules[i].To;
+                }
+            return m.Value;
+        });
+        if (counts.Count == 0) return (bytes, []);
+        var changes = counts.Select(kv => new Change(kv.Key.Cat, kv.Key.From, kv.Key.To, kv.Value)).ToList();
+        return ((hasBom ? Encoding.UTF8.GetPreamble() : []).Concat(Encoding.UTF8.GetBytes(rewritten)).ToArray(), changes);
     }
 
     // Rescans a rewritten package and returns every value that still equals a source value in the mapping
@@ -434,7 +469,7 @@ public static partial class FlowRewriter
         using var zip = ZipFile.OpenRead(zipPath);
         foreach (var entry in zip.Entries)
         {
-            if (entry.FullName.EndsWith('/') || !FlowScanner.IsFlowEntry(entry.FullName)) continue;
+            if (entry.FullName.EndsWith('/') || !(FlowScanner.IsFlowEntry(entry.FullName) || FlowScanner.IsEnvironmentVariableEntry(entry.FullName))) continue;
             using var reader = new StreamReader(entry.Open(), Encoding.UTF8);
             yield return (entry.FullName, reader.ReadToEnd());
         }

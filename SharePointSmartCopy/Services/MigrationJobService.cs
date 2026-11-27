@@ -1389,7 +1389,10 @@ public class MigrationJobService(SharePointService spService)
         // Maps each manifest list-item GUID → its CopyResult, so a per-item SP import error
         // ("Missing file info for list item with id <guid>") can be attributed to the exact file
         // and marked Failed — instead of blanket-marking the whole batch Success.
-        IReadOnlyDictionary<string, CopyResult> ListItemMap);
+        IReadOnlyDictionary<string, CopyResult> ListItemMap,
+        // Files whose existing target was permanently deleted for this batch (Overwrite / If newer). If the import then fails,
+        // those rows must say the previous target is gone (see AnnotateRemovedTargets).
+        IReadOnlyCollection<CopyResult>? RemovedTargets = null);
 
     // Merges Graph's folder listing with the SP REST view of the same folder. SPMI's duplicate
     // check runs against SharePoint's internal file table, which can hold rows Graph doesn't
@@ -2230,7 +2233,7 @@ public class MigrationJobService(SharePointService spService)
             if (currentOnlyMisses > 0)
                 activityLog?.Report(Loc.T("Svc_Mig_FileSCopiedCurrent", pfx, currentOnlyMisses));
             activityLog?.Report(Loc.T("Svc_Mig_PackagedFileReadyTo", pfx, copyingCount, (copyingCount == 1 ? "" : "s")));
-            return new PreparedBatch(batchLabel, fileTasks, copyingCount, dataUri, metadataUri, encryptionKey, listItemMap);
+            return new PreparedBatch(batchLabel, fileTasks, copyingCount, dataUri, metadataUri, encryptionKey, listItemMap, removedTargets.ToArray());
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -2267,6 +2270,28 @@ public class MigrationJobService(SharePointService spService)
     // once after clearing those specific conflicts, instead of accepting SPMI's blanket abort as final
     // for every other (perfectly valid) file in the batch.
     private async Task<List<(CopyJob job, CopyResult result)>> SubmitAndPollBatchAsync(
+        PreparedBatch batch, string webId, string targetSiteUrl,
+        IProgress<string>? activityLog, CancellationToken cancellationToken)
+    {
+        try { return await SubmitAndPollBatchCoreAsync(batch, webId, targetSiteUrl, activityLog, cancellationToken); }
+        finally { AnnotateRemovedTargets(batch); }
+    }
+
+    // The previous target of a file was permanently deleted before the import (Overwrite / If newer). When that import then fails
+    // or is canceled the file is simply gone from the target, so the row says so instead of reading like an ordinary failure.
+    private static void AnnotateRemovedTargets(PreparedBatch batch)
+    {
+        if (batch.RemovedTargets is not { Count: > 0 }) return;
+        var note = Loc.T("Svc_Mig_TargetRemovedImportFailed");
+        foreach (var result in batch.RemovedTargets)
+        {
+            if (result.Status is not (CopyStatus.Failed or CopyStatus.Cancelled)) continue;
+            if ((result.ErrorMessage ?? string.Empty).Contains(note, StringComparison.Ordinal)) continue;
+            result.ErrorMessage = string.IsNullOrEmpty(result.ErrorMessage) ? note : $"{result.ErrorMessage} {note}";
+        }
+    }
+
+    private async Task<List<(CopyJob job, CopyResult result)>> SubmitAndPollBatchCoreAsync(
         PreparedBatch batch, string webId, string targetSiteUrl,
         IProgress<string>? activityLog, CancellationToken cancellationToken)
     {

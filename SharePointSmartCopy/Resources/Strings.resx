@@ -469,6 +469,7 @@ Cancel: go back</value></data>
   <data name="Svc_Perm_BreakFailed" xml:space="preserve"><value>Break inheritance failed: {0}</value></data>
   <data name="Svc_Perm_NoRoleSuffix" xml:space="preserve"><value>{0} ({1}: no such role on target)</value></data>
   <data name="Svc_Perm_RoleError" xml:space="preserve"><value>{0} ({1}: {2})</value></data>
+  <data name="Svc_Perm_NothingApplicableKept" xml:space="preserve"><value>Permissions not copied; the item keeps inheriting its permissions because none could be applied: {0}</value></data>
   <data name="Svc_Perm_NoneApplied" xml:space="preserve"><value>Inheritance broken but no role assignments applied: {0}</value></data>
   <data name="Svc_Perm_NoPrincipals" xml:space="preserve"><value>Inheritance broken but no principals could be resolved on target: {0}</value></data>
   <data name="Svc_Auth_NotConfiguredClientId" xml:space="preserve"><value>Auth service not configured. Please set Client ID in Settings.</value></data>
@@ -533,6 +534,8 @@ Cancel: go back</value></data>
   <data name="Svc_PageSaveFailed" xml:space="preserve"><value>Page created but its content could not be saved: {0}</value></data>
   <data name="Svc_PageReadFailed" xml:space="preserve"><value>Page created but its source content could not be read: {0}</value></data>
   <data name="Svc_PageNoContent" xml:space="preserve"><value>Page copied without content (Copy Pages option is off)</value></data>
+  <data name="Svc_ReplayFailedTargetRemoved" xml:space="preserve"><value>Copying the version history stopped part-way, so the incomplete copy was removed from the target: {0}</value></data>
+  <data name="Svc_ReplayFailedTargetKept" xml:space="preserve"><value>Copying the version history stopped part-way and the incomplete copy could not be removed. Delete it from the target before copying again: {0}</value></data>
   <data name="Svc_TempVersionNotFound" xml:space="preserve"><value>Could not identify the temporary upload version to remove — an extra version may remain in history</value></data>
   <data name="Svc_OneRole" xml:space="preserve"><value>1 role assignment applied</value></data>
   <data name="Svc_RolesApplied" xml:space="preserve"><value>{0} role assignments applied</value></data>
@@ -621,6 +624,7 @@ Cancel: go back</value></data>
   <data name="Svc_Mig_StillBlocked" xml:space="preserve"><value>, {0} still blocked</value></data>
   <data name="Svc_Mig_CouldNotRemoveThe" xml:space="preserve"><value>Could not remove the existing file before retry — re-run to try again.</value></data>
   <data name="Svc_Mig_RetrySkippedEveryConflicting" xml:space="preserve"><value>✗ {0}Retry skipped — every conflicting file is still blocked.</value></data>
+  <data name="Svc_Mig_TargetRemovedImportFailed" xml:space="preserve"><value>The existing file on the target was removed before the import and has not been restored.</value></data>
   <data name="Svc_Mig_TargetRemovedPrepFailed" xml:space="preserve"><value>The existing target file was removed for the overwrite, but the new copy could not be uploaded ({0}). The file is currently missing from the target — re-run the copy to restore it.</value></data>
   <data name="Svc_Mig_LibraryGroupFailed" xml:space="preserve"><value>A target library failed ({0}). Its files are marked Failed; the other libraries continue.</value></data>
   <data name="Svc_Mig_SourceChangedRestart" xml:space="preserve"><value>{0}{1}: the source file changed while it was being downloaded — starting the download over.</value></data>
@@ -951,6 +955,8 @@ Cancel: go back</value></data>
   <data name="Forms_Exporting" xml:space="preserve"><value>Exporting responses…</value></data>
   <data name="Forms_LogExported" xml:space="preserve"><value>Exported '{0}': {1} responses to {2}</value></data>
   <data name="Forms_ExportDone" xml:space="preserve"><value>Exported responses for {0} forms to {1}.</value></data>
+  <data name="Forms_Cp_NoQuestionsCopied" xml:space="preserve"><value>No question could be copied, so the new form on the target is empty. Delete it there and try again.</value></data>
+  <data name="Forms_Cp_PartialNotMapped" xml:space="preserve"><value>Only {0} of {1} questions were copied, so this copy is not recorded for the Flows tool. Copy the form again to get a complete one.</value></data>
   <data name="Forms_MapNotSaved" xml:space="preserve"><value>The form was copied, but its ID could not be saved for the Flows tool: {0}</value></data>
   <data name="Forms_LogExportFailed" xml:space="preserve"><value>Could not export '{0}': {1}</value></data>
   <data name="Forms_ExportDonePartial" xml:space="preserve"><value>Exported responses for {0} forms to {2}; {1} failed (see the log).</value></data>
@@ -1644,6 +1650,10 @@ Copying again creates a second copy of each. Continue?</value></data>
   <data name="Flows_Live_NextStep1" xml:space="preserve"><value>Open the report and check what is marked for review.</value></data>
   <data name="Flows_Live_NextStep2" xml:space="preserve"><value>In Power Automate (target), open each new flow, fix any connection it flags, and turn it on.</value></data>
   <data name="Flows_Live_NextStep3" xml:space="preserve"><value>Test each flow before you turn off the original in the source.</value></data>
+  <data name="Teams_Warn_StillImporting" xml:space="preserve"><value>{0} is still in import mode because the copy stopped before it finished, so people cannot post in it yet. Copy the team or chat again to finish it.</value></data>
+  <data name="Teams_CloseWhileCopying" xml:space="preserve"><value>A copy is still running. If you close now, the channels and chats being imported stay locked (in import mode) until you run the copy again. Close anyway?</value></data>
+  <data name="Teams_CancelStillImporting" xml:space="preserve"><value>Channels and chats whose messages were being imported stay in import mode (people cannot post in them) until you run the copy again to finish them.</value></data>
+  <data name="Teams_MapInUse" xml:space="preserve"><value>The saved Teams copy progress file is in use (by another copy of the app or another program). Try again in a moment.</value></data>
   <data name="Forms_MapInUse" xml:space="preserve"><value>The saved form IDs file is in use (by another copy of the app or another program). Try again in a moment.</value></data>
   <data name="Forms_Cp_ImageCheckCancelled" xml:space="preserve"><value>Cancelled before the images were checked: look at the copy's background, logo and header image.</value></data>
   <data name="Flows_Live_NoTargetEnv" xml:space="preserve"><value>Choose the target environment on the Packages step first.</value></data>

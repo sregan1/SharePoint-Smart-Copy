@@ -91,6 +91,7 @@ public sealed class TeamsMessageImporter
         {
             await start(alreadyStarted ? null : earliest.AddSeconds(-1));
             map.MessagesStarted[sourceThreadId] = true;
+            map.MessagesCompleted[sourceThreadId] = false;   // in import mode (locked) until complete() below succeeds
             save();
         }
         catch (TeamsApiClient.TeamsHttpException ex) when (ex.Status == 400 && alreadyStarted)
@@ -182,7 +183,7 @@ public sealed class TeamsMessageImporter
         finally { prefetchCts.Cancel(); save(); }   // also on cancel or error: the ids of what was imported must survive, or the next run cannot place replies
 
         // Complete even when some messages failed, so the thread is usable (no import banner); a failed one is retried by the next run.
-        try { await complete(); }
+        try { await complete(); map.MessagesCompleted[sourceThreadId] = true; }
         catch (Exception ex) when (ex is not OperationCanceledException) { result.Warnings.Add(Loc.T("Teams_Msg_CompleteFailed", ex.Message)); }
         if (result.Failed == 0) map.MessagesDone[sourceThreadId] = true;
         save();

@@ -1259,11 +1259,28 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
                 // When overwriting with version history: delete the file first so the imported
                 // versions replace the history rather than being appended to it.
                 if (overwrite && copyVersions)
-                    await spService.DeleteFileIfExistsAsync(job.TargetDriveId, targetParentId, job.SourceName);
+                    await spService.DeleteFileIfExistsAsync(job.TargetDriveId, targetParentId, job.SourceName, ct);
 
                 if (copyVersions)
-                    targetGraphItemId = await CopyWithVersionsEnhancedRestAsync(job, result, targetParentId, overwrite, maxVersions, ct,
-                        copyCustomColumns, columnMappings, bulkFieldCache, preserveMetadata);
+                {
+                    try
+                    {
+                        targetGraphItemId = await CopyWithVersionsEnhancedRestAsync(job, result, targetParentId, overwrite, maxVersions, ct,
+                            copyCustomColumns, columnMappings, bulkFieldCache, preserveMetadata);
+                    }
+                    catch (Exception ex)
+                    {
+                        // The replay stopped part-way: the target now holds an older version as its current content, and a later
+                        // Skip run would see the file and leave it that way for good. Whatever is there was created by this replay
+                        // (an existing file was deleted above, or the Skip check proved there was none), so remove it.
+                        var removed = true;
+                        try { await spService.DeleteFileIfExistsAsync(job.TargetDriveId, targetParentId, job.SourceName); }
+                        catch { removed = false; }
+                        if (ex is OperationCanceledException) throw;
+                        throw new InvalidOperationException(
+                            Loc.T(removed ? "Svc_ReplayFailedTargetRemoved" : "Svc_ReplayFailedTargetKept", ex.Message), ex);
+                    }
+                }
                 else
                     targetGraphItemId = await CopyCurrentVersionAsync(job, result, targetParentId, overwrite, ct,
                         copyCustomColumns, columnMappings, bulkFieldCache, copyPages, remapPageWebPartUrls, preserveMetadata);

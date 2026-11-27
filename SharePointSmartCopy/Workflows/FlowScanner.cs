@@ -55,6 +55,15 @@ public static partial class FlowScanner
 
     public static bool IsFlowEntry(string fullName) => IsLegacyFlowEntry(fullName) || IsSolutionFlowEntry(fullName);
 
+    // A solution export keeps its environment variables in environmentvariabledefinitions/<name>/... (definition and default value) and
+    // environmentvariablevalues.json (the current values). A flow that takes its site or list from an environment variable
+    // (@parameters(...)) has no literal in the flow file, so the URL / list lives HERE.
+    public const string EnvironmentVariablesName = "(solution environment variables)";
+    public static bool IsEnvironmentVariableEntry(string fullName) =>
+        !fullName.EndsWith('/') &&
+        (fullName.StartsWith("environmentvariabledefinitions/", StringComparison.OrdinalIgnoreCase)
+         || string.Equals(Path.GetFileName(fullName), "environmentvariablevalues.json", StringComparison.OrdinalIgnoreCase));
+
     // A solution workflow's file name is "<Name>-<GUID>.json"; the name is the best label when the JSON has none.
     public static string NameFromEntry(string fullName)
     {
@@ -80,6 +89,19 @@ public static partial class FlowScanner
             if (flow is null) continue;
             yield return ScanFlow(pkg, flow, IsSolutionFlowEntry(entry.FullName), NameFromEntry(entry.FullName));
         }
+
+        // The SharePoint addresses held by the solution's environment variables, reported like a flow of their own.
+        FlowScan? env = null;
+        foreach (var entry in zip.Entries.Where(e => IsEnvironmentVariableEntry(e.FullName)))
+        {
+            using var reader = new StreamReader(entry.Open(), Encoding.UTF8);
+            foreach (Match m in SpUrl().Matches(reader.ReadToEnd()))
+            {
+                env ??= new FlowScan { PackageName = pkg, FlowName = EnvironmentVariablesName, IsSolution = true, Trigger = "(none)" };
+                env.Findings.Add(new(FindingKind.EmbeddedUrl, m.Value.TrimEnd('\\', '.', ',', ')'), entry.FullName, "SharePoint URL in a solution environment variable"));
+            }
+        }
+        if (env != null) yield return env;
     }
 
     public static FlowScan ScanFlow(string packageName, JsonObject flow, bool isSolution = false, string? fallbackName = null)

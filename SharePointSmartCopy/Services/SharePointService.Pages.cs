@@ -379,34 +379,6 @@ public partial class SharePointService
         catch when (!throwOnError) { return []; }
     }
 
-    // Copies Quick Launch and/or Top Navigation from source to target, remapping site URLs.
-    public async Task CopyNavigationAsync(string sourceSiteUrl, string targetSiteUrl, bool quickLaunch)
-    {
-        // Fail loudly if the SOURCE read fails: this method deletes the target's existing
-        // navigation before recreating it, so a swallowed source failure (transient 503 after
-        // retries) used to wipe the target nav, rebuild nothing, and report Success.
-        var nodes   = await GetNavigationNodesAsync(sourceSiteUrl, quickLaunch, throwOnError: true);
-        var section = quickLaunch ? "quicklaunch" : "topnavigationbar";
-
-        // Clear existing nodes at target first
-        var existing = await GetNavigationNodesAsync(targetSiteUrl, quickLaunch, throwOnError: true);
-        foreach (var node in existing)
-            await DeleteNavigationNodeAsync(targetSiteUrl, section, node.Id);
-
-        // Recreate from source with URL substitution
-        foreach (var node in nodes)
-        {
-            var mappedUrl = SubstituteUrls(node.Url, sourceSiteUrl, targetSiteUrl);
-            var newId     = await CreateNavigationNodeAsync(targetSiteUrl, section, null, node.Title, mappedUrl, node.IsExternal);
-
-            foreach (var child in node.Children)
-            {
-                var childUrl = SubstituteUrls(child.Url, sourceSiteUrl, targetSiteUrl);
-                await CreateNavigationNodeAsync(targetSiteUrl, section, newId, child.Title, childUrl, child.IsExternal);
-            }
-        }
-    }
-
     private static List<NavigationNode> ParseNavigationNodes(JsonElement array)
     {
         var nodes = new List<NavigationNode>();

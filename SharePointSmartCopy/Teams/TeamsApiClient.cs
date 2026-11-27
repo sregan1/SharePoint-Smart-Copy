@@ -496,7 +496,12 @@ public sealed class TeamsApiClient
             var code = (int)resp.StatusCode;
 
             // 412 "Version mismatch for thread resource": Teams was still changing the thread (a team or channel just created); nothing was applied, so ask again
-            if (code is 429 or 502 or 503 or 504 or 412 && attempt < MaxAttempts)
+            // A 429 (and a 503 that carries Retry-After) says "not processed, come back later". After a bare 502/503/504 on a write the gateway
+            // may already have forwarded the request, and repeating a POST creates a second team, channel or chat (or fails as a duplicate
+            // name, so the first one is never recorded). So those are retried for reads only.
+            var retriable = code is 429 or 412
+                            || (code is 502 or 503 or 504 && (method == HttpMethod.Get || (code == 503 && resp.Headers.RetryAfter is not null)));
+            if (retriable && attempt < MaxAttempts)
             {
                 var wait = resp.Headers.RetryAfter?.Delta ?? TimeSpan.FromSeconds(2 * (attempt + 1));
                 await Task.Delay(wait, ct);

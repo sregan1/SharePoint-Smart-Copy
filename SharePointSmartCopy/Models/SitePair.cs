@@ -16,6 +16,11 @@ public partial class SitePair : ObservableObject
     [ObservableProperty] private string _targetProblem = string.Empty;
     [ObservableProperty] private bool _targetResolved;
 
+    // The user typed this row's target (so a later suggestion must not overwrite it).
+    [ObservableProperty] private bool _isTargetEdited;
+    // The connected source site: its target is the connected target site, not editable here.
+    [ObservableProperty] private bool _isConnectedPair;
+
     // Outcome while and after a run (shown per site in the results).
     [ObservableProperty] private string _runStatus = string.Empty;
     [ObservableProperty] private string _summary = string.Empty;

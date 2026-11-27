@@ -191,14 +191,17 @@ public partial class SharePointService
         }
     }
 
-    public async Task DeleteFileIfExistsAsync(string driveId, string parentItemId, string fileName)
+    // Only a genuine 404 ("nothing there") is swallowed. Any other failure (a locked or checked-out file, throttling that ran out of
+    // retries) is thrown: swallowing it let the caller go on as if the target were clear and replay the versions on top of the old
+    // file, producing duplicate history while the row still said Success.
+    public async Task DeleteFileIfExistsAsync(string driveId, string parentItemId, string fileName, CancellationToken ct = default)
     {
         try
         {
             await Graph.Drives[driveId].Items[parentItemId]
-                .ItemWithPath(Uri.EscapeDataString(fileName)).DeleteAsync();
+                .ItemWithPath(Uri.EscapeDataString(fileName)).DeleteAsync(cancellationToken: ct);
         }
-        catch { }
+        catch (Microsoft.Graph.Models.ODataErrors.ODataError ex) when (ex.ResponseStatusCode == 404) { }
     }
 
     // Returns the file's Graph item ID and last-modified timestamp, or null if it does

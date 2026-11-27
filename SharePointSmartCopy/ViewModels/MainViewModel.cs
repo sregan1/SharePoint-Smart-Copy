@@ -22,7 +22,8 @@ public partial class MainViewModel : ObservableObject
     // The same copy engine, for tools outside the wizard that copy files (the Teams tool's channel files).
     public CopyService CopyEngine => _copyService;
     private readonly LibraryCopyService _libraryCopyService;
-    private readonly PermissionCopyService _permissionCopyService;
+    // Replaced per site pair in a multi-site run (see CopyOnePairAsync): a pair's background folder pass keeps the instance it was started with.
+    private PermissionCopyService _permissionCopyService;
     private readonly VerificationReportService _verificationReportService;
 
     private CancellationTokenSource? _copyCts;

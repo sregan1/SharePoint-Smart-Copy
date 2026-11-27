@@ -723,7 +723,9 @@ public class LibraryCopyService(SharePointService spService)
         var tgtPath = new Uri(tgt).AbsolutePath.TrimEnd('/');
         string Rewrite(string url)
         {
-            if (url.StartsWith(src, StringComparison.OrdinalIgnoreCase)) return tgt + url[src.Length..];
+            // The address must END at the site's path (or continue with / ? #): "/sites/HR" must not match "/sites/HRArchive".
+            if (url.StartsWith(src, StringComparison.OrdinalIgnoreCase) && (url.Length == src.Length || "/?#".Contains(url[src.Length])))
+                return tgt + url[src.Length..];
             if (srcPath.Length > 0 && url.StartsWith(srcPath + "/", StringComparison.OrdinalIgnoreCase)) return tgtPath + url[srcPath.Length..];
             if (srcPath.Length > 0 && url.Equals(srcPath, StringComparison.OrdinalIgnoreCase)) return tgtPath.Length == 0 ? "/" : tgtPath;
             return url;

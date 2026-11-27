@@ -324,6 +324,10 @@ public partial class MainViewModel : ObservableObject
 
         async Task CopyOnePairAsync()
         {
+            // A new instance per pair: the previous pair's folder-metadata pass is still running in the background, holding its own copy of
+            // the target's role definitions and its user/group id caches. Re-initializing a shared instance would swap those underneath it,
+            // so it could grant ids that belong to people on the other site.
+            if (multiSite) _permissionCopyService = new PermissionCopyService(SpService);
             // Pre-warm permission cache once before any copy loops.
             // For Site scope, also copy the web-level permissions.
             if (CopyPermissions)
@@ -1110,35 +1114,9 @@ public partial class MainViewModel : ObservableObject
                 catch (OperationCanceledException) { throw; }
                 catch { /* best effort */ }
             }
-
-            // For Site scope: copy navigation (Quick Launch + Top Navigation Bar).
-            if (IsSiteScope && CopyNavigation)
-            {
-                _copyCts.Token.ThrowIfCancellationRequested();
-                StatusMessage = Loc.T("VM_CopyingNavigation");
-                var navResult = new CopyResult
-                {
-                    FileName          = Loc.T("VM_Navigation"),
-                    SourcePath        = $"{SourceUrl.TrimEnd('/')}/navigation",
-                    TargetPath        = $"{TargetUrl.TrimEnd('/')}/navigation",
-                    Status            = CopyStatus.Copying,
-                    IsLibraryCreation = true,
-                };
-                System.Windows.Application.Current.Dispatcher.Invoke(() => CopyResults.Add(navResult));
-                try
-                {
-                    await SpService.CopyNavigationAsync(SourceUrl.TrimEnd('/'), TargetUrl.TrimEnd('/'), quickLaunch: true);
-                    await SpService.CopyNavigationAsync(SourceUrl.TrimEnd('/'), TargetUrl.TrimEnd('/'), quickLaunch: false);
-                    navResult.Status = CopyStatus.Success;
-                }
-                catch (OperationCanceledException) { throw; }
-                catch (Exception ex)
-                {
-                    navResult.Status       = CopyStatus.Failed;
-                    navResult.ErrorMessage = ex.Message;
-                }
-                StatusMessage = string.Empty;
-            }
+            // Navigation (Quick Launch and Top Navigation) is copied with the site structure above (LibraryCopyService.CopySiteStructureAsync):
+            // it only adds nodes the target does not have and reports each failure. A second pass that deleted every target node first
+            // used to run here; it lost the target's own nodes and reported Success when node creation failed.
         }
 
         try

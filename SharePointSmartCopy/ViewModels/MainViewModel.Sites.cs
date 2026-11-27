@@ -167,7 +167,8 @@ public partial class MainViewModel
     // site maps to the same relative path on the target's host (editable). Existing target edits are kept for sites still ticked.
     private void RebuildSitePairs()
     {
-        var oldTargets = SitePairs.ToDictionary(p => p.SourceUrl, p => p.TargetUrl, StringComparer.OrdinalIgnoreCase);
+        // Only targets the user typed are kept across a rebuild; the rest are suggested again from the (possibly new) target site.
+        var oldTargets = SitePairs.Where(p => p.IsTargetEdited).ToDictionary(p => p.SourceUrl, p => p.TargetUrl, StringComparer.OrdinalIgnoreCase);
         var picked = AvailableSites.Where(s => s.IsChecked || s.IsConnectedSource).ToList();
         SitePairs.Clear();
         if (!IsSiteScope || picked.Count <= 1)
@@ -179,18 +180,49 @@ public partial class MainViewModel
         foreach (var s in picked.OrderByDescending(s => s.Url.Equals(connectedUrl, StringComparison.OrdinalIgnoreCase)))
         {
             var isConnected = s.Url.Equals(connectedUrl, StringComparison.OrdinalIgnoreCase);
-            var pair = new SitePair { SourceUrl = s.Url, SourceTitle = s.Title };
-            if (oldTargets.TryGetValue(s.Url, out var kept) && !string.IsNullOrWhiteSpace(kept)) pair.TargetUrl = kept;
-            else if (isConnected && !string.IsNullOrWhiteSpace(TargetUrl)) pair.TargetUrl = TargetUrl.Trim().TrimEnd('/');
-            else pair.TargetUrl = SuggestTargetUrl(s.Url);
+            var pair = new SitePair { SourceUrl = s.Url, SourceTitle = s.Title, IsConnectedPair = isConnected };
+            _settingPairTarget = true;
+            try
+            {
+                if (isConnected) pair.TargetUrl = TargetUrl.Trim().TrimEnd('/');
+                else if (oldTargets.TryGetValue(s.Url, out var kept) && !string.IsNullOrWhiteSpace(kept)) { pair.TargetUrl = kept; pair.IsTargetEdited = true; }
+                else pair.TargetUrl = SuggestTargetUrl(s.Url);
+            }
+            finally { _settingPairTarget = false; }
             pair.PropertyChanged += (sender, e) =>
             {
-                if (e.PropertyName == nameof(SitePair.TargetUrl) && sender is SitePair edited) { edited.TargetResolved = false; edited.TargetProblem = string.Empty; }
+                if (e.PropertyName == nameof(SitePair.TargetUrl) && sender is SitePair edited)
+                {
+                    edited.TargetResolved = false;
+                    edited.TargetProblem = string.Empty;
+                    if (!_settingPairTarget && !edited.IsConnectedPair) edited.IsTargetEdited = true;
+                }
                 if (e.PropertyName == nameof(SitePair.TargetResolved)) NextCommand.NotifyCanExecuteChanged();
             };
             SitePairs.Add(pair);
         }
         OnPropertyChanged(nameof(HasMultipleSites));
+        NextCommand.NotifyCanExecuteChanged();
+    }
+
+    // True while the code (not the user) sets a pair's target, so it is not mistaken for a user edit.
+    private bool _settingPairTarget;
+
+    // A target was (re)connected: the connected pair now maps to it, and rows the user has not edited are suggested again from the new
+    // target's host. Without this the rows kept the previous session's (or an empty) target while the banner showed the new one.
+    partial void OnTargetConnectedChanged(bool value)
+    {
+        if (!value || SitePairs.Count == 0) return;
+        _settingPairTarget = true;
+        try
+        {
+            foreach (var pair in SitePairs)
+            {
+                if (pair.IsConnectedPair) pair.TargetUrl = TargetUrl.Trim().TrimEnd('/');
+                else if (!pair.IsTargetEdited) pair.TargetUrl = SuggestTargetUrl(pair.SourceUrl);
+            }
+        }
+        finally { _settingPairTarget = false; }
         NextCommand.NotifyCanExecuteChanged();
     }
 
@@ -221,10 +253,18 @@ public partial class MainViewModel
                     if (IsMultiTenant && Uri.TryCreate(tgt, UriKind.Absolute, out var t) && Uri.TryCreate(pair.SourceUrl, UriKind.Absolute, out var s) &&
                         t.Host.Equals(s.Host, StringComparison.OrdinalIgnoreCase))
                         throw new InvalidOperationException(Loc.T("VM_SameTenantError"));
-                    pair.TargetUrl = tgt;
+                    if (!string.Equals(pair.TargetUrl, tgt, StringComparison.Ordinal))
+                    {
+                        _settingPairTarget = true;
+                        try { pair.TargetUrl = tgt; }   // the normalized form; not a user edit
+                        finally { _settingPairTarget = false; }
+                    }
                     // Routing is by SharePoint host: make sure each target's host uses the target sign-in (multi-tenant).
                     if (IsMultiTenant) Router.RegisterHost(tgt, TargetAuthService);
-                    pair.TargetSiteId = await SpService.GetSiteIdAsync(tgt);
+                    var resolvedId = await SpService.GetSiteIdAsync(tgt);
+                    // The target box may have been edited while this lookup ran: that id belongs to the old address, so do not approve it.
+                    if (!string.Equals(NormalizeSiteUrl(pair.TargetUrl).TrimEnd('/'), tgt, StringComparison.OrdinalIgnoreCase)) continue;
+                    pair.TargetSiteId = resolvedId;
                     pair.TargetResolved = true;
                 }
                 catch (Exception ex)

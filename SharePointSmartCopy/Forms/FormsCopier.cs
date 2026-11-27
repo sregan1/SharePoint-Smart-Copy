@@ -138,6 +138,11 @@ public sealed class FormsCopier
             || (qo["questionInfo"] is { } qi && Canonical(qi).Contains("\"resourceId\"", StringComparison.Ordinal))));
         if (withImages > 0) notes.Add(Loc.T("Forms_Cp_QuestionImagesNote", withImages));
 
+        // Not one question made it: what exists on the target is an empty shell, not a copy. Reporting that as a success (and saving it in
+        // the ID map) made the Flows tool point flows at an empty form.
+        if (questions.Count > 0 && copied == 0)
+            return new FormCopyResult(false, newId, questions.Count, copied, warnings, notes, Loc.T("Forms_Cp_NoQuestionsCopied"));
+
         return new FormCopyResult(true, newId, questions.Count, copied, warnings, notes, null);
     }
 

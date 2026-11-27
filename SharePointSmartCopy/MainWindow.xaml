@@ -1103,7 +1103,9 @@
                                                 <TextBlock DockPanel.Dock="Right" Margin="8,0,0,0" VerticalAlignment="Center" FontFamily="{StaticResource GlyphFont}"
                                                            Text="&#xE73E;" Foreground="{DynamicResource SuccessBrush}"
                                                            Visibility="{Binding TargetResolved, Converter={StaticResource BoolToVis}}"/>
-                                                <TextBox VerticalContentAlignment="Center" Text="{Binding TargetUrl, UpdateSourceTrigger=PropertyChanged}"/>
+                                                <TextBox VerticalContentAlignment="Center" Text="{Binding TargetUrl, UpdateSourceTrigger=PropertyChanged}"
+                                                         IsReadOnly="{Binding IsConnectedPair}"
+                                                         IsEnabled="{Binding DataContext.IsCheckingSitePairs, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource InvBool}}"/>
                                             </DockPanel>
                                             <TextBlock FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource DangerBrush}"
                                                        Text="{Binding TargetProblem}"/>

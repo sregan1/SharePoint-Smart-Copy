@@ -274,6 +274,8 @@ public sealed class TeamsCopyService
         var importer = new TeamsMessageImporter(_src, _import!, me, ResolveAuthorAsync, log);
         var todo = pairs.Where(p => !map.MessagesDone.GetValueOrDefault(p.Source.Id)).ToList();
         // Microsoft limits the import to 5 requests a second PER THREAD (channel), so several channels are imported at the same time
+        try
+        {
         await Parallel.ForEachAsync(todo, new ParallelOptions { MaxDegreeOfParallelism = 3, CancellationToken = ct }, async (pair, t) =>
         {
             var (ch, targetChannelId) = pair;
@@ -289,6 +291,15 @@ public sealed class TeamsCopyService
                 lock (outcome) outcome.Warnings.Add(Loc.T("Teams_Warn_Messages", ch.DisplayName, ex.Message));
             }
         });
+        }
+        finally
+        {
+            // A thread whose import was started but never completed is still in import mode and locked: people cannot post in it.
+            // Cancel or an error leaves it that way on purpose (a second copy resumes it); say so, so it is not found by surprise.
+            foreach (var (ch, _) in todo)
+                if (map.MessagesStarted.GetValueOrDefault(ch.Id) && !map.MessagesCompleted.GetValueOrDefault(ch.Id))
+                    lock (outcome) outcome.Warnings.Add(Loc.T("Teams_Warn_StillImporting", ch.DisplayName));
+        }
     }
 
     // Turns the address of a file in the source channel's Files into the address of its copy in the target channel's Files, so a message's
@@ -396,6 +407,8 @@ public sealed class TeamsCopyService
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             outcome.Warnings.Add(Loc.T("Teams_Warn_Messages", label, ex.Message));
+            if (map.MessagesStarted.GetValueOrDefault(chat.Id) && !map.MessagesCompleted.GetValueOrDefault(chat.Id))
+                outcome.Warnings.Add(Loc.T("Teams_Warn_StillImporting", label));
         }
         return outcome;
     }
