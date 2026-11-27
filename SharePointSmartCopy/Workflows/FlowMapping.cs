@@ -94,10 +94,25 @@ public sealed class FlowMapping
         }
         Sites = Clean(Sites); Lists = Clean(Lists); Forms = Clean(Forms); Columns = Clean(Columns);
         Emails = Clean(Emails); EmailDomains = Clean(EmailDomains); Text = Clean(Text); TenantIds = Clean(TenantIds);
-        ListColumns = CleanNested(ListColumns); RequiredValues = CleanNested(RequiredValues);
+        ListColumns = CleanNested(ListColumns); RequiredValues = CleanNested(RequiredValues); TargetColumnSuffixes = CleanNested(TargetColumnSuffixes);
     }
 
-    public void Save(string path) => File.WriteAllText(path, JsonSerializer.Serialize(this, Json));
+    // Written to a temp file and moved into place, so a crash or a full disk never leaves a half-written (unreadable) mapping where a
+    // good one was.
+    public void Save(string path)
+    {
+        var tmp = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        try
+        {
+            File.WriteAllText(tmp, JsonSerializer.Serialize(this, Json));
+            File.Move(tmp, path, overwrite: true);
+        }
+        catch
+        {
+            try { File.Delete(tmp); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { /* best effort */ }
+            throw;
+        }
+    }
 
     // Pairs with a non-empty target, longest source first so a URL is replaced before its parent URL.
     // Targets are trimmed: a stray space typed or saved in a target would otherwise be written into the package.

@@ -1157,7 +1157,7 @@ public class MigrationJobService(SharePointService spService)
                                 // took while the recycle succeeded.
                                 for (int v = 0; ; v++)
                                 {
-                                    if (await spService.GetFileUniqueIdAsync(targetSiteUrl, fileServerRelUrl) == null) break;
+                                    if ((await spService.GetFileExistenceAsync(targetSiteUrl, fileServerRelUrl, ct)).State == SharePointService.FileExistence.NotFound) break;
                                     if (v >= 2) { ok = false; failReason ??= "still resolves after delete+verify"; break; }
                                     await spService.PermanentlyDeleteFileAsync(
                                         targetSiteUrl, fileServerRelUrl, r => failReason = r, t => deleteTrace = t);
@@ -1566,7 +1566,7 @@ public class MigrationJobService(SharePointService spService)
                             deferredDeletes.Add((result, fileServerRelUrl));
                         }
                         else if (existingByFolder[subPath].Count > 0 &&
-                                 await spService.GetFileUniqueIdAsync(targetSiteUrl, fileServerRelUrl) != null)
+                                 (await spService.GetFileExistenceAsync(targetSiteUrl, fileServerRelUrl, cancellationToken)).State != SharePointService.FileExistence.NotFound)
                         {
                             // Zombie blob (AllDocs row without SPListItem) — delete via deleteObject,
                             // which bypasses the SPListItem requirement that recycleObject needs.
@@ -1607,7 +1607,7 @@ public class MigrationJobService(SharePointService spService)
                             }
                         }
                         else if (existingByFolder[subPath].Count > 0 &&
-                                 await spService.GetFileUniqueIdAsync(targetSiteUrl, fileServerRelUrl) != null)
+                                 (await spService.GetFileExistenceAsync(targetSiteUrl, fileServerRelUrl, cancellationToken)).State != SharePointService.FileExistence.NotFound)
                         {
                             // Zombie SPFile blob — purge so SPMI can import cleanly.
                             if (!await spService.PermanentlyDeleteFileAsync(targetSiteUrl, fileServerRelUrl))
@@ -1619,7 +1619,7 @@ public class MigrationJobService(SharePointService spService)
                         if (existingByFolder[subPath].ContainsKey(job.SourceName))
                             result.Status = CopyStatus.Skipped;
                         else if (existingByFolder[subPath].Count > 0 &&
-                                 await spService.GetFileUniqueIdAsync(targetSiteUrl, fileServerRelUrl) != null)
+                                 (await spService.GetFileExistenceAsync(targetSiteUrl, fileServerRelUrl, cancellationToken)).State != SharePointService.FileExistence.NotFound)
                         {
                             // Zombie SPFile blob (AllDocs row exists but Graph returns 404).
                             // Guard: only check when the folder has prior Graph-visible files,
@@ -1787,40 +1787,57 @@ public class MigrationJobService(SharePointService spService)
                             bool sizeUnknown = cachedMeta?.Size == null && job.SourceSize == null;
                             bool isLargeFile = sizeUnknown ||
                                 Math.Max(knownFileBytes, totalVersionBytes) >= LargeFileThresholdBytes;
-                            if (isLargeFile && largeFileGate != null)
-                                await largeFileGate.WaitAsync(ct);
-
-                            // Reserve the file's slice of the global byte budget BEFORE taking a
-                            // download slot — waiting on memory while holding a slot would idle the
-                            // slot for every other file. Charge ≈ 2× the payload (raw + encrypted
-                            // copies coexist from encrypt until upload completes); unknown sizes
-                            // charge the large-file threshold as a conservative nominal.
-                            long budgetCharge = 0;
-                            if (memoryBudget != null)
+                            // Everything acquired below is released on ANY exit: a wait that throws (the batch's own fault token cancelling it
+                            // while other batches go on) used to leave the large-file slot and/or the byte reservation held for good, so later
+                            // large files waited on slots nobody would ever release.
+                            bool largeHeld = false; long budgetHeld = 0, budgetCharge = 0;
+                            try
                             {
-                                // Versions that stream through temp files cost only transfer buffers;
-                                // everything else is held in memory (raw + encrypted copy → 2×).
-                                long inMemoryBytes = 0;
-                                int  spilledVersions = 0;
-                                if (cachedVersions != null)
-                                    foreach (var v in cachedVersions)
-                                    {
-                                        long versionBytes = v.Size ?? knownFileBytes;
-                                        if (versionBytes >= LargeFileThresholdBytes) spilledVersions++;
-                                        else inMemoryBytes += versionBytes;
-                                    }
-                                // Size genuinely unknown → downloaded into memory; charge the conservative nominal.
-                                if (sizeUnknown) inMemoryBytes = Math.Max(inMemoryBytes, LargeFileThresholdBytes);
-                                long charge = 2 * inMemoryBytes + spilledVersions * SpilledVersionChargeBytes;
-                                if (charge <= 0) charge = 2 * LargeFileThresholdBytes;
-                                budgetCharge = memoryBudget.ClampCharge(charge);
-                                await memoryBudget.WaitAsync(budgetCharge, ct);
-                            }
+                                if (isLargeFile && largeFileGate != null)
+                                {
+                                    await largeFileGate.WaitAsync(ct);
+                                    largeHeld = true;
+                                }
 
-                            // Acquire a global download slot — limits total concurrent Graph
-                            // content downloads across all SPMI batches to maxParallel.
-                            if (downloadController != null)
-                                await downloadController.WaitAsync(ct);
+                                // Reserve the file's slice of the global byte budget BEFORE taking a
+                                // download slot — waiting on memory while holding a slot would idle the
+                                // slot for every other file. Charge ≈ 2× the payload (raw + encrypted
+                                // copies coexist from encrypt until upload completes); unknown sizes
+                                // charge the large-file threshold as a conservative nominal.
+                                budgetCharge = 0;
+                                if (memoryBudget != null)
+                                {
+                                    // Versions that stream through temp files cost only transfer buffers;
+                                    // everything else is held in memory (raw + encrypted copy → 2×).
+                                    long inMemoryBytes = 0;
+                                    int  spilledVersions = 0;
+                                    if (cachedVersions != null)
+                                        foreach (var v in cachedVersions)
+                                        {
+                                            long versionBytes = v.Size ?? knownFileBytes;
+                                            if (versionBytes >= LargeFileThresholdBytes) spilledVersions++;
+                                            else inMemoryBytes += versionBytes;
+                                        }
+                                    // Size genuinely unknown → downloaded into memory; charge the conservative nominal.
+                                    if (sizeUnknown) inMemoryBytes = Math.Max(inMemoryBytes, LargeFileThresholdBytes);
+                                    long charge = 2 * inMemoryBytes + spilledVersions * SpilledVersionChargeBytes;
+                                    if (charge <= 0) charge = 2 * LargeFileThresholdBytes;
+                                    budgetCharge = memoryBudget.ClampCharge(charge);
+                                    await memoryBudget.WaitAsync(budgetCharge, ct);
+                                    budgetHeld = budgetCharge;
+                                }
+
+                                // Acquire a global download slot — limits total concurrent Graph
+                                // content downloads across all SPMI batches to maxParallel.
+                                if (downloadController != null)
+                                    await downloadController.WaitAsync(ct);
+                            }
+                            catch
+                            {
+                                if (largeHeld) largeFileGate?.Release();
+                                if (budgetHeld > 0) memoryBudget?.Release(budgetHeld);
+                                throw;
+                            }
                             bool handedToConsumer = false;
                             try
                             {
@@ -2425,13 +2442,34 @@ public class MigrationJobService(SharePointService spService)
                             var fileUrl = string.IsNullOrEmpty(subPath)
                                 ? $"{lib}/{job.SourceName}"
                                 : $"{lib}/{subPath}/{job.SourceName}";
-                            if (await spService.GetFileUniqueIdAsync(targetSiteUrl, fileUrl) == null)
+                            if ((await spService.GetFileExistenceAsync(targetSiteUrl, fileUrl, ct)).State != SharePointService.FileExistence.Exists)
                             {
                                 result.Status       = CopyStatus.Failed;
                                 result.ErrorMessage = Loc.T("Svc_Mig_SharePointReportedImportErrors");
                             }
                         });
                 }
+            }
+
+            // A fatal abort stops the job, but the files SharePoint had already imported stay imported (see the note at the retry above).
+            // Blanket-failing every file that was not yet attributed overstated the damage and had the next run redo finished work, so on
+            // a fatal abort look at what is actually on the target: present = imported before the abort, absent or unknown = failed.
+            if (fatal)
+            {
+                var undecided = fileTasks.Where(t => t.result.Status == CopyStatus.Copying).ToList();
+                if (undecided.Count > 0)
+                    await Parallel.ForEachAsync(undecided,
+                        new ParallelOptions { MaxDegreeOfParallelism = 8, CancellationToken = cancellationToken },
+                        async (t, ct) =>
+                        {
+                            var (job, result) = t;
+                            var subPath = job.TargetSubFolderPath ?? string.Empty;
+                            var lib     = job.TargetLibraryServerRelativeUrl;
+                            var fileUrl = string.IsNullOrEmpty(subPath) ? $"{lib}/{job.SourceName}" : $"{lib}/{subPath}/{job.SourceName}";
+                            var state = (await spService.GetFileExistenceAsync(targetSiteUrl, fileUrl, ct)).State;
+                            if (state == SharePointService.FileExistence.Exists) result.Status = CopyStatus.Success;
+                            // otherwise it stays Copying and the loop below fails it with the job's fatal message
+                        });
             }
 
             // Step 8: mark results accurately. Files already Failed (attributed above, or upload failures)
@@ -2807,8 +2845,10 @@ public class MigrationJobService(SharePointService spService)
         for (int attempt = 0; attempt < maxAttempts; attempt++)
         {
             ct.ThrowIfCancellationRequested();
-            var guid = await spService.GetLibraryRootFolderUniqueIdAsync(siteUrl, folderServerRelativeUrl, ct);
+            var (guid, status) = await spService.TryGetLibraryRootFolderUniqueIdAsync(siteUrl, folderServerRelativeUrl, ct);
             if (!string.IsNullOrEmpty(guid)) return guid;
+            // The request itself was refused (400 bad request, 414 URL too long): waiting will not change that.
+            if (status is 400 or 414) return null;
             if (attempt < maxAttempts - 1)
                 await Task.Delay(TimeSpan.FromSeconds(Math.Min(30, 5 * (attempt + 1))), ct);
         }

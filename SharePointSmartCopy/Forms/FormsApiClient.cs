@@ -137,8 +137,16 @@ public sealed class FormsApiClient
             // The HttpClient timeout also surfaces as a cancellation; the user did not cancel, so report it as a failed request.
             catch (OperationCanceledException) when (!ct.IsCancellationRequested) { return (408, Localization.Loc.T("Forms_ErrTimeout")); }
             using var respScope = resp;
-            if ((int)resp.StatusCode == 401 && attempt == 1) { forceToken = true; continue; }
-            return ((int)resp.StatusCode, body);
+            var status = (int)resp.StatusCode;
+            if (status == 401 && attempt == 1) { forceToken = true; continue; }
+            // Throttling and transient server errors, as SendRawAsync does: a brief throttle must not turn into a lost image. (A PUT of an
+            // image can be repeated; a POST is only retried on 429.)
+            if ((status == 429 || (method != HttpMethod.Post && status is 502 or 503 or 504)) && attempt < MaxAttempts)
+            {
+                await Task.Delay(RetryDelay(resp, attempt), ct);
+                continue;
+            }
+            return (status, body);
         }
     }
 
@@ -181,14 +189,20 @@ public sealed class FormsApiClient
             var retriable = status == 429 || (method != HttpMethod.Post && status is 502 or 503 or 504);
             if (retriable && attempt < MaxAttempts)
             {
-                var delay = resp.Headers.RetryAfter?.Delta
-                    ?? (resp.Headers.RetryAfter?.Date is { } when ? when - DateTimeOffset.UtcNow : (TimeSpan?)null)
-                    ?? TimeSpan.FromSeconds(Math.Pow(2, attempt));
-                await Task.Delay(delay < TimeSpan.Zero ? TimeSpan.Zero : delay > TimeSpan.FromSeconds(60) ? TimeSpan.FromSeconds(60) : delay, ct);
+                await Task.Delay(RetryDelay(resp, attempt), ct);
                 continue;
             }
             return (status, body);
         }
+    }
+
+    // How long to wait before a retry: the server's Retry-After (a delta or a date), else 2^attempt seconds, never more than a minute.
+    private static TimeSpan RetryDelay(HttpResponseMessage resp, int attempt)
+    {
+        var delay = resp.Headers.RetryAfter?.Delta
+            ?? (resp.Headers.RetryAfter?.Date is { } when ? when - DateTimeOffset.UtcNow : (TimeSpan?)null)
+            ?? TimeSpan.FromSeconds(Math.Pow(2, attempt));
+        return delay < TimeSpan.Zero ? TimeSpan.Zero : delay > TimeSpan.FromSeconds(60) ? TimeSpan.FromSeconds(60) : delay;
     }
 
     private static JsonDocument ParseOrThrow(int status, string body, HttpMethod method, string url)

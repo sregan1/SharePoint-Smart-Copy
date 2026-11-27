@@ -47,6 +47,7 @@ public partial class MainViewModel : ObservableObject
         if (byId + byText + unresolved > 0)
         {
             var text = Loc.T("VM_LookupSummary", byId, byText, unresolved);
+            if (SpService.LookupThresholdFailures > 0) text += " " + Loc.T("VM_LookupThreshold", SpService.LookupThresholdFailures);
             System.Windows.Application.Current.Dispatcher.Invoke(() => CopyResults.Add(new CopyResult
             {
                 FileName          = Loc.T("VM_LookupSummaryTitle"),

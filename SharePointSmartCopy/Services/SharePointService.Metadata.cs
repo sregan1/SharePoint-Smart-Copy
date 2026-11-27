@@ -729,6 +729,7 @@ public partial class SharePointService
             }
             return Loc.T("Svc_Sp_NativeCopyTimedOut");
         }
+        catch (OperationCanceledException) { throw; }   // a canceled copy is not a failed one
         catch (Exception ex)
         {
             return Loc.T("Svc_Sp_NativeCopyException", ex.Message);
@@ -1279,9 +1280,9 @@ public partial class SharePointService
             if (authorUserId.HasValue) SetPersonField("Author", authorUserId.Value);
             if (editorUserId.HasValue) SetPersonField("Editor", editorUserId.Value);
             if (created.HasValue)
-                SetFieldValueLiteral("Created", $"<Parameter Type=\"DateTime\">{created.Value.ToUniversalTime():yyyy-MM-ddTHH:mm:ssZ}</Parameter>");
+                SetFieldValueLiteral("Created", $"<Parameter Type=\"DateTime\">{created.Value.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ", System.Globalization.CultureInfo.InvariantCulture)}</Parameter>");
             if (modified.HasValue)
-                SetFieldValueLiteral("Modified", $"<Parameter Type=\"DateTime\">{modified.Value.ToUniversalTime():yyyy-MM-ddTHH:mm:ssZ}</Parameter>");
+                SetFieldValueLiteral("Modified", $"<Parameter Type=\"DateTime\">{modified.Value.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ", System.Globalization.CultureInfo.InvariantCulture)}</Parameter>");
             actions.Append($"<Method Name=\"UpdateOverwriteVersion\" Id=\"{nextId++}\" ObjectPathId=\"5\" />");
 
             return "<Request AddExpandoFieldTypeSuffix=\"true\" SchemaVersion=\"15.0.0.0\" LibraryVersion=\"16.0.0.0\" " +

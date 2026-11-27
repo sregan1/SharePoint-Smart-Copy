@@ -142,14 +142,17 @@ public partial class SharePointService
     // Required for the SPMI manifest SPFolder entry — without it SPMI cannot resolve the
     // parent folder for files in newly created empty libraries ("Missing file info" error).
     public async Task<string?> GetLibraryRootFolderUniqueIdAsync(string siteUrl, string libraryServerRelativeUrl, CancellationToken ct = default)
+        => (await TryGetLibraryRootFolderUniqueIdAsync(siteUrl, libraryServerRelativeUrl, ct)).UniqueId;
+
+    // Same, with the HTTP status of a failed read (0 when there was none): a 400 / 414 means the request itself was refused (for example
+    // a path too long for the URL), which retrying cannot fix, unlike a throttle or a folder that is not visible yet.
+    public async Task<(string? UniqueId, int Status)> TryGetLibraryRootFolderUniqueIdAsync(string siteUrl, string libraryServerRelativeUrl, CancellationToken ct = default)
     {
-        // Use GetFolderByServerRelativePath(decodedurl=...) instead of ...ByServerRelativeUrl(...):
-        // the Url variant mishandles special characters in folder names (e.g. '#', '%', '&') and
-        // returns 404 for them, which then failed the whole batch's manifest with the
-        // "Could not resolve target subfolder ID" guard. The Path/decodedurl variant resolves them
-        // correctly. Single quotes are OData-escaped (doubled), then the literal is URL-encoded.
-        var odataLiteral = libraryServerRelativeUrl.Replace("'", "''");
-        var url = $"{siteUrl.TrimEnd('/')}/_api/web/GetFolderByServerRelativePath(decodedurl='{Uri.EscapeDataString(odataLiteral)}')?$select=UniqueId";
+        // GetFolderByServerRelativePath(decodedurl=...) instead of ...ByServerRelativeUrl(...): the Url variant mishandles special
+        // characters in folder names ('#', '%', '&') and returns 404 for them. The path goes in the query string as an OData alias
+        // (see ServerRelativePathArg): a deep folder path inside the URL path is refused by SharePoint (maxUrlLength), and every space
+        // costs three characters there.
+        var url = $"{siteUrl.TrimEnd('/')}/_api/web/GetFolderByServerRelativePath({ServerRelativePathArg(libraryServerRelativeUrl)})?$select=UniqueId&{ServerRelativePathAliasQuery(libraryServerRelativeUrl)}";
         try
         {
             using var response = await SendSharePointRequestAsync(token =>
@@ -159,12 +162,12 @@ public partial class SharePointService
                 r.Headers.Accept.ParseAdd("application/json;odata=nometadata");
                 return r;
             }, siteUrl, cancellationToken: ct);
-            if (!response.IsSuccessStatusCode) return null;
+            if (!response.IsSuccessStatusCode) return (null, (int)response.StatusCode);
             var body = await response.Content.ReadAsStringAsync(ct);
             using var doc = JsonDocument.Parse(body);
-            return doc.RootElement.TryGetProperty("UniqueId", out var uid) ? uid.GetString() : null;
+            return (doc.RootElement.TryGetProperty("UniqueId", out var uid) ? uid.GetString() : null, 0);
         }
-        catch (Exception ex) when (ex is not OperationCanceledException) { return null; }
+        catch (Exception ex) when (ex is not OperationCanceledException) { return (null, 0); }
     }
 
     public void Initialize()

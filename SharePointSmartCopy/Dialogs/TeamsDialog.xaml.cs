@@ -512,6 +512,10 @@ public partial class TeamsDialog : Window
         if (!TeamMode || !IsCrossTenant || OptMembers.IsChecked != true)
         {
             PeopleCard.Visibility = Visibility.Collapsed;
+            // A check canceled by going Back never cleared this (its finally leaves the flag to the check that replaced it), and no
+            // check replaces it here: without this Next stayed disabled behind a busy spinner.
+            _checkingPeople = false;
+            RefreshWizard();
             return;
         }
         _peopleCts = new CancellationTokenSource();

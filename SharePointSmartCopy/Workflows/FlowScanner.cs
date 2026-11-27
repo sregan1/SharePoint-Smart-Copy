@@ -85,7 +85,17 @@ public static partial class FlowScanner
         foreach (var entry in zip.Entries.Where(e => IsFlowEntry(e.FullName)))
         {
             using var reader = new StreamReader(entry.Open(), Encoding.UTF8);
-            var flow = TryParseFlow(reader.ReadToEnd());
+            JsonObject? flow;
+            var unreadable = false;
+            // One flow file that is not valid JSON must not fail the scan of the whole package: the rewrite already copies such a file
+            // unchanged and says so, so the scan reports it too instead of throwing.
+            try { flow = TryParseFlow(reader.ReadToEnd().TrimStart('﻿')); }
+            catch (Exception ex) when (ex is System.Text.Json.JsonException or InvalidOperationException or FormatException) { flow = null; unreadable = true; }
+            if (unreadable)
+            {
+                yield return new FlowScan { PackageName = pkg, FlowName = NameFromEntry(entry.FullName), IsSolution = IsSolutionFlowEntry(entry.FullName), Trigger = "(file could not be read)" };
+                continue;
+            }
             if (flow is null) continue;
             yield return ScanFlow(pkg, flow, IsSolutionFlowEntry(entry.FullName), NameFromEntry(entry.FullName));
         }

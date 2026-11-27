@@ -764,6 +764,9 @@ public partial class SharePointService
                 {
                     Id = el.TryGetProperty("id", out var id) ? id.GetString() : null,
                     LastModifiedDateTime = TryGetBatchDateTimeOffset(el, "lastModifiedDateTime"),
+                    // This version's own byte size. Without it every consumer assumed each version was as large as the current file, so a
+                    // small current file with a multi-GB old version was buffered with too little memory charged (and no spill to disk).
+                    Size = el.TryGetProperty("size", out var sz) && sz.ValueKind == JsonValueKind.Number && sz.TryGetInt64(out var szv) ? szv : null,
                 };
 
                 if (el.TryGetProperty("lastModifiedBy", out var lmb) &&
@@ -774,9 +777,15 @@ public partial class SharePointService
                         extra["email"] = em.GetString();
                     else if (user.TryGetProperty("userPrincipalName", out var upn) && upn.ValueKind == JsonValueKind.String)
                         extra["userPrincipalName"] = upn.GetString();
+                    // The account's id too: GetIdentityEmail uses it to find the UPN of an account without a mailbox (learned from SharePoint
+                    // earlier in the run), the same fallback the item's own Created By / Modified By get.
                     v.LastModifiedBy = new IdentitySet
                     {
-                        User = new Microsoft.Graph.Models.Identity { AdditionalData = extra }
+                        User = new Microsoft.Graph.Models.Identity
+                        {
+                            Id = user.TryGetProperty("id", out var uid) && uid.ValueKind == JsonValueKind.String ? uid.GetString() : null,
+                            AdditionalData = extra,
+                        }
                     };
                 }
 

@@ -918,7 +918,7 @@ public class MigrationPackageBuilder
     private static string MinorVersion(string versionLabel) => ParseVersionLabel(versionLabel).Minor.ToString();
 
     private static string FormatDate(DateTimeOffset dt) =>
-        dt.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ");
+        dt.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ", System.Globalization.CultureInfo.InvariantCulture);
 
     private string Claims(string? email) =>
         string.IsNullOrEmpty(email) ? "" : $"i:0#.f|membership|{_identity.MapEmail(email)}";

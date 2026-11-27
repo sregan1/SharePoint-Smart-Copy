@@ -61,7 +61,8 @@ public sealed class TermStoreCopyService
     {
         // The same registration signs in for both sides in single-tenant mode, so ask for the one scope it already
         // consented to instead of prompting for a second one.
-        var token = await _sourceAuth.GetGraphTokenAsync([ReferenceEquals(_sourceAuth, _targetAuth) ? WriteScope : ReadScope], ct);
+        var sourceScopes = new[] { ReferenceEquals(_sourceAuth, _targetAuth) ? WriteScope : ReadScope };
+        var token = new TokenBox(await _sourceAuth.GetGraphTokenAsync(sourceScopes, ct), c => _sourceAuth.GetGraphTokenAsync(sourceScopes, c, true));
         var site = await ResolveSiteIdAsync(sourceSiteUrl, token, ct);
         var set = await GetJsonAsync($"{Base}/sites/{site}/termStore/sets/{setId}?$expand=parentGroup", token, ct);
 
@@ -79,7 +80,7 @@ public sealed class TermStoreCopyService
         return tree;
     }
 
-    private async Task<List<TermNode>> ReadChildrenAsync(string url, string site, string setId, string token, CancellationToken ct)
+    private async Task<List<TermNode>> ReadChildrenAsync(string url, string site, string setId, TokenBox token, CancellationToken ct)
     {
         var result = new List<TermNode>();
         foreach (var t in await GetAllPagesAsync(url + "?$select=id,labels,descriptions,properties", token, ct))
@@ -112,7 +113,7 @@ public sealed class TermStoreCopyService
         string targetSiteUrl, TermSetTree tree, IDictionary<string, string> map,
         string? targetGroupName = null, CancellationToken ct = default)
     {
-        var token = await _targetAuth.GetGraphTokenAsync([WriteScope], ct);
+        var token = new TokenBox(await _targetAuth.GetGraphTokenAsync([WriteScope], ct), c => _targetAuth.GetGraphTokenAsync([WriteScope], c, true));
         var site  = await ResolveSiteIdAsync(targetSiteUrl, token, ct);
         var outcome = new CopyOutcome { SetName = tree.SetName };
 
@@ -148,7 +149,7 @@ public sealed class TermStoreCopyService
         return outcome;
     }
 
-    private async Task<string> EnsureGroupAsync(string site, string? name, bool siteScoped, string token, CopyOutcome outcome, CancellationToken ct)
+    private async Task<string> EnsureGroupAsync(string site, string? name, bool siteScoped, TokenBox token, CopyOutcome outcome, CancellationToken ct)
     {
         var groups = await GetAllPagesAsync($"{Base}/sites/{site}/termStore/groups", token, ct);
         foreach (var g in groups)
@@ -165,7 +166,7 @@ public sealed class TermStoreCopyService
     }
 
     private async Task EnsureTermsAsync(string site, string setId, string? parentTermId, List<TermNode> nodes,
-        string token, IDictionary<string, string> map, CopyOutcome outcome, CancellationToken ct)
+        TokenBox token, IDictionary<string, string> map, CopyOutcome outcome, CancellationToken ct)
     {
         var url = parentTermId == null
             ? $"{Base}/sites/{site}/termStore/sets/{setId}/children"
@@ -267,7 +268,10 @@ public sealed class TermStoreCopyService
     // ── HTTP ─────────────────────────────────────────────────────────────────
 
     // The site id Graph wants in /sites/{id}/termStore (the "host,siteGuid,webGuid" form), read from the site URL.
-    public static async Task<string> ResolveSiteIdAsync(string siteUrl, string token, CancellationToken ct)
+    public static Task<string> ResolveSiteIdAsync(string siteUrl, string token, CancellationToken ct)
+        => ResolveSiteIdAsync(siteUrl, new TokenBox(token, _ => Task.FromResult(token)), ct);
+
+    private static async Task<string> ResolveSiteIdAsync(string siteUrl, TokenBox token, CancellationToken ct)
     {
         var site = await GetJsonAsync($"{Base}/sites/{SiteKey(siteUrl)}?$select=id", token, ct);
         return site["id"]?.GetValue<string>() ?? throw new Exception("Microsoft Graph did not return the site id for " + siteUrl);
@@ -281,13 +285,13 @@ public sealed class TermStoreCopyService
         return string.IsNullOrEmpty(path) ? u.Host : $"{u.Host}:{path}:";
     }
 
-    private static async Task<JsonNode> GetJsonAsync(string url, string token, CancellationToken ct)
+    private static async Task<JsonNode> GetJsonAsync(string url, TokenBox token, CancellationToken ct)
         => await SendAsync(HttpMethod.Get, url, token, null, ct);
 
-    private static async Task<JsonNode> PostJsonAsync(string url, string token, JsonNode body, CancellationToken ct)
+    private static async Task<JsonNode> PostJsonAsync(string url, TokenBox token, JsonNode body, CancellationToken ct)
         => await SendAsync(HttpMethod.Post, url, token, body, ct);
 
-    private static async Task<List<JsonNode>> GetAllPagesAsync(string url, string token, CancellationToken ct)
+    private static async Task<List<JsonNode>> GetAllPagesAsync(string url, TokenBox token, CancellationToken ct)
     {
         var all = new List<JsonNode>();
         string? next = url;
@@ -301,20 +305,39 @@ public sealed class TermStoreCopyService
         return all;
     }
 
-    private static async Task<JsonNode> SendAsync(HttpMethod method, string url, string token, JsonNode? body, CancellationToken ct)
+    // The access token, replaceable: a copy of a large term set runs for longer than a token lives (and long Retry-After waits add to
+    // that), so a 401 asks for a fresh one once instead of being reported as a missing permission.
+    private sealed class TokenBox(string value, Func<CancellationToken, Task<string>> refresh)
     {
+        public string Value { get; private set; } = value;
+        public async Task RefreshAsync(CancellationToken ct) => Value = await refresh(ct);
+    }
+
+    private static async Task<JsonNode> SendAsync(HttpMethod method, string url, TokenBox token, JsonNode? body, CancellationToken ct)
+    {
+        var refreshed = false;
         for (var attempt = 0; ; attempt++)
         {
             using var req = new HttpRequestMessage(method, url);
-            req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+            req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token.Value);
             if (body != null) req.Content = new StringContent(body.ToJsonString(), Encoding.UTF8, "application/json");
             using var resp = await Http.SendAsync(req, ct);
             var text = await resp.Content.ReadAsStringAsync(ct);
+            var code = (int)resp.StatusCode;
 
-            if ((int)resp.StatusCode == 429 && attempt < 6)
+            // 429 is "not processed, come back later" for any method. A bare 502/503/504 may have been processed (a term already created),
+            // so those are retried for reads only.
+            var retriable = code == 429 || (method == HttpMethod.Get && code is 502 or 503 or 504);
+            if (retriable && attempt < 6)
             {
                 var wait = resp.Headers.RetryAfter?.Delta ?? TimeSpan.FromSeconds(2 * (attempt + 1));
                 await Task.Delay(wait, ct);
+                continue;
+            }
+            if (code == 401 && !refreshed)
+            {
+                refreshed = true;
+                await token.RefreshAsync(ct);   // expired mid-run: one retry with a fresh token
                 continue;
             }
             if (resp.StatusCode is System.Net.HttpStatusCode.Forbidden or System.Net.HttpStatusCode.Unauthorized)
@@ -323,7 +346,7 @@ public sealed class TermStoreCopyService
                     "TermStore.ReadWrite.All (with admin consent), and the signed-in account needs a term store role at the target. " +
                     "See the README for details.");
             if (!resp.IsSuccessStatusCode)
-                throw new Exception($"Term store HTTP {(int)resp.StatusCode}: {(text.Length > 200 ? text[..200] : text)}");
+                throw new Exception($"Term store HTTP {code}: {(text.Length > 200 ? text[..200] : text)}");
             return string.IsNullOrWhiteSpace(text) ? new JsonObject() : JsonNode.Parse(text) ?? new JsonObject();
         }
     }

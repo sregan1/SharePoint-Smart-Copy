@@ -138,7 +138,7 @@ public sealed class FormsResponseExporter
     {
         var text = node?.ToString();
         if (string.IsNullOrWhiteSpace(text)) return;
-        if (DateTimeOffset.TryParse(text, out var when))
+        if (DateTimeOffset.TryParse(text, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var when))
         {
             cell.Value = when.LocalDateTime;
             cell.Style.DateFormat.Format = DateFormat;

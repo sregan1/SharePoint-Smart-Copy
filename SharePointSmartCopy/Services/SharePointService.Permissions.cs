@@ -201,7 +201,7 @@ public partial class SharePointService
             return _ensuredLoginCache.TryGetValue(key, out var login) ? login : claims;
 
         // ensureuser can fail for a guest addressed by their real email: look for them in the site's user list.
-        var url = $"{siteUrl.TrimEnd('/')}/_api/web/siteusers?$select=LoginName&$filter=Email eq '{email.Replace("'", "''")}'";
+        var url = $"{siteUrl.TrimEnd('/')}/_api/web/siteusers?$select=LoginName&$filter=Email eq '{Uri.EscapeDataString(email.Replace("'", "''"))}'";
         try
         {
             using var resp = await SendSharePointRequestAsync(token =>

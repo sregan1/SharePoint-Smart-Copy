@@ -222,7 +222,8 @@ public sealed class TeamsMessageImporter
                 result.Skipped++;
                 return (null, true, created);
             }
-            catch (TeamsApiClient.TeamsHttpException ex) when (ex.Status is 400 or 404 && attempt < 2 && (hadLinks || !useFallback))
+            catch (TeamsApiClient.TeamsHttpException ex) when (ex.Status is 400 or 404 && attempt < 2
+                                                              && (hadLinks || (!useFallback && MentionsAuthor(ex.Message))))
             {
                 // first a link the target does not accept (name the file instead), then the author (most often not a valid person here:
                 // post it as the copying user instead)
@@ -240,6 +241,12 @@ public sealed class TeamsMessageImporter
         result.Failed++;
         return (null, false, created);
     }
+
+    // Whether a refusal is about the message's author (so posting it as the copying user can help). A 400 for any other reason (a bad
+    // attachment, a message too large) used to be "fixed" the same way, which only made the message show the wrong author.
+    private static bool MentionsAuthor(string message) =>
+        System.Text.RegularExpressions.Regex.IsMatch(message, @"(from|user|author|identity|principal|member|creator|sender)",
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant);
 
     private async Task<(JsonObject Body, bool Unmapped, bool HadLinks)> BuildAsync(JsonNode m, DateTimeOffset created, bool forceFallback,
         Func<string, string?>? mapAttachmentUrl, Result result, CancellationToken ct)
@@ -295,8 +302,8 @@ public sealed class TeamsMessageImporter
 
         var body = new JsonObject
         {
-            ["createdDateTime"] = created.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'"),
-            ["from"] = new JsonObject { ["user"] = new JsonObject { ["id"] = authorId, ["displayName"] = authorName.Length > 0 ? authorName : "Imported", ["userIdentityType"] = "aadUser" } },
+            ["createdDateTime"] = created.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'", System.Globalization.CultureInfo.InvariantCulture),
+            ["from"] = new JsonObject { ["user"] = new JsonObject { ["id"] = authorId, ["displayName"] = authorName.Length > 0 ? authorName : Loc.T("Teams_Msg_ImportedName"), ["userIdentityType"] = "aadUser" } },
             ["body"] = new JsonObject { ["contentType"] = html ? "html" : "text", ["content"] = content },
         };
         if (!string.IsNullOrWhiteSpace(Str(m, "subject"))) body["subject"] = Str(m, "subject");
@@ -323,7 +330,7 @@ public sealed class TeamsMessageImporter
             sb.Append(html, last, img.Index - last);
             last = img.Index + img.Length;
             var bytes = await _source.GetBytesAsync(img.Groups[1].Value, ct);
-            if (bytes == null || bytes.Length > MaxInlineImageBytes) { sb.Append("<i>[image not copied]</i>"); continue; }
+            if (bytes == null || bytes.Length > MaxInlineImageBytes) { sb.Append("<i>" + System.Net.WebUtility.HtmlEncode(Loc.T("Teams_Msg_ImageNotCopied")) + "</i>"); continue; }
             var tempId = (hosted.Count + 1).ToString();
             hosted.Add(new JsonObject
             {

@@ -8,6 +8,13 @@ public enum SupportedFieldType { Text, Note, Number, Boolean, DateTime, Choice, 
 // Claims logins (i:0#.f|membership|user@x.com). Within-tenant these resolve directly.
 public sealed record PersonFieldValue(string[] Logins);
 
+// The chosen values of a multi-choice column, joined with ";#" (the form every consumer already read). A type of its own so that
+// only a multi-choice value is turned into SharePoint's ";#a;#b;#" form: a plain text value that happens to contain ";#" used to be.
+public sealed record MultiChoiceFieldValue(string Raw)
+{
+    public override string ToString() => Raw;
+}
+
 // Term references. Within-tenant the term store is shared, so TermGuids are valid as-is.
 public sealed record TaxonomyFieldValue((string Label, string TermGuid)[] Terms);
 

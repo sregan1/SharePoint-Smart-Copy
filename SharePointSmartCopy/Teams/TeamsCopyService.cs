@@ -109,9 +109,15 @@ public sealed class TeamsCopyService
         var mapped = _mapper.MapEmail(email) ?? email;
         if (_targetIdByEmail.TryGetValue(mapped, out var cached)) return cached;
         string? id = null;
+        var definitive = true;   // the answer may be remembered ("not there" is a real answer; a throttle or a server error is not)
         try { id = await _tgt.FindUserIdAsync(mapped, ct); }
-        catch (TeamsApiClient.TeamsHttpException) { /* not found / not readable: unresolved */ }
-        _targetIdByEmail[mapped] = id;
+        catch (TeamsApiClient.TeamsHttpException ex)
+        {
+            // not found / not readable: unresolved for good; anything else (429 after the retries, 5xx) says nothing about the person.
+            // Remembering that as "no match" dropped them from every later team of the batch, and made their messages the copying user's.
+            definitive = ex.Status is 400 or 403 or 404;
+        }
+        if (definitive || id != null) _targetIdByEmail[mapped] = id;
         return id;
     }
 
@@ -205,9 +211,20 @@ public sealed class TeamsCopyService
             ct.ThrowIfCancellationRequested();
             if (map.Channels.TryGetValue(ch.Id, out var existing))
             {
-                outcome.ChannelsReused++;
-                pairs.Add((ch, existing));
-                continue;
+                // A channel deleted at the target since the earlier run: its id means nothing now, so every later step (files, messages)
+                // would fail on every re-run. Forget it, and the channel is created again below.
+                if (await _tgt.ChannelExistsAsync(targetTeamId, existing, ct))
+                {
+                    outcome.ChannelsReused++;
+                    pairs.Add((ch, existing));
+                    continue;
+                }
+                map.Channels.TryRemove(ch.Id, out _);
+                map.FilesDone.TryRemove(ch.Id, out _);
+                map.MessagesDone.TryRemove(ch.Id, out _);
+                map.MessagesStarted.TryRemove(ch.Id, out _);
+                map.MessagesCompleted.TryRemove(ch.Id, out _);
+                TeamsIdMapStore.Save(source.Id, _targetAccount, map);
             }
             // The General channel exists in every new team: pair it instead of creating a second one.
             if (ch.Id == sourcePrimary && targetPrimary != null)
@@ -358,6 +375,7 @@ public sealed class TeamsCopyService
 
         var map = TeamsIdMapStore.Find(chat.Id, _targetAccount);
         if (map != null && map.TargetTeamId.Length == 0) map = null;
+        var resumedMap = map != null;   // read from an earlier run, not made just now
         if (map == null)
         {
             log.Report(Loc.T("Teams_Chat_Members", label));
@@ -382,6 +400,12 @@ public sealed class TeamsCopyService
             map = new TeamsIdMapStore.TeamMap { TargetTeamId = id, TargetName = label, CopiedAt = DateTimeOffset.Now };
             TeamsIdMapStore.Save(chat.Id, _targetAccount, map);
         }
+        // A chat deleted at the target since the earlier run cannot be resumed: start a fresh one.
+        if (resumedMap && map.TargetTeamId.Length > 0 && !await _tgt.ChatExistsAsync(map.TargetTeamId, ct))
+        {
+            TeamsIdMapStore.Forget(chat.Id, _targetAccount);
+            return await CopyChatAsync(chat, log, ct);
+        }
         outcome.TargetChatId = map.TargetTeamId;
 
         if (map.MessagesDone.GetValueOrDefault(chat.Id)) { log.Report(Loc.T("Teams_Chat_AlreadyDone", label)); return outcome; }
@@ -397,7 +421,11 @@ public sealed class TeamsCopyService
             if (r.Imported > 0)
             {
                 log.Report(Loc.T("Teams_Chat_SharingHistory", label));
-                try { await _import.ShareChatHistoryAsync(map.TargetTeamId, ct); }
+                try
+                {
+                    var withoutHistory = await _import.ShareChatHistoryAsync(map.TargetTeamId, me, ct);
+                    if (withoutHistory.Count > 0) outcome.Warnings.Add(Loc.T("Teams_Chat_HistoryNotShared", label, withoutHistory.Count));
+                }
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {
                     outcome.Warnings.Add(Loc.T("Teams_Chat_ShareFailed", label, ex.Message));

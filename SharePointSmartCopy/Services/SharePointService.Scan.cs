@@ -160,11 +160,14 @@ public partial class SharePointService
     // purely to carry Created/CreatedByEmail/ModifiedByEmail data folders don't otherwise get. A
     // folder that also turns out empty gets BOTH this entry AND its own IsEmptyFolder entry — they
     // are complementary (one is metadata, the other drives creation/row-reporting), not alternatives.
+    // ErrorMessage: the walk could not list this folder (deleted while scanning, a server error after retries). It is the ONLY field
+    // besides the folder's identity and path that is set: the consumer reports it as a failed row and the walk carries on, instead of
+    // one bad folder ending the scan of a library with thousands of them.
     public readonly record struct SourceFileEntry(
         string DriveId, string ItemId, string Name, string RelativePath, DateTimeOffset? Modified,
         long? Size = null, bool IsSpecialFolder = false, bool IsEmptyFolder = false,
         bool IsFolder = false, DateTimeOffset? Created = null,
-        string? CreatedByEmail = null, string? ModifiedByEmail = null);
+        string? CreatedByEmail = null, string? ModifiedByEmail = null, string? ErrorMessage = null);
 
     // Concurrent replacement for the old sequential recursive walk (same channel + sibling-fan-out
     // pattern as EnumerateFilesWithMetadataAsync below). The sequential version issued ONE Graph
@@ -185,14 +188,29 @@ public partial class SharePointService
         }
 
         var channel = System.Threading.Channels.Channel.CreateUnbounded<SourceFileEntry>();
+        // Linked, so the walk stops when the consumer stops early (an exception in the copy loop): it used to keep listing the whole tree.
+        using var walkCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
         var walkTask = Task.Run(async () =>
         {
-            try { await WalkFilesForCopyAsync(driveId, rootItemId, basePath, controller, channel.Writer, ct); }
+            try { await WalkFilesForCopyAsync(driveId, rootItemId, basePath, controller, channel.Writer, walkCts.Token); }
             finally { channel.Writer.Complete(); }
-        }, ct);
+        }, walkCts.Token);
 
-        await foreach (var f in channel.Reader.ReadAllAsync(ct))
-            yield return f;
+        var finished = false;
+        try
+        {
+            await foreach (var f in channel.Reader.ReadAllAsync(ct))
+                yield return f;
+            finished = true;
+        }
+        finally
+        {
+            if (!finished)
+            {
+                walkCts.Cancel();
+                _ = walkTask.ContinueWith(t => _ = t.Exception, TaskContinuationOptions.OnlyOnFaulted);   // observed, not rethrown
+            }
+        }
 
         await walkTask; // propagate walk exceptions (channel completion alone would swallow them)
     }
@@ -387,6 +405,14 @@ public partial class SharePointService
         List<DriveItem> items;
         await controller.WaitAsync(ct);
         try { items = await GetChildrenWithMetadataAsync(driveId, itemId, ct); }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            // This folder cannot be listed: report it (a failed row) and let the rest of the tree be walked.
+            await writer.WriteAsync(new SourceFileEntry(
+                driveId, itemId, basePath.Contains('/') ? basePath[(basePath.LastIndexOf('/') + 1)..] : basePath,
+                basePath, null, ErrorMessage: ex.Message), ct);
+            return;
+        }
         finally { controller.Release(); }
 
         // A folder with no children at all can never otherwise be represented — every other entry

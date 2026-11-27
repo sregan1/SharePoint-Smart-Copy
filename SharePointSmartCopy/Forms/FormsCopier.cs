@@ -146,6 +146,13 @@ public sealed class FormsCopier
         return new FormCopyResult(true, newId, questions.Count, copied, warnings, notes, null);
     }
 
+    // The id the service gave a question it just created (null when the answer has none).
+    private static string? NewQuestionId(string body)
+    {
+        try { return JsonNode.Parse(body)?["id"]?.GetValue<string>(); }
+        catch (Exception ex) when (ex is JsonException or InvalidOperationException or FormatException) { return null; }
+    }
+
     private async Task CopyContentAsync(JsonObject src, string sourceFormId, List<JsonNode?> questions, string newId, List<string> warnings,
         CancellationToken ct, Action<int> setCopied)
     {
@@ -183,6 +190,7 @@ public sealed class FormsCopier
         }
 
         var copied = 0;
+        var changedIds = new Dictionary<string, string>(StringComparer.Ordinal);   // source question id -> id on the copy, where they differ
         foreach (var q in questions)
         {
             var qb = new JsonObject();
@@ -195,6 +203,11 @@ public sealed class FormsCopier
             if (st is 200 or 201)
             {
                 copied++; setCopied(copied);
+                // The new question's id. Branching rules and every flow that reads "body/r<id>" name questions by id, so a question that
+                // came back under a different id than the source's needs both rewritten (branching is, below) or they point nowhere.
+                if (q["id"]?.GetValue<string>() is { Length: > 0 } sourceQid && NewQuestionId(body) is { Length: > 0 } newQid &&
+                    !string.Equals(sourceQid, newQid, StringComparison.Ordinal))
+                    changedIds[sourceQid] = newQid;
                 await RepairQuestionInfoAsync(q, newId, body, warnings, ct);
                 await CopyChoicesAsync(q, sourceFormId, newId, body, warnings, ct);
             }
@@ -203,9 +216,20 @@ public sealed class FormsCopier
 
         // Branching rules point at question IDs, so they are set once the questions exist (they used to be part of the
         // first property batch, before any question was created).
+        if (changedIds.Count > 0)
+            warnings.Add(Loc.T("Forms_Cp_QuestionIdsChanged", changedIds.Count));
         if (src["mfpBranchingData"] is { } branching)
         {
-            var bp = new JsonObject { ["mfpBranchingData"] = branching.DeepClone() };
+            var branchingCopy = branching.DeepClone();
+            if (changedIds.Count > 0)
+            {
+                // point the rules at the new ids (whole quoted ids only, so one id never matches inside another)
+                var text = branchingCopy.ToJsonString();
+                foreach (var (oldQid, replacementQid) in changedIds)
+                    text = text.Replace("\"" + oldQid + "\"", "\"" + replacementQid + "\"", StringComparison.Ordinal);
+                branchingCopy = JsonNode.Parse(text) ?? branchingCopy;
+            }
+            var bp = new JsonObject { ["mfpBranchingData"] = branchingCopy };
             (st, body) = await _target.SendRawAsync(HttpMethod.Patch, $"formapi/api/forms('{newId}')", bp.ToJsonString(), ct);
             _log($"  branching rules: {st}{(st >= 400 ? " " + Trim(body) : "")}");
             if (st >= 400) warnings.Add(Loc.T("Forms_Cp_BranchFail", st));
@@ -414,7 +438,10 @@ public sealed class FormsCopier
             Directory.CreateDirectory(dir);
             var safeTitle = string.Concat((formTitle ?? "form").Select(c => Path.GetInvalidFileNameChars().Contains(c) ? '_' : c)).Trim();
             if (safeTitle.Length == 0) safeTitle = "form";
+            // Never over an earlier file: two forms with the same title (or a second run) used to replace the first image, so the note
+            // could name a file that belongs to a different form.
             var path = Path.Combine(dir, $"{safeTitle} - {prop}{ext}");
+            for (var n = 2; File.Exists(path); n++) path = Path.Combine(dir, $"{safeTitle} - {prop} ({n}){ext}");
             await File.WriteAllBytesAsync(path, bytes, ct);
             FormsCopyTrace.Write($"IMAGE {prop} saved to {path}");
             return path;

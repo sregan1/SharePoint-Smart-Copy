@@ -550,7 +550,6 @@ public partial class FormsDialog : Window
                 {
                     var (form, responses) = await exporter.FetchAsync(row.Id, ct);
                     fetched.Add((row.Title, form, responses));
-                    AppendLog(Loc.T("Forms_LogExported", row.Title, responses.Count, path));
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {
@@ -560,6 +559,8 @@ public partial class FormsDialog : Window
             }
             if (fetched.Count == 0) { _vm.StatusText = Loc.T("Forms_ExportNothing"); return; }
             await Task.Run(() => FormsResponseExporter.WriteCombined(fetched, path), ct);   // off the UI thread: it can be large
+            // Said only now: "exported to <file>" before the file was written read as success even when the save then failed.
+            foreach (var f in fetched) AppendLog(Loc.T("Forms_LogExported", f.Title, f.Responses.Count, path));
             _vm.StatusText = failed == 0
                 ? Loc.T("Forms_ExportDone", fetched.Count, path)
                 : Loc.T("Forms_ExportDonePartial", fetched.Count, failed, path);

@@ -278,6 +278,9 @@ public partial class MainViewModel : ObservableObject
                     SourceDriveId                  = node.DriveId,
                     SourceItemId                   = node.Id,
                     SourceName                     = node.Name,
+                    // The file's size from the listing: without it every individually picked file counted as "size unknown", so each went
+                    // through the 2-slot large-file gate whatever the Parallel Copies setting said.
+                    SourceSize                     = node.Type == NodeType.File ? node.Size : null,
                     SourceSiteUrl                  = sourceSiteUrl,
                     SourceDisplayPath              = $"{sourceSiteUrl}/{BuildPath(node)}",
                     TargetDriveId                  = SelectedTargetFolder.DriveId,

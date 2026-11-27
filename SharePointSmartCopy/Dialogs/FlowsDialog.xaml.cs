@@ -786,8 +786,12 @@ public partial class FlowsDialog : Window
         var matched = 0;
         foreach (var row in _forms.Where(r => string.IsNullOrWhiteSpace(r.NewId) && r.SourceTitle.Length > 0))
         {
-            var hits = real.Where(o => string.Equals(o.Title, row.SourceTitle, StringComparison.OrdinalIgnoreCase)).ToList();
-            if (hits.Count != 1) hits = real.Where(o => string.Equals(o.Title, row.SourceTitle + " (copy)", StringComparison.OrdinalIgnoreCase)).ToList();
+            // Never the form itself: in one tenant the "target" list is the same account's, so the source form is in it and would match
+            // itself ("Ready, matched by name") while nothing at all would change in the flow.
+            var candidates = real.Where(o => !string.Equals(o.Id, row.SourceId, StringComparison.OrdinalIgnoreCase)).ToList();
+            var hits = candidates.Where(o => string.Equals(o.Title, row.SourceTitle, StringComparison.OrdinalIgnoreCase)).ToList();
+            // The suffix the Forms tool proposes for a copy (it is localized), not a fixed English " (copy)".
+            if (hits.Count != 1) hits = candidates.Where(o => string.Equals(o.Title, row.SourceTitle + Loc.T("Forms_TitleSuffixHint"), StringComparison.OrdinalIgnoreCase)).ToList();
             if (hits.Count != 1) continue;
             row.NewId = hits[0].Id;
             if (row.Note.Length == 0 || row.StatusLevel == "Ready") { row.Note = Loc.T("Flows_FormNoteMatchedByName"); row.StatusLevel = "Ready"; }   // keep a warning the new ID raised
@@ -1733,6 +1737,8 @@ public partial class FlowsDialog : Window
             var reportBase = Path.Combine(outDir, $"rewrite-report - {firstName}" +
                 (dests.Count > 1 ? $" and {dests.Count - 1} more" : "") + $" - {DateTime.Now:yyyyMMdd-HHmmss}");
 
+            try
+            {
             await Task.Run(() =>
             {
                 for (var i = 0; i < _zips.Count; i++)
@@ -1784,6 +1790,16 @@ public partial class FlowsDialog : Window
                 File.WriteAllText(reportBase + ".md", report.ToString());
                 File.WriteAllText(reportBase + ".html", FlowReport.ToHtml(report.ToString(), Loc.T("Flows_ReportTitle")), new UTF8Encoding(false));
             }, ct);
+            }
+            catch (OperationCanceledException) when (rows.Count > 0)
+            {
+                // Packages were already written (and are kept): saying "Nothing was changed" would be wrong. Report what was done, so the
+                // folder and the report agree, and stop here.
+                try { File.WriteAllText(reportBase + ".md", report.ToString()); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+                _vm.StatusText = Loc.T("Flows_CancelledPartial", rows.Count, _zips.Count, outDir);
+                Log(Loc.T("Flows_CancelledPartial", rows.Count, _zips.Count, outDir), important: true);
+                return;
+            }
             clock.Stop();
 
             _lastOutput = outDir;
@@ -1813,7 +1829,13 @@ public partial class FlowsDialog : Window
     {
         var dlg = new SaveFileDialog { Filter = Loc.T("Flows_FilterJson"), FileName = "flow-mapping.json" };
         if (dlg.ShowDialog(this) != true) return;
-        BuildMapping().Save(dlg.FileName);
+        // An unwritable folder or a full disk is said in the status line, not left to the app-wide crash handler.
+        try { BuildMapping().Save(dlg.FileName); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _vm.StatusText = Loc.T("Flows_Error", ex.Message);
+            return;
+        }
         _vm.StatusText = Loc.T("Flows_MappingSaved", dlg.FileName);
     }
 
@@ -1827,7 +1849,7 @@ public partial class FlowsDialog : Window
     {
         var folder = _vm.OutputPath.Trim();
         if (folder.Length > 0 && Directory.Exists(folder))
-            Process.Start(new ProcessStartInfo(folder) { UseShellExecute = true });
+            OpenInShell(folder);
         else
             _vm.StatusText = Loc.T("Flows_OutputFolderMissing");
     }
@@ -1837,13 +1859,23 @@ public partial class FlowsDialog : Window
     private void OpenOutput_Click(object sender, RoutedEventArgs e)
     {
         if (_lastOutput is not null && Directory.Exists(_lastOutput))
-            Process.Start(new ProcessStartInfo(_lastOutput) { UseShellExecute = true });
+            OpenInShell(_lastOutput);
     }
 
     private void OpenReport_Click(object sender, RoutedEventArgs e)
     {
         if (_lastReport is not null && File.Exists(_lastReport))
-            Process.Start(new ProcessStartInfo(_lastReport) { UseShellExecute = true });
+            OpenInShell(_lastReport);
+    }
+
+    // Opens a folder or file with its default program. No program for it, or a refused launch, is said in the status line.
+    private void OpenInShell(string target)
+    {
+        try { Process.Start(new ProcessStartInfo(target) { UseShellExecute = true }); }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException or IOException)
+        {
+            _vm.StatusText = Loc.T("Flows_Error", ex.Message);
+        }
     }
 
     private void OpenPowerAutomate_Click(object sender, RoutedEventArgs e)

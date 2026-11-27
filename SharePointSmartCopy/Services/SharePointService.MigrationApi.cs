@@ -259,6 +259,7 @@ public partial class SharePointService
         int nextToken  = 0;
         int pollCount  = 0;
         int consecutiveTimeouts = 0;
+        int consecutiveNetworkErrors = 0;
         var pollDelay  = TimeSpan.FromSeconds(2);
         // A job that never emits JobEnd (stuck in SharePoint's queue, or its log evicted) would otherwise be polled forever,
         // pinning one of the few import workers until the whole run stalls. Give up after a long stretch with no event.
@@ -291,6 +292,7 @@ public partial class SharePointService
             {
                 response = await _httpClient.SendAsync(req, cancellationToken);
                 consecutiveTimeouts = 0;
+                consecutiveNetworkErrors = 0;
             }
             catch (TaskCanceledException) when (cancellationToken.IsCancellationRequested)
             {
@@ -304,6 +306,15 @@ public partial class SharePointService
                 // server-side, so retry; only give up after several hung polls in a row.
                 if (++consecutiveTimeouts >= 3)
                     throw new Exception(Loc.T("Svc_Sp_MigrationJobProgressPolling"));
+                continue;
+            }
+            catch (Exception ex) when (ex is HttpRequestException or System.IO.IOException)
+            {
+                // A connection reset or a DNS blip on one poll. The import keeps running on the server, so one bad poll must not fail the
+                // whole batch (and mark every file Failed while SharePoint goes on importing them): wait and ask again, and give up only
+                // after several in a row.
+                if (++consecutiveNetworkErrors >= 5) throw;
+                await Task.Delay(TimeSpan.FromSeconds(15), cancellationToken);
                 continue;
             }
 

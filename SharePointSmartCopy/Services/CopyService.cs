@@ -148,6 +148,21 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
         // translation below) rather than silently falling back to slow per-file REST.
         bool isMigrationMode = copyMode == CopyMode.MigrationApi;
 
+        // A job whose target library address is not known (the picker had no server-relative path for it) used to make every later step
+        // that builds "<library>/<file>" produce "/file": permissions, custom columns, System Account stamps and the imported-file check
+        // all failed. Resolve it once per target library, here, and write it onto the jobs.
+        var libraryUrlByDrive = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var unresolved in jobs.Where(j => string.IsNullOrEmpty(j.TargetLibraryServerRelativeUrl) && !string.IsNullOrEmpty(j.TargetDriveId)))
+        {
+            if (!libraryUrlByDrive.TryGetValue(unresolved.TargetDriveId, out var libUrl))
+            {
+                try { libUrl = await spService.GetLibraryServerRelativeUrlAsync(unresolved.TargetDriveId) ?? string.Empty; }
+                catch (Exception ex) when (ex is not OperationCanceledException) { libUrl = string.Empty; }
+                libraryUrlByDrive[unresolved.TargetDriveId] = libUrl;
+            }
+            if (libUrl.Length > 0) unresolved.TargetLibraryServerRelativeUrl = libUrl;
+        }
+
         using var controller = new AdaptiveParallelismController(maxParallel);
         controller.LimitChanged += n => ParallelismChanged?.Invoke(n);
         if (activityLog != null && !isMigrationMode)
@@ -499,6 +514,12 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
                                 : Loc.T("Svc_NativeFailedErr", job.SourceName, copyError));
                         }
                     }
+                    catch (OperationCanceledException)
+                    {
+                        folderResult.Status       = CopyStatus.Cancelled;
+                        folderResult.ErrorMessage = Loc.T("Svc_Cancelled");
+                        throw;
+                    }
                     catch (Exception ex) when (ex is not OperationCanceledException)
                     {
                         folderResult.Status       = CopyStatus.Failed;
@@ -534,6 +555,23 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
                     {
                         cancellationToken.ThrowIfCancellationRequested();
                         var (driveId, itemId, name, relativePath) = (entry.DriveId, entry.ItemId, entry.Name, entry.RelativePath);
+
+                        // A folder the walk could not list: one failed row for it, then the scan carries on with everything else.
+                        if (entry.ErrorMessage != null)
+                        {
+                            var folderLabel = string.IsNullOrEmpty(relativePath) ? job.SourceName : relativePath;
+                            pendingResults.Add(new CopyResult
+                            {
+                                FileName     = string.IsNullOrEmpty(name) ? folderLabel : name,
+                                SourcePath   = string.IsNullOrEmpty(relativePath) ? job.SourceDisplayPath : $"{job.SourceDisplayPath}/{relativePath}",
+                                TargetPath   = string.IsNullOrEmpty(relativePath) ? job.TargetDisplayPath : $"{job.TargetDisplayPath}/{relativePath}",
+                                Status       = CopyStatus.Failed,
+                                ErrorMessage = Loc.T("Svc_ScanFolderFailed", entry.ErrorMessage),
+                            });
+                            activityLog?.Report(Loc.T("Svc_ScanFolderFailed", $"{folderLabel}: {entry.ErrorMessage}"));
+                            if (pendingResults.Count >= 200) await FlushPendingResultsAsync();
+                            continue;
+                        }
 
                         // Identity-only entry for an ordinary folder (see SourceFileEntry.IsFolder) —
                         // never creates a grid row or copy job here; just record its (driveId, itemId)
@@ -614,6 +652,12 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
                                         : Loc.T("Svc_NativeFailedErr", name, copyError));
                                 }
                             }
+                            catch (OperationCanceledException)
+                            {
+                                folderResult.Status       = CopyStatus.Cancelled;
+                                folderResult.ErrorMessage = Loc.T("Svc_Cancelled");
+                                throw;
+                            }
                             catch (Exception ex) when (ex is not OperationCanceledException)
                             {
                                 folderResult.Status       = CopyStatus.Failed;
@@ -691,6 +735,12 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
                                     folderResult.Status = CopyStatus.Success;
                                     newlyCreatedEmptyFolderPaths.Add(emptyFolderTarget);
                                 }
+                            }
+                            catch (OperationCanceledException)
+                            {
+                                folderResult.Status       = CopyStatus.Cancelled;
+                                folderResult.ErrorMessage = Loc.T("Svc_Cancelled");
+                                throw;
                             }
                             catch (Exception ex) when (ex is not OperationCanceledException)
                             {
@@ -1043,11 +1093,26 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
             // live (adaptive, shrink-on-throttle) width exactly as before — per-item exceptions are
             // already fully contained inside CopySingleFileAsync, so ForEachAsync's fail-fast
             // semantics don't change behavior.
-            await Parallel.ForEachAsync(allTasks,
-                new ParallelOptions { MaxDegreeOfParallelism = maxParallel, CancellationToken = cancellationToken },
-                async (t, ct) => await CopySingleFileAsync(t.job, t.result, overwriteMode, copyVersions, maxVersions, controller, ct,
-                    copyCustomColumns, columnMappings, bulkFieldCache, copyPages, remapPageWebPartUrls, preserveMetadata,
-                    copyPermissions, permissionService, permissionFlags, permissionResults: results));
+            try
+            {
+                await Parallel.ForEachAsync(allTasks,
+                    new ParallelOptions { MaxDegreeOfParallelism = maxParallel, CancellationToken = cancellationToken },
+                    async (t, ct) => await CopySingleFileAsync(t.job, t.result, overwriteMode, copyVersions, maxVersions, controller, ct,
+                        copyCustomColumns, columnMappings, bulkFieldCache, copyPages, remapPageWebPartUrls, preserveMetadata,
+                        copyPermissions, permissionService, permissionFlags, permissionResults: results));
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                // Files that never started (still Pending) or were mid-copy never finished: Canceled, not left looking like work to do
+                // (the report and the run journal skip Pending rows), the same as the Migration API path does.
+                foreach (var (_, notDone) in allTasks.Where(t => t.result.Status is CopyStatus.Pending or CopyStatus.Copying))
+                {
+                    notDone.Status       = CopyStatus.Cancelled;
+                    notDone.ErrorMessage = Loc.T("Svc_Cancelled");
+                }
+                await FlushPendingResultsAsync();
+                throw;
+            }
         }
 
         // One combined summary regardless of copy mode — both modes set CustomFieldStatus per row
@@ -1478,7 +1543,7 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
                 await stream.CopyToAsync(ms, ct);
                 ms.Position = 0;
                 System.Diagnostics.Debug.WriteLine($"[CopyCurrentVersion] downloaded {ms.Length} bytes, uploading…");
-                targetItemId = await spService.UploadFileAsync(job.TargetDriveId, targetParentId, job.SourceName, ms, overwrite);
+                targetItemId = await spService.UploadFileAsync(job.TargetDriveId, targetParentId, job.SourceName, ms, overwrite, ct: ct);
                 System.Diagnostics.Debug.WriteLine($"[CopyCurrentVersion] upload complete, targetItemId={targetItemId}");
             }
             finally { if (isLargeFile) _largeFileGate.Release(); }
@@ -1603,7 +1668,7 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
                 // target's current content. Skip semantics are enforced by the existence check in
                 // CopySingleFileAsync before replay ever starts.
                 targetItemId = await spService.UploadFileAsync(
-                    job.TargetDriveId, targetParentId, job.SourceName, ms, overwrite: true);
+                    job.TargetDriveId, targetParentId, job.SourceName, ms, overwrite: true, ct: ct);
             }
             finally { if (isLargeFile) _largeFileGate.Release(); }
 
@@ -1881,10 +1946,33 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
                 {
                 var (driveId, itemId, relativePath) = item;
                 var targetPath = job.IsLibrary ? prefix + relativePath : prefix + $"{job.SourceName}/{relativePath}";
-                var targetFolderId = await spService.GetOrCreateFolderPathAsync(
-                    job.TargetDriveId, job.TargetParentItemId, targetPath);
+                // A folder the pre-copy check refused (a name or path SharePoint will not take) was already told to the user; creating it
+                // here would only fail again, and used to stop this pass.
+                if (!string.IsNullOrEmpty(job.TargetLibraryServerRelativeUrl) &&
+                    FindDestinationNameProblem(job.TargetLibraryServerRelativeUrl, targetPath) != null)
+                {
+                    if (folderDone != null) Interlocked.Increment(ref folderDone[0]);
+                    folderProgress?.Report((folderDone?[0] ?? 0, folderTotal?[0] ?? 0));
+                    return;
+                }
+                string targetFolderId;
+                try
+                {
+                    targetFolderId = await spService.GetOrCreateFolderPathAsync(
+                        job.TargetDriveId, job.TargetParentItemId, targetPath);
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    // One folder that cannot be created is reported; the others still get their dates and people.
+                    ReportFolderIssue(targetPath, Loc.T("Svc_FolderIssueMetadata"), ex.Message);
+                    if (folderDone != null) Interlocked.Increment(ref folderDone[0]);
+                    folderProgress?.Report((folderDone?[0] ?? 0, folderTotal?[0] ?? 0));
+                    return;
+                }
                 if (applyMetadata)
                 {
+                  try
+                  {
                     // Folder, not a file — opt into the folder-color read (see GetFileMetadataAsync).
                     var meta = await spService.GetFileMetadataAsync(driveId, itemId, includeFolderColor: true);
                     await StampColorIfAnyAsync(meta, targetPath);
@@ -1906,6 +1994,9 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
                         await spService.ApplyFileMetadataAsync(job.TargetDriveId, targetFolderId, job.TargetSiteId, meta));
                     ReportFolderIssue(targetPath, Loc.T("Svc_FolderIssueMetadata"),
                         await spService.StampSystemAccountOnItemAsync(job.TargetDriveId, targetFolderId, meta, unresolvedAsSystemAccount: true));
+                  }
+                  catch (OperationCanceledException) { throw; }
+                  catch (Exception ex) { ReportFolderIssue(targetPath, Loc.T("Svc_FolderIssueMetadata"), ex.Message); }
                 }
 
                 if (copyPermissions && permissionService != null && permissionResults != null)

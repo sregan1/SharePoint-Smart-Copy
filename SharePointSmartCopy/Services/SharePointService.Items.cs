@@ -250,6 +250,14 @@ public partial class SharePointService
     // Works via REST (not Graph) so it finds zombie files — SPFile blobs without a list item
     // that Graph returns 404 for. Returns null if the file doesn't exist.
     public async Task<string?> GetFileUniqueIdAsync(string siteUrl, string serverRelativeUrl, CancellationToken ct = default)
+        => (await GetFileExistenceAsync(siteUrl, serverRelativeUrl, ct)).UniqueId;
+
+    // Whether a file is there. Unknown (a throttle that ran out of retries, a 5xx, a network error) is NOT the same as NotFound: callers
+    // that treated every failure as "the file is not there" skipped the delete of a file that was there, reported a delete that never
+    // happened, or decided an import had failed when it had not.
+    public enum FileExistence { Exists, NotFound, Unknown }
+
+    public async Task<(FileExistence State, string? UniqueId)> GetFileExistenceAsync(string siteUrl, string serverRelativeUrl, CancellationToken ct = default)
     {
         var url = $"{siteUrl.TrimEnd('/')}/_api/web/GetFileByServerRelativePath({ServerRelativePathArg(serverRelativeUrl)})/UniqueId?{ServerRelativePathAliasQuery(serverRelativeUrl)}";
         try
@@ -262,14 +270,16 @@ public partial class SharePointService
                 return r;
             }, siteUrl, cancellationToken: ct);
 
-            if (!response.IsSuccessStatusCode) return null;
+            if (response.StatusCode == System.Net.HttpStatusCode.NotFound) return (FileExistence.NotFound, null);
+            if (!response.IsSuccessStatusCode) return (FileExistence.Unknown, null);
             var body = await response.Content.ReadAsStringAsync(ct);
             using var doc = JsonDocument.Parse(body);
-            return doc.RootElement.ValueKind == JsonValueKind.String
+            var id = doc.RootElement.ValueKind == JsonValueKind.String
                 ? doc.RootElement.GetString()
                 : doc.RootElement.TryGetProperty("value", out var v) ? v.GetString() : null;
+            return string.IsNullOrEmpty(id) ? (FileExistence.Unknown, null) : (FileExistence.Exists, id);
         }
-        catch (Exception ex) when (ex is not OperationCanceledException) { return null; }
+        catch (Exception ex) when (ex is not OperationCanceledException) { return (FileExistence.Unknown, null); }
     }
 
     // Permanently deletes a file by recycling it then immediately purging the recycle bin entry.
@@ -306,8 +316,10 @@ public partial class SharePointService
             return ok;
         }
 
-        var uniqueId = await GetFileUniqueIdAsync(siteUrl, serverRelativeUrl, ct);
-        if (string.IsNullOrEmpty(uniqueId)) { Trace("resolve=null(gone)"); return Done(true); }
+        var (existence, uniqueId) = await GetFileExistenceAsync(siteUrl, serverRelativeUrl, ct);
+        if (existence == FileExistence.NotFound) { Trace("resolve=404(gone)"); return Done(true); }
+        // Could not find out: do not report a delete that never happened (the caller would go on as if the target were clear).
+        if (existence == FileExistence.Unknown || string.IsNullOrEmpty(uniqueId)) { Trace("resolve=unknown"); return Done(false, "could not check whether the file exists"); }
         Trace($"id={uniqueId}");
 
         // Step 1: recycle by ID. GetFileById('{guid}') keeps the path (and its '#'/'+'/'%' hazards) out
@@ -442,7 +454,8 @@ public partial class SharePointService
         string fileName,
         Stream content,
         bool overwrite,
-        IProgress<int>? progress = null)
+        IProgress<int>? progress = null,
+        CancellationToken ct = default)
     {
         content.Position = 0;
         long size = content.Length;
@@ -455,7 +468,7 @@ public partial class SharePointService
             DriveItem? item;
             if (overwrite)
             {
-                item = await contentRb.PutAsync(content);
+                item = await contentRb.PutAsync(content, cancellationToken: ct);
             }
             else
             {
@@ -466,7 +479,7 @@ public partial class SharePointService
                 var req = contentRb.ToPutRequestInformation(content);
                 var url = req.URI.ToString();
                 url += (url.Contains('?') ? "&" : "?") + "@microsoft.graph.conflictBehavior=fail";
-                item = await contentRb.WithUrl(url).PutAsync(content);
+                item = await contentRb.WithUrl(url).PutAsync(content, cancellationToken: ct);
             }
             progress?.Report(100);
             return item?.Id ?? string.Empty;
@@ -484,7 +497,7 @@ public partial class SharePointService
         };
 
         var session = await Graph.Drives[targetDriveId].Items[targetParentItemId]
-            .ItemWithPath(Uri.EscapeDataString(fileName)).CreateUploadSession.PostAsync(sessionBody);
+            .ItemWithPath(Uri.EscapeDataString(fileName)).CreateUploadSession.PostAsync(sessionBody, cancellationToken: ct);
 
         // 10 MiB slices (a multiple of the required 320 KiB granularity): at the old 320 KiB a
         // 1 GB file took ~3,200 sequential round trips; this cuts them ~32×. Graph allows slices
@@ -495,7 +508,7 @@ public partial class SharePointService
         var uploadResult = await uploadTask.UploadAsync(new Progress<long>(uploaded =>
         {
             if (size > 0) progress?.Report((int)(uploaded * 100 / size));
-        }));
+        }), cancellationToken: ct);
 
         if (!uploadResult.UploadSucceeded)
             throw new Exception(Loc.T("Svc_Sp_LargeFileUploadFailed"));

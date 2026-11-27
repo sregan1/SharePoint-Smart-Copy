@@ -534,6 +534,7 @@ Cancel: go back</value></data>
   <data name="Svc_PageSaveFailed" xml:space="preserve"><value>Page created but its content could not be saved: {0}</value></data>
   <data name="Svc_PageReadFailed" xml:space="preserve"><value>Page created but its source content could not be read: {0}</value></data>
   <data name="Svc_PageNoContent" xml:space="preserve"><value>Page copied without content (Copy Pages option is off)</value></data>
+  <data name="Svc_ScanFolderFailed" xml:space="preserve"><value>This folder could not be read, so its contents were not copied: {0}</value></data>
   <data name="Svc_ReplayFailedTargetRemoved" xml:space="preserve"><value>Copying the version history stopped part-way, so the incomplete copy was removed from the target: {0}</value></data>
   <data name="Svc_ReplayFailedTargetKept" xml:space="preserve"><value>Copying the version history stopped part-way and the incomplete copy could not be removed. Delete it from the target before copying again: {0}</value></data>
   <data name="Svc_TempVersionNotFound" xml:space="preserve"><value>Could not identify the temporary upload version to remove — an extra version may remain in history</value></data>
@@ -597,6 +598,7 @@ Cancel: go back</value></data>
   <data name="VM_SitesListSummary" xml:space="preserve"><value>{0} sites: {1}</value></data>
   <data name="VM_CrossSiteLinksTitle" xml:space="preserve"><value>Links between the copied sites</value></data>
   <data name="VM_CrossSiteLinksNote" xml:space="preserve"><value>Each site was copied on its own. A link from one copied site to another (a lookup column on a list in a sibling site, navigation or page web part links) still points at the source site and was not rewritten.</value></data>
+  <data name="VM_LookupThreshold" xml:space="preserve"><value>{0} lookup list(s) have more than 5,000 items and cannot be searched by this column (the list view threshold), so those values were left empty. Index the column on the target list and copy again.</value></data>
   <data name="VM_SitesProblems" xml:space="preserve"><value>Some sources failed: {0}</value></data>
   <data name="Svc_Meta_StampBumpedVersion" xml:space="preserve"><value>Created By / Modified By were set, but doing so changed the file's version from {0} to {1} (SharePoint adds a minor version when a published file is updated)</value></data>
   <data name="Svc_Meta_EditorUnresolved" xml:space="preserve"><value>Modified By ({0}) could not be found on the target: it follows the Created By instead of becoming the importing account</value></data>
@@ -955,6 +957,7 @@ Cancel: go back</value></data>
   <data name="Forms_Exporting" xml:space="preserve"><value>Exporting responses…</value></data>
   <data name="Forms_LogExported" xml:space="preserve"><value>Exported '{0}': {1} responses to {2}</value></data>
   <data name="Forms_ExportDone" xml:space="preserve"><value>Exported responses for {0} forms to {1}.</value></data>
+  <data name="Forms_Cp_QuestionIdsChanged" xml:space="preserve"><value>{0} question(s) got a different ID on the copy. Branching was pointed at the new IDs, but a Power Automate flow that reads those questions (body/r...) must be pointed at them again.</value></data>
   <data name="Forms_Cp_NoQuestionsCopied" xml:space="preserve"><value>No question could be copied, so the new form on the target is empty. Delete it there and try again.</value></data>
   <data name="Forms_Cp_PartialNotMapped" xml:space="preserve"><value>Only {0} of {1} questions were copied, so this copy is not recorded for the Flows tool. Copy the form again to get a complete one.</value></data>
   <data name="Forms_MapNotSaved" xml:space="preserve"><value>The form was copied, but its ID could not be saved for the Flows tool: {0}</value></data>
@@ -1484,6 +1487,7 @@ Copying again creates a second copy of each. Continue?</value></data>
   <data name="Flows_ColSaveAs" xml:space="preserve"><value>Save as</value></data>
   <data name="Flows_Chk_SavedAs" xml:space="preserve"><value>Will be saved as: {0} (you can change the names below).</value></data>
   <data name="Flows_PackageFailed" xml:space="preserve"><value>Could not be read; no output written</value></data>
+  <data name="Flows_CancelledPartial" xml:space="preserve"><value>Canceled after {0} of {1} package(s). The updated packages that were already written are kept in {2}; the others were not changed.</value></data>
   <data name="Flows_Cancelled" xml:space="preserve"><value>Cancelled. Nothing was changed. On the Sites step use Sign in to try again (for example in another browser); on the Lists step use Match again.</value></data>
   <data name="Flows_Cancelling" xml:space="preserve"><value>Cancelling… a sign-in window can take a moment to close.</value></data>
   <data name="Flows_ActivityHeader" xml:space="preserve"><value>What the tool is doing</value></data>
@@ -1584,6 +1588,7 @@ Copying again creates a second copy of each. Continue?</value></data>
   <data name="Svc_Set_ReadFail" xml:space="preserve"><value>List settings could not be read, so none were copied: {0}</value></data>
   <data name="Svc_Set_Failed" xml:space="preserve"><value>List settings that could not be applied: {0}</value></data>
   <data name="Svc_Col_RulesFailed" xml:space="preserve"><value>Validation rules or formatting could not be applied to: {0}</value></data>
+  <data name="Svc_CT_ParentNotKept" xml:space="preserve"><value>Content type {0} was created without its parent type ({1}), because SharePoint did not accept the parent; it may lack that type's built-in columns</value></data>
   <data name="Svc_CT_Failed" xml:space="preserve"><value>Content type '{0}' could not be copied: {1}</value></data>
   <data name="Svc_CT_ColumnsFailed" xml:space="preserve"><value>Content type '{0}': columns that could not be added to it: {1}</value></data>
   <data name="Svc_Lib_TemplateFailed" xml:space="preserve"><value>The library's document template could not be copied.</value></data>
@@ -1653,6 +1658,9 @@ Copying again creates a second copy of each. Continue?</value></data>
   <data name="Teams_Warn_StillImporting" xml:space="preserve"><value>{0} is still in import mode because the copy stopped before it finished, so people cannot post in it yet. Copy the team or chat again to finish it.</value></data>
   <data name="Teams_CloseWhileCopying" xml:space="preserve"><value>A copy is still running. If you close now, the channels and chats being imported stay locked (in import mode) until you run the copy again. Close anyway?</value></data>
   <data name="Teams_CancelStillImporting" xml:space="preserve"><value>Channels and chats whose messages were being imported stay in import mode (people cannot post in them) until you run the copy again to finish them.</value></data>
+  <data name="Teams_Msg_ImportedName" xml:space="preserve"><value>Imported</value></data>
+  <data name="Teams_Msg_ImageNotCopied" xml:space="preserve"><value>[image not copied]</value></data>
+  <data name="Teams_Chat_HistoryNotShared" xml:space="preserve"><value>{0}: {1} member(s) were added back without the chat history (Teams would not share it with them), so they cannot see the imported messages.</value></data>
   <data name="Teams_MapInUse" xml:space="preserve"><value>The saved Teams copy progress file is in use (by another copy of the app or another program). Try again in a moment.</value></data>
   <data name="Forms_MapInUse" xml:space="preserve"><value>The saved form IDs file is in use (by another copy of the app or another program). Try again in a moment.</value></data>
   <data name="Forms_Cp_ImageCheckCancelled" xml:space="preserve"><value>Cancelled before the images were checked: look at the copy's background, logo and header image.</value></data>

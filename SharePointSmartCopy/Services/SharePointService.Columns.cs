@@ -100,6 +100,7 @@ public partial class SharePointService
     {
         _lookupValueCache.Clear();
         _lookupMissCache.Clear();
+        _lookupThresholdFailed.Clear();
         _lookupIdMap.Clear();
         _lookupResolvedById = _lookupResolvedByText = _lookupUnresolved = 0;
         TermMap.Clear();
@@ -547,10 +548,10 @@ public partial class SharePointService
         return type switch
         {
             SupportedFieldType.MultiChoice when el.ValueKind == JsonValueKind.Array =>
-                string.Join(";#", el.EnumerateArray().Select(v => v.GetString() ?? "")),
+                new MultiChoiceFieldValue(string.Join(";#", el.EnumerateArray().Select(v => v.GetString() ?? ""))),
             SupportedFieldType.MultiChoice when el.ValueKind == JsonValueKind.Object &&
                 el.TryGetProperty("results", out var r) =>
-                string.Join(";#", r.EnumerateArray().Select(v => v.GetString() ?? "")),
+                new MultiChoiceFieldValue(string.Join(";#", r.EnumerateArray().Select(v => v.GetString() ?? ""))),
             SupportedFieldType.Boolean =>
                 el.ValueKind == JsonValueKind.True,
             SupportedFieldType.DateTime when el.ValueKind == JsonValueKind.String =>
@@ -586,6 +587,8 @@ public partial class SharePointService
         if (_lookupValueCache.TryGetValue(cacheKey, out var cached)) return cached;
         if (_lookupMissCache.TryGetValue(cacheKey, out var missedAt) && DateTime.UtcNow - missedAt < LookupMissTtl)
             return null;
+        // This list cannot be searched by this column at all (see below): do not ask again for every other item.
+        if (_lookupThresholdFailed.ContainsKey($"{lookupListId}|{queryField}")) return null;
 
         var escaped = Uri.EscapeDataString(displayValue.Replace("'", "''"));
         var url = $"{siteUrl.TrimEnd('/')}/_api/web/lists('{lookupListId}')/items" +
@@ -618,8 +621,20 @@ public partial class SharePointService
             if (result.HasValue) _lookupValueCache[cacheKey] = result.Value;
             else                 _lookupMissCache[cacheKey]  = DateTime.UtcNow;
         }
+        else
+        {
+            // A list over the 5,000-item view threshold refuses a filter on a column that is not indexed, for EVERY value. Remember that
+            // for the list and column, so it costs one request instead of one per item (the values stay empty; the summary says why).
+            var failBody = await response.Content.ReadAsStringAsync(ct);
+            if (failBody.Contains("threshold", StringComparison.OrdinalIgnoreCase))
+                _lookupThresholdFailed[$"{lookupListId}|{queryField}"] = true;
+        }
         return result;
     }
+
+    // Lookup list + column pairs that could not be searched because of the list view threshold.
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, bool> _lookupThresholdFailed = new(StringComparer.OrdinalIgnoreCase);
+    public int LookupThresholdFailures => _lookupThresholdFailed.Count;
 
     // The web that holds a lookup column's list: the column's own web unless its schema names another one (WebId).
     private readonly System.Collections.Concurrent.ConcurrentDictionary<string, string> _lookupWebUrls = new(StringComparer.OrdinalIgnoreCase);
@@ -1068,11 +1083,12 @@ public partial class SharePointService
         if (value is bool b)
             return b ? "1" : "0";
 
-        var str = value.ToString() ?? "";
-        // MultiChoice: ensure ";#val1;#val2;#" format
-        if (str.Contains(";#") && !str.StartsWith(";#"))
-            str = ";#" + str + ";#";
-        return str;
+        // MultiChoice: ";#val1;#val2;#" for several values. Decided by the TYPE, not by looking for ";#" in the text, which also rewrote
+        // text columns whose value contained it.
+        if (value is MultiChoiceFieldValue multi)
+            return multi.Raw.Contains(";#") ? ";#" + multi.Raw + ";#" : multi.Raw;
+
+        return value.ToString() ?? "";
     }
 
     // ── System libraries ──────────────────────────────────────────────────────

@@ -212,6 +212,21 @@ public sealed class TeamsApiClient
         catch (TeamsNotFoundException) { return false; }
     }
 
+    // True when the chat still exists.
+    public async Task<bool> ChatExistsAsync(string chatId, CancellationToken ct = default)
+    {
+        try { await GetJsonAsync($"{Base}/chats/{chatId}?$select=id", ct); return true; }
+        catch (TeamsNotFoundException) { return false; }
+    }
+
+    // True when the channel still exists in the team (asked for by id, so a private or shared channel the list may not show is not
+    // mistaken for a deleted one).
+    public async Task<bool> ChannelExistsAsync(string teamId, string channelId, CancellationToken ct = default)
+    {
+        try { await GetJsonAsync($"{Base}/teams/{teamId}/channels/{channelId}?$select=id", ct); return true; }
+        catch (TeamsNotFoundException) { return false; }
+    }
+
     // The address of the SharePoint site a drive belongs to (a private or shared channel's drive is on its own site).
     public async Task<string> GetDriveRootSiteAsync(string driveId, CancellationToken ct = default)
     {
@@ -381,22 +396,28 @@ public sealed class TeamsApiClient
     // on. Graph cannot change that for a member who is already in, and refuses it when the chat is created, so each member is
     // removed and added back with all history shared. Needs the application permission ChatMember.ReadWrite.All, so call it on
     // the application-only client. Works for group chats (not one-to-one chats). One member at a time, so the chat is never empty.
-    public async Task ShareChatHistoryAsync(string chatId, CancellationToken ct = default)
+    // Returns the people who were added back WITHOUT the full history (Teams refused it): they are in the chat but cannot see the imported
+    // messages, which the caller reports. exceptUserId (the copying user) is left alone: removing and re-adding them posts system messages
+    // into the chat for no reason.
+    public async Task<List<string>> ShareChatHistoryAsync(string chatId, string? exceptUserId = null, CancellationToken ct = default)
     {
         var rows = await GetAllPagesAsync($"{Base}/chats/{chatId}/members", ct);
         var people = rows.Select(m => (MembershipId: Str(m, "id"), UserId: Str(m, "userId"),
             Owner: m["roles"] is JsonArray r && r.Any(x => string.Equals(x?.GetValue<string>(), "owner", StringComparison.OrdinalIgnoreCase)))).ToList();
+        var withoutHistory = new List<string>();
         foreach (var (membershipId, userId, owner) in people)
         {
             if (userId.Length == 0) continue;
+            if (exceptUserId is { Length: > 0 } && string.Equals(userId, exceptUserId, StringComparison.OrdinalIgnoreCase)) continue;
             await SendAsync(HttpMethod.Delete, $"{Base}/chats/{chatId}/members/{membershipId}", null, ct);
-            await ReAddMemberAsync(chatId, userId, owner, fullHistory: true);
+            if (!await ReAddMemberAsync(chatId, userId, owner, fullHistory: true)) withoutHistory.Add(userId);
         }
+        return withoutHistory;
     }
 
     // Adds a removed member back, and keeps trying (even when the run is cancelled) so a failure never leaves someone out of the
-    // chat. If full history cannot be set, the member is at least added back normally.
-    private async Task ReAddMemberAsync(string chatId, string userId, bool owner, bool fullHistory)
+    // chat. If full history cannot be set, the member is at least added back normally (returns false then: they cannot see the history).
+    private async Task<bool> ReAddMemberAsync(string chatId, string userId, bool owner, bool fullHistory)
     {
         Exception? last = null;
         for (var attempt = 0; attempt < 3; attempt++)
@@ -404,9 +425,9 @@ public sealed class TeamsApiClient
             try
             {
                 await SendAsync(HttpMethod.Post, $"{Base}/chats/{chatId}/members", MemberBody(userId, owner, fullHistory && attempt < 2), CancellationToken.None);
-                return;
+                return !fullHistory || attempt < 2;
             }
-            catch (TeamsHttpException ex) when (ex.Status == 409) { return; }   // already back in
+            catch (TeamsHttpException ex) when (ex.Status == 409) { return true; }   // already back in
             catch (Exception ex) { last = ex; await Task.Delay(TimeSpan.FromSeconds(2), CancellationToken.None); }
         }
         throw new Exception("A chat member was removed and could not be added back (user id " + userId + "): " + last?.Message, last);
@@ -431,7 +452,7 @@ public sealed class TeamsApiClient
         => Str((await SendRawAsync(HttpMethod.Post, $"{Base}/chats/{chatId}/messages", message, ct)).Json, "id");
 
     private static JsonObject? StartBody(DateTimeOffset? startFrom)
-        => startFrom is { } d ? new JsonObject { ["conversationCreationDateTime"] = d.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'") } : null;
+        => startFrom is { } d ? new JsonObject { ["conversationCreationDateTime"] = d.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'", System.Globalization.CultureInfo.InvariantCulture) } : null;
 
     private static List<JsonNode> Chronological(List<JsonNode> rows)
         => rows.OrderBy(m => DateTimeOffset.TryParse(StrOrNull(m, "createdDateTime"), out var d) ? d : DateTimeOffset.MinValue).ToList();
@@ -491,8 +512,25 @@ public sealed class TeamsApiClient
             using var req = new HttpRequestMessage(method, url);
             req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
             if (body != null) req.Content = new StringContent(body.ToJsonString(), Encoding.UTF8, "application/json");
-            using var resp = await Http.SendAsync(req, ct);
-            var text = await resp.Content.ReadAsStringAsync(ct);
+            HttpResponseMessage resp;
+            string text;
+            try
+            {
+                resp = await Http.SendAsync(req, ct);
+                text = await resp.Content.ReadAsStringAsync(ct);
+            }
+            // The HttpClient timeout also surfaces as a cancellation although the user did not cancel (the dialog would then say "copy
+            // canceled" and stop the batch). A read is asked again; a write may have gone through, so it is reported as a failed request.
+            catch (TaskCanceledException) when (!ct.IsCancellationRequested)
+            {
+                if (method == HttpMethod.Get && attempt < MaxAttempts)
+                {
+                    await Task.Delay(TimeSpan.FromSeconds(2 * (attempt + 1)), ct);
+                    continue;
+                }
+                throw new TeamsHttpException(408, $"Teams HTTP 408: the request timed out ({method.Method} {new Uri(url).AbsolutePath})");
+            }
+            using var respScope = resp;
             var code = (int)resp.StatusCode;
 
             // 412 "Version mismatch for thread resource": Teams was still changing the thread (a team or channel just created); nothing was applied, so ask again

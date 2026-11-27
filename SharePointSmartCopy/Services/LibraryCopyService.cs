@@ -124,11 +124,15 @@ public class LibraryCopyService(SharePointService spService)
         if (existingTitle != null)
             throw await ResolveExistingLibraryAsync(targetSiteId, targetSiteUrl, existingTitle);
 
-        // Step 1: create the list
+        // Step 1: create the list. SharePoint takes the library's URL name from the title it is created with, so a library whose URL name
+        // differs from its title ("Project Docs" at /ProjDocs) is created under its URL name and then given its title back (a
+        // library that was renamed on the way keeps the new name for both: the user chose it).
+        var keepUrlName = definition.RootFolderName.Length > 0 && definition.Title == definition.SourceTitle &&
+                          !definition.RootFolderName.Equals(definition.Title, StringComparison.OrdinalIgnoreCase);
         var createBody = JsonSerializer.Serialize(new
         {
             BaseTemplate = 101,
-            Title        = definition.Title,
+            Title        = keepUrlName ? definition.RootFolderName : definition.Title,
             Description  = definition.Description,
         });
 
@@ -152,33 +156,15 @@ public class LibraryCopyService(SharePointService spService)
         using var createDoc = JsonDocument.Parse(createRespBody);
         var listId = createDoc.RootElement.GetProperty("Id").GetString()!;
 
-        // Step 2: set versioning settings
-        if (definition.EnableVersioning)
+        // The title it was meant to have (the URL name was set above). A failed rename is cosmetic: the library still works.
+        if (keepUrlName)
         {
-            var versionBody = JsonSerializer.Serialize(new
-            {
-                EnableVersioning    = true,
-                EnableMinorVersions = definition.EnableMinorVersions,
-                MajorVersionLimit   = definition.MajorVersionLimit > 0 ? definition.MajorVersionLimit : 500,
-            });
-            using var versionResp = await spService.SendSharePointRequestAsync(token =>
-            {
-                var r = new HttpRequestMessage(HttpMethod.Post, $"{baseUrl}/_api/web/lists('{listId}')");
-                r.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
-                r.Headers.Accept.ParseAdd("application/json;odata=nometadata");
-                r.Headers.TryAddWithoutValidation("IF-MATCH", "*");
-                r.Headers.TryAddWithoutValidation("X-HTTP-Method", "MERGE");
-                r.Content = new StringContent(versionBody, System.Text.Encoding.UTF8, "application/json");
-                return r;
-            }, targetSiteUrl);
-
-            if (!versionResp.IsSuccessStatusCode &&
-                versionResp.StatusCode != System.Net.HttpStatusCode.NoContent)
-            {
-                var errBody = await versionResp.Content.ReadAsStringAsync();
-                throw new Exception(Loc.T("Svc_Lib_VersioningHttp", definition.Title, (int)versionResp.StatusCode, errBody[..Math.Min(200, errBody.Length)]));
-            }
+            try { await SpRestAsync(HttpMethod.Post, $"{baseUrl}/_api/web/lists('{listId}')", targetSiteUrl, JsonSerializer.Serialize(new { Title = definition.Title }), merge: true); }
+            catch (Exception ex) when (ex is not OperationCanceledException) { }
         }
+
+        // Step 2: set versioning settings
+        await ApplyVersioningAsync(baseUrl, targetSiteUrl, listId, definition);
 
         // Step 3: create custom columns.
         // Distinguish three cases per column:
@@ -267,6 +253,35 @@ public class LibraryCopyService(SharePointService spService)
         return definition;
     }
 
+    // Versioning of a new list or library: on/off, minor versions, and how many major versions are kept.
+    private async Task ApplyVersioningAsync(string baseUrl, string targetSiteUrl, string listId, LibraryDefinition definition)
+    {
+        if (!definition.EnableVersioning) return;
+        var versionBody = JsonSerializer.Serialize(new
+        {
+            EnableVersioning    = true,
+            EnableMinorVersions = definition.EnableMinorVersions,
+            MajorVersionLimit   = definition.MajorVersionLimit > 0 ? definition.MajorVersionLimit : 500,
+        });
+        using var versionResp = await spService.SendSharePointRequestAsync(token =>
+        {
+            var r = new HttpRequestMessage(HttpMethod.Post, $"{baseUrl}/_api/web/lists('{listId}')");
+            r.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+            r.Headers.Accept.ParseAdd("application/json;odata=nometadata");
+            r.Headers.TryAddWithoutValidation("IF-MATCH", "*");
+            r.Headers.TryAddWithoutValidation("X-HTTP-Method", "MERGE");
+            r.Content = new StringContent(versionBody, System.Text.Encoding.UTF8, "application/json");
+            return r;
+        }, targetSiteUrl);
+
+        if (!versionResp.IsSuccessStatusCode &&
+            versionResp.StatusCode != System.Net.HttpStatusCode.NoContent)
+        {
+            var errBody = await versionResp.Content.ReadAsStringAsync();
+            throw new Exception(Loc.T("Svc_Lib_VersioningHttp", definition.Title, (int)versionResp.StatusCode, errBody[..Math.Min(200, errBody.Length)]));
+        }
+    }
+
     // Creates a generic (non-document-library) list at the target site and returns its GUID.
     // If a list with the same title already exists, throws LibraryAlreadyExistsException
     // carrying the existing list's ID so the caller can reuse it.
@@ -308,6 +323,11 @@ public class LibraryCopyService(SharePointService spService)
             using var doc = JsonDocument.Parse(createRespBody);
             listId = doc.RootElement.GetProperty("Id").GetString()!;
         }
+
+        // A list keeps its item versions too (a source that keeps 500 would land on the target's default otherwise, and an "all versions"
+        // item copy would be cut short or have no history at all).
+        try { await ApplyVersioningAsync(baseUrl, targetSiteUrl, listId, definition); }
+        catch (Exception ex) when (ex is not OperationCanceledException) { LastColumnCreationFailures = [ex.Message]; }
 
         var existingCols          = await spService.GetLibraryColumnsAsync(targetSiteUrl, listId, skipCache: true);
         var existingInternalNames = existingCols.Select(c => c.InternalName).ToHashSet(StringComparer.OrdinalIgnoreCase);
@@ -355,6 +375,48 @@ public class LibraryCopyService(SharePointService spService)
     }
 
     private static string Short(string s) => s.Length > 160 ? s[..160] : s;
+
+    // Creates a site content type derived from parentId (a built-in type's ID such as "0x0101" for Document, or a type created earlier in
+    // this run) by asking for an ID of parentId + "00" + GUID in the verbose JSON form that carries the type of the ID (the plain form
+    // is read as "no ID", which makes SharePoint derive every new type from Item). Returns Ok=false when the request is refused, so the
+    // caller falls back to the plain create; ParentKept says whether the type that came back really sits under the parent.
+    private async Task<(bool Ok, string? StringId, bool ParentKept)> CreateContentTypeWithParentAsync(
+        string site, string name, string description, string group, string parentId)
+    {
+        var requested = parentId + "00" + Guid.NewGuid().ToString("N").ToUpperInvariant();
+        var payload = JsonSerializer.Serialize(new Dictionary<string, object>
+        {
+            ["__metadata"] = new Dictionary<string, string> { ["type"] = "SP.ContentType" },
+            ["Id"] = new Dictionary<string, object>
+            {
+                ["__metadata"] = new Dictionary<string, string> { ["type"] = "SP.ContentTypeId" },
+                ["StringValue"] = requested,
+            },
+            ["Name"] = name,
+            ["Description"] = description,
+            ["Group"] = group,
+        });
+        using var resp = await spService.SendSharePointRequestAsync(token =>
+        {
+            var r = new HttpRequestMessage(HttpMethod.Post, $"{site.TrimEnd('/')}/_api/web/contenttypes");
+            r.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+            r.Headers.Accept.ParseAdd("application/json;odata=verbose");
+            r.Content = new StringContent(payload, System.Text.Encoding.UTF8);
+            r.Content.Headers.ContentType = System.Net.Http.Headers.MediaTypeHeaderValue.Parse("application/json;odata=verbose");
+            return r;
+        }, site);
+        var body = await resp.Content.ReadAsStringAsync();
+        if (!resp.IsSuccessStatusCode) return (false, null, false);
+        try
+        {
+            using var d = JsonDocument.Parse(body);
+            var root = d.RootElement.TryGetProperty("d", out var dd) ? dd : d.RootElement;
+            var sid = root.TryGetProperty("StringId", out var s1) ? s1.GetString() : null;
+            return sid is null ? (false, null, false) : (true, sid, sid.StartsWith(parentId, StringComparison.OrdinalIgnoreCase));
+        }
+        catch (JsonException) { return (false, null, false); }
+    }
+
 
     // Sets a view's CustomFormatter. A formatter with "&&", "<" or ">" in it (common in conditional formatting) is refused with
     // an XML parse error when set as-is, because SharePoint writes it into the view's XML. When that happens, tries once more
@@ -683,6 +745,7 @@ public class LibraryCopyService(SharePointService spService)
                     existing.Add(t.GetProperty("Name").GetString() ?? "");
 
         var failed = new List<string>();
+        var siteTypeIds = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);   // source type id -> id of the type made for it
         using var doc = JsonDocument.Parse(body);
         // Parents before the types that derive from them (a derived ID is longer than its parent's).
         var types = doc.RootElement.GetProperty("value").EnumerateArray()
@@ -705,10 +768,26 @@ public class LibraryCopyService(SharePointService spService)
                     ["Description"] = t.TryGetProperty("Description", out var d) ? d.GetString() ?? "" : "",
                     ["Group"] = t.TryGetProperty("Group", out var g) ? g.GetString() ?? "Custom Content Types" : "Custom Content Types",
                 };
-                var (cok, cBody) = await SpRestAsync(HttpMethod.Post, $"{tgt}/_api/web/contenttypes", tgt, JsonSerializer.Serialize(create));
-                if (!cok) { failed.Add(name); continue; }
+                // Under the same parent as at the source: a built-in parent keeps its ID, a custom parent is the type created for it earlier
+                // in this run (parents come first). Falls back to the plain create (derived from Item) when SharePoint refuses the ID.
+                var parentSrc = id.Length > 34 ? id[..^34] : "0x01";
+                var parentTgt = siteTypeIds.TryGetValue(parentSrc, out var mapped) ? mapped : parentSrc;
+                var description = (string)create["Description"]; var group = (string)create["Group"];
+                var withParent = await CreateContentTypeWithParentAsync(tgt, name, description, group, parentTgt);
                 string newId;
-                using (var cd = JsonDocument.Parse(cBody)) newId = cd.RootElement.GetProperty("StringId").GetString()!;
+                if (withParent.Ok && withParent.StringId != null)
+                {
+                    newId = withParent.StringId;
+                    if (!withParent.ParentKept && !parentTgt.Equals("0x01", StringComparison.OrdinalIgnoreCase)) notes.Add(Loc.T("Svc_CT_ParentNotKept", name, parentSrc));
+                }
+                else
+                {
+                    var (cok, cBody) = await SpRestAsync(HttpMethod.Post, $"{tgt}/_api/web/contenttypes", tgt, JsonSerializer.Serialize(create));
+                    if (!cok) { failed.Add(name); continue; }
+                    using (var cd = JsonDocument.Parse(cBody)) newId = cd.RootElement.GetProperty("StringId").GetString()!;
+                    if (!parentTgt.Equals("0x01", StringComparison.OrdinalIgnoreCase)) notes.Add(Loc.T("Svc_CT_ParentNotKept", name, parentSrc));
+                }
+                siteTypeIds[id] = newId;
             }
             catch (Exception ex) when (ex is not OperationCanceledException) { failed.Add(name); }
         }
@@ -969,7 +1048,7 @@ public class LibraryCopyService(SharePointService spService)
                     props[n] = p.GetString()!;
             if (props.Count == 0) continue;
             var name = f.GetProperty("InternalName").GetString()!;
-            var (mok, _) = await SpRestAsync(HttpMethod.Post, $"{tgtBase}/fields/getbyinternalnameortitle('{name.Replace("'", "''")}')", tgtSite, JsonSerializer.Serialize(props), merge: true);
+            var (mok, _) = await SpRestAsync(HttpMethod.Post, $"{tgtBase}/fields/getbyinternalnameortitle('{Uri.EscapeDataString(name.Replace("'", "''"))}')", tgtSite, JsonSerializer.Serialize(props), merge: true);
             if (!mok) failed.Add(name);
         }
         if (failed.Count > 0) notes.Add(Loc.T("Svc_Col_RulesFailed", string.Join(", ", failed)));
@@ -991,7 +1070,7 @@ public class LibraryCopyService(SharePointService spService)
         {
             try
             {
-                var fieldUrl = $"{tgtBase}/fields/getbyinternalnameortitle('{col.Replace("'", "''")}')";
+                var fieldUrl = $"{tgtBase}/fields/getbyinternalnameortitle('{Uri.EscapeDataString(col.Replace("'", "''"))}')";
                 var (ok, body) = await SpRestAsync(HttpMethod.Get, $"{fieldUrl}?$select=SchemaXml,TypeAsString,Hidden,ReadOnlyField,Sealed", tgtSite);
                 if (!ok) continue;   // not a column of the list (a built-in the type has)
                 string xml, type; bool locked;
@@ -1048,11 +1127,26 @@ public class LibraryCopyService(SharePointService spService)
                     ["Description"] = ct.TryGetProperty("Description", out var d) ? d.GetString() ?? "" : "",
                     ["Group"] = ct.TryGetProperty("Group", out var g) ? g.GetString() ?? "Custom Content Types" : "Custom Content Types",
                 };
-                var (cok, cBody) = await SpRestAsync(HttpMethod.Post, $"{tgtSite}/_api/web/contenttypes", tgtSite, JsonSerializer.Serialize(create));
+                // Under its own built-in parent (Document, Document Set, ...) when SharePoint takes the ID; else derived from Item as before.
+                var parentId = m.Groups[1].Value;
+                var withParent = await CreateContentTypeWithParentAsync(tgtSite, name, (string)create["Description"], (string)create["Group"], parentId);
+                bool cok; string cBody;
+                if (withParent.Ok && withParent.StringId != null)
+                {
+                    (cok, cBody) = (true, JsonSerializer.Serialize(new Dictionary<string, string> { ["StringId"] = withParent.StringId }));
+                    if (!withParent.ParentKept && !parentId.Equals("0x01", StringComparison.OrdinalIgnoreCase))
+                        notes.Add(Loc.T("Svc_CT_ParentNotKept", name, parentId));
+                }
+                else
+                {
+                    (cok, cBody) = await SpRestAsync(HttpMethod.Post, $"{tgtSite}/_api/web/contenttypes", tgtSite, JsonSerializer.Serialize(create));
+                    if (cok && !parentId.Equals("0x01", StringComparison.OrdinalIgnoreCase))
+                        notes.Add(Loc.T("Svc_CT_ParentNotKept", name, parentId));
+                }
                 if (!cok)
                 {
                     // Already a site content type of that name (an earlier copy): use it.
-                    var (eok, eBody) = await SpRestAsync(HttpMethod.Get, $"{tgtSite}/_api/web/contenttypes?$select=StringId&$filter=Name eq '{name.Replace("'", "''")}'", tgtSite);
+                    var (eok, eBody) = await SpRestAsync(HttpMethod.Get, $"{tgtSite}/_api/web/contenttypes?$select=StringId&$filter=Name eq '{Uri.EscapeDataString(name.Replace("'", "''"))}'", tgtSite);
                     string? existing = null;
                     if (eok) using (var ed = JsonDocument.Parse(eBody))
                         existing = ed.RootElement.GetProperty("value").EnumerateArray().Select(e => e.GetProperty("StringId").GetString()).FirstOrDefault();
@@ -1315,7 +1409,7 @@ public class LibraryCopyService(SharePointService spService)
                         {
                             await SpRestAsync(HttpMethod.Post, $"{mergeUrl}/viewfields/removeallviewfields", targetSiteUrl, "{}");
                             foreach (var f in keep)
-                                await SpRestAsync(HttpMethod.Post, $"{mergeUrl}/viewfields/addviewfield('{f.Replace("'", "''")}')", targetSiteUrl, "{}");
+                                await SpRestAsync(HttpMethod.Post, $"{mergeUrl}/viewfields/addviewfield('{Uri.EscapeDataString(f.Replace("'", "''"))}')", targetSiteUrl, "{}");
                         }
                         if (missing.Count > 0) notes.Add(Loc.T("Svc_View_FieldsMissing", title, string.Join(", ", missing)));
                     }
@@ -1380,6 +1474,15 @@ public class LibraryCopyService(SharePointService spService)
             await CreateTaxonomyColumnWithTermCopyAsync(siteUrl, listId, col, sourceSiteUrl);
             return;
         }
+
+        // The column's own settings (date-only format, number minimum / maximum / decimals, text length, rich text, fill-in choices,
+        // default value, ...) are in its source schema; the plain JSON create below knows none of them. Create from that schema first and
+        // fall back to the plain create when SharePoint refuses it, so a column is never lost to this.
+        if (col.FieldType is SupportedFieldType.Text or SupportedFieldType.Note or SupportedFieldType.DateTime or SupportedFieldType.Choice
+                or SupportedFieldType.MultiChoice or SupportedFieldType.Boolean or SupportedFieldType.Number or SupportedFieldType.Currency
+                or SupportedFieldType.Hyperlink or SupportedFieldType.User or SupportedFieldType.UserMulti
+            && await TryCreateColumnFromSourceSchemaAsync(siteUrl, listId, col))
+            return;
 
         // User, taxonomy, and choice columns with options need schema XML.
         // The plain JSON /fields endpoint rejects typed properties (Choices, __metadata)
@@ -1613,6 +1716,33 @@ public class LibraryCopyService(SharePointService spService)
     // User columns get a clean handwritten schema. Taxonomy columns reuse the source
     // field's schema — within-tenant the term store is shared, so the SspId/TermSetId
     // binding is valid as-is. Instance-specific attributes are regenerated or stripped.
+    // Creates a column from its SOURCE schema with the instance-specific parts removed. Required stays FALSE on purpose (as in every other
+    // create path): a required column makes every file copied without a value a checked-out file. Returns false, with nothing created,
+    // when there is no usable schema or SharePoint refuses it.
+    private async Task<bool> TryCreateColumnFromSourceSchemaAsync(string siteUrl, string listId, ColumnDefinition col)
+    {
+        if (string.IsNullOrWhiteSpace(col.SchemaXml)) return false;
+        try
+        {
+            var el = System.Xml.Linq.XElement.Parse(col.SchemaXml);
+            // Calculated and other computed columns are not recreated this way.
+            if (string.Equals((string?)el.Attribute("Type"), "Calculated", StringComparison.OrdinalIgnoreCase)) return false;
+            el.SetAttributeValue("ID", $"{{{Guid.NewGuid()}}}");
+            foreach (var attr in new[] { "SourceID", "ColName", "RowOrdinal", "Version", "WebId", "ColName2", "RowOrdinal2" })
+                el.Attribute(attr)?.Remove();
+            el.SetAttributeValue("Required", "FALSE");
+            el.SetAttributeValue("Name", col.InternalName);
+            el.SetAttributeValue("StaticName", col.InternalName);
+            await PostCreateFieldAsXmlAsync(siteUrl, listId, el.ToString(System.Xml.Linq.SaveOptions.DisableFormatting), col);
+            return true;
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            System.Diagnostics.Debug.WriteLine($"[CreateColumn] schema create failed for {col.InternalName}, using the plain create: {ex.Message}");
+            return false;
+        }
+    }
+
     private async Task CreateColumnFromSchemaXmlAsync(string siteUrl, string listId, ColumnDefinition col)
     {
         string schemaXml;
@@ -1777,6 +1907,7 @@ public class LibraryCopyService(SharePointService spService)
         return new LibraryDefinition
         {
             Title               = root.TryGetProperty("Title",               out var t)   ? t.GetString()   ?? "" : "",
+            SourceTitle         = root.TryGetProperty("Title",               out var st0) ? st0.GetString() ?? "" : "",
             Description         = root.TryGetProperty("Description",         out var d)   ? d.GetString()   ?? "" : "",
             RootFolderName      = root.TryGetProperty("RootFolder", out var rf) && rf.ValueKind == JsonValueKind.Object &&
                                   rf.TryGetProperty("Name", out var rfn) ? rfn.GetString() ?? "" : "",
