@@ -103,6 +103,9 @@ public class SavedReport
     // shipped — that's the signal used to disable the History "Verify" button for old reports.
     public List<SavedReportRoot> Roots { get; set; } = [];
 
+    // Problems met after the copy itself had finished (the folder dates / people / permissions pass).
+    public List<string> Notes { get; set; } = [];
+
     [JsonIgnore]
     public string DisplayDate => Timestamp.LocalDateTime.ToString("MMM d, yyyy  h:mm tt");
 
@@ -161,6 +164,38 @@ public class SavedReportSummary
     public CopyMode CopyMode { get; set; }
 
     public List<SavedReportRoot> Roots { get; set; } = [];
+
+    // Problems met after the copy itself had finished (the folder dates / people / permissions pass).
+    public List<string> Notes { get; set; } = [];
+
+    // A multi-site run: one entry per site pair with its outcome (empty for any other run).
+    public List<SavedReportSite> Sites { get; set; } = [];
+
+    // What the History list shows for the source and the target: the address for an ordinary run, "3 sites: A, B, C" for a multi-site
+    // one (the Source/Target URLs themselves stay real addresses, as the report file name and Verify use them).
+    [JsonIgnore]
+    public string SourceDisplay => Sites.Count > 1 ? SiteList(Sites.Select(x => x.Label)) : SourceUrl;
+    [JsonIgnore]
+    public string TargetDisplay => Sites.Count > 1 ? SiteList(Sites.Select(x => SiteUrlHelperShort(x.TargetUrl))) : TargetUrl;
+    // One line per site: its name, how it ended and its counts.
+    [JsonIgnore]
+    public string SitesDetail => string.Join("\n", Sites.Select(x => $"{x.Label}: {x.Status}{(string.IsNullOrEmpty(x.Summary) ? "" : " (" + x.Summary + ")")}"));
+    [JsonIgnore]
+    public bool IsMultiSite => Sites.Count > 1;
+    [JsonIgnore]
+    public bool HasNotes => Notes.Count > 0;
+    [JsonIgnore]
+    public string NotesText => Notes.Count == 0 ? string.Empty
+        : Loc.T("VM_ReportNotesLine", Notes.Count, Notes[0].Length > 140 ? Notes[0][..140] + "..." : Notes[0]);
+
+    private static string SiteList(IEnumerable<string> names)
+    {
+        var l = names.ToList();
+        return Loc.T("VM_SitesListSummary", l.Count, string.Join(", ", l.Take(3)) + (l.Count > 3 ? "..." : ""));
+    }
+    private static string SiteUrlHelperShort(string url)
+        => Uri.TryCreate(url, UriKind.Absolute, out var u) ? (u.AbsolutePath.Trim('/') is { Length: > 0 } p ? p : u.Host) : url;
+
 
     [JsonIgnore]
     public string DisplayDate => Timestamp.LocalDateTime.ToString("MMM d, yyyy  h:mm tt");

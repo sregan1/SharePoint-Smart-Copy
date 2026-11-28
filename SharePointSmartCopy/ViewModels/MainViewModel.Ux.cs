@@ -51,6 +51,7 @@ public partial class MainViewModel
                 0 => Loc.T("Why_ConnectSource"),
                 1 => Loc.T("Why_SelectItems"),
                 2 => !TargetConnected                                                      ? Loc.T("Why_ConnectTarget")
+                   : !SitePairsReady()                                                     ? Loc.T("Why_CheckSiteTargets")
                    : NeedsTargetFolder && SelectedTargetFolder == null                     ? Loc.T("Why_ChooseFolder")
                    : IsItemSelectionActive && ItemDestinationNodes.Any(n => n.DestinationList == null) ? Loc.T("Why_ChooseList")
                    : ItemDestinationNodes.Any(n => n.IsCreatingNewDestination && string.IsNullOrWhiteSpace(n.NewDestinationName)) ? Loc.T("Why_NameList")

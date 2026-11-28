@@ -571,6 +571,8 @@ public partial class MainViewModel : ObservableObject
         // which raced ahead of the old post-return assignment and computed elapsed time against
         // the field's uninitialized default (0001-01-01) — showing a ~2025-year duration.
         _metadataStartTime   = DateTimeOffset.Now;
+        ResetRunSiteState();   // a multi-site run's Site filter and labels must not carry into this run
+        ClearFolderIssues();
         CopyResults.Clear();
         ResultFilter     = ResultFilterKind.All;
         FileResultFilter = ResultFilterKind.All;
@@ -640,6 +642,7 @@ public partial class MainViewModel : ObservableObject
                 IsMetadataCancelled = true;
             MetadataEta        = string.Empty;
             IsUpdatingMetadata = false;
+            ResaveReportIfFolderIssues();   // the report was saved before this pass ran
         });
         var onFolderProgress = new Progress<(int done, int total)>(p =>
         {

@@ -9,6 +9,9 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
 {
     // Fired when adaptive throttling changes the effective parallelism during a copy run.
     public event Action<int>? ParallelismChanged;
+    // Raised for EVERY problem the folder-metadata pass meets (dates, people, permissions of a folder). That pass runs after the copy has
+    // returned, so its problems used to reach only the activity log, and only the first few; the view model keeps them for the report.
+    public event Action<string>? FolderIssueReported;
 
     // Per-target-folder snapshot of existing files (name -> id/modified), used by the Enhanced REST
     // Skip/IfNewer decision (see CopySingleFileAsync) instead of one GetFileInfoAsync Graph call PER
@@ -40,13 +43,15 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
     private static bool IsLargeForBuffering(long? knownSize) =>
         !knownSize.HasValue || knownSize.Value >= EnhancedRestLargeFileThresholdBytes;
 
-    private static Stream CreateTransferBuffer(bool spillToDisk) =>
+    // knownSize presizes the in-memory buffer: letting a MemoryStream grow by doubling allocates about twice the file's size in
+    // large-object-heap churn per transfer, which adds up with several downloads at once.
+    private static Stream CreateTransferBuffer(bool spillToDisk, long? knownSize = null) =>
         spillToDisk
             // DeleteOnClose: the temp file is removed as soon as the caller's `using` disposes the
             // stream, including on an exception — no separate cleanup path needed.
             ? new FileStream(Path.GetTempFileName(), FileMode.Create, FileAccess.ReadWrite, FileShare.None,
                 bufferSize: 81920, FileOptions.DeleteOnClose)
-            : new MemoryStream();
+            : knownSize is > 0 and <= int.MaxValue ? new MemoryStream((int)knownSize.Value) : new MemoryStream();
 
     private Task<Dictionary<string, (string ItemId, DateTimeOffset? Modified)>> GetOrBuildFolderSnapshotAsync(
         string driveId, string parentItemId)
@@ -272,11 +277,18 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
         // ~47k files on huge copies. Chunked async adds collapse 120k UI round-trips into a few
         // hundred and keep both the file listing and the window responsive.
         var pendingResults = new List<CopyResult>(256);
+        // The deferred work below runs several items at once, so the buffer is only touched under this lock.
+        var pendingLock = new object();
+        void AddPending(CopyResult r) { lock (pendingLock) pendingResults.Add(r); }
         async Task FlushPendingResultsAsync()
         {
-            if (pendingResults.Count == 0) return;
-            var chunk = pendingResults.ToArray();
-            pendingResults.Clear();
+            CopyResult[] chunk;
+            lock (pendingLock)
+            {
+                if (pendingResults.Count == 0) return;
+                chunk = pendingResults.ToArray();
+                pendingResults.Clear();
+            }
             await System.Windows.Application.Current.Dispatcher.InvokeAsync(() =>
             {
                 foreach (var r in chunk) results.Add(r);
@@ -342,6 +354,9 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
         // creating an empty folder). It runs after the pre-copy check has been answered, so cancelling
         // at that prompt leaves the target untouched.
         var deferredScanWork = new List<Func<Task>>();
+        // Creating empty folders is independent work (one existence check and one create each), so it runs several at a time after the
+        // native copies, instead of 15,000 sequential calls for 3,000 empty folders five levels deep.
+        var deferredEmptyFolderWork = new List<Func<Task>>();
         var lastScanReport = DateTimeOffset.UtcNow;
 
         // Graph's native /copy action has no overwrite concept — a same-named item at the target
@@ -435,7 +450,7 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
                     var result = hadExisting ? existingResult! : CreateResult(job);
                     if (!hadExisting)
                     {
-                        pendingResults.Add(result);
+                        AddPending(result);
                         if (pendingResults.Count >= 200) await FlushPendingResultsAsync();
                     }
                     var directProblem = CheckName(
@@ -458,7 +473,7 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
                         job.TargetLibraryServerRelativeUrl, $"{job.TargetSubFolderPath}/{job.SourceName}");
                     if (rootProblem != null)
                     {
-                        pendingResults.Add(new CopyResult
+                        AddPending(new CopyResult
                         {
                             FileName          = job.SourceName,
                             SourcePath        = job.SourceDisplayPath,
@@ -492,7 +507,7 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
                         TargetPath = job.TargetDisplayPath,
                         Status     = CopyStatus.Copying
                     };
-                    pendingResults.Add(folderResult);
+                    AddPending(folderResult);
                     activityLog?.Report(Loc.T("Svc_NativeCopying", job.SourceName));
                     try
                     {
@@ -560,7 +575,7 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
                         if (entry.ErrorMessage != null)
                         {
                             var folderLabel = string.IsNullOrEmpty(relativePath) ? job.SourceName : relativePath;
-                            pendingResults.Add(new CopyResult
+                            AddPending(new CopyResult
                             {
                                 FileName     = string.IsNullOrEmpty(name) ? folderLabel : name,
                                 SourcePath   = string.IsNullOrEmpty(relativePath) ? job.SourceDisplayPath : $"{job.SourceDisplayPath}/{relativePath}",
@@ -614,7 +629,7 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
                                     ErrorMessage      = specialProblem,
                                     IsPrecheckFlagged = true
                                 };
-                                pendingResults.Add(flaggedSpecial);
+                                AddPending(flaggedSpecial);
                                 precheckIssues.Add(new PrecheckIssue(flaggedSpecial.SourcePath, flaggedSpecial.TargetPath, specialProblem));
                                 activityLog?.Report(Loc.T("Pre_ItemFlagged", flaggedSpecial.SourcePath, specialProblem));
                                 if (pendingResults.Count >= 200) await FlushPendingResultsAsync();
@@ -630,7 +645,7 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
                                 TargetPath = $"{job.TargetDisplayPath}/{relativePath}",
                                 Status     = CopyStatus.Copying
                             };
-                            pendingResults.Add(folderResult);
+                            AddPending(folderResult);
                             activityLog?.Report(Loc.T("Svc_NativeCopying", name));
                             try
                             {
@@ -692,7 +707,7 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
                                     ErrorMessage      = emptyFolderProblem,
                                     IsPrecheckFlagged = true
                                 };
-                                pendingResults.Add(flagged);
+                                AddPending(flagged);
                                 precheckIssues.Add(new PrecheckIssue(flagged.SourcePath, flagged.TargetPath, emptyFolderProblem));
                                 activityLog?.Report(Loc.T("Pre_ItemFlagged", flagged.SourcePath, emptyFolderProblem));
                                 if (pendingResults.Count >= 200) await FlushPendingResultsAsync();
@@ -700,7 +715,7 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
                             }
                             allEmptyFolderPaths.Add(emptyFolderTarget);
                             // Creating the folder is deferred until the pre-copy check has been answered.
-                            deferredScanWork.Add(async () =>
+                            deferredEmptyFolderWork.Add(async () =>
                             {
                             var folderResult = new CopyResult
                             {
@@ -711,7 +726,7 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
                                     ? job.TargetDisplayPath : $"{job.TargetDisplayPath}/{relativePath}",
                                 Status     = CopyStatus.Copying
                             };
-                            pendingResults.Add(folderResult);
+                            AddPending(folderResult);
                             try
                             {
                                 // Unconditionally calling GetOrCreateFolderPathAsync (a get-OR-create) used to
@@ -733,7 +748,7 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
                                     await spService.GetOrCreateFolderPathAsync(
                                         job.TargetDriveId, job.TargetParentItemId, emptyFolderTarget);
                                     folderResult.Status = CopyStatus.Success;
-                                    newlyCreatedEmptyFolderPaths.Add(emptyFolderTarget);
+                                    lock (newlyCreatedEmptyFolderPaths) newlyCreatedEmptyFolderPaths.Add(emptyFolderTarget);
                                 }
                             }
                             catch (OperationCanceledException)
@@ -773,7 +788,7 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
                                 ErrorMessage      = fileProblem,
                                 IsPrecheckFlagged = true
                             };
-                            pendingResults.Add(flagged);
+                            AddPending(flagged);
                             precheckIssues.Add(new PrecheckIssue(flagged.SourcePath, flagged.TargetPath, fileProblem));
                             activityLog?.Report(Loc.T("Pre_ItemFlagged", flagged.SourcePath, fileProblem));
                             if (pendingResults.Count >= 200) await FlushPendingResultsAsync();
@@ -786,6 +801,7 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
                             SourceName                     = name,
                             SourceModified                 = entry.Modified,
                             SourceSize                     = entry.Size,
+                            SourceMetadata                 = entry.Meta,
                             SourceSiteUrl                  = job.SourceSiteUrl,
                             SourceDisplayPath              = $"{job.SourceDisplayPath}/{relativePath}",
                             TargetDriveId                  = job.TargetDriveId,
@@ -806,7 +822,7 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
                             TargetPath = fileJob.TargetDisplayPath
                         };
 
-                        pendingResults.Add(result);
+                        AddPending(result);
                         allTasks.Add((fileJob, result));
                         if (pendingResults.Count >= 200) await FlushPendingResultsAsync();
                     }
@@ -864,6 +880,25 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
         {
             cancellationToken.ThrowIfCancellationRequested();
             await work();
+        }
+        if (deferredEmptyFolderWork.Count > 0)
+        {
+            // Throttle-aware: it soft-starts and steps down on a 429, like the metadata passes.
+            using var emptyFolderGate = spService.CreateThrottleAwareGate(Math.Min(Math.Max(1, maxParallel), 6), 2);
+            void onEmptyFolderThrottle(TimeSpan delay, int __, int ___, string? ____) => emptyFolderGate.StepDown(delay);
+            spService.Throttled += onEmptyFolderThrottle;
+            try
+            {
+                await Parallel.ForEachAsync(deferredEmptyFolderWork,
+                    new ParallelOptions { MaxDegreeOfParallelism = Math.Min(Math.Max(1, maxParallel), 6), CancellationToken = cancellationToken },
+                    async (work, ct) =>
+                    {
+                        await emptyFolderGate.WaitAsync(ct);
+                        try { await work(); }
+                        finally { emptyFolderGate.Release(); }
+                    });
+            }
+            finally { spService.Throttled -= onEmptyFolderThrottle; }
         }
         await FlushPendingResultsAsync();
 
@@ -981,9 +1016,12 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
             // instead of the Graph-based ApplyFileCustomFieldsAsync that Enhanced REST mode uses.
             if (copyCustomColumns && bulkFieldCache != null && columnMappings != null && bulkFieldCache.Count > 0)
             {
+                // Files skipped as "Up to date" get their custom columns written again only while "re-apply on every run" is on (it is by
+                // default): each costs a list-item lookup and a write, so on a 100,000-file re-run with nothing changed that is hundreds
+                // of thousands of calls. Switched off, a re-run only touches what was actually copied (as Enhanced REST always does).
                 var fieldCandidates = allTasks.Where(t =>
                     t.result.Status == CopyStatus.Success ||
-                    (t.result.Status == CopyStatus.Skipped && t.result.ErrorMessage == CopyResult.UpToDate)).ToList();
+                    (reapplyFolderMetadata && t.result.Status == CopyStatus.Skipped && t.result.ErrorMessage == CopyResult.UpToDate)).ToList();
 
                 if (fieldCandidates.Count > 0)
                 {
@@ -1447,8 +1485,9 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
         ct.ThrowIfCancellationRequested();
         System.Diagnostics.Debug.WriteLine($"[CopyCurrentVersion] START: {job.SourceName} isPage={job.IsPage}");
 
+        // From the scan when the file came through the walk (same fields as the read), else one Graph call.
         var metadata = preserveMetadata
-            ? await spService.GetFileMetadataAsync(job.SourceDriveId, job.SourceItemId)
+            ? job.SourceMetadata ?? await spService.GetFileMetadataAsync(job.SourceDriveId, job.SourceItemId)
             : new FileMetadata();
         System.Diagnostics.Debug.WriteLine($"[CopyCurrentVersion] metadata fetched");
 
@@ -1538,10 +1577,8 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
             if (isLargeFile) await _largeFileGate.WaitAsync(ct);
             try
             {
-                using var stream = await spService.DownloadFileAsync(job.SourceDriveId, job.SourceItemId, ct);
-                using var ms = CreateTransferBuffer(isLargeFile);
-                await stream.CopyToAsync(ms, ct);
-                ms.Position = 0;
+                using var ms = CreateTransferBuffer(isLargeFile, job.SourceSize);
+                await spService.DownloadToStreamAsync(job.SourceDriveId, job.SourceItemId, null, ms, ct);
                 System.Diagnostics.Debug.WriteLine($"[CopyCurrentVersion] downloaded {ms.Length} bytes, uploading…");
                 targetItemId = await spService.UploadFileAsync(job.TargetDriveId, targetParentId, job.SourceName, ms, overwrite, ct: ct);
                 System.Diagnostics.Debug.WriteLine($"[CopyCurrentVersion] upload complete, targetItemId={targetItemId}");
@@ -1630,7 +1667,7 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
         Dictionary<string, Dictionary<string, object?>>? bulkFieldCache = null,
         bool preserveMetadata = true)
     {
-        var metadata    = await spService.GetFileMetadataAsync(job.SourceDriveId, job.SourceItemId);
+        var metadata    = job.SourceMetadata ?? await spService.GetFileMetadataAsync(job.SourceDriveId, job.SourceItemId);
         var allVersions = await spService.GetVersionsAsync(job.SourceDriveId, job.SourceItemId);
         var versions    = maxVersions > 0 && allVersions.Count > maxVersions
             ? allVersions.TakeLast(maxVersions).ToList()
@@ -1655,12 +1692,8 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
             if (isLargeFile) await _largeFileGate.WaitAsync(ct);
             try
             {
-                using var stream = isLast
-                    ? await spService.DownloadFileAsync(job.SourceDriveId, job.SourceItemId, ct)
-                    : await spService.DownloadVersionAsync(job.SourceDriveId, job.SourceItemId, version.Id, ct);
-                using var ms = CreateTransferBuffer(isLargeFile);
-                await stream.CopyToAsync(ms, ct);
-                ms.Position = 0;
+                using var ms = CreateTransferBuffer(isLargeFile, version.Size ?? job.SourceSize);
+                await spService.DownloadToStreamAsync(job.SourceDriveId, job.SourceItemId, isLast ? null : version.Id, ms, ct);
 
                 // Always overwrite during version replay: after version 1 uploads, the file exists,
                 // so the final (current) version's upload must replace it too — with overwrite=false
@@ -1793,6 +1826,7 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
         {
             if (detail == null) return;
             int n = Interlocked.Increment(ref folderIssueCount);
+            FolderIssueReported?.Invoke(Loc.T("Svc_FolderIssue", path, what, detail));
             if (n <= 5) activityLog?.Report(Loc.T("Svc_FolderIssue", path, what, detail));
             else if (n == 6) activityLog?.Report(Loc.T("Svc_FolderIssueMore"));
         }

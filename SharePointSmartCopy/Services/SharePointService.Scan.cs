@@ -167,7 +167,8 @@ public partial class SharePointService
         string DriveId, string ItemId, string Name, string RelativePath, DateTimeOffset? Modified,
         long? Size = null, bool IsSpecialFolder = false, bool IsEmptyFolder = false,
         bool IsFolder = false, DateTimeOffset? Created = null,
-        string? CreatedByEmail = null, string? ModifiedByEmail = null, string? ErrorMessage = null);
+        string? CreatedByEmail = null, string? ModifiedByEmail = null, string? ErrorMessage = null,
+        FileMetadata? Meta = null);
 
     // Concurrent replacement for the old sequential recursive walk (same channel + sibling-fan-out
     // pattern as EnumerateFilesWithMetadataAsync below). The sequential version issued ONE Graph
@@ -465,10 +466,31 @@ public partial class SharePointService
                 }
             }
             else
+            {
+                // The listing already carries what a per-file metadata read would fetch (same fields, same identity handling) and, when
+                // Graph allowed it in $select, the SharePoint ids: keep both so the copy makes no extra call per file for them.
+                CacheSharePointIds(driveId, item);
                 await writer.WriteAsync(new SourceFileEntry(
-                    driveId, item.Id, item.Name, childPath, item.LastModifiedDateTime, item.Size), ct);
+                    driveId, item.Id, item.Name, childPath, item.LastModifiedDateTime, item.Size,
+                    Meta: new FileMetadata
+                    {
+                        CreatedDateTime  = item.CreatedDateTime,
+                        CreatedByEmail   = GetIdentityEmail(item.CreatedBy?.User),
+                        ModifiedDateTime = item.LastModifiedDateTime,
+                        ModifiedByEmail  = GetIdentityEmail(item.LastModifiedBy?.User),
+                        Size             = item.Size,
+                    }), ct);
+            }
         }
         await Task.WhenAll(subfolderWalks);
+    }
+
+    // Remembers an item's SharePoint ids (site, list, list item) from a Children listing, so GetSharePointIdsAsync finds them in its cache.
+    private void CacheSharePointIds(string driveId, DriveItem item)
+    {
+        if (item.Id is null || item.SharepointIds is not { } sp) return;
+        if (sp.SiteUrl is { Length: > 0 } su && sp.ListId is { Length: > 0 } li && sp.ListItemId is { Length: > 0 } lii)
+            _spIdsCache[$"{driveId}|{item.Id}"] = (su, li, lii);
     }
 
     // ── Enumerate all sub-folders under a folder ──────────────────────────────
@@ -694,27 +716,21 @@ public partial class SharePointService
         return item != null && IsSpecialContainer(item);
     }
 
+    // Set when Graph refused sharepointIds in the Children $select (never seen, but this call must not be able to fail a whole scan
+    // because of an optional extra): the listing is then read again without it, and stays without it.
+    private volatile bool _childrenWithoutSharePointIds;
+
     private async Task<List<DriveItem>> GetChildrenWithMetadataAsync(
         string driveId, string itemId, CancellationToken ct)
     {
         var resolvedId = itemId == "root" ? "root" : itemId;
-        var page = await Graph.Drives[driveId].Items[resolvedId].Children.GetAsync(cfg =>
+        Microsoft.Graph.Models.DriveItemCollectionResponse? page;
+        try { page = await GetChildrenPageAsync(driveId, resolvedId, withSharePointIds: !_childrenWithoutSharePointIds, ct); }
+        catch (Microsoft.Graph.Models.ODataErrors.ODataError ex) when (!_childrenWithoutSharePointIds && ex.ResponseStatusCode == 400)
         {
-            cfg.QueryParameters.Top    = 1000;
-            // createdDateTime/createdBy/lastModifiedBy ride along on this SAME listing call, already
-            // paid for — this is what lets WalkFilesForCopyAsync emit a metadata-carrying entry for
-            // every ordinary folder (see SourceFileEntry.IsFolder) with ZERO extra round trips,
-            // eliminating both the separate per-folder metadata fetch this walk used to require
-            // downstream and the ancestor "hopsUp" derivation SPMI used when no file lived directly
-            // in a folder.
-            cfg.QueryParameters.Select = ["id", "name", "file", "folder", "package", "size",
-                "lastModifiedDateTime", "createdDateTime", "createdBy", "lastModifiedBy"];
-            // Expand only the listItem's content type so Document Sets can be told apart from plain
-            // folders without a per-folder round-trip (see IsSpecialContainer). If a tenant/library
-            // doesn't return it, contentType is simply null and detection falls back to the package
-            // facet — no failure, just the pre-existing OneNote-only behavior.
-            cfg.QueryParameters.Expand = ["listItem($select=contentType)"];
-        }, ct);
+            _childrenWithoutSharePointIds = true;
+            page = await GetChildrenPageAsync(driveId, resolvedId, withSharePointIds: false, ct);
+        }
 
         var items = new List<DriveItem>();
         while (page != null)
@@ -727,4 +743,21 @@ public partial class SharePointService
         return items;
     }
 
+    private Task<Microsoft.Graph.Models.DriveItemCollectionResponse?> GetChildrenPageAsync(string driveId, string resolvedId, bool withSharePointIds, CancellationToken ct) =>
+        Graph.Drives[driveId].Items[resolvedId].Children.GetAsync(cfg =>
+        {
+            cfg.QueryParameters.Top    = 1000;
+            // createdDateTime/createdBy/lastModifiedBy ride along on this SAME listing call, already paid for: the walk emits a
+            // metadata-carrying entry for every folder (see SourceFileEntry.IsFolder) and every file (SourceFileEntry.Meta) with ZERO
+            // extra round trips. sharepointIds (site, list, list item) saves the per-file lookup the permission and custom-column
+            // passes made.
+            cfg.QueryParameters.Select = withSharePointIds
+                ? ["id", "name", "file", "folder", "package", "size", "lastModifiedDateTime", "createdDateTime", "createdBy", "lastModifiedBy", "sharepointIds"]
+                : ["id", "name", "file", "folder", "package", "size", "lastModifiedDateTime", "createdDateTime", "createdBy", "lastModifiedBy"];
+            // Expand only the listItem's content type so Document Sets can be told apart from plain
+            // folders without a per-folder round-trip (see IsSpecialContainer). If a tenant/library
+            // doesn't return it, contentType is simply null and detection falls back to the package
+            // facet — no failure, just the pre-existing OneNote-only behavior.
+            cfg.QueryParameters.Expand = ["listItem($select=contentType)"];
+        }, ct);
 }

@@ -1,3 +1,4 @@
+using SharePointSmartCopy.Localization;
 using Microsoft.Graph;
 using Microsoft.Graph.Models;
 
@@ -37,7 +38,7 @@ public partial class SharePointService
             }
         }
         catch (OperationCanceledException) { throw; }
-        catch (Exception ex) { problems.Add("search: " + ex.Message); }
+        catch (Exception ex) { problems.Add(Loc.T("Svc_Sites_ProblemSearch", ex.Message)); }
 
         try
         {
@@ -45,7 +46,7 @@ public partial class SharePointService
             foreach (var s in followed?.Value ?? []) Add(s);
         }
         catch (OperationCanceledException) { throw; }
-        catch (Exception ex) { problems.Add("followed sites: " + ex.Message); }
+        catch (Exception ex) { problems.Add(Loc.T("Svc_Sites_ProblemFollowed", ex.Message)); }
 
         if (!string.IsNullOrEmpty(connectedSiteId))
         {
@@ -60,7 +61,7 @@ public partial class SharePointService
                 }
             }
             catch (OperationCanceledException) { throw; }
-            catch (Exception ex) { problems.Add("subsites: " + ex.Message); }
+            catch (Exception ex) { problems.Add(Loc.T("Svc_Sites_ProblemSubsites", ex.Message)); }
         }
         return (result.OrderBy(r => r.Title, StringComparer.CurrentCultureIgnoreCase).ToList(), problems);
     }

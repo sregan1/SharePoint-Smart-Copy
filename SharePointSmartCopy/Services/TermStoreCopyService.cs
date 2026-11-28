@@ -83,7 +83,7 @@ public sealed class TermStoreCopyService
     private async Task<List<TermNode>> ReadChildrenAsync(string url, string site, string setId, TokenBox token, CancellationToken ct)
     {
         var result = new List<TermNode>();
-        foreach (var t in await GetAllPagesAsync(url + "?$select=id,labels,descriptions,properties", token, ct))
+        foreach (var t in await GetAllPagesAsync(url + "?$select=id,labels,descriptions,properties,childrenCount", token, ct))
         {
             var id = t["id"]?.GetValue<string>() ?? "";
             var node = new TermNode(id, [], [], [], []);
@@ -97,8 +97,11 @@ public sealed class TermStoreCopyService
             if (t["properties"] is JsonArray ps)
                 foreach (var p in ps)
                     node.Props.Add((p?["key"]?.GetValue<string>() ?? "", p?["value"]?.GetValue<string>() ?? ""));
-            node.Children.AddRange(await ReadChildrenAsync(
-                $"{Base}/sites/{site}/termStore/sets/{setId}/terms/{id}/children", site, setId, token, ct));
+            // A leaf term needs no listing of its children: childrenCount says so (when the service did not return it, ask as before).
+            var hasChildren = t["childrenCount"] is not JsonValue cc || !cc.TryGetValue<int>(out var count) || count > 0;
+            if (hasChildren)
+                node.Children.AddRange(await ReadChildrenAsync(
+                    $"{Base}/sites/{site}/termStore/sets/{setId}/terms/{id}/children", site, setId, token, ct));
             result.Add(node);
         }
         return result;
@@ -166,7 +169,7 @@ public sealed class TermStoreCopyService
     }
 
     private async Task EnsureTermsAsync(string site, string setId, string? parentTermId, List<TermNode> nodes,
-        TokenBox token, IDictionary<string, string> map, CopyOutcome outcome, CancellationToken ct)
+        TokenBox token, IDictionary<string, string> map, CopyOutcome outcome, CancellationToken ct, bool parentCreatedHere = false)
     {
         var url = parentTermId == null
             ? $"{Base}/sites/{site}/termStore/sets/{setId}/children"
@@ -174,7 +177,8 @@ public sealed class TermStoreCopyService
 
         // Existing children, by default label.
         var existing = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var t in await GetAllPagesAsync(url + "?$select=id,labels", token, ct))
+        // A parent created a moment ago has no children yet: listing them is one call that can only come back empty.
+        foreach (var t in parentCreatedHere ? [] : await GetAllPagesAsync(url + "?$select=id,labels", token, ct))
         {
             var id = t["id"]?.GetValue<string>() ?? "";
             if (t["labels"] is JsonArray labels)
@@ -188,6 +192,7 @@ public sealed class TermStoreCopyService
             ct.ThrowIfCancellationRequested();
             var defaultName = node.Labels.FirstOrDefault(l => l.IsDefault).Name ?? node.Labels.FirstOrDefault().Name ?? "";
             string targetId;
+            var createdHere = false;
             if (existing.TryGetValue(defaultName, out var found))
             {
                 targetId = found;
@@ -211,6 +216,7 @@ public sealed class TermStoreCopyService
                     var created = await PostJsonAsync(url, token, body, ct);
                     targetId = created["id"]?.GetValue<string>() ?? "";
                     outcome.Created++;
+                    createdHere = true;
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException and not TermStoreAccessException)
                 {
@@ -221,7 +227,7 @@ public sealed class TermStoreCopyService
             }
             if (targetId.Length > 0) map[node.Id.Trim('{', '}')] = targetId;
             if (node.Children.Count > 0 && targetId.Length > 0)
-                await EnsureTermsAsync(site, setId, targetId, node.Children, token, map, outcome, ct);
+                await EnsureTermsAsync(site, setId, targetId, node.Children, token, map, outcome, ct, createdHere);
         }
     }
 

@@ -38,7 +38,14 @@ public class LibraryCopyService(SharePointService spService)
                 libraries.Add(node);
         }
 
-        var tasks   = libraries.Select(lib => ReadLibraryDefinitionAsync(sourceSiteUrl, lib.DriveId));
+        // At most four at a time: a site with 60 libraries used to start 60 definition reads at once (each several REST calls).
+        using var gate = new SemaphoreSlim(4);
+        var tasks = libraries.Select(async lib =>
+        {
+            await gate.WaitAsync();
+            try { return await ReadLibraryDefinitionAsync(sourceSiteUrl, lib.DriveId); }
+            finally { gate.Release(); }
+        });
         var results = await Task.WhenAll(tasks);
         return [.. results];
     }
@@ -352,7 +359,17 @@ public class LibraryCopyService(SharePointService spService)
     // Notes about views that could not be copied (or only partly), by list/library title. Read by the callers, which put
     // them in the run report next to the column failures.
     private readonly Dictionary<string, List<string>> _viewNotes = new(StringComparer.OrdinalIgnoreCase);
-    public List<string> ViewFailuresFor(string title) => _viewNotes.TryGetValue(title, out var l) ? l : [];
+    // Keyed by target site and title (two sites of a multi-site run can both have a "Documents"). Without a site, the most recently
+    // written entry of that title is returned (what a single-site caller means).
+    public List<string> ViewFailuresFor(string title, string? targetSiteUrl = null)
+    {
+        if (targetSiteUrl != null)
+            return _viewNotes.TryGetValue($"{targetSiteUrl.TrimEnd('/')}|{title}", out var exact) ? exact : [];
+        return _viewNotes.TryGetValue(_lastViewNotesKey is { } k && k.EndsWith("|" + title, StringComparison.OrdinalIgnoreCase) ? k : "|" + title, out var l)
+            ? l
+            : _viewNotes.Where(kv => kv.Key.EndsWith("|" + title, StringComparison.OrdinalIgnoreCase)).Select(kv => kv.Value).LastOrDefault() ?? [];
+    }
+    private string? _lastViewNotesKey;
 
     // Sends one SharePoint REST call; returns whether it succeeded and the body. Never throws on an HTTP error.
     private async Task<(bool Ok, string Body)> SpRestAsync(HttpMethod method, string url, string siteUrl, string? jsonBody = null, bool merge = false, string? xMethod = null)
@@ -464,7 +481,8 @@ public class LibraryCopyService(SharePointService spService)
     private async Task CopyListStructureAsync(LibraryDefinition def, string targetSiteUrl, string targetListId, bool isLibrary, bool additive = false)
     {
         var notes = new List<string>();
-        _viewNotes[def.Title] = notes;
+        _lastViewNotesKey = $"{targetSiteUrl.TrimEnd('/')}|{def.Title}";
+        _viewNotes[_lastViewNotesKey] = notes;
         if (string.IsNullOrEmpty(def.SourceSiteUrl) || string.IsNullOrEmpty(def.SourceListId)) return;
         var srcSite = def.SourceSiteUrl.TrimEnd('/');
         var srcBase = $"{srcSite}/_api/web/lists('{def.SourceListId}')";
@@ -1704,12 +1722,18 @@ public class LibraryCopyService(SharePointService spService)
     }
 
     // The GUID of a web (without braces), or null when it cannot be read.
+    // A web's id never changes, and every lookup column of every list asks for it: remembered per address (only a found id is kept).
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, string> _webIds = new(StringComparer.OrdinalIgnoreCase);
     private async Task<string?> GetWebIdAsync(string webUrl)
     {
-        var (ok, body) = await SpRestAsync(HttpMethod.Get, $"{webUrl.TrimEnd('/')}/_api/web?$select=Id", webUrl);
+        var key = webUrl.TrimEnd('/');
+        if (_webIds.TryGetValue(key, out var known)) return known;
+        var (ok, body) = await SpRestAsync(HttpMethod.Get, $"{key}/_api/web?$select=Id", webUrl);
         if (!ok) return null;
         using var d = JsonDocument.Parse(body);
-        return d.RootElement.TryGetProperty("Id", out var i) ? i.GetString()?.Trim('{', '}') : null;
+        var id = d.RootElement.TryGetProperty("Id", out var i) ? i.GetString()?.Trim('{', '}') : null;
+        if (id != null) _webIds[key] = id;
+        return id;
     }
 
     // Creates a User or Taxonomy column via fields/createfieldasxml.

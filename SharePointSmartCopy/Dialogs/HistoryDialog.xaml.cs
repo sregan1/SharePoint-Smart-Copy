@@ -182,9 +182,9 @@ public partial class HistoryDialog : Window
         };
         if (dlg.ShowDialog() != true) return;
 
-        CsvReportExport.Save(dlg.FileName, Loc.T("Dlg_CsvHeader"),
-            report.Items.Select(item => CsvReportExport.Row(
-                item.FileName, item.SourcePath, item.TargetPath, item.Status, item.VersionsCopied, item.ErrorMessage, item.PermissionStatus, item.PermissionDetails)));
+        CsvReportExport.SaveWithSites(dlg.FileName, Loc.T("Dlg_CsvHeader"),
+            report.Items.Select(item => ((string?)item.SiteLabel, CsvReportExport.Row(
+                item.FileName, item.SourcePath, item.TargetPath, item.Status, item.VersionsCopied, item.ErrorMessage, item.PermissionStatus, item.PermissionDetails))));
         System.Diagnostics.Process.Start(
             new System.Diagnostics.ProcessStartInfo(dlg.FileName) { UseShellExecute = true });
     }

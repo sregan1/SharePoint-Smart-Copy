@@ -80,11 +80,22 @@ public static class DiagnosticsLog
             var sb = new StringBuilder();
             AppendHeader(sb);
             sb.AppendLine($"{DateTime.Now:yyyy-MM-dd HH:mm:ss}  {what}");
-            sb.AppendLine(ex?.ToString() ?? "(no exception object)");
+            // Exception messages can carry what SharePoint answered (addresses, logins, file names): kept out of the file.
+            sb.AppendLine(RedactTenantContent(ex?.ToString() ?? "(no exception object)"));
             File.WriteAllText(path, sb.ToString());
         }
         catch { /* nothing more we can do */ }
     }
+
+    private static readonly System.Text.RegularExpressions.Regex UrlRx =
+        new(@"https?://[^\s""'<>)\]]+", System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.Compiled);
+    private static readonly System.Text.RegularExpressions.Regex EmailRx =
+        new(@"[A-Za-z0-9._%+\-]+@[A-Za-z0-9\-]+(?:\.[A-Za-z0-9\-]+)+", System.Text.RegularExpressions.RegexOptions.Compiled);
+
+    // Replaces web addresses and email addresses with placeholders. Used on crash text (when written, and again when exported, since
+    // logs from earlier versions were written without it).
+    public static string RedactTenantContent(string text)
+        => EmailRx.Replace(UrlRx.Replace(text, "(address)"), "(email)");
 
     // Opens a log file for one run. Header lines identify the build so a log is useful on its own.
     public static ActivityLogWriter OpenActivityLog(string path)
@@ -128,7 +139,7 @@ public static class DiagnosticsLog
         if (Directory.Exists(LogDirectory))
         {
             // Not activity-*.log or formscopy-*.log: those hold file names, site URLs, form questions and SharePoint's own error reports, which the
-            // header above promises are not in this bundle. (Crash and app logs carry no tenant content.)
+            // header above promises are not in this bundle. (Crash and app logs are copied with web addresses and email addresses replaced.)
             foreach (var f in new DirectoryInfo(LogDirectory).GetFiles("*.log")
                          .Where(f => !f.Name.StartsWith("activity-", StringComparison.OrdinalIgnoreCase)
                                      && !f.Name.StartsWith("formscopy-", StringComparison.OrdinalIgnoreCase))
@@ -138,9 +149,10 @@ public static class DiagnosticsLog
                 {
                     // Open with FileShare.ReadWrite: the current run's log is still being written.
                     using var src = new FileStream(f.FullName, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+                    using var reader = new StreamReader(src, Encoding.UTF8);
                     var entry = zip.CreateEntry($"logs/{f.Name}", CompressionLevel.Optimal);
-                    using var dst = entry.Open();
-                    src.CopyTo(dst);
+                    using var dst = new StreamWriter(entry.Open(), new UTF8Encoding(false));
+                    dst.Write(RedactTenantContent(reader.ReadToEnd()));
                 }
                 catch { /* skip a file that can't be read */ }
             }
@@ -179,6 +191,9 @@ public static class DiagnosticsLog
             foreach (var r in regs.OfType<JsonObject>())
             {
                 r["Name"]     = "(redacted)";
+                // Encrypted for this Windows user only, but it has no place in a bug-report zip at all.
+                r.Remove("ProtectedClientSecret");
+                r.Remove("HasClientSecret");
                 r["ClientId"] = Mask(r["ClientId"]?.GetValue<string>());
                 r["TenantId"] = Mask(r["TenantId"]?.GetValue<string>());
             }

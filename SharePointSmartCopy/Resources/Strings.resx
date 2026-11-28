@@ -594,12 +594,17 @@ Cancel: go back</value></data>
   <data name="Ui_SiteColumnSource" xml:space="preserve"><value>Source site</value></data>
   <data name="Ui_SiteColumnTarget" xml:space="preserve"><value>Target site</value></data>
   <data name="Ui_SiteColumn" xml:space="preserve"><value>Site</value></data>
-  <data name="Ui_SiteConnectedTag" xml:space="preserve"><value>(connected)</value></data>
+  <data name="Ui_SiteConnectedTag" xml:space="preserve"><value>This is the site you connected, so it is always copied.</value></data>
   <data name="VM_SitesListSummary" xml:space="preserve"><value>{0} sites: {1}</value></data>
   <data name="VM_CrossSiteLinksTitle" xml:space="preserve"><value>Links between the copied sites</value></data>
   <data name="VM_CrossSiteLinksNote" xml:space="preserve"><value>Each site was copied on its own. A link from one copied site to another (a lookup column on a list in a sibling site, navigation or page web part links) still points at the source site and was not rewritten.</value></data>
   <data name="VM_LookupThreshold" xml:space="preserve"><value>{0} lookup list(s) have more than 5,000 items and cannot be searched by this column (the list view threshold), so those values were left empty. Index the column on the target list and copy again.</value></data>
+  <data name="Svc_Sites_ProblemSearch" xml:space="preserve"><value>search: {0}</value></data>
+  <data name="Svc_Sites_ProblemFollowed" xml:space="preserve"><value>followed sites: {0}</value></data>
+  <data name="Svc_Sites_ProblemSubsites" xml:space="preserve"><value>subsites: {0}</value></data>
   <data name="VM_SitesProblems" xml:space="preserve"><value>Some sources failed: {0}</value></data>
+  <data name="VM_ReportNotesLine" xml:space="preserve"><value>{0} problem(s) after the copy (folder dates, people or permissions): {1}</value></data>
+  <data name="Why_CheckSiteTargets" xml:space="preserve"><value>Check the target for every site first.</value></data>
   <data name="Svc_Meta_StampBumpedVersion" xml:space="preserve"><value>Created By / Modified By were set, but doing so changed the file's version from {0} to {1} (SharePoint adds a minor version when a published file is updated)</value></data>
   <data name="Svc_Meta_EditorUnresolved" xml:space="preserve"><value>Modified By ({0}) could not be found on the target: it follows the Created By instead of becoming the importing account</value></data>
   <data name="Svc_Meta_AuthorUnresolved" xml:space="preserve"><value>Created By ({0}) could not be found on the target: it was stamped as the System Account instead of the importing account</value></data>

@@ -39,6 +39,7 @@ public partial class MainViewModel : ObservableObject
                 Status            = taxSkipped > 0 ? CopyStatus.Failed : CopyStatus.Success,
                 ErrorMessage      = string.Join(" ", parts),
                 IsLibraryCreation = true,
+                SiteLabel         = _runSitePairs.Count > 1 ? Loc.T("VM_AllSites") : string.Empty,
             }));
         }
 
@@ -56,6 +57,7 @@ public partial class MainViewModel : ObservableObject
                 Status            = unresolved > 0 ? CopyStatus.Failed : CopyStatus.Success,
                 ErrorMessage      = text,
                 IsLibraryCreation = true,
+                SiteLabel         = _runSitePairs.Count > 1 ? Loc.T("VM_AllSites") : string.Empty,
             }));
         }
     }
@@ -74,7 +76,7 @@ public partial class MainViewModel : ObservableObject
 
     private void AppendViewNotes(CopyResult result, string title)
     {
-        var notes = _libraryCopyService.ViewFailuresFor(title);
+        var notes = _libraryCopyService.ViewFailuresFor(title, TargetUrl);
         if (notes.Count == 0) return;
         var text = Loc.T("VM_ViewsNotes", notes.Count, string.Join("; ", notes.Take(3)));
         result.ErrorMessage = string.IsNullOrEmpty(result.ErrorMessage) ? text : result.ErrorMessage + " " + text;
@@ -287,6 +289,7 @@ public partial class MainViewModel : ObservableObject
                 else MetadataElapsedTime = FormatDuration(DateTimeOffset.Now - _metadataStartTime);
                 MetadataEta        = string.Empty;
                 IsUpdatingMetadata = false;
+                ResaveReportIfFolderIssues();   // the report was saved before the passes finished
                 // Content approval and require check-out are switched on only now, after every file and the metadata passes
                 // are done: on the empty new list they would have changed how the copy's own writes behave.
                 if (!anyMetadataCancelled) _ = ApplyDeferredStructureSettingsAsync();
@@ -303,23 +306,27 @@ public partial class MainViewModel : ObservableObject
         // One pass per source/target site pair (a single-site copy is one pass). Everything below up to the loop is that pass.
         var pairs     = BuildRunSitePairs();
         var multiSite = pairs.Count > 1;
+        ResetRunSiteState();
+        ClearFolderIssues();
         _runSitePairs = multiSite ? pairs : [];
-        SiteFilterOptions.Clear();
-        SiteResultFilter = string.Empty;
         if (multiSite)
         {
+            foreach (var p in pairs) RunSiteStatus.Add(p);
             SiteFilterOptions.Add(Loc.T("VM_AllSites"));
             foreach (var p in pairs) SiteFilterOptions.Add(p.Label);
             SiteResultFilter = Loc.T("VM_AllSites");
             foreach (var p in pairs) { p.RunStatus = string.Empty; p.Summary = string.Empty; }
         }
-        OnPropertyChanged(nameof(IsMultiSiteRun));
+        NotifyMultiSiteChanged();
         var currentSiteLabel = string.Empty;
         System.Collections.Specialized.NotifyCollectionChangedEventHandler stampSite = (_, e) =>
         {
             if (!multiSite || e.NewItems == null) return;
             foreach (CopyResult r in e.NewItems)
                 if (string.IsNullOrEmpty(r.SiteLabel)) r.SiteLabel = currentSiteLabel;
+            // The results views already filtered these rows when they were added, before the label was set: with one site picked in the
+            // filter they would stay hidden until the filter changed again.
+            RefreshSiteFilteredViews();
         };
         CopyResults.CollectionChanged += stampSite;
 
@@ -1179,7 +1186,7 @@ public partial class MainViewModel : ObservableObject
         {
             CopyResults.CollectionChanged -= stampSite;
             if (multiSite) SelectRunPair(pairs[0]);
-            OnPropertyChanged(nameof(IsMultiSiteRun));
+            NotifyMultiSiteChanged();
             // Release the scheduling sentinel (see its declaration above) now that every
             // MakeMetadataProgress() call this run will ever make has already happened — on any exit
             // path (success, cancellation, or exception). If no library/page copy ever ran, this is

@@ -17,6 +17,17 @@ public static class CsvReportExport
         $"{Field(fileName)},{Field(sourcePath)},{Field(targetPath)},{status},{versionsCopied},{Field(error)}," +
         $"{permissionStatus?.ToString() ?? ""},{Field(permissionDetails)}";
 
+    // Saves a run's rows. A run over several sites gets a Site column in front (the header gains it too); a single-site run is
+    // written exactly as before.
+    public static void SaveWithSites(string path, string headerLine, IEnumerable<(string? Site, string Row)> rows)
+    {
+        var list = rows.ToList();
+        if (list.Any(r => !string.IsNullOrEmpty(r.Site)))
+            Save(path, Field(Loc.T("Ui_SiteColumn")) + "," + headerLine, list.Select(r => Field(r.Site) + "," + r.Row));
+        else
+            Save(path, headerLine, list.Select(r => r.Row));
+    }
+
     // The pre-copy check's list of items to fix: where each one is, and why SharePoint would refuse it.
     public static void SavePrecheckList(string path, IEnumerable<PrecheckIssue> issues) =>
         Save(path, Loc.T("Ui_PrecheckCsvHeader"),

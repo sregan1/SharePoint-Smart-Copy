@@ -31,7 +31,7 @@ public sealed class TeamsMessageImporter
     }
 
     private static readonly TimeSpan PostGap = TimeSpan.FromMilliseconds(200);   // Microsoft's limit is 5 requests a second per thread
-    private const int SaveEvery = 50;
+    private const int SaveEvery = 100;   // each save rewrites the progress file, so not after every few messages
     private const int MaxInlineImageBytes = 4 * 1024 * 1024;
 
     private readonly TeamsApiClient _source;

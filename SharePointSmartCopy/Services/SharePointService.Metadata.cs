@@ -835,8 +835,23 @@ public partial class SharePointService
         catch (Microsoft.Graph.Models.ODataErrors.ODataError ex) when (ex.ResponseStatusCode == 404) { targetId = null; }
         if (targetId == null) return [Loc.T("Svc_NativeMetaTargetMissing", name)];
 
+        // One gate for ALL the work below, however deep the folders nest: each level used to start its own 4-wide batch inside its parent's,
+        // so a notebook five levels deep made up to 4^5 calls at once with no regard for throttling. The gate is held for a single
+        // listing or a single item's writes, never across the recursion (which would deadlock it), and it steps down on a 429.
+        using var gate = CreateThrottleAwareGate(Math.Max(1, Math.Min(maxParallel, 4)), 2);
+        void onThrottle(TimeSpan delay, int __, int ___, string? ____) => gate.StepDown(delay);
+        Throttled += onThrottle;
+        try
+        {
+            return await RestoreCoreAsync();
+        }
+        finally { Throttled -= onThrottle; }
+
+        async Task<List<string>> RestoreCoreAsync()
+        {
         async Task ApplyAsync(string label, string srcId, string tgtId)
         {
+            await gate.WaitAsync(ct);
             try
             {
                 var meta = await GetFileMetadataAsync(sourceDriveId, srcId);
@@ -849,13 +864,21 @@ public partial class SharePointService
             }
             catch (OperationCanceledException) { throw; }
             catch (Exception ex) { problems.Add($"{label}: {ex.Message}"); }
+            finally { gate.Release(); }
         }
 
         async Task WalkAsync(string srcFolderId, string tgtFolderId, string path)
         {
             ct.ThrowIfCancellationRequested();
-            var srcKids = await GetChildrenAsync(sourceDriveId, srcFolderId, "", "", false);
-            var tgtKids = (await GetChildrenAsync(targetDriveId, tgtFolderId, "", "", false))
+            List<SharePointNode> srcKids, tgtKidList;
+            await gate.WaitAsync(ct);
+            try
+            {
+                srcKids = await GetChildrenAsync(sourceDriveId, srcFolderId, "", "", false);
+                tgtKidList = await GetChildrenAsync(targetDriveId, tgtFolderId, "", "", false);
+            }
+            finally { gate.Release(); }
+            var tgtKids = tgtKidList
                 .GroupBy(k => k.Name, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
             var pairs = new List<(SharePointNode Src, SharePointNode Tgt)>();
             foreach (var s in srcKids)
@@ -875,6 +898,7 @@ public partial class SharePointService
         await WalkAsync(sourceItemId, targetId, name);
         await ApplyAsync(name, sourceItemId, targetId);
         return problems.ToList();
+        }
     }
 
     public static string? GetIdentityEmail(Microsoft.Graph.Models.Identity? identity)

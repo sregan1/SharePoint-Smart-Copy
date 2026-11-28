@@ -52,6 +52,7 @@ public partial class MainViewModel : ObservableObject
         SpService.Throttled += OnThrottled;
         var migrationJobService = new MigrationJobService(SpService);
         _copyService                    = new CopyService(SpService, migrationJobService);
+        _copyService.FolderIssueReported += OnFolderIssue;
         _copyService.ParallelismChanged += OnParallelismChanged;
         _libraryCopyService       = new LibraryCopyService(SpService);
         _permissionCopyService    = new PermissionCopyService(SpService);

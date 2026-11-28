@@ -226,6 +226,7 @@ public partial class FlowsDialog
             var allLeftovers = new List<Finding>();
             int replacements = 0, failed = 0, unbound = 0, globalColumnRenames = 0, omittedInQueries = 0;
             var connections = new Dictionary<string, List<FlowConnection>?>(StringComparer.OrdinalIgnoreCase);
+            var solutionConnections = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);   // connector -> connected connection name (solution flows)
             var bindUnavailable = false;
             var alreadyCreated = 0;
             var boundLog = new List<string>();   // "flow: connector -> connection", for the report
@@ -260,7 +261,14 @@ public partial class FlowsDialog
                         // Inside a solution: the flow's connections go through Dataverse connection references of the target.
                         async Task<string?> ConnectionFor(string connector)
                         {
-                            try { return (await _dstPa.ListConnectionsAsync(target.Name, connector, ct)).FirstOrDefault(c => c.IsConnected)?.Name; }
+                            // Listed once per connector for the whole run (it used to be listed again for every flow and every reference).
+                            if (solutionConnections.TryGetValue(connector, out var known)) return known;
+                            try
+                            {
+                                var name = (await _dstPa.ListConnectionsAsync(target.Name, connector, ct)).FirstOrDefault(c => c.IsConnected)?.Name;
+                                solutionConnections[connector] = name;
+                                return name;
+                            }
                             catch (FlowApiException ex) { Log(Loc.T("Flows_Live_LogBindUnavailable", FlowErrorText(ex)), important: true); return null; }
                         }
                         (newId, notBound) = await TargetDataverse(target).CreateSolutionFlowAsync(solution, json, ConnectionFor, _vm.BindConnections, ct);

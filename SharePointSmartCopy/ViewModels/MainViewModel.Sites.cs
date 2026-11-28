@@ -44,6 +44,7 @@ public partial class MainViewModel
     [ObservableProperty] private string _siteAddUrl = string.Empty;
     [ObservableProperty] private string _sitesStatus = string.Empty;
     [ObservableProperty] private bool _isSearchingSites;
+    [ObservableProperty] private bool _isAddingSite;
     [ObservableProperty] private bool _isCheckingSitePairs;
 
     partial void OnSiteFilterChanged(string value) => AvailableSitesView.Refresh();
@@ -55,8 +56,43 @@ public partial class MainViewModel
 
     // True while and after a multi-site run: the results show a Site filter and per-site status.
     public bool IsMultiSiteRun => _runSitePairs.Count > 1;
+    // The sites of the run with how each one is going, shown above the results of a multi-site run.
+    public ObservableCollection<SitePair> RunSiteStatus { get; } = [];
+    private void NotifyMultiSiteChanged()
+    {
+        OnPropertyChanged(nameof(IsMultiSiteRun));
+        OnPropertyChanged(nameof(SiteColumnWidth));
+    }
+    // The Site column of the report grid takes no room when the run was not a multi-site one.
+    public double SiteColumnWidth => IsMultiSiteRun ? 140 : 0;
     public ObservableCollection<string> SiteFilterOptions { get; } = [];
     [ObservableProperty] private string _siteResultFilter = string.Empty;
+
+    // Clears everything a multi-site run leaves behind (the Site filter, its choices, the pair list of the run), so the next run, of
+    // any scope, starts clean. Without it a Files run after a multi-site run kept the combo box, and with a site picked hid every row.
+    private void ResetRunSiteState()
+    {
+        _runSitePairs = [];
+        SiteFilterOptions.Clear();
+        SiteResultFilter = string.Empty;
+        RunSiteStatus.Clear();
+        NotifyMultiSiteChanged();
+    }
+
+    private bool _siteRefreshQueued;
+    // Re-applies the results filters, when a specific site is picked (otherwise a new row can never be hidden by the site). Queued, so a
+    // burst of rows costs one refresh.
+    private void RefreshSiteFilteredViews()
+    {
+        if (string.IsNullOrEmpty(SiteResultFilter) || SiteResultFilter == Loc.T("VM_AllSites") || _siteRefreshQueued) return;
+        _siteRefreshQueued = true;
+        System.Windows.Application.Current.Dispatcher.BeginInvoke(() =>
+        {
+            _siteRefreshQueued = false;
+            CopyResultsView.Refresh();
+            FileResultsView.Refresh();
+        });
+    }
 
     private bool MatchesSite(CopyResult r)
         => string.IsNullOrEmpty(SiteResultFilter) || SiteResultFilter == Loc.T("VM_AllSites") || r.SiteLabel == SiteResultFilter;
@@ -71,6 +107,7 @@ public partial class MainViewModel
     private string _sitesSearchedFor = string.Empty;
     public void PrepareSitePicker()
     {
+        if (IsDemoMode) { EnsureConnectedSiteListed(); return; }   // demo has no tenant to search
         EnsureConnectedSiteListed();
         var key = SourceUrl.Trim().TrimEnd('/');
         if (key.Length == 0 || key.Equals(_sitesSearchedFor, StringComparison.OrdinalIgnoreCase)) return;
@@ -79,28 +116,47 @@ public partial class MainViewModel
     }
 
     // Makes the connected source site the first, ticked entry of the picker (called when a source site is connected or the scope changes).
+    // When the connected site is on another SharePoint host than the entries already listed (a different tenant was connected), those
+    // entries are dropped, so sites of the old tenant are not offered (and ticked) for the new one.
     private void EnsureConnectedSiteListed()
     {
         if (string.IsNullOrWhiteSpace(SourceUrl)) return;
         var url = SourceUrl.Trim().TrimEnd('/');
+        if (Uri.TryCreate(url, UriKind.Absolute, out var connectedUri))
+            foreach (var other in AvailableSites.Where(s => !(Uri.TryCreate(s.Url, UriKind.Absolute, out var u) && u.Host.Equals(connectedUri.Host, StringComparison.OrdinalIgnoreCase))).ToList())
+                AvailableSites.Remove(other);
         var existing = AvailableSites.FirstOrDefault(s => s.Url.Equals(url, StringComparison.OrdinalIgnoreCase));
         if (existing is { IsConnectedSource: true }) return;
-        // The connected site changed: drop the old connected entry and anything found for another host.
-        foreach (var old in AvailableSites.Where(s => s.IsConnectedSource).ToList()) AvailableSites.Remove(old);
+        // The connected site changed: the old connected entry is an ordinary entry again (still listed, no longer forced on).
+        foreach (var old in AvailableSites.Where(s => s.IsConnectedSource).ToList())
+        {
+            var index = AvailableSites.IndexOf(old);
+            AvailableSites.RemoveAt(index);
+            var demoted = new SiteChoice { Title = old.Title, Url = old.Url, IsChecked = false };
+            demoted.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(SiteChoice.IsChecked)) OnPropertyChanged(nameof(SelectedSiteCount)); };
+            AvailableSites.Insert(index, demoted);
+        }
         if (existing != null) AvailableSites.Remove(existing);
-        AvailableSites.Insert(0, new SiteChoice { Title = SitePair.ShortUrl(url), Url = url, IsChecked = true, IsConnectedSource = true });
+        AvailableSites.Insert(0, new SiteChoice { Title = existing?.Title ?? SitePair.ShortUrl(url), Url = url, IsChecked = true, IsConnectedSource = true });
         OnPropertyChanged(nameof(SelectedSiteCount));
     }
+
+    private CancellationTokenSource? _siteSearchCts;
 
     [RelayCommand]
     private async Task SearchSitesAsync()
     {
         if (!Uri.TryCreate(SourceUrl.Trim(), UriKind.Absolute, out var src)) return;
+        // A search still running for a previously connected site must not add its results to this one's list.
+        _siteSearchCts?.Cancel();
+        _siteSearchCts = new CancellationTokenSource();
+        var searchCt = _siteSearchCts.Token;
         IsSearchingSites = true;
         SitesStatus = Loc.T("VM_SitesSearching");
         try
         {
-            var (found, problems) = await SpService.FindSitesAsync(src.Host, SourceSiteId);
+            var (found, problems) = await SpService.FindSitesAsync(src.Host, SourceSiteId, searchCt);
+            searchCt.ThrowIfCancellationRequested();
             var known = AvailableSites.Select(s => s.Url).ToHashSet(StringComparer.OrdinalIgnoreCase);
             foreach (var (title, url) in found)
             {
@@ -117,7 +173,7 @@ public partial class MainViewModel
         }
         catch (OperationCanceledException) { SitesStatus = string.Empty; }
         catch (Exception ex) { SitesStatus = Loc.T("VM_SitesSearchFailed", ex.Message); }
-        finally { IsSearchingSites = false; OnPropertyChanged(nameof(SelectedSiteCount)); }
+        finally { if (!searchCt.IsCancellationRequested) IsSearchingSites = false; OnPropertyChanged(nameof(SelectedSiteCount)); }
     }
 
     // Adds one site by its URL (also for a site that search cannot see). It must be on the same SharePoint host as the connected one.
@@ -132,7 +188,7 @@ public partial class MainViewModel
             SitesStatus = Loc.T("VM_SitesWrongHost");
             return;
         }
-        IsSearchingSites = true;
+        IsAddingSite = true;
         try
         {
             await SpService.GetSiteIdAsync(url);   // fails with a clear message when the site is not there or not reachable
@@ -148,7 +204,7 @@ public partial class MainViewModel
             SitesStatus = string.Empty;
         }
         catch (Exception ex) { SitesStatus = ex.Message; }
-        finally { IsSearchingSites = false; OnPropertyChanged(nameof(SelectedSiteCount)); }
+        finally { IsAddingSite = false; OnPropertyChanged(nameof(SelectedSiteCount)); }
     }
 
     [RelayCommand]
@@ -160,49 +216,72 @@ public partial class MainViewModel
     [RelayCommand]
     private void DeselectAllSites()
     {
-        foreach (var s in AvailableSites.Where(s => !s.IsConnectedSource)) s.IsChecked = false;
+        foreach (var s in AvailableSites.Where(s => !s.IsConnectedSource && (AvailableSitesView.Filter?.Invoke(s) ?? true))) s.IsChecked = false;
     }
 
     // Builds the pair list when the Target step is entered: the connected source site maps to the connected target; every other ticked
-    // site maps to the same relative path on the target's host (editable). Existing target edits are kept for sites still ticked.
+    // site maps to the same relative path on the target's host (editable). A pair that is still ticked is KEPT (with its resolved ids and
+    // the target the user typed), so going Back and Next does not throw away a finished "Check targets".
     private void RebuildSitePairs()
     {
-        // Only targets the user typed are kept across a rebuild; the rest are suggested again from the (possibly new) target site.
-        var oldTargets = SitePairs.Where(p => p.IsTargetEdited).ToDictionary(p => p.SourceUrl, p => p.TargetUrl, StringComparer.OrdinalIgnoreCase);
         var picked = AvailableSites.Where(s => s.IsChecked || s.IsConnectedSource).ToList();
-        SitePairs.Clear();
         if (!IsSiteScope || picked.Count <= 1)
         {
+            SitePairs.Clear();
             OnPropertyChanged(nameof(HasMultipleSites));
             return;
         }
         var connectedUrl = SourceUrl.Trim().TrimEnd('/');
+        var old = SitePairs.ToDictionary(p => p.SourceUrl, StringComparer.OrdinalIgnoreCase);
+        var next = new List<SitePair>();
         foreach (var s in picked.OrderByDescending(s => s.Url.Equals(connectedUrl, StringComparison.OrdinalIgnoreCase)))
         {
             var isConnected = s.Url.Equals(connectedUrl, StringComparison.OrdinalIgnoreCase);
-            var pair = new SitePair { SourceUrl = s.Url, SourceTitle = s.Title, IsConnectedPair = isConnected };
+            var isNew = !old.TryGetValue(s.Url, out var pair);
+            if (isNew)
+            {
+                pair = new SitePair { SourceUrl = s.Url };
+                pair.PropertyChanged += (sender, e) =>
+                {
+                    if (e.PropertyName == nameof(SitePair.TargetUrl) && sender is SitePair edited)
+                    {
+                        edited.TargetResolved = false;
+                        edited.TargetProblem = string.Empty;
+                        if (!_settingPairTarget && !edited.IsConnectedPair) edited.IsTargetEdited = true;
+                    }
+                    if (e.PropertyName == nameof(SitePair.TargetResolved)) NextCommand.NotifyCanExecuteChanged();
+                };
+            }
+            pair!.SourceTitle = s.Title;
+            pair.IsConnectedPair = isConnected;
             _settingPairTarget = true;
             try
             {
-                if (isConnected) pair.TargetUrl = TargetUrl.Trim().TrimEnd('/');
-                else if (oldTargets.TryGetValue(s.Url, out var kept) && !string.IsNullOrWhiteSpace(kept)) { pair.TargetUrl = kept; pair.IsTargetEdited = true; }
-                else pair.TargetUrl = SuggestTargetUrl(s.Url);
+                if (isConnected) { if (!pair.TargetUrl.Equals(TargetUrl.Trim().TrimEnd('/'), StringComparison.OrdinalIgnoreCase)) pair.TargetUrl = TargetUrl.Trim().TrimEnd('/'); }
+                else if (isNew || (!pair.IsTargetEdited && string.IsNullOrWhiteSpace(pair.TargetUrl))) pair.TargetUrl = SuggestTargetUrl(s.Url);
             }
             finally { _settingPairTarget = false; }
-            pair.PropertyChanged += (sender, e) =>
-            {
-                if (e.PropertyName == nameof(SitePair.TargetUrl) && sender is SitePair edited)
-                {
-                    edited.TargetResolved = false;
-                    edited.TargetProblem = string.Empty;
-                    if (!_settingPairTarget && !edited.IsConnectedPair) edited.IsTargetEdited = true;
-                }
-                if (e.PropertyName == nameof(SitePair.TargetResolved)) NextCommand.NotifyCanExecuteChanged();
-            };
-            SitePairs.Add(pair);
+            next.Add(pair);
         }
+        // Two sites with the same title get their address appended, so a row, a filter entry or a summary never means both.
+        foreach (var group in next.GroupBy(p => p.TitleOnly, StringComparer.CurrentCultureIgnoreCase))
+        {
+            var dup = group.Count() > 1;
+            foreach (var p in group) p.LabelOverride = dup ? $"{p.TitleOnly} ({SitePair.ShortUrl(p.SourceUrl)})" : string.Empty;
+        }
+        SitePairs.Clear();
+        foreach (var p in next) SitePairs.Add(p);
         OnPropertyChanged(nameof(HasMultipleSites));
         NextCommand.NotifyCanExecuteChanged();
+        AutoCheckSitePairs();
+    }
+
+    // Checks the targets as soon as there is a connected target and a pair that is not checked yet, so the user is not left wondering why
+    // Next is disabled behind a button.
+    private void AutoCheckSitePairs()
+    {
+        if (!TargetConnected || IsCheckingSitePairs || SitePairs.Count < 2 || SitePairs.All(p => p.TargetResolved)) return;
+        _ = CheckSitePairsCommand.ExecuteAsync(null);
     }
 
     // True while the code (not the user) sets a pair's target, so it is not mistaken for a user edit.
@@ -224,6 +303,7 @@ public partial class MainViewModel
         }
         finally { _settingPairTarget = false; }
         NextCommand.NotifyCanExecuteChanged();
+        AutoCheckSitePairs();
     }
 
     // Same relative path on the target's host. With no target connected yet there is nothing to suggest.

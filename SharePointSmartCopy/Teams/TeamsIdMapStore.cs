@@ -67,6 +67,7 @@ public static class TeamsIdMapStore
         => WithGate<object?>(() =>
         {
             path ??= DefaultPath;
+            PruneFinishedThreads(map);
             var all = ReadForWrite(path);
             all[Key(sourceTeamId, targetAccount)] = map;
             Write(path, all);
@@ -81,6 +82,18 @@ public static class TeamsIdMapStore
             if (all.Remove(Key(sourceTeamId, targetAccount))) Write(path, all);
             return null;
         });
+
+    // The imported-message ids of a thread are only needed to place the replies of a thread that is still being imported. Once a thread
+    // is done (MessagesDone), a resume skips it entirely, so its ids are dropped: the file otherwise grew with every message ever imported
+    // (megabytes at 100,000 messages) and every save rewrote all of it. The key of an id is "<thread id>|<message id>".
+    private static void PruneFinishedThreads(TeamMap map)
+    {
+        var done = map.MessagesDone.Where(kv => kv.Value).Select(kv => kv.Key + "|").ToList();
+        if (done.Count == 0 || map.Messages.IsEmpty) return;
+        foreach (var key in map.Messages.Keys)
+            if (done.Any(prefix => key.StartsWith(prefix, StringComparison.Ordinal)))
+                map.Messages.TryRemove(key, out _);
+    }
 
     private static void Write(string path, Dictionary<string, TeamMap> all)
     {

@@ -74,6 +74,10 @@ public partial class MainWindow : Window
             case nameof(MainViewModel.CurrentStep):
                 FocusStepInput();
                 break;
+            // The Site column of the live copy log only takes room during a multi-site run (a GridViewColumn cannot bind its width).
+            case nameof(MainViewModel.SiteColumnWidth):
+                ProgressSiteColumn.Width = VM.SiteColumnWidth;
+                break;
         }
     }
 
@@ -576,7 +580,7 @@ public partial class MainWindow : Window
     // never covered the custom-field columns.
     static readonly string[] _columnSortMembers =
     [
-        "FileName", "Status", "SourcePath", "TargetPath", "VersionsCopied", "ErrorMessage",
+        "FileName", "SiteLabel", "Status", "SourcePath", "TargetPath", "VersionsCopied", "ErrorMessage",
         "PermissionStatus", "PermissionDetails", "CustomFieldStatus", "CustomFieldDetails",
     ];
 

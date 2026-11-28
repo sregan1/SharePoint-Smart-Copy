@@ -26,9 +26,9 @@ public partial class MainViewModel : ObservableObject
         };
         if (dlg.ShowDialog() != true) return;
 
-        CsvReportExport.Save(dlg.FileName, Loc.T("VM_CsvHeader"),
-            CopyResults.Where(r => !r.IsPermissionResult).Select(r => CsvReportExport.Row(
-                r.FileName, r.SourcePath, r.TargetPath, r.Status, r.VersionsCopied, r.ErrorMessage, r.PermissionStatus, r.PermissionDetails)));
+        CsvReportExport.SaveWithSites(dlg.FileName, Loc.T("VM_CsvHeader"),
+            CopyResults.Where(r => !r.IsPermissionResult).Select(r => ((string?)r.SiteLabel, CsvReportExport.Row(
+                r.FileName, r.SourcePath, r.TargetPath, r.Status, r.VersionsCopied, r.ErrorMessage, r.PermissionStatus, r.PermissionDetails))));
         System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(dlg.FileName) { UseShellExecute = true });
     }
 
@@ -300,6 +300,20 @@ public partial class MainViewModel : ObservableObject
 
     // ── Crash journal (see RunJournal) ────────────────────────────────────────
 
+    // Everything the folder-metadata pass reported (it finishes after the copy), kept for the saved report.
+    private readonly List<string> _folderIssues = [];
+    private void OnFolderIssue(string text)
+    {
+        lock (_folderIssues) { if (_folderIssues.Count < 500) _folderIssues.Add(text); }
+    }
+    private void ClearFolderIssues() { lock (_folderIssues) _folderIssues.Clear(); }
+    // Saves the report again when the metadata pass produced problems after the first save.
+    private void ResaveReportIfFolderIssues()
+    {
+        bool any; lock (_folderIssues) any = _folderIssues.Count > 0;
+        if (any && IsCopyComplete) SaveReport();
+    }
+
     private RunJournal? _journal;
     private readonly HashSet<CopyResult> _journaledResults = [];
     private System.Windows.Threading.DispatcherTimer? _journalTimer;
@@ -386,11 +400,7 @@ public partial class MainViewModel : ObservableObject
         if (complete) journal.Complete(); else journal.Dispose();
     }
 
-    private static string SiteListText(IEnumerable<string> names)
-    {
-        var l = names.ToList();
-        return Loc.T("VM_SitesListSummary", l.Count, string.Join(", ", l.Take(3)) + (l.Count > 3 ? "..." : ""));
-    }
+    private List<string> FolderIssuesSnapshot() { lock (_folderIssues) return [.. _folderIssues]; }
 
     private void SaveReport()
     {
@@ -401,9 +411,10 @@ public partial class MainViewModel : ObservableObject
                 Id           = _copyStartTime.ToString("yyyyMMdd_HHmmss"),
                 Timestamp    = _copyStartTime,
                 Duration     = DateTimeOffset.Now - _copyStartTime,
-                // A multi-site run lists its sites ("3 sites: A, B, C"); the per-site detail is in Sites.
-                SourceUrl    = _runSitePairs.Count > 1 ? SiteListText(_runSitePairs.Select(p => p.Label)) : SourceUrl,
-                TargetUrl    = _runSitePairs.Count > 1 ? SiteListText(_runSitePairs.Select(p => SitePair.ShortUrl(p.TargetUrl))) : TargetUrl,
+                // Real addresses (the first site's, for a multi-site run): the report file name and Verify use them. What the History
+                // list shows for a multi-site run comes from Sites (SavedReportSummary.SourceDisplay).
+                SourceUrl    = SourceUrl,
+                TargetUrl    = TargetUrl,
                 SuccessCount   = SuccessCount,
                 FailedCount    = FailedCount,
                 SkippedCount   = SkippedCount,
@@ -416,6 +427,7 @@ public partial class MainViewModel : ObservableObject
                 Roots        = BuildSavedRoots(),
                 // Kept with the run so History can offer "Map unresolved users" later, not just this screen.
                 UnresolvedUsers = [.. SpService.Unresolved.Snapshot()],
+                Notes = FolderIssuesSnapshot(),
             };
             // The full report supersedes the journal — but only once it is really on disk.
             if (ReportHistoryService.Save(report)) EndRunJournal(complete: true);

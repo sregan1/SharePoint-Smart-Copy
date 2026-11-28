@@ -33,6 +33,58 @@ public partial class SharePointService
         return stream ?? throw new Exception(Loc.T("Svc_Sp_EmptyResponseDownloadingVersion"));
     }
 
+    // Downloads a file (or one of its versions) into `destination`, picking up where a dropped connection stopped instead of starting
+    // over (a reset 3 GB into a 4 GB file used to fail the file on the Enhanced REST path), waiting out a throttle for as long as the
+    // server says, and starting over only when the file changed under the transfer. A real HTTP error (404, 403...) is not retried.
+    // The destination must be seekable; on return it is positioned at 0 and holds the whole content.
+    public async Task DownloadToStreamAsync(string driveId, string itemId, string? versionId, Stream destination, CancellationToken ct)
+    {
+        string? etag = null;
+        int throttleWaits = 0, resets = 0;
+        for (;;)
+        {
+            var resumeFrom = destination.Length;
+            try
+            {
+                var content = await DownloadContentRangeAsync(driveId, itemId, versionId, resumeFrom, ct, resumeFrom > 0 ? etag : null);
+                // The file changed between the drop and the resume: the buffered bytes belong to the old content.
+                if (resumeFrom > 0 && etag is not null && content.ETag is not null && content.ETag != etag)
+                {
+                    await content.Content.DisposeAsync();
+                    destination.SetLength(0);
+                    etag = null;
+                    continue;
+                }
+                etag ??= content.ETag;
+                // A server that ignored the Range header sends the WHOLE file again (200): appending it would corrupt the content.
+                var resumed = resumeFrom > 0 && content.IsPartial && content.StartOffset == resumeFrom;
+                if (resumeFrom > 0 && !resumed) destination.SetLength(0);
+                await using (content.Content)
+                {
+                    destination.Position = destination.Length;
+                    await content.Content.CopyToAsync(destination, ct);
+                }
+                destination.Position = 0;
+                return;
+            }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
+            catch (DownloadThrottledException t) when (throttleWaits++ < 8)
+            {
+                await Task.Delay(t.RetryAfter, ct);
+            }
+            catch (HttpRequestException ex) when (ex.StatusCode == System.Net.HttpStatusCode.PreconditionFailed && destination.Length > 0 && resets++ < 3)
+            {
+                destination.SetLength(0);   // the If-Match said the source changed: start over
+                etag = null;
+            }
+            catch (Exception ex) when ((ex is IOException || ex is HttpRequestException { StatusCode: null }
+                                        || ex is OperationCanceledException) && resets++ < 3)
+            {
+                await Task.Delay(TimeSpan.FromSeconds(2 * resets), ct);   // a reset or a timeout: resume from what is already buffered
+            }
+        }
+    }
+
     // Result of a ranged content fetch: whether the server actually honored the Range request
     // (206 + a Content-Range starting at the byte we asked for) vs. silently ignoring it and
     // sending the WHOLE file back from byte 0 (200) — the caller must know which happened, since

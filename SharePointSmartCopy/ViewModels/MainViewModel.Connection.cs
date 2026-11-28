@@ -87,7 +87,7 @@ public partial class MainViewModel : ObservableObject
             ct.ThrowIfCancellationRequested();
             SourceStatus    = Loc.T("VM_SourceConnectedAs", SignedInUser);
             SourceConnected = true;
-            EnsureConnectedSiteListed();
+            if (IsSiteScope) PrepareSitePicker(); else EnsureConnectedSiteListed();
             Settings.SourceUrl = SourceUrl.Trim();
             Settings.Save();
             CurrentStep = 1;

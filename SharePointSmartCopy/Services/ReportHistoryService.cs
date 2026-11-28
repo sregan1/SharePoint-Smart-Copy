@@ -29,9 +29,20 @@ public static class ReportHistoryService
         try
         {
             Directory.CreateDirectory(ReportsDir);
-            File.WriteAllText(
-                Path.Combine(ReportsDir, $"report_{report.Id}.json"),
-                JsonSerializer.Serialize(report, _options));
+            // Written to a temp file and moved into place: a crash or a full disk part-way through used to leave a truncated report,
+            // which LoadAll then skipped silently, so the run vanished from History.
+            var finalPath = Path.Combine(ReportsDir, $"report_{report.Id}.json");
+            var tmp = finalPath + "." + Guid.NewGuid().ToString("N") + ".tmp";
+            try
+            {
+                File.WriteAllText(tmp, JsonSerializer.Serialize(report, _options));
+                File.Move(tmp, finalPath, overwrite: true);
+            }
+            catch
+            {
+                try { File.Delete(tmp); } catch { }
+                throw;
+            }
         }
         catch { return false; }
 

@@ -69,13 +69,19 @@
                             <StackPanel>
                                 <TextBlock Text="{Binding DisplayDate}"
                                            FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
-                                <TextBlock Text="{Binding SourceUrl}" FontSize="10" Foreground="{DynamicResource TextTertiaryBrush}"
+                                <TextBlock Text="{Binding SourceDisplay}" FontSize="10" Foreground="{DynamicResource TextTertiaryBrush}"
                                            TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
                                 <TextBlock FontSize="10" Foreground="{DynamicResource TextTertiaryBrush}"
                                            TextTrimming="CharacterEllipsis">
                                     <Run Text="→ "/>
-                                    <Run Text="{Binding TargetUrl}"/>
+                                    <Run Text="{Binding TargetDisplay, Mode=OneWay}"/>
                                 </TextBlock>
+                                <TextBlock Text="{Binding SitesDetail}" FontSize="10" TextWrapping="Wrap" Margin="0,2,0,0"
+                                           Foreground="{DynamicResource TextTertiaryBrush}"
+                                           Visibility="{Binding IsMultiSite, Converter={StaticResource BoolToVis}}"/>
+                                <TextBlock Text="{Binding NotesText}" FontSize="10" TextWrapping="Wrap" Margin="0,2,0,0"
+                                           Foreground="{DynamicResource TextTertiaryBrush}"
+                                           Visibility="{Binding HasNotes, Converter={StaticResource BoolToVis}}"/>
                                 <TextBlock Text="{Binding Summary}" FontSize="12" TextWrapping="Wrap"
                                            Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,4,0,0"/>
                             </StackPanel>

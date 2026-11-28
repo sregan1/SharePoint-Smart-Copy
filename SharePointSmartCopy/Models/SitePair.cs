@@ -26,11 +26,16 @@ public partial class SitePair : ObservableObject
     [ObservableProperty] private string _summary = string.Empty;
 
     // What rows and reports call this pair: the source site's title, else its URL path.
-    public string Label => !string.IsNullOrWhiteSpace(SourceTitle) ? SourceTitle : ShortUrl(SourceUrl);
+    // Two sites can share a title ("Team Site"); the picker then sets LabelOverride so rows, filters and summaries never mix them up.
+    [ObservableProperty] private string _labelOverride = string.Empty;
+    public string Label => !string.IsNullOrEmpty(LabelOverride) ? LabelOverride
+                         : !string.IsNullOrWhiteSpace(SourceTitle) ? SourceTitle : ShortUrl(SourceUrl);
+    public string TitleOnly => !string.IsNullOrWhiteSpace(SourceTitle) ? SourceTitle : ShortUrl(SourceUrl);
 
     public static string ShortUrl(string url)
         => Uri.TryCreate(url?.Trim(), UriKind.Absolute, out var u) ? u.AbsolutePath.Trim('/') is { Length: > 0 } p ? p : u.Host : url ?? string.Empty;
 
-    partial void OnSourceTitleChanged(string value) => OnPropertyChanged(nameof(Label));
+    partial void OnSourceTitleChanged(string value) { OnPropertyChanged(nameof(Label)); OnPropertyChanged(nameof(TitleOnly)); }
+    partial void OnLabelOverrideChanged(string value) => OnPropertyChanged(nameof(Label));
     partial void OnSourceUrlChanged(string value) => OnPropertyChanged(nameof(Label));
 }

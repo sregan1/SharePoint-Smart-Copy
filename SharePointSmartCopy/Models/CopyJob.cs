@@ -21,6 +21,10 @@ public class CopyJob
     // connection resets, mass failures). Null for jobs built outside the walk.
     public long? SourceSize { get; set; }
 
+    // The file's dates, people and size as the same Children listing reported them (identical to what GetFileMetadataAsync reads),
+    // so Enhanced REST does not make one more Graph call per file for them. Null for jobs built outside the walk.
+    public FileMetadata? SourceMetadata { get; set; }
+
     public string TargetDriveId { get; set; } = string.Empty;
     public string TargetParentItemId { get; set; } = string.Empty;
     public string TargetSiteId { get; set; } = string.Empty;
