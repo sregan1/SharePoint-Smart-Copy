@@ -12,13 +12,17 @@ namespace SharePointSmartCopy.Teams;
 //
 // What carries over: text and HTML, subject, importance-free formatting, inline images, replies, the original timestamps and
 // the author (mapped to the same person in the target tenant). What does not: file attachments (named in the text instead),
-// reactions, edits, deleted messages, system messages (someone joined...), and cards. An @mention is kept as plain bold text,
-// because a mention points at a person id of the source tenant.
+// reactions, edits, deleted messages, system messages (someone joined...), and cards. In a chat, a mention of a person who maps to someone in the target
+// stays a mention; any other becomes plain bold text (and so does every mention when Teams refuses the mention entries).
 //
 // Safe to run again: a message's timestamp is unique in a thread, so one already imported answers 409 and is skipped, and the
 // ids of imported messages are remembered so replies to an earlier message can still be added.
 public sealed class TeamsMessageImporter
 {
+    // Real @mentions are sent only for chats, where Teams accepts them; a channel message with a mention entry was answered with
+    // "502 BadGateway", so channels keep the mention as bold text.
+    public bool KeepMentions { get; init; }
+
     public sealed class Result
     {
         public int Imported { get; set; }
@@ -198,10 +202,11 @@ public sealed class TeamsMessageImporter
         var created = Created(m, usedMs);
         var useFallback = false;
         var withLinks = true;
-        for (var attempt = 0; attempt < 3; attempt++)
+        var withMentions = KeepMentions;
+        for (var attempt = 0; attempt < 4; attempt++)
         {
-            JsonObject body; bool unmapped, hadLinks;
-            try { (body, unmapped, hadLinks) = await BuildAsync(m, created, useFallback, withLinks ? mapAttachmentUrl : null, result, ct); }
+            JsonObject body; bool unmapped, hadLinks, hadMentions;
+            try { (body, unmapped, hadLinks, hadMentions) = await BuildAsync(m, created, useFallback, withLinks ? mapAttachmentUrl : null, withMentions, result, ct); }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
                 result.Failed++;
@@ -222,12 +227,13 @@ public sealed class TeamsMessageImporter
                 result.Skipped++;
                 return (null, true, created);
             }
-            catch (TeamsApiClient.TeamsHttpException ex) when (ex.Status is 400 or 404 && attempt < 2
-                                                              && (hadLinks || (!useFallback && MentionsAuthor(ex.Message))))
+            catch (TeamsApiClient.TeamsHttpException ex) when (ex.Status is 400 or 404 && attempt < 3
+                                                              && (hadMentions || hadLinks || (!useFallback && MentionsAuthor(ex.Message))))
             {
-                // first a link the target does not accept (name the file instead), then the author (most often not a valid person here:
-                // post it as the copying user instead)
-                if (hadLinks) withLinks = false;
+                // first the @mentions (the request shape for them is the least certain: back to bold text), then a link the target does not
+                // accept (name the file instead), then the author (most often not a valid person here: post it as the copying user instead)
+                if (hadMentions) { withMentions = false; if (result.Warnings.Count < 20) result.Warnings.Add("Mention kept as text, Teams refused the mention entry: " + ex.Message); }
+                else if (hadLinks) withLinks = false;
                 else useFallback = true;
                 continue;
             }
@@ -248,17 +254,42 @@ public sealed class TeamsMessageImporter
         System.Text.RegularExpressions.Regex.IsMatch(message, @"(from|user|author|identity|principal|member|creator|sender)",
             System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant);
 
-    private async Task<(JsonObject Body, bool Unmapped, bool HadLinks)> BuildAsync(JsonNode m, DateTimeOffset created, bool forceFallback,
-        Func<string, string?>? mapAttachmentUrl, Result result, CancellationToken ct)
+    private async Task<(JsonObject Body, bool Unmapped, bool HadLinks, bool HadMentions)> BuildAsync(JsonNode m, DateTimeOffset created, bool forceFallback,
+        Func<string, string?>? mapAttachmentUrl, bool withMentions, Result result, CancellationToken ct)
     {
         var contentType = Str(m["body"] ?? new JsonObject(), "contentType");
         var html = !string.Equals(contentType, "text", StringComparison.OrdinalIgnoreCase);
         var content = Str(m["body"] ?? new JsonObject(), "content");
         var hosted = new JsonArray();
+        var mentionsOut = new JsonArray();
 
         if (html)
         {
+            // A mention of a person who maps to someone here stays a real mention (the <at> tag plus an entry in "mentions"); every other
+            // kind (a channel, a team, a tag, a person with no match) becomes bold text, as before.
+            if (withMentions && m["mentions"] is JsonArray srcMentions)
+            {
+                foreach (var mn in srcMentions)
+                {
+                    var srcMentionId = mn?["id"]?.ToString();
+                    var userId = mn?["mentioned"]?["user"]?["id"]?.GetValue<string>();
+                    if (srcMentionId == null || userId == null) continue;
+                    var targetUser = await _resolveAuthor(userId, ct);
+                    if (targetUser == null) continue;
+                    var name = mn?["mentionText"]?.GetValue<string>() ?? mn?["mentioned"]?["user"]?["displayName"]?.GetValue<string>() ?? "";
+                    var newId = mentionsOut.Count;
+                    var tag = $@"<at id=""{Regex.Escape(srcMentionId)}"">(.*?)</at>";
+                    if (!Regex.IsMatch(content, tag, RegexOptions.Singleline)) continue;   // the text has no such tag
+                    content = Regex.Replace(content, tag, $"<at id=\"m{newId}\">$1</at>", RegexOptions.Singleline);
+                    mentionsOut.Add(new JsonObject
+                    {
+                        ["id"] = newId, ["mentionText"] = name,
+                        ["mentioned"] = new JsonObject { ["user"] = new JsonObject { ["id"] = targetUser, ["displayName"] = name, ["userIdentityType"] = "aadUser" } },
+                    });
+                }
+            }
             content = CleanHtml(content);
+            content = Regex.Replace(content, @"<at id=""m(\d+)"">", "<at id=\"$1\">");
             content = await EmbedImagesAsync(content, hosted, ct);
         }
 
@@ -321,8 +352,9 @@ public sealed class TeamsMessageImporter
         };
         if (!string.IsNullOrWhiteSpace(Str(m, "subject"))) body["subject"] = Str(m, "subject");
         if (hosted.Count > 0) body["hostedContents"] = hosted;
+        if (mentionsOut.Count > 0) body["mentions"] = mentionsOut;
         if (linked.Count > 0) body["attachments"] = linked;
-        return (body, unmapped, linked.Count > 0);
+        return (body, unmapped, linked.Count > 0, mentionsOut.Count > 0);
     }
 
     // The readable text of an Adaptive Card or a hero / thumbnail card: every "text", "title" and "subtitle" string in it, in order.

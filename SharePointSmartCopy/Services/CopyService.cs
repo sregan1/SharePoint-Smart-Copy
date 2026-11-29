@@ -1433,6 +1433,13 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
                 catch (Exception ex) { MarkPermissionFailure(result, Loc.T("Svc_PermException", ex.Message)); }
             }
         }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested && !copyCompleted)
+        {
+            // A timeout inside the request (a slow or throttled service), not a cancel by the user: a failed file that a re-run copies,
+            // not a "Cancelled" row that looks like the user stopped it (and that nobody retries).
+            result.Status       = CopyStatus.Failed;
+            result.ErrorMessage = Loc.T("Svc_TimedOut");
+        }
         catch (OperationCanceledException)
         {
             if (!copyCompleted)

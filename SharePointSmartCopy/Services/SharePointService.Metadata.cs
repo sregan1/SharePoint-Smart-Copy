@@ -666,16 +666,31 @@ public partial class SharePointService
                         parentReference = new { driveId = targetDriveId, id = targetParentItemId },
                         name
                     });
-                var req = new HttpRequestMessage(HttpMethod.Post, $"{GraphBaseUrl}/drives/{sourceDriveId}/items/{sourceItemId}/copy")
+                // Starting the copy answers 429 / 503 when the app's request budget is used up (a busy tenant, other copies running):
+                // that answer arrives inside the $batch (which itself is a 200), so no retry handler sees it. Wait the server's window out
+                // and ask again, instead of failing the Document Set or notebook.
+                HttpResponseMessage http;
+                for (var throttleTry = 0; ; throttleTry++)
                 {
-                    Content = new System.Net.Http.StringContent(copyBody, System.Text.Encoding.UTF8, "application/json")
-                };
-                var batch = new BatchRequestContentCollection(Graph);
-                var stepId = batch.AddBatchRequestStep(req);
-                BatchResponseContentCollection batchResponse;
-                using (_router.Scope(sourceAuth))
-                    batchResponse = await Graph.Batch.PostAsync(batch, ct);
-                using var http = await batchResponse.GetResponseByIdAsync(stepId);
+                    var req = new HttpRequestMessage(HttpMethod.Post, $"{GraphBaseUrl}/drives/{sourceDriveId}/items/{sourceItemId}/copy")
+                    {
+                        Content = new System.Net.Http.StringContent(copyBody, System.Text.Encoding.UTF8, "application/json")
+                    };
+                    var batch = new BatchRequestContentCollection(Graph);
+                    var stepId = batch.AddBatchRequestStep(req);
+                    BatchResponseContentCollection batchResponse;
+                    using (_router.Scope(sourceAuth))
+                        batchResponse = await Graph.Batch.PostAsync(batch, ct);
+                    http = await batchResponse.GetResponseByIdAsync(stepId);
+                    if (GetBatchSubResponseThrottleDelay(http) is { } wait && throttleTry < 8)
+                    {
+                        http.Dispose();
+                        await Task.Delay(wait, ct);
+                        continue;
+                    }
+                    break;
+                }
+                using var _httpScope = http;
 
                 if (http.StatusCode == System.Net.HttpStatusCode.Accepted)
                 {
@@ -707,6 +722,7 @@ public partial class SharePointService
                 : monitorHost.Equals("graph.microsoft.com", StringComparison.OrdinalIgnoreCase)
                     ? await sourceAuth.GetAccessTokenAsync(cancellationToken: ct)
                     : await sourceAuth.GetSharePointTokenAsync($"https://{monitorHost}", cancellationToken: ct);
+            var monitorThrottles = 0;
             for (int attempt = 0; attempt < 120; attempt++) // up to ~10 minutes for a large notebook
             {
                 await Task.Delay(TimeSpan.FromSeconds(attempt < 10 ? 2 : 5), ct);
@@ -714,6 +730,12 @@ public partial class SharePointService
                 if (token != null) monReq.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
                 using var monResp = await _httpClient.SendAsync(monReq, ct);
                 var monBody = await monResp.Content.ReadAsStringAsync(ct);
+                // The copy itself is running on the server; a throttled progress check only means "ask again later".
+                if (GetBatchSubResponseThrottleDelay(monResp) is { } monWait && monitorThrottles++ < 20)
+                {
+                    await Task.Delay(monWait, ct);
+                    continue;
+                }
                 if (!monResp.IsSuccessStatusCode)
                     return Loc.T("Svc_Sp_NativeCopyMonitorFailed", (int)monResp.StatusCode, monBody[..Math.Min(monBody.Length, 300)], monitorUrl);
 

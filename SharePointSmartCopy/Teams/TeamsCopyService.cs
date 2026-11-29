@@ -426,7 +426,7 @@ public sealed class TeamsCopyService
 
         if (map.MessagesDone.GetValueOrDefault(chat.Id)) { log.Report(Loc.T("Teams_Chat_AlreadyDone", label)); return outcome; }
         log.Report(Loc.T("Teams_Step_Messages", label));
-        var importer = new TeamsMessageImporter(_src, _import, me, ResolveAuthorAsync, log);
+        var importer = new TeamsMessageImporter(_src, _import, me, ResolveAuthorAsync, log) { KeepMentions = true };
         try
         {
             var r = await importer.ImportChatAsync(chat.Id, map.TargetTeamId, map, () => TeamsIdMapStore.Save(chat.Id, _targetAccount, map), ct);
@@ -439,7 +439,15 @@ public sealed class TeamsCopyService
                 log.Report(Loc.T("Teams_Chat_SharingHistory", label));
                 try
                 {
-                    var withoutHistory = await _import.ShareChatHistoryAsync(map.TargetTeamId, me, ct);
+                    // Least permissions: the history goes only to the chat's original people (mapped). The copying account is in the new chat
+                    // because creating it needs them; it sees the history only when it was one of those people.
+                    var copierWasMember = false;
+                    foreach (var m in await _src.ListChatMembersAsync(chat.Id, ct))
+                    {
+                        var tid = await ResolveAsync(m.UserId, m.Email, ct);
+                        if (tid != null && string.Equals(tid, me, StringComparison.OrdinalIgnoreCase)) { copierWasMember = true; break; }
+                    }
+                    var withoutHistory = await _import.ShareChatHistoryAsync(map.TargetTeamId, copierWasMember ? null : me, ct);
                     if (withoutHistory.Count > 0) outcome.Warnings.Add(Loc.T("Teams_Chat_HistoryNotShared", label, withoutHistory.Count));
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException)
