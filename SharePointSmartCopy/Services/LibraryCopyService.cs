@@ -825,7 +825,8 @@ public class LibraryCopyService(SharePointService spService)
                 return tgt + url[src.Length..];
             if (srcPath.Length > 0 && url.StartsWith(srcPath + "/", StringComparison.OrdinalIgnoreCase)) return tgtPath + url[srcPath.Length..];
             if (srcPath.Length > 0 && url.Equals(srcPath, StringComparison.OrdinalIgnoreCase)) return tgtPath.Length == 0 ? "/" : tgtPath;
-            return url;
+            // A link to ANOTHER site that is copied in the same run goes to that site's copy.
+            return SharePointService.MapSiteUrl(url) ?? url;
         }
 
         async Task<List<(string Id, string Title, string Url, bool External, bool Visible)>> ReadNodesAsync(string site, string path)
@@ -1617,7 +1618,8 @@ public class LibraryCopyService(SharePointService spService)
                         }
                         else if (!string.IsNullOrEmpty(webUrl))
                         {
-                            srcLookupWeb = webUrl.TrimEnd('/');   // sibling/parent web: only resolvable if it exists at the target by the same path
+                            srcLookupWeb = webUrl.TrimEnd('/');   // sibling/parent web: its copy when it is copied in this run, else only resolvable if it exists at the target by the same path
+                            if (SharePointService.MapSiteUrl(srcLookupWeb) is { } copiedWeb) tgtLookupWeb = copiedWeb.TrimEnd('/');
                         }
                     }
                 }

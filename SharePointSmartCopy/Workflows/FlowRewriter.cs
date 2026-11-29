@@ -530,6 +530,28 @@ public static partial class FlowRewriter
         url.StartsWith(baseUrl, StringComparison.OrdinalIgnoreCase)
         && (url.Length == baseUrl.Length || !(char.IsLetterOrDigit(url[baseUrl.Length]) || url[baseUrl.Length] is '_' or '-' or '~'));
 
+    // The heading a category gets in the report. The category strings themselves are keys (they are compared and grouped), so they stay
+    // as they are; this only changes how they are shown.
+    public static string CategoryTitle(string category) => category switch
+    {
+        GlobalColumnCategory => Loc.T("Flows_Cat_GlobalColumn"),
+        OmittedCategory      => Loc.T("Flows_Cat_Omitted"),
+        OmittedQueryCategory => Loc.T("Flows_Cat_OmittedQuery"),
+        ValueFormCategory    => Loc.T("Flows_Cat_ValueForm"),
+        UnreadableCategory   => Loc.T("Flows_Cat_Unreadable"),
+        "Column"             => Loc.T("Flows_Cat_Column"),
+        "Column (not renamed: the new name is already used in this step)" => Loc.T("Flows_Cat_NotRenamed"),
+        "Site"               => Loc.T("Flows_Cat_Site"),
+        "List"               => Loc.T("Flows_Cat_List"),
+        "Form"               => Loc.T("Flows_Cat_Form"),
+        "Email"              => Loc.T("Flows_Cat_Email"),
+        "EmailDomain"        => Loc.T("Flows_Cat_EmailDomain"),
+        "Text"               => Loc.T("Flows_Cat_Text"),
+        "Tenant"             => Loc.T("Flows_Cat_Tenant"),
+        "Tenant (no dashes)" => Loc.T("Flows_Cat_TenantNoDashes"),
+        _ => category,
+    };
+
     public static string ToMarkdown(string packageName, List<(string Flow, List<Change> Changes)> results, List<Finding> leftovers)
     {
         var sb = new StringBuilder($"## {packageName}\n\n");
@@ -539,7 +561,7 @@ public static partial class FlowRewriter
             if (changes.Count == 0) sb.Append("_").Append(Loc.T("Flows_Rep_NoChanges")).Append("_\n\n");
             foreach (var g in changes.GroupBy(c => c.Category))
             {
-                sb.Append("**").Append(g.Key).Append("** (").Append(Loc.T("Flows_Rep_Replacements", g.Sum(c => c.Count))).Append(")\n\n");
+                sb.Append("**").Append(CategoryTitle(g.Key)).Append("** (").Append(Loc.T("Flows_Rep_Replacements", g.Sum(c => c.Count))).Append(")\n\n");
                 foreach (var c in g) sb.Append($"- `{Short(c.From)}` → `{Short(c.To)}` ×{c.Count}\n");
                 sb.Append('\n');
                 // Warning only: this pass renames matching column names anywhere, so check each one belongs to the list that renamed it.

@@ -1071,7 +1071,8 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
                                     : await spService.GetFileMetadataAsync(job.SourceDriveId, job.SourceItemId);
                             }
                             var cfErr = await spService.ApplyFileCustomFieldsByPathAsync(
-                                job.TargetSiteUrl, targetListId, tgtRelUrl, customFields, columnMappings, srcMeta, ct);
+                                job.TargetSiteUrl, targetListId, tgtRelUrl, customFields, columnMappings, srcMeta, ct,
+                                note => result.ErrorMessage ??= note);
                             result.CustomFieldStatus  = cfErr != null ? CopyStatus.Failed : CopyStatus.Success;
                             result.CustomFieldDetails = cfErr;
                             if (cfErr != null) result.ErrorMessage ??= cfErr;

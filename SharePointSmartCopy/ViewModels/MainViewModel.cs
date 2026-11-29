@@ -56,6 +56,7 @@ public partial class MainViewModel : ObservableObject
         _copyService.ParallelismChanged += OnParallelismChanged;
         _libraryCopyService       = new LibraryCopyService(SpService);
         _permissionCopyService    = new PermissionCopyService(SpService);
+        _permissionCopyService.GroupCreated += PushActivity;
         _verificationReportService                    = new VerificationReportService(SpService);
         _verificationReportService.ParallelismChanged += OnParallelismChanged;
         Settings             = settings ?? AppSettings.Load();

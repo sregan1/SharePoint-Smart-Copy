@@ -79,6 +79,8 @@
                                 <TextBlock Text="{Binding SitesDetail}" FontSize="10" TextWrapping="Wrap" Margin="0,2,0,0"
                                            Foreground="{DynamicResource TextTertiaryBrush}"
                                            Visibility="{Binding IsMultiSite, Converter={StaticResource BoolToVis}}"/>
+                                <TextBlock Text="{Binding ThrottleSummary}" FontSize="10" TextWrapping="Wrap" Margin="0,2,0,0"
+                                           Foreground="{DynamicResource TextTertiaryBrush}"/>
                                 <TextBlock Text="{Binding NotesText}" FontSize="10" TextWrapping="Wrap" Margin="0,2,0,0"
                                            Foreground="{DynamicResource TextTertiaryBrush}"
                                            Visibility="{Binding HasNotes, Converter={StaticResource BoolToVis}}"/>

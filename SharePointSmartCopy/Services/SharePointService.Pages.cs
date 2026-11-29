@@ -304,7 +304,41 @@ public partial class SharePointService
         return result;
     }
 
+    // Source site address -> target site address, for EVERY pair of a multi-site run (empty for a single-site run). A link from one copied
+    // site to another is then pointed at the other's copy; without it such a link kept pointing at the source site.
+    public static readonly System.Collections.Concurrent.ConcurrentDictionary<string, string> SiteUrlMap = new(StringComparer.OrdinalIgnoreCase);
+
+    // The target address of an address under one of the mapped source sites (the longest matching site wins), else null. The address may be
+    // absolute or server-relative ("/sites/HR/Pages/x.aspx"); the character after the site's path must end it ("/sites/HR" is not "/sites/HRArchive").
+    public static string? MapSiteUrl(string url)
+    {
+        if (string.IsNullOrEmpty(url) || SiteUrlMap.IsEmpty) return null;
+        static bool EndsThere(string text, int length) => text.Length == length || "/?#".Contains(text[length]);
+        foreach (var (src, tgt) in SiteUrlMap.OrderByDescending(kv => kv.Key.Length))
+        {
+            if (url.StartsWith(src, StringComparison.OrdinalIgnoreCase) && EndsThere(url, src.Length))
+                return tgt + url[src.Length..];
+            if (Uri.TryCreate(src, UriKind.Absolute, out var su) && Uri.TryCreate(tgt, UriKind.Absolute, out var tu))
+            {
+                var srel = su.AbsolutePath.TrimEnd('/');
+                if (srel.Length > 1 && url.StartsWith(srel, StringComparison.OrdinalIgnoreCase) && EndsThere(url, srel.Length))
+                    return tu.AbsolutePath.TrimEnd('/') + url[srel.Length..];
+            }
+        }
+        return null;
+    }
+
     internal static string SubstituteUrls(string json, string sourceUrl, string targetUrl)
+    {
+        var result = SubstituteOne(json, sourceUrl, targetUrl);
+        // The other sites of a multi-site run: a page of one site that links to another copied site.
+        foreach (var (src, tgt) in SiteUrlMap.OrderByDescending(kv => kv.Key.Length))
+            if (!string.Equals(src.TrimEnd('/'), sourceUrl.TrimEnd('/'), StringComparison.OrdinalIgnoreCase))
+                result = SubstituteOne(result, src, tgt);
+        return result;
+    }
+
+    private static string SubstituteOne(string json, string sourceUrl, string targetUrl)
     {
         var src = sourceUrl.TrimEnd('/');
         var tgt = targetUrl.TrimEnd('/');

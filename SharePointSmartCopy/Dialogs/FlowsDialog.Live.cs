@@ -290,6 +290,12 @@ public partial class FlowsDialog
                     else notBound = json["properties"]?["connectionReferences"]?.AsObject().Count ?? 0;
 
                     newId = await _dstPa.CreateFlowAsync(target.Name, json, null, ct);
+                    // Created Stopped; turned on here when asked and when every connection was bound (an unbound one cannot run).
+                    if (_vm.TurnOnCopiedFlows && notBound == 0)
+                    {
+                        try { await _dstPa.StartFlowAsync(target.Name, newId, ct); Log(Loc.T("Flows_Live_LogTurnedOn", original.DisplayName)); }
+                        catch (FlowApiException ex) { Log(Loc.T("Flows_Live_LogNotTurnedOn", original.DisplayName, FlowErrorText(ex)), important: true); }
+                    }
                     }
                     row.CreatedIn = target.Name;
                     row.CreatedId = newId;

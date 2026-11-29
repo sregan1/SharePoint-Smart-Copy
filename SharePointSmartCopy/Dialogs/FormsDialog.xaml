@@ -199,7 +199,18 @@
                             IsEnabled="{Binding IsBusy, Converter={StaticResource InvBool}}"/>
                 </Grid>
 
-                <StackPanel Grid.Row="1" Margin="0,10,0,6"
+                <StackPanel Grid.Row="1" Visibility="{Binding HasLoaded, Converter={StaticResource BoolToVis}}">
+                <!-- A form shared with the account is not in its own list: add it by its link or ID -->
+                <WrapPanel Margin="0,10,0,0">
+                    <TextBox MinWidth="320" VerticalAlignment="Center" Style="{StaticResource WatermarkTextBox}"
+                             Tag="{loc:Loc Forms_AddWatermark}"
+                             Text="{Binding AddFormText, UpdateSourceTrigger=PropertyChanged}"
+                             ToolTip="{loc:Loc Forms_AddTip}"
+                             AutomationProperties.Name="{loc:Loc Forms_AddWatermark}"/>
+                    <Button Content="{loc:Loc Forms_AddButton}" Style="{StaticResource SecondaryBtn}" Click="AddForm_Click" Margin="8,0,0,0"
+                            IsEnabled="{Binding IsBusy, Converter={StaticResource InvBool}}"/>
+                </WrapPanel>
+                <StackPanel Margin="0,10,0,6"
                             Visibility="{Binding HasForms, Converter={StaticResource BoolToVis}}">
                     <WrapPanel>
                         <Button Content="{loc:Loc Ui_SelectAll}" Style="{StaticResource LinkBtn}" Click="SelectAll_Click"/>
@@ -222,6 +233,7 @@
                     <TextBlock Text="{Binding SelectionNote}" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0"
                                Foreground="{DynamicResource TextSecondaryBrush}"
                                Visibility="{Binding HasSelectionNote, Converter={StaticResource BoolToVis}}"/>
+                </StackPanel>
                 </StackPanel>
 
                 <DataGrid Grid.Row="2" x:Name="FormsGrid" AutoGenerateColumns="False" CanUserAddRows="False"

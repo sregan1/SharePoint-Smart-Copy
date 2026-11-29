@@ -308,7 +308,15 @@ public partial class MainViewModel : ObservableObject
         var multiSite = pairs.Count > 1;
         ResetRunSiteState();
         ClearFolderIssues();
+        BeginThrottleCount();
+        _lastThrottleSummary = string.Empty;
         _runSitePairs = multiSite ? pairs : [];
+        // Every pair's addresses, so a link from one copied site to another points at the copy (navigation, page web parts, sibling lookups).
+        SharePointService.SiteUrlMap.Clear();
+        if (multiSite)
+            foreach (var p in pairs)
+                if (!string.IsNullOrWhiteSpace(p.SourceUrl) && !string.IsNullOrWhiteSpace(p.TargetUrl))
+                    SharePointService.SiteUrlMap[p.SourceUrl.TrimEnd('/')] = p.TargetUrl.TrimEnd('/');
         if (multiSite)
         {
             foreach (var p in pairs) RunSiteStatus.Add(p);
@@ -335,7 +343,7 @@ public partial class MainViewModel : ObservableObject
             // A new instance per pair: the previous pair's folder-metadata pass is still running in the background, holding its own copy of
             // the target's role definitions and its user/group id caches. Re-initializing a shared instance would swap those underneath it,
             // so it could grant ids that belong to people on the other site.
-            if (multiSite) _permissionCopyService = new PermissionCopyService(SpService);
+            if (multiSite) { _permissionCopyService = new PermissionCopyService(SpService); _permissionCopyService.GroupCreated += PushActivity; }
             // Pre-warm permission cache once before any copy loops.
             // For Site scope, also copy the web-level permissions.
             if (CopyPermissions)
@@ -1186,6 +1194,7 @@ public partial class MainViewModel : ObservableObject
         {
             CopyResults.CollectionChanged -= stampSite;
             if (multiSite) SelectRunPair(pairs[0]);
+            SharePointService.SiteUrlMap.Clear();
             NotifyMultiSiteChanged();
             // Release the scheduling sentinel (see its declaration above) now that every
             // MakeMetadataProgress() call this run will ever make has already happened — on any exit
@@ -1213,6 +1222,8 @@ public partial class MainViewModel : ObservableObject
             OnPropertyChanged(nameof(FileSkippedCount));
             OnPropertyChanged(nameof(FileCancelledCount));
             OnPropertyChanged(nameof(CustomFieldWarningCount));
+            _lastThrottleSummary = EndThrottleCount();
+            OnPropertyChanged(nameof(ShowRetryFailed));
             SaveReport();
         }
     }

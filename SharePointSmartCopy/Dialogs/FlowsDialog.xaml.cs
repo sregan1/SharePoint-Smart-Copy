@@ -169,8 +169,10 @@ public partial class FlowsDialog : Window
     // contoso.sharepoint.com are both "contoso".
     private static string TenantOf(string host)
     {
-        const string sp = ".sharepoint.com", my = "-my";
-        var h = host.EndsWith(sp, StringComparison.OrdinalIgnoreCase) ? host[..^sp.Length] : host;
+        const string my = "-my";
+        var h = host;
+        foreach (var sp in new[] { ".sharepoint.com", ".sharepoint.us", ".sharepoint.cn", ".sharepoint.de" })   // public and sovereign clouds
+            if (h.EndsWith(sp, StringComparison.OrdinalIgnoreCase)) { h = h[..^sp.Length]; break; }
         return h.EndsWith(my, StringComparison.OrdinalIgnoreCase) ? h[..^my.Length] : h;
     }
 
@@ -1734,8 +1736,9 @@ public partial class FlowsDialog : Window
             // each other: "rewrite-report - MyFlow - 20261105-143012" (more packages: "MyFlow and 2 more").
             var firstName = SafeFileName(Path.GetFileNameWithoutExtension(dests[0]));
             if (firstName.Length > 60) firstName = firstName[..60].TrimEnd();
-            var reportBase = Path.Combine(outDir, $"rewrite-report - {firstName}" +
-                (dests.Count > 1 ? $" and {dests.Count - 1} more" : "") + $" - {DateTime.Now:yyyyMMdd-HHmmss}");
+            var reportBase = Path.Combine(outDir, SafeFileName(dests.Count > 1
+                ? Loc.T("Flows_ReportFileNameMore", firstName, dests.Count - 1, DateTime.Now.ToString("yyyyMMdd-HHmmss", System.Globalization.CultureInfo.InvariantCulture))
+                : Loc.T("Flows_ReportFileName", firstName, DateTime.Now.ToString("yyyyMMdd-HHmmss", System.Globalization.CultureInfo.InvariantCulture))));
 
             try
             {

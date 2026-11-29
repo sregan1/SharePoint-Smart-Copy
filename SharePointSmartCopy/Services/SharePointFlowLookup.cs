@@ -1,3 +1,4 @@
+using SharePointSmartCopy.Localization;
 using SharePointSmartCopy.Workflows;
 
 namespace SharePointSmartCopy.Services;
@@ -26,7 +27,7 @@ public sealed class SharePointFlowLookup : IFlowSiteLookup
         catch (InvalidOperationException ex)
         {
             throw new InvalidOperationException(
-                $"{ex.Message} ({(isSource ? "Source" : "Target")} site: {siteUrl})", ex);
+                Loc.T("Flows_Lookup_SiteContext", ex.Message, Loc.T(isSource ? "Flows_Lookup_Source" : "Flows_Lookup_Target"), siteUrl), ex);
         }
     }
 
@@ -42,7 +43,7 @@ public sealed class SharePointFlowLookup : IFlowSiteLookup
         var title = await _sp.GetListTitleByIdAsync(siteUrl, listId, ct);
         // The service returns null for every failure (missing list, no access, throttling); say so instead of
         // letting it read as a plain "not found".
-        if (title is null) _warn($"List {listId} on {siteUrl} could not be read (it may not exist, or this account may lack access).");
+        if (title is null) _warn(Loc.T("Flows_Lookup_ListUnreadable", listId, siteUrl));
         return title;
     }
 
@@ -72,7 +73,7 @@ public sealed class SharePointFlowLookup : IFlowSiteLookup
         catch (Exception ex)
         {
             // Without the list of lists the dropdown is empty, but a list can still be matched by name or pasted by ID.
-            _warn($"Could not read the lists on {siteUrl}: {ex.Message}");
+            _warn(Loc.T("Flows_Lookup_ListsUnreadable", siteUrl, ex.Message));
             return [];
         }
     }
@@ -94,7 +95,7 @@ public sealed class SharePointFlowLookup : IFlowSiteLookup
         catch (Exception ex)
         {
             // One unreadable list must not abort the whole resolution; its columns just can't be matched.
-            _warn($"Could not read columns of list {listId} on {siteUrl}: {ex.Message}");
+            _warn(Loc.T("Flows_Lookup_ColumnsUnreadable", listId, siteUrl, ex.Message));
             return [];
         }
     }

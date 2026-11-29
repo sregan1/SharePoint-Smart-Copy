@@ -238,6 +238,7 @@
                                 <CheckBox x:Name="OptMembers" Content="{loc:Loc Teams_OptMembers}" IsChecked="True" Margin="0,6,0,0"/>
                                 <CheckBox x:Name="OptFiles" Content="{loc:Loc Teams_OptFiles}" IsChecked="True" Margin="0,6,0,0"/>
                                 <CheckBox x:Name="OptMessages" Content="{loc:Loc Teams_OptMessages}" ToolTipService.ShowOnDisabled="True" Margin="0,6,0,0"/>
+                                <CheckBox x:Name="OptRemoveMe" Content="{loc:Loc Teams_OptRemoveMe}" ToolTip="{loc:Loc Teams_OptRemoveMeTip}" Margin="0,6,0,0"/>
                                 <TextBlock x:Name="MessagesNote" TextWrapping="Wrap" Margin="22,2,0,0" FontSize="12"
                                            Foreground="{DynamicResource TextSecondaryBrush}"/>
                             </StackPanel>
@@ -361,7 +362,9 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <ProgressBar IsIndeterminate="True" Width="90" Height="4" Margin="0,0,12,0" VerticalAlignment="Center"
+                    <ProgressBar IsIndeterminate="{Binding ProgressDeterminate, Converter={StaticResource InvBool}}"
+                                 Minimum="0" Maximum="{Binding ProgressMax, Mode=OneWay}" Value="{Binding ProgressValue, Mode=OneWay}"
+                                 Width="90" Height="4" Margin="0,0,12,0" VerticalAlignment="Center"
                                  Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}"/>
                     <TextBox Style="{StaticResource SelectableText}" Text="{Binding StatusText, Mode=OneWay}" FontSize="12" VerticalAlignment="Center" MaxWidth="460"
                              Foreground="{DynamicResource TextSecondaryBrush}" AutomationProperties.LiveSetting="Polite"/>

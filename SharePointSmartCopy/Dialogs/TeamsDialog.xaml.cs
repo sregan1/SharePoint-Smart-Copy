@@ -11,6 +11,13 @@ using SharePointSmartCopy.Teams;
 namespace SharePointSmartCopy.Dialogs;
 
 // What the wizard's header, step indicator and footer bind to.
+// Reports on the calling thread, in order. A Progress<T> created on a pool thread posts every report to the pool, so the lines of the log
+// could appear out of order.
+internal sealed class InlineProgress<T>(Action<T> report) : IProgress<T>
+{
+    public void Report(T value) => report(value);
+}
+
 public sealed class TeamsWizardState : INotifyPropertyChanged
 {
     public const int StepCount = 6;
@@ -29,6 +36,18 @@ public sealed class TeamsWizardState : INotifyPropertyChanged
     public bool ShowCancel { get; private set; }
     public bool ShowCopyAnother => CurrentStep == 5;
     public string NextButtonText => CurrentStep == 3 ? Loc.T("Ui_StartCopy") : Loc.T("Ui_Next");
+    // Progress through the teams and chats of a batch (determinate when there is more than one; a single team stays a moving bar).
+    public bool ProgressDeterminate { get; private set; }
+    public double ProgressValue { get; private set; }
+    public double ProgressMax { get; private set; } = 1;
+    public void SetProgress(int done, int total)
+    {
+        ProgressDeterminate = total > 1;
+        ProgressValue = done;
+        ProgressMax = Math.Max(1, total);
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(string.Empty));
+    }
+
     public string StepText => Loc.T("Forms_StepOfN", CurrentStep + 1, StepCount, Loc.T(StepKeys[Math.Clamp(CurrentStep, 0, StepCount - 1)]));
 
     public void Apply(int step, bool busy, string status, string block, bool canNext, bool showCancel)
@@ -756,6 +775,7 @@ public partial class TeamsDialog : Window
             _copyCts?.Dispose();
             _copyCts = null;
             _running = false;
+            _wizard.SetProgress(0, 0);
             _step = 5;
             _copyWatch.Stop();
             BuildResults(headline);
@@ -766,16 +786,30 @@ public partial class TeamsDialog : Window
     // Copies the ticked teams, TeamParallelism at a time (a team spends much of its time waiting on Microsoft: the new team, each channel's
     // files folder), each with its own copy engine so two teams never share one's state. A team that fails does not stop the others;
     // Cancel stops after the ones running. Returns the headline for the Results page.
+    private int _progressDone, _progressTotal;
+    private void AdvanceProgress()
+    {
+        var done = Interlocked.Increment(ref _progressDone);
+        Dispatcher.BeginInvoke(() =>
+        {
+            _wizard.SetProgress(done, _progressTotal);
+            if (_progressTotal > 1) SetStatus(Loc.T("Teams_Progress_Count", done, _progressTotal));
+        });
+    }
+
     private async Task CopyTeamsAsync(CancellationToken ct)
     {
         var options = new TeamsCopyService.Options(string.Empty, OptSettings.IsChecked == true, OptMembers.IsChecked == true,
-            OptFiles.IsChecked == true, OptMessages.IsChecked == true);
+            OptFiles.IsChecked == true, OptMessages.IsChecked == true, RemoveCopyingUser: OptRemoveMe.IsChecked == true);
         // The copy asks for the write permissions as well; the first time that shows one consent screen.
         var (src, tgt, import) = BuildClients(options.CopyMessages, chats: false);
         var people = new TeamsPeopleCache();
         var runs = _plans.Select(p => new TeamRun { Plan = p }).ToList();
         _runs = runs;
         var batch = runs.Count > 1;
+        // The bar counts teams and chats together (the chats follow in CopyChatsAsync).
+        _progressDone = 0; _progressTotal = runs.Count + _checkedChats.Count;
+        _ = Dispatcher.BeginInvoke(() => _wizard.SetProgress(0, _progressTotal));
         var finished = 0;
         var fatal = false;
         await Parallel.ForEachAsync(runs, new ParallelOptions { MaxDegreeOfParallelism = batch ? TeamParallelism : 1, CancellationToken = ct }, async (run, t) =>
@@ -783,7 +817,7 @@ public partial class TeamsDialog : Window
             if (fatal) return;   // a permission problem would hit every team the same way: stop starting new ones
             var name = run.Plan.NewName.Trim();
             var tag = batch ? $"[{run.Plan.SourceName}] " : string.Empty;
-            var progress = new Progress<string>(m => Log(tag + m));
+            var progress = new InlineProgress<string>(m => Log(tag + m));
             Log(Loc.T("Teams_Batch_Starting", (runs.IndexOf(run) + 1).ToString(), runs.Count.ToString(), run.Plan.SourceName, name));
             try
             {
@@ -814,6 +848,7 @@ public partial class TeamsDialog : Window
             finally
             {
                 Interlocked.Increment(ref finished);
+                AdvanceProgress();
                 if (run.Error != null) lock (_report) _report.AppendLine(tag + run.Error);
             }
         });
@@ -837,8 +872,8 @@ public partial class TeamsDialog : Window
         {
             var team = await tgt.GetTeamAsync(teamId, ct);
             var webUrl = team["webUrl"]?.GetValue<string>();
-            lock (_report) { _report.AppendLine(name + ": " + Loc.T("Teams_Result_Where", _target.TenantId ?? "?", _target.UserName ?? "?", webUrl ?? "(no link returned)")); }
-            Log(Loc.T("Teams_Result_Where", _target.TenantId ?? "?", _target.UserName ?? "?", webUrl ?? "(no link returned)"));
+            lock (_report) { _report.AppendLine(name + ": " + Loc.T("Teams_Result_Where", _target.TenantId ?? "?", _target.UserName ?? "?", webUrl ?? Loc.T("Teams_NoLinkReturned"))); }
+            Log(Loc.T("Teams_Result_Where", _target.TenantId ?? "?", _target.UserName ?? "?", webUrl ?? Loc.T("Teams_NoLinkReturned")));
             return webUrl;
         }
         catch (OperationCanceledException) { throw; }
@@ -853,6 +888,7 @@ public partial class TeamsDialog : Window
         var runs = _checkedChats.Select(c => new ChatRun { Chat = c }).ToList();
         _chatRuns = runs;
         var batch = _runs.Count + runs.Count > 1;
+        if (_runs.Count == 0) { _progressDone = 0; _progressTotal = runs.Count; _ = Dispatcher.BeginInvoke(() => _wizard.SetProgress(0, _progressTotal)); }
         foreach (var run in runs)
         {
             ct.ThrowIfCancellationRequested();
@@ -860,7 +896,7 @@ public partial class TeamsDialog : Window
             Log(Loc.T("Teams_Batch_StartingChat", (runs.IndexOf(run) + 1).ToString(), runs.Count.ToString(), run.Label));
             try
             {
-                var o = await NewService(src, tgt, import, null, people).CopyChatAsync(run.Chat, new Progress<string>(m => Log(tag + m)), ct);
+                var o = await NewService(src, tgt, import, null, people).CopyChatAsync(run.Chat, new InlineProgress<string>(m => Log(tag + m)), ct);
                 run.Outcome = o;
                 if (!string.IsNullOrEmpty(o.TargetChatId))
                     run.Url = "https://teams.microsoft.com/l/chat/" + Uri.EscapeDataString(o.TargetChatId) + "/0" + (string.IsNullOrEmpty(_target.TenantId) ? "" : "?tenantId=" + _target.TenantId);
@@ -881,6 +917,7 @@ public partial class TeamsDialog : Window
             }
             catch (TeamsApiClient.TeamsAccessException ex) { run.Error = ex.Message; lock (_report) _report.AppendLine(tag + ex.Message); break; }
             catch (Exception ex) { run.Error = Loc.T("Teams_CopyError", ex.Message); lock (_report) _report.AppendLine(tag + run.Error); }
+            finally { AdvanceProgress(); }
         }
     }
 

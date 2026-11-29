@@ -1,3 +1,4 @@
+using SharePointSmartCopy.Localization;
 using Microsoft.Identity.Client;
 
 namespace SharePointSmartCopy.Teams;
@@ -34,11 +35,7 @@ public sealed class AppOnlyGraphToken
         catch (MsalServiceException ex) when (ex.Message.Contains("AADSTS7000215", StringComparison.Ordinal) || ex.ErrorCode == "invalid_client")
         {
             // The most common slip: the secret's ID was pasted instead of its Value (the Value is shown only once, when it is created).
-            throw new InvalidOperationException(
-                $"Microsoft rejected the client secret saved for the {_role} registration (AADSTS7000215). In Settings, paste the secret's VALUE, " +
-                "not its Secret ID, into that registration's client secret box. The Value is shown only when the secret is created, so if you " +
-                "did not copy it then, create a new secret under Certificates & secrets (and check it has not expired). The secret must belong " +
-                $"to the same registration that is chosen as the {_role}.", ex);
+            throw new InvalidOperationException(Loc.T("Teams_SecretRejected", _role), ex);
         }
     }
 
@@ -54,14 +51,7 @@ public sealed class AppOnlyGraphToken
     }
 
     // The same text naming the target registration, so it is clear which one to change in the Azure portal.
-    public static string AccessMessageFor(string registration) =>
-        "Microsoft Teams refused the message import. The target app registration " + registration + " needs the Microsoft Graph APPLICATION permissions " +
-        "Teamwork.Migrate.All (and, for chats, ChatMember.ReadWrite.All), added under API permissions as type Application, with admin consent granted. " +
-        "These are separate from the delegated permissions. The client secret saved in Settings must belong to that same registration. " +
-        "After granting consent, wait a minute and run the copy again: it continues into the same team.";
+    public static string AccessMessageFor(string registration) => Loc.T("Teams_ImportAccessMessage", registration);
 
-    public const string AccessMessage =
-        "Microsoft Teams refused the message import. It needs the application permissions Teamwork.Migrate.All " +
-        "(and, for chats, ChatMember.ReadWrite.All) (Microsoft Graph, Application type, with admin consent) on the target app " +
-        "registration, and that registration's client secret saved in Settings. See the README for details.";
+    public static string AccessMessage => Loc.T("Teams_ImportAccessMessageShort");
 }

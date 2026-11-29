@@ -284,6 +284,56 @@ public partial class SharePointService
         catch { return null; }
     }
 
+    // The site's three standard groups (Owners, Members, Visitors) with their ids and titles; a part is null when the site has no such group.
+    public sealed record AssociatedGroups((int Id, string Title)? Owners, (int Id, string Title)? Members, (int Id, string Title)? Visitors);
+
+    public async Task<AssociatedGroups> GetAssociatedGroupsAsync(string siteUrl, CancellationToken ct = default)
+    {
+        var url = $"{siteUrl.TrimEnd('/')}/_api/web?$select=AssociatedOwnerGroup/Id,AssociatedOwnerGroup/Title,AssociatedMemberGroup/Id,AssociatedMemberGroup/Title," +
+                  "AssociatedVisitorGroup/Id,AssociatedVisitorGroup/Title&$expand=AssociatedOwnerGroup,AssociatedMemberGroup,AssociatedVisitorGroup";
+        try
+        {
+            using var resp = await SendSharePointRequestAsync(token =>
+            {
+                var r = new HttpRequestMessage(HttpMethod.Get, url);
+                r.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+                r.Headers.Accept.ParseAdd("application/json;odata=nometadata");
+                return r;
+            }, siteUrl, cancellationToken: ct);
+            if (!resp.IsSuccessStatusCode) return new AssociatedGroups(null, null, null);
+            using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync(ct));
+            (int, string)? Read(string name) =>
+                doc.RootElement.TryGetProperty(name, out var g) && g.ValueKind == JsonValueKind.Object && g.TryGetProperty("Id", out var id)
+                    ? (id.GetInt32(), g.TryGetProperty("Title", out var t) ? t.GetString() ?? "" : "")
+                    : null;
+            return new AssociatedGroups(Read("AssociatedOwnerGroup"), Read("AssociatedMemberGroup"), Read("AssociatedVisitorGroup"));
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException) { return new AssociatedGroups(null, null, null); }
+    }
+
+    // Creates an (empty) SharePoint group on the site and returns its id, or null when it could not be created. Members are not copied:
+    // who belongs to a group is for the target's owners to decide (and a member list may not map across tenants anyway).
+    public async Task<int?> CreateSiteGroupAsync(string siteUrl, string title, CancellationToken ct = default)
+    {
+        var url = $"{siteUrl.TrimEnd('/')}/_api/web/sitegroups";
+        var payload = JsonSerializer.Serialize(new { Title = title, Description = Loc.T("Svc_Perm_GroupDescription") });
+        try
+        {
+            using var resp = await SendSharePointRequestAsync(token =>
+            {
+                var r = new HttpRequestMessage(HttpMethod.Post, url);
+                r.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+                r.Headers.Accept.ParseAdd("application/json;odata=nometadata");
+                r.Content = new StringContent(payload, System.Text.Encoding.UTF8, "application/json");
+                return r;
+            }, siteUrl, cancellationToken: ct);
+            if (!resp.IsSuccessStatusCode) return null;
+            using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync(ct));
+            return doc.RootElement.TryGetProperty("Id", out var id) ? id.GetInt32() : null;
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException) { return null; }
+    }
+
     // Loads all role definitions for the site: name -> ID, and RoleTypeKind -> ID for the built-in roles (kind 0 is a custom role and
     // is not unique, so it is left out of the kind map).
     public async Task<(Dictionary<string, int> ByName, Dictionary<int, int> ByKind)> GetAllRoleDefinitionsAsync(

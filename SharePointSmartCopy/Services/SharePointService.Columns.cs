@@ -805,14 +805,25 @@ public partial class SharePointService
         Dictionary<string, object?> fields,
         IEnumerable<SpColumnMap> mappings,
         FileMetadata? restamp = null,
-        CancellationToken ct = default)
+        CancellationToken ct = default,
+        Action<string>? versionNote = null)
     {
         if (fields.Count == 0 && restamp == null) return null;
 
         var listItemId = await GetFileListItemIdAsync(siteUrl, serverRelativeUrl, ct)
             ?? throw new Exception(Loc.T("Svc_Sp_CouldNotResolveList", serverRelativeUrl));
 
-        return await ApplyFileCustomFieldsCoreAsync(siteUrl, listId, listItemId.ToString(), fields, mappings, restamp, ct);
+        // Changing Editor/Modified on a published file (1.0) makes SharePoint save a new minor version (1.1), whichever API writes it
+        // (checked with ValidateUpdateListItem and CSOM UpdateOverwriteVersion). Compare the label around the write so the row says so.
+        var labelBefore = restamp != null && versionNote != null ? await GetFileVersionLabelAsync(siteUrl, serverRelativeUrl) : null;
+        var error = await ApplyFileCustomFieldsCoreAsync(siteUrl, listId, listItemId.ToString(), fields, mappings, restamp, ct);
+        if (labelBefore != null)
+        {
+            var labelAfter = await GetFileVersionLabelAsync(siteUrl, serverRelativeUrl);
+            if (labelAfter != null && labelAfter != labelBefore)
+                versionNote!(Loc.T("Svc_Meta_StampBumpedVersion", labelBefore, labelAfter));
+        }
+        return error;
     }
 
     // Returns a file's list item ID (not its UniqueId GUID) by server-relative path via REST.

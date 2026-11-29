@@ -76,6 +76,50 @@ public partial class FormsDialog : Window
 
     private async void Load_Click(object sender, RoutedEventArgs e) => await LoadFormsAsync();
 
+    // Forms shared with the account (not in its own list) added by link or ID; kept across a reload of the list.
+    private readonly Dictionary<string, FormRow> _addedForms = new(StringComparer.Ordinal);
+
+    // The form ID from a pasted address (".../ResponsePage.aspx?id=XYZ", ".../DesignPageV2.aspx?...&id=XYZ") or a bare ID.
+    // Short "forms.office.com/r/CODE" links hide the ID and cannot be used.
+    internal static string? ParseFormId(string text)
+    {
+        text = (text ?? "").Trim();
+        if (text.Length == 0) return null;
+        if (Uri.TryCreate(text, UriKind.Absolute, out var uri))
+        {
+            foreach (var part in uri.Query.TrimStart('?').Split('&', StringSplitOptions.RemoveEmptyEntries))
+            {
+                var kv = part.Split('=', 2);
+                if (kv.Length == 2 && kv[0].Equals("id", StringComparison.OrdinalIgnoreCase) && kv[1].Length > 0)
+                    return Uri.UnescapeDataString(kv[1]);
+            }
+            return null;
+        }
+        return text.All(c => char.IsLetterOrDigit(c) || c is '-' or '_') && text.Length >= 20 ? text : null;
+    }
+
+    private async void AddForm_Click(object sender, RoutedEventArgs e)
+    {
+        var id = ParseFormId(_vm.AddFormText);
+        if (id == null) { _vm.StatusText = Loc.T("Forms_AddBadLink"); return; }
+        if (_rows.FirstOrDefault(r => r.Id == id) is { } existing) { existing.IsSelected = true; _vm.AddFormText = string.Empty; _vm.StatusText = Loc.T("Forms_AddAlready", existing.Title); return; }
+        await RunAsync(Loc.T("Forms_AddChecking"), async ct =>
+        {
+            var title = await SourceClient().GetFormTitleAsync(id, ct);
+            if (title == null) { _vm.StatusText = Loc.T("Forms_AddNotFound"); return; }
+            var copied = FormsIdMapStore.LoadAll();
+            var row = new FormRow { Id = id, Title = title, Type = "form", IsSelected = true };
+            if (copied.TryGetValue(id, out var entries)) row.CopiedText = CopiedLabel(entries);
+            row.PropertyChanged += (_, args) => { if (args.PropertyName == nameof(FormRow.IsSelected)) UpdateSelection(); };
+            _addedForms[id] = row;
+            _rows.Insert(0, row);
+            _vm.HasForms = true;
+            _vm.AddFormText = string.Empty;
+            UpdateSelection();
+            _vm.StatusText = Loc.T("Forms_AddedOne", title);
+        });
+    }
+
     private async Task LoadFormsAsync()
     {
         await RunAsync(Loc.T("Forms_Loading"), async ct =>
@@ -94,6 +138,8 @@ public partial class FormsDialog : Window
                     row.PropertyChanged += (_, args) => { if (args.PropertyName == nameof(FormRow.IsSelected)) UpdateSelection(); };
                     _rows.Add(row);
                 }
+                // forms added by link stay in the list across a reload (unless the account now lists them itself)
+                foreach (var added in _addedForms.Values.Where(a => _rows.All(r => r.Id != a.Id))) _rows.Insert(0, added);
                 _vm.HasForms = _rows.Count > 0;
                 _vm.HasLoaded = true;
                 _vm.SourceAccountText = Loc.T("Forms_SourceAccount", SourceAccount);
@@ -695,6 +741,7 @@ public sealed class FormResultRow
 // State for the four steps. The dialog's code-behind does the work and sets these; the XAML binds to them.
 public partial class FormsDialogViewModel : ObservableObject
 {
+    [ObservableProperty] private string _addFormText = string.Empty;
     public ObservableCollection<FormResultRow> Results { get; } = [];
 
     [ObservableProperty, NotifyPropertyChangedFor(nameof(ShowBack), nameof(ShowNext), nameof(ShowCancel), nameof(ShowCopyMore),

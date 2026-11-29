@@ -83,7 +83,7 @@ public sealed class TermStoreCopyService
     private async Task<List<TermNode>> ReadChildrenAsync(string url, string site, string setId, TokenBox token, CancellationToken ct)
     {
         var result = new List<TermNode>();
-        foreach (var t in await GetAllPagesAsync(url + "?$select=id,labels,descriptions,properties,childrenCount", token, ct))
+        foreach (var t in await GetAllPagesAsync(url + "?$select=id,labels,descriptions,properties", token, ct))
         {
             var id = t["id"]?.GetValue<string>() ?? "";
             var node = new TermNode(id, [], [], [], []);

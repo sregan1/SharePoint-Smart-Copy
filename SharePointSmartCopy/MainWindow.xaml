@@ -866,6 +866,9 @@
                         <Button Content="{loc:Loc Ui_SiteSearch}" Style="{StaticResource PrimaryBtn}"
                                 Command="{Binding SearchSitesCommand}"
                                 IsEnabled="{Binding IsSearchingSites, Converter={StaticResource InvBool}}"/>
+                        <Button Content="{loc:Loc Ui_SiteImportCsv}" Margin="8,0,0,0" Padding="12,2" Command="{Binding ImportSitePairsCommand}"/>
+                        <Button Content="{loc:Loc Ui_SiteAssess}" Margin="8,0,0,0" Padding="12,2" Command="{Binding AssessSitesCommand}"
+                                IsEnabled="{Binding IsAssessing, Converter={StaticResource InvBool}}" ToolTip="{loc:Loc Ui_SiteAssessTip}"/>
                         <TextBox Width="220" Margin="12,0,0,0" VerticalContentAlignment="Center"
                                  Text="{Binding SiteFilter, UpdateSourceTrigger=PropertyChanged}"
                                  AutomationProperties.Name="{loc:Loc Ui_SiteFilterHint}"
@@ -1121,6 +1124,7 @@
                                 <Button Content="{loc:Loc Ui_SiteMapCheck}" Style="{StaticResource PrimaryBtn}"
                                         Command="{Binding CheckSitePairsCommand}"
                                         IsEnabled="{Binding IsCheckingSitePairs, Converter={StaticResource InvBool}}"/>
+                                <Button Content="{loc:Loc Ui_SiteExportCsv}" Margin="8,0,0,0" Padding="12,2" Command="{Binding ExportSitePairsCommand}"/>
                                 <ProgressBar IsIndeterminate="True" Width="80" Height="4" Margin="12,0,0,0" VerticalAlignment="Center"
                                              Visibility="{Binding IsCheckingSitePairs, Converter={StaticResource BoolToVis}}"/>
                             </StackPanel>
@@ -2250,6 +2254,14 @@
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="&#xE895;" Style="{StaticResource GlyphIcon}" FontSize="13" Margin="0,0,6,0"/>
                                     <TextBlock Text="{loc:Loc Ui_CompareSourceTarget}" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                            <Button Style="{StaticResource SecondaryBtn}" Margin="0,0,8,6" Command="{Binding RetryFailedCommand}"
+                                    Visibility="{Binding ShowRetryFailed, Converter={StaticResource BoolToVis}}"
+                                    ToolTip="{loc:Loc Ui_RetryFailedTip}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE72C;" Style="{StaticResource GlyphIcon}" FontSize="13" Margin="0,0,6,0"/>
+                                    <TextBlock Text="{loc:Loc Ui_RetryFailed}" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </Button>
                             <Button Style="{StaticResource SecondaryBtn}" Margin="0,0,8,6" Click="HistoryButton_Click">

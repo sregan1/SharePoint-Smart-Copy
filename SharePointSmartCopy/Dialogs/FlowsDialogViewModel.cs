@@ -193,6 +193,8 @@ public partial class FlowsDialogViewModel : ObservableObject
     // Bind each flow's connections to the signed-in user's existing connections in the target (otherwise they are created
     // unbound and the user fixes them in Power Automate).
     [ObservableProperty] private bool _bindConnections = true;
+    // Turn the created flows on (they are created Stopped). Only a flow whose connections were all bound can be turned on.
+    [ObservableProperty] private bool _turnOnCopiedFlows;
 
     public void RaiseLiveSelectionChanged()
     {

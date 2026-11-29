@@ -5,6 +5,7 @@ using System.Windows.Data;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using SharePointSmartCopy.Models;
+using SharePointSmartCopy.Services;
 
 namespace SharePointSmartCopy.ViewModels;
 
@@ -207,6 +208,91 @@ public partial class MainViewModel
         finally { IsAddingSite = false; OnPropertyChanged(nameof(SelectedSiteCount)); }
     }
 
+    // Target addresses read from an imported CSV, by source address: applied to a pair that has not been typed over by hand.
+    private readonly Dictionary<string, string> _csvTargets = new(StringComparer.OrdinalIgnoreCase);
+
+    // Reads "source,target" lines (header, comments, comma / semicolon / tab as for the people mapping): each source site on the connected
+    // host is added to the list and ticked, and its target is filled in on the mapping step. The connected site itself keeps the target
+    // that was connected, so a line for it is ignored.
+    [RelayCommand]
+    private void ImportSitePairs()
+    {
+        var dlg = new Microsoft.Win32.OpenFileDialog { Filter = Loc.T("Dlg_FilterCsv"), CheckFileExists = true };
+        if (dlg.ShowDialog() != true) return;
+        string text;
+        try { text = System.IO.File.ReadAllText(dlg.FileName); }
+        catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException) { SitesStatus = ex.Message; return; }
+
+        int added = 0, skipped = 0;
+        var connectedHost = Uri.TryCreate(SourceUrl.Trim(), UriKind.Absolute, out var cu) ? cu.Host : string.Empty;
+        foreach (var (source, target) in IdentityMapper.ParseCsvPairs(text))
+        {
+            var url = NormalizeSiteUrl(source).TrimEnd('/');
+            if (!Uri.TryCreate(url, UriKind.Absolute, out var su) || !su.Host.Equals(connectedHost, StringComparison.OrdinalIgnoreCase)) { skipped++; continue; }
+            var existing = AvailableSites.FirstOrDefault(s => s.Url.Equals(url, StringComparison.OrdinalIgnoreCase));
+            if (existing != null) existing.IsChecked = true;
+            else
+            {
+                var choice = new SiteChoice { Title = SitePair.ShortUrl(url), Url = url, IsChecked = true };
+                choice.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(SiteChoice.IsChecked)) OnPropertyChanged(nameof(SelectedSiteCount)); };
+                AvailableSites.Add(choice);
+                added++;
+            }
+            if (!string.IsNullOrWhiteSpace(target)) _csvTargets[url] = NormalizeSiteUrl(target).TrimEnd('/');
+        }
+        OnPropertyChanged(nameof(SelectedSiteCount));
+        SitesStatus = Loc.T("VM_SitesImported", added, _csvTargets.Count, skipped);
+    }
+
+    // Writes the site list with its target addresses as "source,target" lines, to be edited and imported again (a repeatable migration).
+    [RelayCommand]
+    private void ExportSitePairs()
+    {
+        var dlg = new Microsoft.Win32.SaveFileDialog { Filter = Loc.T("Dlg_FilterCsv"), FileName = "site-pairs.csv" };
+        if (dlg.ShowDialog() != true) return;
+        var rows = SitePairs.Count > 1
+            ? SitePairs.Select(p => $"{CsvReportExport.Field(p.SourceUrl)},{CsvReportExport.Field(p.TargetUrl)}")
+            : [$"{CsvReportExport.Field(SourceUrl.Trim())},{CsvReportExport.Field(TargetUrl.Trim())}"];
+        try { CsvReportExport.Save(dlg.FileName, "Source,Target", rows); SitesStatus = Loc.T("VM_SitesExported", dlg.FileName); }
+        catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException) { SitesStatus = ex.Message; }
+    }
+
+    [ObservableProperty] private bool _isAssessing;
+
+    // The pre-migration assessment of the ticked sites (or just the connected one), saved as a CSV: size of every list and library, what is
+    // over the 5,000-item threshold, versioning / approval / check-out settings the target must match, lists with their own permissions,
+    // lookup and managed-metadata columns, and columns this app cannot recreate. Reads only.
+    [RelayCommand]
+    private async Task AssessSitesAsync()
+    {
+        var dlg = new Microsoft.Win32.SaveFileDialog { Filter = Loc.T("Dlg_FilterCsv"), FileName = $"MigrationAssessment_{DateTime.Now:yyyyMMdd_HHmmss}.csv" };
+        if (dlg.ShowDialog() != true) return;
+        var sites = AvailableSites.Where(s => s.IsChecked || s.IsConnectedSource).Select(s => s.Url).DefaultIfEmpty(SourceUrl.Trim().TrimEnd('/')).ToList();
+        IsAssessing = true;
+        try
+        {
+            var all = new List<AssessmentRow>();
+            for (var i = 0; i < sites.Count; i++)
+            {
+                SitesStatus = Loc.T("VM_AssessingSite", i + 1, sites.Count, SitePair.ShortUrl(sites[i]));
+                all.AddRange(await SpService.AssessSiteAsync(sites[i]));
+            }
+            static string YesNo(bool b) => b ? Loc.T("VM_Yes") : string.Empty;
+            CsvReportExport.Save(dlg.FileName, Loc.T("VM_AssessmentHeader"), all.Select(r => string.Join(",",
+                CsvReportExport.Field(r.Site), CsvReportExport.Field(r.List), CsvReportExport.Field(Loc.T(r.IsLibrary ? "VM_Library" : "VM_List")),
+                r.Items, CsvReportExport.Field(YesNo(r.OverThreshold)), CsvReportExport.Field(YesNo(r.HasUniquePermissions)),
+                CsvReportExport.Field(YesNo(r.Versioning)), CsvReportExport.Field(YesNo(r.MinorVersions)), CsvReportExport.Field(YesNo(r.ContentApproval)),
+                CsvReportExport.Field(YesNo(r.RequireCheckout)), r.LookupColumns, r.ManagedMetadataColumns,
+                CsvReportExport.Field(r.UnsupportedColumns), CsvReportExport.Field(r.Error))));
+            var over = all.Count(r => r.OverThreshold);
+            var unsup = all.Count(r => r.UnsupportedColumns.Length > 0);
+            SitesStatus = Loc.T("VM_AssessmentDone", all.Count, over, unsup, dlg.FileName);
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(dlg.FileName) { UseShellExecute = true });
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException) { SitesStatus = Loc.T("VM_AssessmentFailed", ex.Message); }
+        finally { IsAssessing = false; }
+    }
+
     [RelayCommand]
     private void SelectAllSites()
     {
@@ -259,6 +345,11 @@ public partial class MainViewModel
             {
                 if (isConnected) { if (!pair.TargetUrl.Equals(TargetUrl.Trim().TrimEnd('/'), StringComparison.OrdinalIgnoreCase)) pair.TargetUrl = TargetUrl.Trim().TrimEnd('/'); }
                 else if (isNew || (!pair.IsTargetEdited && string.IsNullOrWhiteSpace(pair.TargetUrl))) pair.TargetUrl = SuggestTargetUrl(s.Url);
+                if (!isConnected && (isNew || !pair.IsTargetEdited) && _csvTargets.TryGetValue(s.Url, out var fromCsv))
+                {
+                    pair.TargetUrl = fromCsv;
+                    pair.IsTargetEdited = true;   // typed in a file: a later suggestion must not replace it
+                }
             }
             finally { _settingPairTarget = false; }
             next.Add(pair);

@@ -400,6 +400,50 @@ public partial class MainViewModel : ObservableObject
         if (complete) journal.Complete(); else journal.Dispose();
     }
 
+    // ── Retry what failed ─────────────────────────────────────────────────────
+
+    // Shown on the report when something failed. It goes back to the Start step with "Copy if newer" chosen: everything that was copied is
+    // then skipped as up to date, so only what failed (or is missing) is copied again, into the same target.
+    public bool ShowRetryFailed => IsCopyComplete && !IsUpdatingMetadata && !IsDemoMode && FailedCount > 0;
+
+    [RelayCommand]
+    private void RetryFailed()
+    {
+        if (!ShowRetryFailed) return;
+        OverwriteMode  = Models.OverwriteMode.IfNewer;
+        IsCopyComplete = false;
+        CurrentStep    = 3;
+        OnPropertyChanged(nameof(ShowRetryFailed));
+    }
+
+    // ── Throttling during a run ───────────────────────────────────────────────
+
+    private string _lastThrottleSummary = string.Empty;
+    private int _throttleEvents;
+    private long _throttleWaitTicks;
+    private void OnRunThrottled(TimeSpan delay, int attempt, int max, string? reason)
+    {
+        Interlocked.Increment(ref _throttleEvents);
+        Interlocked.Add(ref _throttleWaitTicks, delay.Ticks);
+    }
+    private void BeginThrottleCount()
+    {
+        _throttleEvents = 0; _throttleWaitTicks = 0;
+        SpService.Throttled -= OnRunThrottled;
+        SpService.Throttled += OnRunThrottled;
+    }
+    // One line for the whole run (copy and import phases, not only the scan): how often SharePoint or Graph said "slow down" and for how long.
+    private string EndThrottleCount()
+    {
+        SpService.Throttled -= OnRunThrottled;
+        var events = Volatile.Read(ref _throttleEvents);
+        if (events == 0) return string.Empty;
+        var waited = TimeSpan.FromTicks(Volatile.Read(ref _throttleWaitTicks));
+        var text = Loc.T("VM_ThrottleSummary", events, FormatDuration(waited));
+        PushActivity(text);
+        return text;
+    }
+
     private List<string> FolderIssuesSnapshot() { lock (_folderIssues) return [.. _folderIssues]; }
 
     private void SaveReport()
@@ -428,6 +472,7 @@ public partial class MainViewModel : ObservableObject
                 // Kept with the run so History can offer "Map unresolved users" later, not just this screen.
                 UnresolvedUsers = [.. SpService.Unresolved.Snapshot()],
                 Notes = FolderIssuesSnapshot(),
+                ThrottleSummary = _lastThrottleSummary,
             };
             // The full report supersedes the journal — but only once it is really on disk.
             if (ReportHistoryService.Save(report)) EndRunJournal(complete: true);

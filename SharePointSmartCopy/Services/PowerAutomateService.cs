@@ -166,6 +166,10 @@ public sealed partial class PowerAutomateService
                ?? throw new FlowApiException(FlowApiError.Other, null, "Create returned no flow name.");
     }
 
+    // Turns a flow on. A flow whose connections are not usable yet cannot be turned on: the service says so, and the caller reports it.
+    public Task StartFlowAsync(string environment, string flowName, CancellationToken ct = default) =>
+        SendAsync(HttpMethod.Post, $"{FlowApi}/environments/{Uri.EscapeDataString(environment)}/flows/{Uri.EscapeDataString(flowName)}/start", "{}", _flowToken, ct);
+
     public Task DeleteFlowAsync(string environment, string flowName, CancellationToken ct = default) =>
         SendAsync(HttpMethod.Delete, $"{FlowApi}/environments/{Uri.EscapeDataString(environment)}/flows/{Uri.EscapeDataString(flowName)}", null, _flowToken, ct);
 

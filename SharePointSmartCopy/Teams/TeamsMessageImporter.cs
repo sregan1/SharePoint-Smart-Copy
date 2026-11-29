@@ -282,6 +282,19 @@ public sealed class TeamsMessageImporter
         if (m["attachments"] is JsonArray atts)
             foreach (var a in atts)
             {
+                // A card (a bot's or a connector's message is often only a card): its text is written into the message, since the card
+                // itself cannot be sent again. A card with no readable text is named as before.
+                if ((a?["contentType"]?.GetValue<string>() ?? string.Empty).Contains("card", StringComparison.OrdinalIgnoreCase) &&
+                    a?["content"]?.ToString() is { Length: > 0 } cardJson)
+                {
+                    var texts = CardTexts(cardJson);
+                    if (texts.Count > 0)
+                    {
+                        content += html ? string.Concat(texts.Select(t => $"<p>{System.Net.WebUtility.HtmlEncode(t)}</p>")) : "\n" + string.Join("\n", texts);
+                        result.AttachmentsNamed++;
+                        continue;
+                    }
+                }
                 var name = a?["name"]?.GetValue<string>();
                 if (string.IsNullOrWhiteSpace(name)) continue;
                 var type = a?["contentType"]?.GetValue<string>();
@@ -310,6 +323,35 @@ public sealed class TeamsMessageImporter
         if (hosted.Count > 0) body["hostedContents"] = hosted;
         if (linked.Count > 0) body["attachments"] = linked;
         return (body, unmapped, linked.Count > 0);
+    }
+
+    // The readable text of an Adaptive Card or a hero / thumbnail card: every "text", "title" and "subtitle" string in it, in order.
+    private static List<string> CardTexts(string cardJson)
+    {
+        var texts = new List<string>();
+        try
+        {
+            void Walk(JsonNode? n)
+            {
+                switch (n)
+                {
+                    case JsonObject o:
+                        foreach (var (key, value) in o)
+                        {
+                            if (value is JsonValue v && v.TryGetValue<string>(out var str) && !string.IsNullOrWhiteSpace(str) &&
+                                key is "text" or "title" or "subtitle") texts.Add(str.Trim());
+                            else Walk(value);
+                        }
+                        break;
+                    case JsonArray a:
+                        foreach (var item in a) Walk(item);
+                        break;
+                }
+            }
+            Walk(JsonNode.Parse(cardJson));
+        }
+        catch (System.Text.Json.JsonException) { }
+        return texts;
     }
 
     // An @mention points at a person id of the source tenant, so it becomes plain bold text; an attachment placeholder (the

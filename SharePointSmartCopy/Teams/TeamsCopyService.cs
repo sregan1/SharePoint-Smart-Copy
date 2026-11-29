@@ -22,7 +22,8 @@ namespace SharePointSmartCopy.Teams;
 public sealed class TeamsCopyService
 {
     // ChannelIds: the source channels to copy (null = every channel). The General channel is always copied: every team has one.
-    public sealed record Options(string NewName, bool CopySettings, bool CopyMembers, bool CopyFiles, bool CopyMessages = false, IReadOnlySet<string>? ChannelIds = null);
+    public sealed record Options(string NewName, bool CopySettings, bool CopyMembers, bool CopyFiles, bool CopyMessages = false, IReadOnlySet<string>? ChannelIds = null,
+        bool RemoveCopyingUser = false);
 
     // One source member and what the mapping made of them.
     public sealed record MemberPlan(TeamsApiClient.MemberInfo Member, string? MappedEmail, string? TargetUserId)
@@ -281,6 +282,21 @@ public sealed class TeamsCopyService
         // ── Messages ──
         if (options.CopyMessages)
             await CopyMessagesAsync(source, map, pairs, me, outcome, log, ct);
+
+        // ── The copying user ──
+        // Creating a team makes the account that runs the copy an owner. Taken off at the very end (it was needed for the steps above), and only
+        // when the copied owners include someone else: a team must keep an owner.
+        if (options.RemoveCopyingUser && options.CopyMembers)
+        {
+            var otherOwners = plan.Any(p => p.Resolved && p.Member.IsOwner && !string.Equals(p.TargetUserId, me, StringComparison.OrdinalIgnoreCase));
+            if (otherOwners)
+                await Guarded(outcome, Loc.T("Teams_RemoveMeWhat"), async () =>
+                {
+                    if (await _tgt.RemoveTeamMemberAsync(targetTeamId, me, CancellationToken.None)) log.Report(Loc.T("Teams_RemovedMe"));
+                }, ct);
+            else
+                outcome.Warnings.Add(Loc.T("Teams_RemoveMeKept"));
+        }
 
         return outcome;
     }

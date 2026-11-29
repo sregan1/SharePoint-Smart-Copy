@@ -106,6 +106,9 @@ public class SavedReport
     // Problems met after the copy itself had finished (the folder dates / people / permissions pass).
     public List<string> Notes { get; set; } = [];
 
+    // How often the service asked the copy to slow down during the whole run, and for how long (empty when it never did).
+    public string ThrottleSummary { get; set; } = string.Empty;
+
     [JsonIgnore]
     public string DisplayDate => Timestamp.LocalDateTime.ToString("MMM d, yyyy  h:mm tt");
 
@@ -167,6 +170,9 @@ public class SavedReportSummary
 
     // Problems met after the copy itself had finished (the folder dates / people / permissions pass).
     public List<string> Notes { get; set; } = [];
+
+    // How often the service asked the copy to slow down during the whole run, and for how long (empty when it never did).
+    public string ThrottleSummary { get; set; } = string.Empty;
 
     // A multi-site run: one entry per site pair with its outcome (empty for any other run).
     public List<SavedReportSite> Sites { get; set; } = [];

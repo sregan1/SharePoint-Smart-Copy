@@ -937,6 +937,7 @@
                             <TextBlock TextWrapping="Wrap" FontSize="12" Margin="0,4,0,8" Foreground="{DynamicResource TextSecondaryBrush}"
                                        Text="{loc:Loc Flows_Live_WriteHint2}"/>
                             <CheckBox Content="{loc:Loc Flows_Live_BindConnections}" IsChecked="{Binding BindConnections, Mode=TwoWay}"/>
+                            <CheckBox Content="{loc:Loc Flows_Live_TurnOn}" ToolTip="{loc:Loc Flows_Live_TurnOnTip}" Margin="0,6,0,0" IsChecked="{Binding TurnOnCopiedFlows, Mode=TwoWay}"/>
                             <StackPanel Margin="0,12,0,0" Visibility="{Binding HasTargetSolutions, Converter={StaticResource BoolToVis}}">
                                 <TextBlock Text="{loc:Loc Flows_Live_SolutionLabel}" FontWeight="SemiBold"/>
                                 <ComboBox ItemsSource="{Binding TargetSolutions}" DisplayMemberPath="DisplayName" SelectedItem="{Binding TargetSolution, Mode=TwoWay}"

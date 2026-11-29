@@ -1,3 +1,4 @@
+using SharePointSmartCopy.Localization;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text;
@@ -53,7 +54,7 @@ public sealed class TeamsApiClient
         try
         {
             var msg = JsonNode.Parse(body)?["error"]?["message"]?.GetValue<string>();
-            return string.IsNullOrWhiteSpace(msg) ? string.Empty : "  Microsoft said: " + (msg.Length > 240 ? msg[..240] : msg);
+            return string.IsNullOrWhiteSpace(msg) ? string.Empty : "  " + Loc.T("Teams_MicrosoftSaid", msg.Length > 240 ? msg[..240] : msg);
         }
         catch (Exception) { return string.Empty; }
     }
@@ -71,18 +72,10 @@ public sealed class TeamsApiClient
 
     // Microsoft treats reading other people's chats and channel messages with an application permission as a protected API: besides the
     // permission and admin consent, the tenant must be approved by Microsoft (a request form), which is not something this app can do.
-    public const string ProtectedApiMessage =
-        "Microsoft blocks reading messages and chats with an application permission until it approves the tenant for its Teams protected APIs " +
-        "(admin consent alone is not enough). Request access with the form linked from \"Protected APIs in Microsoft Teams\" on learn.microsoft.com, " +
-        "wait for the approval, then try again. Copying a team without its messages, and listing teams, channels, members and files, do not need it.";
+    public static string ProtectedApiMessage => Loc.T("Teams_ProtectedApiMessage");
 
     // The text for a 401/403 on the administrator (application) sign-in of the SOURCE tenant.
-    public static string AdminAccessMessageFor(string registration) =>
-        "Microsoft Teams refused the administrator read. The source app registration " + registration + " needs these Microsoft Graph APPLICATION " +
-        "permissions (type Application, admin consent granted): Group.Read.All, Team.ReadBasic.All, Channel.ReadBasic.All, TeamMember.Read.All, " +
-        "ChannelMember.Read.All, Files.Read.All and User.Read.All; to copy messages also ChannelMessage.Read.All, Chat.Read.All and " +
-        "ChatMember.Read.All (those three also need Microsoft's protected-API approval). The client secret saved in Settings must belong to " +
-        "that same registration. After granting consent, wait a minute and try again.";
+    public static string AdminAccessMessageFor(string registration) => Loc.T("Teams_AdminAccessMessage", registration);
 
     public enum ChannelKind { Standard, Private, Shared }
 
@@ -268,6 +261,18 @@ public sealed class TeamsApiClient
 
     public async Task AddTeamMemberAsync(string teamId, string userId, bool owner, CancellationToken ct = default)
         => await SendAsync(HttpMethod.Post, $"{Base}/teams/{teamId}/members", MemberBody(userId, owner), ct);
+
+    // Removes a person from a team (by their user id): finds their membership, then deletes it. False when they are not a member.
+    public async Task<bool> RemoveTeamMemberAsync(string teamId, string userId, CancellationToken ct = default)
+    {
+        foreach (var m in await GetAllPagesAsync($"{Base}/teams/{teamId}/members", ct))
+        {
+            if (!string.Equals(StrOrNull(m, "userId"), userId, StringComparison.OrdinalIgnoreCase)) continue;
+            await SendAsync(HttpMethod.Delete, $"{Base}/teams/{teamId}/members/{Str(m, "id")}", null, ct);
+            return true;
+        }
+        return false;
+    }
 
     public async Task AddChannelMemberAsync(string teamId, string channelId, string userId, bool owner, CancellationToken ct = default)
         => await SendAsync(HttpMethod.Post, $"{Base}/teams/{teamId}/channels/{channelId}/members", MemberBody(userId, owner), ct);
@@ -554,11 +559,7 @@ public sealed class TeamsApiClient
             if (code is 401 or 403 && text.Contains("Protected API", StringComparison.OrdinalIgnoreCase))
                 throw new TeamsAccessException($"[HTTP {code} {method.Method} {new Uri(url).AbsolutePath}] " + ProtectedApiMessage);
             if (code is 401 or 403)
-                throw new TeamsAccessException($"[HTTP {code} {method.Method} {new Uri(url).AbsolutePath}] " + (_accessMessage ??
-                    "Microsoft Teams refused the request. The app registration needs the delegated Microsoft Graph permissions " +
-                    "Team.ReadBasic.All, Channel.ReadBasic.All, TeamMember.Read.All and Chat.Read, and to copy a team also " +
-                    "Team.Create, Channel.Create, ChannelMember.ReadWrite.All, TeamMember.ReadWrite.All and TeamSettings.ReadWrite.All " +
-                    "(with admin consent), and the signed-in account must be a member of the team or channel. See the README for details.") + GraphSaid(text));
+                throw new TeamsAccessException($"[HTTP {code} {method.Method} {new Uri(url).AbsolutePath}] " + (_accessMessage ?? Loc.T("Teams_DefaultAccessMessage")) + GraphSaid(text));
             if (!resp.IsSuccessStatusCode)
                 throw new TeamsHttpException(code, $"Teams HTTP {code}: {(text.Length > 300 ? text[..300] : text)}");
             var json = string.IsNullOrWhiteSpace(text) ? new JsonObject() : JsonNode.Parse(text) ?? new JsonObject();

@@ -30,6 +30,9 @@ public partial class MainViewModel
         TeamsBlockedTip = string.Empty;
     }
 
+    private static async Task<bool> ProbeMissingAsync(AuthService auth, Func<AuthService, Task<AuthService.ResourceAccess>> probe)
+        => await probe(auth) == AuthService.ResourceAccess.NotInRegistration;
+
     // True when any sign-in the tool would use is told by Entra that the registration lacks the API.
     private async Task<bool> AnySideMissingAsync(Func<AuthService, Task<AuthService.ResourceAccess>> probe)
     {
@@ -41,15 +44,12 @@ public partial class MainViewModel
         return missing;
     }
 
-    // The listed Graph permissions that no sign-in has been granted (empty when all are granted or it cannot be told).
-    private async Task<List<string>> MissingGraphScopesAsync(string[] required)
+    // The listed Graph permissions the given sign-in has not been granted (empty when all are granted or it cannot be told).
+    private static async Task<List<string>> MissingGraphScopesAsync(AuthService auth, string[] required)
     {
-        var auths = IsMultiTenant ? new[] { AuthService, TargetAuthService } : new[] { AuthService };
         var missing = new List<string>();
-        foreach (var auth in auths)
-            if (await auth.GetGrantedGraphScopesAsync(forceRefresh: true) is { } granted)
-                foreach (var s in required.Where(s => !granted.Contains(s) && !missing.Contains(s)))
-                    missing.Add(s);
+        if (await auth.GetGrantedGraphScopesAsync(forceRefresh: true) is { } granted)
+            missing.AddRange(required.Where(s => !granted.Contains(s)));
         return missing;
     }
 
@@ -59,11 +59,21 @@ public partial class MainViewModel
         var generation = ++_toolAccessGeneration;
         try
         {
-            var forms = await AnySideMissingAsync(a => a.ProbeFormsAccessAsync());
-            var missing = await MissingGraphScopesAsync(TeamsApiClient.ReadScopes);
+            // Forms: the SOURCE sign-in is needed for everything (listing, exporting responses, reading a form to copy); the target sign-in only
+            // to create the copy. A target registration without Forms access therefore leaves the tool open, with a warning tooltip, so
+            // responses can still be exported.
+            var sourceFormsMissing = await ProbeMissingAsync(AuthService, a => a.ProbeFormsAccessAsync());
+            var targetFormsMissing = IsMultiTenant && await ProbeMissingAsync(TargetAuthService, a => a.ProbeFormsAccessAsync());
+            // Teams: the source sign-in reads (teams, channels, members, chats); the target sign-in writes (creates the team, channels, members).
+            // Within one tenant one sign-in does both.
+            var missing = await MissingGraphScopesAsync(AuthService, IsMultiTenant ? TeamsApiClient.ReadScopes : TeamsApiClient.CopyScopes);
+            if (IsMultiTenant)
+                foreach (var s in await MissingGraphScopesAsync(TargetAuthService, TeamsApiClient.WriteScopes))
+                    if (!missing.Contains(s)) missing.Add(s);
             if (generation != _toolAccessGeneration) return;
-            FormsAvailable  = !forms;
-            FormsBlockedTip = forms ? Loc.T("Forms_PermissionMissingTip") : string.Empty;
+            FormsAvailable  = !sourceFormsMissing;
+            FormsBlockedTip = sourceFormsMissing ? Loc.T("Forms_PermissionMissingTip")
+                            : targetFormsMissing ? Loc.T("Forms_TargetPermissionMissingTip") : string.Empty;
             TeamsPermissionWarning = missing.Count > 0;
             TeamsBlockedTip = missing.Count > 0 ? Loc.T("Teams_PermissionMissingTip") + " " + string.Join(", ", missing) : string.Empty;
         }

@@ -271,7 +271,7 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty] [NotifyPropertyChangedFor(nameof(IsPackingInProgress))] private int _completedCount;
     [ObservableProperty] private int _totalCount;
     [ObservableProperty] [NotifyCanExecuteChangedFor(nameof(NextCommand))] [NotifyCanExecuteChangedFor(nameof(BackCommand))] [NotifyCanExecuteChangedFor(nameof(ExportVerificationReportCommand))] [NotifyPropertyChangedFor(nameof(IsCancelable))] private bool _isCopying;
-    [ObservableProperty] [NotifyCanExecuteChangedFor(nameof(NextCommand))] [NotifyPropertyChangedFor(nameof(IsMetadataComplete))] [NotifyPropertyChangedFor(nameof(IsMetadataInProgress))] [NotifyPropertyChangedFor(nameof(IsReadyForReport))] private bool _isCopyComplete;
+    [ObservableProperty] [NotifyCanExecuteChangedFor(nameof(NextCommand))] [NotifyPropertyChangedFor(nameof(IsMetadataComplete))] [NotifyPropertyChangedFor(nameof(IsMetadataInProgress))] [NotifyPropertyChangedFor(nameof(IsReadyForReport))] [NotifyPropertyChangedFor(nameof(ShowRetryFailed))] private bool _isCopyComplete;
     [ObservableProperty] private string _copyDuration = string.Empty;
     [ObservableProperty] private string _elapsedTime = string.Empty;
     [ObservableProperty] private string _estimatedTimeRemaining = string.Empty;
@@ -573,6 +573,8 @@ public partial class MainViewModel : ObservableObject
         _metadataStartTime   = DateTimeOffset.Now;
         ResetRunSiteState();   // a multi-site run's Site filter and labels must not carry into this run
         ClearFolderIssues();
+        BeginThrottleCount();
+        _lastThrottleSummary = string.Empty;
         CopyResults.Clear();
         ResultFilter     = ResultFilterKind.All;
         FileResultFilter = ResultFilterKind.All;
@@ -845,6 +847,8 @@ public partial class MainViewModel : ObservableObject
             OnPropertyChanged(nameof(CustomFieldWarningCount));
             OnPropertyChanged(nameof(PrecheckFlaggedCount));
             OnPropertyChanged(nameof(HasPrecheckFlagged));
+            _lastThrottleSummary = EndThrottleCount();
+            OnPropertyChanged(nameof(ShowRetryFailed));
             SaveReport();
 
             if (IsUpdatingMetadata)

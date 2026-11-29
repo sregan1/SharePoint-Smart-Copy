@@ -1,3 +1,4 @@
+using SharePointSmartCopy.Localization;
 using System.Text.RegularExpressions;
 
 namespace SharePointSmartCopy.Workflows;
@@ -85,11 +86,11 @@ public static class FlowResources
 
             string detail = connector.ToLowerInvariant() switch
             {
-                "shared_sharepointonline" => $"{Distinct(FindingKind.SiteUrl)} sites, {Distinct(FindingKind.ListId)} lists, {Distinct(FindingKind.ColumnName)} columns",
-                "shared_microsoftforms"   => $"{Distinct(FindingKind.FormId)} forms",
-                "shared_office365"        => $"{Distinct(FindingKind.Email)} email addresses, {Distinct(FindingKind.Mailbox)} shared mailboxes",
-                "shared_office365users"   => "user lookups (no tenant-specific IDs)",
-                "shared_approvals"        => "approvers are email addresses (see Outlook)",
+                "shared_sharepointonline" => Loc.T("Flows_Res_SharePoint", Distinct(FindingKind.SiteUrl), Distinct(FindingKind.ListId), Distinct(FindingKind.ColumnName)),
+                "shared_microsoftforms"   => Loc.T("Flows_Res_Forms", Distinct(FindingKind.FormId)),
+                "shared_office365"        => Loc.T("Flows_Res_Office365", Distinct(FindingKind.Email), Distinct(FindingKind.Mailbox)),
+                "shared_office365users"   => Loc.T("Flows_Res_Office365Users"),
+                "shared_approvals"        => Loc.T("Flows_Res_Approvals"),
                 _ => OtherDetail(connector, usingFlows),
             };
 
@@ -104,6 +105,6 @@ public static class FlowResources
             .Where(f => f.Kind == FindingKind.OtherResource && f.Detail is not null
                         && f.Detail.StartsWith(FriendlyName(connector) + ":", StringComparison.OrdinalIgnoreCase))
             .Select(f => f.Value).Distinct().Count();
-        return ids > 0 ? $"{ids} resource IDs found (not rewritten; review after import)" : "no resource IDs found";
+        return ids > 0 ? Loc.T("Flows_Res_OtherFound", ids) : Loc.T("Flows_Res_OtherNone");
     }
 }

@@ -283,7 +283,7 @@ public static partial class FlowScanner
         "resourceData", "responseId", "formId", "headers", "body",
     };
 
-    [GeneratedRegex(@"https?://[\w.-]+\.sharepoint\.com/[^\s""'<>\\)]*", RegexOptions.IgnoreCase)] private static partial Regex SpUrl();
+    [GeneratedRegex(@"https?://[\w.-]+\.sharepoint\.(?:com|us|cn|de)/[^\s""'<>\\)]*", RegexOptions.IgnoreCase)] private static partial Regex SpUrl();
     [GeneratedRegex(@"body/(r[0-9a-f]{32})")] private static partial Regex Question();
     [GeneratedRegex(@"^r[0-9a-f]{32}$")] private static partial Regex QuestionName();
     // 'body/<Column>' reads, and the reads of an item inside a loop or of the trigger's item (items('Apply_to_each')?['Col'],

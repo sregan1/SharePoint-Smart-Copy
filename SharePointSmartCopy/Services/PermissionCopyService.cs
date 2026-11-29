@@ -50,6 +50,7 @@ public class PermissionCopyService(SharePointService spService)
         (_targetRoleDefs, _targetRoleKinds) = await spService.GetAllRoleDefinitionsAsync(targetSiteUrl, ct);
         _userCache.Clear();
         _groupCache.Clear();
+        _associated.Clear();
     }
 
     // Copies role assignments from sourceApiPath to targetApiPath.
@@ -109,7 +110,7 @@ public class PermissionCopyService(SharePointService spService)
         var plan    = new List<(string Title, string RoleName, int PrincipalId, int RoleDefId)>();
         foreach (var assignment in assignments)
         {
-            int? principalId = await ResolvePrincipalAsync(targetSiteUrl, assignment, ct);
+            int? principalId = await ResolvePrincipalAsync(sourceSiteUrl, targetSiteUrl, assignment, ct);
             if (principalId == null)
             {
                 skipped.Add(string.IsNullOrEmpty(assignment.LoginName) ? assignment.Title : assignment.LoginName);
@@ -190,8 +191,33 @@ public class PermissionCopyService(SharePointService spService)
         return false;
     }
 
+    // Set by the caller (the view model) so the groups made on the target can be told to the user.
+    public event Action<string>? GroupCreated;
+    // A group the target lacks is created (empty) so its grants are not lost; off, such a grant is skipped and reported as before.
+    public bool CreateMissingGroups { get; set; } = true;
+
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, Task<SharePointService.AssociatedGroups>> _associated = new(StringComparer.OrdinalIgnoreCase);
+    private Task<SharePointService.AssociatedGroups> AssociatedAsync(string siteUrl, CancellationToken ct)
+        => _associated.GetOrAdd(siteUrl.TrimEnd('/'), u => spService.GetAssociatedGroupsAsync(u, ct));
+
+    // A group the target does not have under that name. The source's Owners / Members / Visitors groups ("Team Site Owners") are named after the
+    // site, so they never match by title: they are mapped to the target's own Owners / Members / Visitors. Any other group is created.
+    private async Task<int?> ResolveMissingGroupAsync(string sourceSiteUrl, string targetSiteUrl, string groupTitle, CancellationToken ct)
+    {
+        var source = await AssociatedAsync(sourceSiteUrl, ct);
+        var target = await AssociatedAsync(targetSiteUrl, ct);
+        static bool Is((int Id, string Title)? g, string title) => g is { } v && string.Equals(v.Title, title, StringComparison.OrdinalIgnoreCase);
+        if (Is(source.Owners, groupTitle) && target.Owners is { } o) return o.Id;
+        if (Is(source.Members, groupTitle) && target.Members is { } m) return m.Id;
+        if (Is(source.Visitors, groupTitle) && target.Visitors is { } v) return v.Id;
+        if (!CreateMissingGroups) return null;
+        var created = await spService.CreateSiteGroupAsync(targetSiteUrl, groupTitle, ct);
+        if (created != null) GroupCreated?.Invoke(Loc.T("Svc_Perm_GroupCreated", groupTitle));
+        return created;
+    }
+
     private async Task<int?> ResolvePrincipalAsync(
-        string targetSiteUrl, RoleAssignmentInfo assignment, CancellationToken ct)
+        string sourceSiteUrl, string targetSiteUrl, RoleAssignmentInfo assignment, CancellationToken ct)
     {
         // PrincipalType 8 = SharePoint group → resolve by title
         if (assignment.PrincipalType == 8)
@@ -201,6 +227,8 @@ public class PermissionCopyService(SharePointService spService)
             if (_groupCache.TryGet(groupTitle, out var cached))
                 return cached;
             var id = await spService.GetSiteGroupIdAsync(targetSiteUrl, groupTitle, ct);
+            // Not there under that name: the source's standard groups map to the target's, anything else is created.
+            id ??= await ResolveMissingGroupAsync(sourceSiteUrl, targetSiteUrl, groupTitle, ct);
             _groupCache.Set(groupTitle, id);
             return id;
         }
