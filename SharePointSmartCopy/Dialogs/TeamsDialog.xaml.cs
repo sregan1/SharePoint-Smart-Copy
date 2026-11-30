@@ -20,8 +20,8 @@ internal sealed class InlineProgress<T>(Action<T> report) : IProgress<T>
 
 public sealed class TeamsWizardState : INotifyPropertyChanged
 {
-    public const int StepCount = 6;
-    private static readonly string[] StepKeys = ["Teams_StepConnect", "Teams_StepChoose", "Teams_StepOptions", "Teams_StepReview", "Teams_StepCopy", "Teams_StepResults"];
+    public const int StepCount = 7;
+    private static readonly string[] StepKeys = ["Teams_StepConnect", "Teams_StepTeams", "Teams_StepChats", "Teams_StepOptions", "Teams_StepReview", "Teams_StepCopy", "Teams_StepResults"];
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -31,11 +31,11 @@ public sealed class TeamsWizardState : INotifyPropertyChanged
     public string BlockReason { get; private set; } = string.Empty;
     public bool HasBlockReason => BlockReason.Length > 0;
     public bool CanNext { get; private set; }
-    public bool ShowBack => CurrentStep is 1 or 2 or 3;
-    public bool ShowNext => CurrentStep is 0 or 1 or 2 or 3;
+    public bool ShowBack => CurrentStep is 1 or 2 or 3 or 4;
+    public bool ShowNext => CurrentStep is 0 or 1 or 2 or 3 or 4;
     public bool ShowCancel { get; private set; }
-    public bool ShowCopyAnother => CurrentStep == 5;
-    public string NextButtonText => CurrentStep == 3 ? Loc.T("Ui_StartCopy") : Loc.T("Ui_Next");
+    public bool ShowCopyAnother => CurrentStep == 6;
+    public string NextButtonText => CurrentStep == 4 ? Loc.T("Ui_StartCopy") : Loc.T("Ui_Next");
     // Progress through the teams and chats of a batch (determinate when there is more than one; a single team stays a moving bar).
     public bool ProgressDeterminate { get; private set; }
     public double ProgressValue { get; private set; }
@@ -182,6 +182,7 @@ public partial class TeamsDialog : Window
         AdminNote.Visibility = adminOk ? Visibility.Collapsed : Visibility.Visible;
 
         Tree.SelectedItemChanged += (_, _) => RefreshWizard();
+        ChatTree.SelectedItemChanged += (_, _) => RefreshWizard();
         SourceTitle.Text = Loc.T(_isMultiTenant ? "Teams_Connect_Source" : "Teams_Connect_Account");
         TargetCard.Visibility = IsTwoSignIns ? Visibility.Visible : Visibility.Collapsed;
         ConnectIntro.Text = Loc.T(IsTwoSignIns ? "Teams_Connect_IntroTwo" : "Teams_Connect_IntroOne");
@@ -227,33 +228,40 @@ public partial class TeamsDialog : Window
                 if (!canNext && !signingIn) block = Loc.T(IsTwoSignIns ? "Teams_Connect_NeedBoth" : "Teams_Connect_NeedOne");
                 UpdateConnectCards();
                 break;
-            case 1:
-                canNext = (TeamMode || HasChats) && !_loading;
-                // The people filter is always shown; without the administrator view it is disabled and says what turns it on.
-                AdminPanel.IsEnabled = _admin;
-                var off = AdminOffText();
-                if (!_admin) PeopleChosenText.Text = off;
-                else if (_lastOffText != null && PeopleChosenText.Text == _lastOffText) PeopleChosenText.Text = string.Empty;
-                _lastOffText = off;
-                SelectionCount.Text = string.Join(", ", new[]
-                {
-                    TeamMode ? Loc.T("Teams_Selected", _checkedTeams.Count.ToString()) : "",
-                    HasChats ? Loc.T("Teams_SelectedChats", _checkedChats.Count.ToString()) : "",
-                }.Where(t => t.Length > 0));
-                if (canNext && _copyBlock.Length > 0) { canNext = false; block = _copyBlock; }
-                else if (canNext && HasChats && !_hasSecret) { canNext = false; block = Loc.T("Teams_Msg_NeedSecret"); }
+            case 1:   // teams (optional: a copy of chats only needs none)
+                canNext = !_loading;
+                SelectionCount.Text = TeamMode ? Loc.T("Teams_Selected", _checkedTeams.Count.ToString()) : Loc.T("Teams_NoneSelected");
+                if (canNext && TeamMode && _copyBlock.Length > 0) { canNext = false; block = _copyBlock; }
                 break;
-            case 2:
+            case 2:   // chats (or none)
+                {
+                    var copyChats = ChatsCopyRadio.IsChecked == true;
+                    AdminPanel.Visibility = copyChats ? Visibility.Visible : Visibility.Collapsed;   // disabled, with the reason, in the personal view
+                    ChatListPanel.Visibility = copyChats ? Visibility.Visible : Visibility.Collapsed;
+                    // The people filter is shown in the administrator view; without it the chats are the signed-in person's own, already listed.
+                    AdminPanel.IsEnabled = _admin;
+                    var off = AdminOffText();
+                    if (!_admin) PeopleChosenText.Text = off;
+                    else if (_lastOffText != null && PeopleChosenText.Text == _lastOffText) PeopleChosenText.Text = string.Empty;
+                    _lastOffText = off;
+                    ChatSelectionCount.Text = HasChats ? Loc.T("Teams_SelectedChats", _checkedChats.Count.ToString()) : Loc.T("Teams_NoChatsSelected");
+                    canNext = !_loading && (TeamMode || HasChats);
+                    if (!canNext && !_loading) block = copyChats ? Loc.T("Teams_Chats_NeedOne") : Loc.T("Teams_Chats_NothingChosen");
+                    else if (canNext && _copyBlock.Length > 0) { canNext = false; block = _copyBlock; }
+                    else if (canNext && HasChats && !_hasSecret) { canNext = false; block = Loc.T("Teams_Msg_NeedSecret"); }
+                }
+                break;
+            case 3:
                 canNext = !TeamMode || NewNameBox.Text.Trim().Length > 0;
                 if (!canNext) block = Loc.T("Teams_NameRequired");
                 else if (_checkedTeams.Count > 1 && !NewNameBox.Text.Contains("{name}", StringComparison.Ordinal)) { canNext = false; block = Loc.T("Teams_NamePatternNeedsName"); }
                 break;
-            case 3:
+            case 4:
                 canNext = !_checkingPeople;
                 if (canNext && TeamMode && NamesProblem() is { } problem) { canNext = false; block = problem; }
                 break;
         }
-        _wizard.Apply(_step, _loading || _running || _checkingPeople || _srcSignInCts != null || _tgtSignInCts != null, _status, block, canNext, showCancel: _step == 4 && _running);
+        _wizard.Apply(_step, _loading || _running || _checkingPeople || _srcSignInCts != null || _tgtSignInCts != null, _status, block, canNext, showCancel: _step == 5 && _running);
     }
 
     private void SetStatus(string text) { _status = text; RefreshWizard(); }
@@ -278,16 +286,21 @@ public partial class TeamsDialog : Window
                 if (_treeStale) { _treeStale = false; _ = LoadAsync(); }
                 break;
             case 1:
-                PrepareOptions();
+                // Copying chats only: with no team chosen the chats are the whole copy, so offer them straight away.
+                if (!TeamMode) ChatsCopyRadio.IsChecked = true;
                 _step = 2;
                 break;
             case 2:
-                BuildReview();
+                PrepareOptions();
                 _step = 3;
-                _ = CheckPeopleAsync();
                 break;
             case 3:
+                BuildReview();
                 _step = 4;
+                _ = CheckPeopleAsync();
+                break;
+            case 4:
+                _step = 5;
                 _ = RunCopyAsync();
                 break;
         }
@@ -296,9 +309,17 @@ public partial class TeamsDialog : Window
 
     private void Back_Click(object sender, RoutedEventArgs e)
     {
-        if (_step is not (1 or 2 or 3)) return;
-        if (_step == 3) _peopleCts?.Cancel();
+        if (_step is not (1 or 2 or 3 or 4)) return;
+        if (_step == 4) _peopleCts?.Cancel();
         _step--;
+        RefreshWizard();
+    }
+
+    // "Don't copy any chats" unticks every chat, so nothing from an earlier visit is copied by mistake.
+    private void ChatsMode_Changed(object sender, RoutedEventArgs e)
+    {
+        if (!IsLoaded) return;
+        if (ChatsNoneRadio.IsChecked == true) SetAllChats(false);
         RefreshWizard();
     }
 
@@ -338,18 +359,22 @@ public partial class TeamsDialog : Window
             if (item.Header is CheckBox box) box.IsChecked = on;
     }
     private void SelectAll_Click(object sender, RoutedEventArgs e) => SetAllTeams(true);
-    private void ClearSelection_Click(object sender, RoutedEventArgs e)
+    private void ClearSelection_Click(object sender, RoutedEventArgs e) => SetAllTeams(false);
+    private void ChatSelectAll_Click(object sender, RoutedEventArgs e) => SetAllChats(true);
+    private void ChatClear_Click(object sender, RoutedEventArgs e) => SetAllChats(false);
+    private void SetAllChats(bool on)
     {
-        SetAllTeams(false);
-        foreach (var chat in _checkedChats.ToList())
-            foreach (var item in ChatsRootItems()) if (item.Header is CheckBox { Tag: TeamsApiClient.ChatInfo c } box && c.Id == chat.Id) box.IsChecked = false;
+        foreach (var item in ChatsRootItems())
+            if (item.Header is CheckBox box) box.IsChecked = on;
+        if (!on) _checkedChats.Clear();
     }
-    private IEnumerable<TreeViewItem> ChatsRootItems() => Tree.Items.OfType<TreeViewItem>().Skip(1).SelectMany(r => r.Items.OfType<TreeViewItem>());
+    private IEnumerable<TreeViewItem> ChatsRootItems() => ChatTree.Items.OfType<TreeViewItem>().SelectMany(r => r.Items.OfType<TreeViewItem>());
 
     private void CopyAnother_Click(object sender, RoutedEventArgs e)
     {
         _report.Clear();
         LogBox.Clear();
+        ChatsNoneRadio.IsChecked = true;
         _step = 1;
         RefreshWizard();
     }
@@ -776,7 +801,7 @@ public partial class TeamsDialog : Window
             _copyCts = null;
             _running = false;
             _wizard.SetProgress(0, 0);
-            _step = 5;
+            _step = 6;
             _copyWatch.Stop();
             BuildResults(headline);
             RefreshWizard();
@@ -964,6 +989,7 @@ public partial class TeamsDialog : Window
         var fallback = false;
         LoadButton.IsEnabled = false;
         Tree.Items.Clear();
+        ChatTree.Items.Clear();
         SetStatus(Loc.T("Teams_Loading"));
         try
         {
@@ -1037,7 +1063,7 @@ public partial class TeamsDialog : Window
 
             var chatsRoot = new TreeViewItem { Header = Loc.T(_admin ? "Teams_Admin_ChatsNode" : "Teams_ChatsNode"), IsExpanded = _admin };
             _chatsRoot = chatsRoot;
-            Tree.Items.Add(chatsRoot);
+            ChatTree.Items.Add(chatsRoot);
             // The administrator view has no chats of its own: they are added for the people chosen above the list.
             if (!_admin)
                 foreach (var chat in await _api.ListChatsAsync(ct)) AddChatNode(chatsRoot, chat);

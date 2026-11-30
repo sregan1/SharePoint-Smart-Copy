@@ -93,6 +93,34 @@ public partial class MainViewModel : ObservableObject
               || (n.IsCustomList && n.IsChecked == null)
               || (n.IsCustomList && n.Children.Any(c => c.Type == NodeType.ListItem && c.IsChecked == true)));
 
+    // One sentence for the footer of the options step: what Start Copy is about to do.
+    public string StartCopySummary
+    {
+        get
+        {
+            // Shown only on the options step and only when Next/Start is allowed (empty text hides it).
+            if (CurrentStep != 3 || !string.IsNullOrEmpty(NextBlockedReason)) return string.Empty;
+            string what;
+            if (IsFilesOrPagesScope)
+                what = Loc.T("VM_StartSummaryItems", CopyJobs.Count, CopyPreviewTotalSizeDisplay);
+            else if (IsSiteScope && SitePairs.Count > 1)
+                what = Loc.T("VM_StartSummarySites", SitePairs.Count);
+            else if (IsSiteScope)
+                what = Loc.T("VM_StartSummaryWholeSite");
+            else
+                what = Loc.T("VM_StartSummaryLibraries", LibrarySummaryCount);
+            var exists = OverwriteMode switch
+            {
+                OverwriteMode.Overwrite => Loc.T("VM_StartSummaryOverwrite"),
+                OverwriteMode.IfNewer   => Loc.T("VM_StartSummaryIfNewer"),
+                _                       => Loc.T("VM_StartSummarySkip"),
+            };
+            return Loc.T("VM_StartSummary", what, SitePair.ShortUrl(SourceUrl), SitePair.ShortUrl(TargetUrl), exists);
+        }
+    }
+
+    partial void OnOverwriteModeChanged(OverwriteMode value) => OnPropertyChanged(nameof(StartCopySummary));
+
     // Called from code-behind when any source node check state changes.
     public void NotifySelectionChanged()
     {
@@ -102,6 +130,7 @@ public partial class MainViewModel : ObservableObject
         OnPropertyChanged(nameof(LibrarySummaryCount));
         OnPropertyChanged(nameof(SelectedItemCount));
         OnPropertyChanged(nameof(CopyPreviewTotalSizeDisplay));
+        OnPropertyChanged(nameof(StartCopySummary));
         OnPropertyChanged(nameof(LibraryPreviewItems));
         NextCommand.NotifyCanExecuteChanged();
     }

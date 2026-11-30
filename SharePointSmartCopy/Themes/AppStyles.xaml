@@ -7,8 +7,21 @@
          DynamicResource so a theme change restyles the running app. -->
 
     <!-- ══ Buttons ══════════════════════════════════════════════════════════ -->
+    <!-- Keyboard focus: a clear 2 px accent rectangle (the default dotted one is nearly invisible on dark surfaces). -->
+    <Style x:Key="AppFocusVisual">
+        <Setter Property="Control.Template">
+            <Setter.Value>
+                <ControlTemplate>
+                    <Rectangle Margin="-2" RadiusX="5" RadiusY="5" StrokeThickness="2" Stroke="{DynamicResource AccentTextBrush}" SnapsToDevicePixels="True"/>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <Style x:Key="BaseBtn" TargetType="Button">
         <Setter Property="Padding" Value="20,8"/>
+        <Setter Property="MinHeight" Value="28"/>
+        <Setter Property="FocusVisualStyle" Value="{StaticResource AppFocusVisual}"/>
         <Setter Property="FontSize" Value="13"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="BorderThickness" Value="1"/>
@@ -25,8 +38,11 @@
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter Property="Opacity" Value="0.85"/>
                         </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter Property="Opacity" Value="0.7"/>
+                        </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter Property="Opacity" Value="0.45"/>
+                            <Setter Property="Opacity" Value="0.55"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -47,9 +63,9 @@
     </Style>
 
     <Style x:Key="DangerBtn" TargetType="Button" BasedOn="{StaticResource BaseBtn}">
-        <Setter Property="Background" Value="{DynamicResource DangerBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource DangerFillBrush}"/>
         <Setter Property="Foreground" Value="White"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource DangerBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource DangerFillBrush}"/>
     </Style>
 
     <Style x:Key="LinkBtn" TargetType="Button" BasedOn="{StaticResource BaseBtn}">
@@ -57,6 +73,7 @@
         <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}"/>
         <Setter Property="BorderThickness" Value="0"/>
         <Setter Property="Padding" Value="4,2"/>
+        <Setter Property="MinHeight" Value="24"/>
     </Style>
 
     <!-- App-bar / small button variant -->
@@ -158,10 +175,12 @@
     <Style TargetType="TextBox" BasedOn="{StaticResource BaseTextBox}"/>
 
     <Style x:Key="WatermarkTextBox" TargetType="TextBox" BasedOn="{StaticResource BaseTextBox}">
+        <!-- Screen readers do not read the watermark (it is the Tag); use it as the name unless the control sets its own. -->
+        <Setter Property="AutomationProperties.Name" Value="{Binding Tag, RelativeSource={RelativeSource Self}}"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="TextBox">
-                    <Border Background="{TemplateBinding Background}"
+                    <Border x:Name="Bd" Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
                             Padding="{TemplateBinding Padding}">
@@ -184,6 +203,14 @@
                             </TextBlock>
                         </Grid>
                     </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.5"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
@@ -324,6 +351,7 @@
     <!-- Pill-shaped filter chip (RadioButton) for the copy-log grids -->
     <Style x:Key="FilterChip" TargetType="RadioButton">
         <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="FocusVisualStyle" Value="{StaticResource AppFocusVisual}"/>
         <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
         <Setter Property="FontSize" Value="12"/>
         <Setter Property="Margin" Value="0,0,6,0"/>
@@ -492,6 +520,7 @@
     <!-- "What happens here" link that opens a step's longer explanation. Keyboard focus shows a border. -->
     <Style x:Key="HelpToggle" TargetType="ToggleButton">
         <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="FocusVisualStyle" Value="{StaticResource AppFocusVisual}"/>
         <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}"/>
         <Setter Property="FontSize" Value="12"/>
         <Setter Property="Template">

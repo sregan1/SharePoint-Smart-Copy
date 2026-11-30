@@ -10,7 +10,8 @@ internal sealed class GraphThrottleNotifyHandler(Action<TimeSpan, int, int, stri
     protected override async Task<HttpResponseMessage> SendAsync(
         HttpRequestMessage request, CancellationToken cancellationToken)
     {
-        var response = await base.SendAsync(request, cancellationToken);
+        var response = TestHooks.Intercept?.Invoke(request) ?? await base.SendAsync(request, cancellationToken);
+        TestHooks.Observe?.Invoke(request, response);
         // 504 included: Kiota's RetryHandler retries gateway timeouts too, so without this those
         // storms were absorbed invisibly with no step-down.
         if (response.StatusCode is System.Net.HttpStatusCode.TooManyRequests

@@ -110,7 +110,7 @@ public partial class MainViewModel : ObservableObject
 
         // Every input that can change whether Next is enabled already raises this; piggyback on it so
         // the "why is Next disabled" text stays in step without a second list of dependencies.
-        NextCommand.CanExecuteChanged += (_, _) => OnPropertyChanged(nameof(NextBlockedReason));
+        NextCommand.CanExecuteChanged += (_, _) => { OnPropertyChanged(nameof(NextBlockedReason)); OnPropertyChanged(nameof(StartCopySummary)); OnPropertyChanged(nameof(SitePairsChecked)); };
     }
 
     // ── Settings ──────────────────────────────────────────────────────────────

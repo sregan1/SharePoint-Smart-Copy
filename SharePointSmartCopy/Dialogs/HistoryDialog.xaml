@@ -1,11 +1,17 @@
 ﻿<Window xmlns:loc="clr-namespace:SharePointSmartCopy.Localization" x:Class="SharePointSmartCopy.Dialogs.HistoryDialog"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:conv="clr-namespace:SharePointSmartCopy.Converters"
         Title="{loc:Loc Ui_CopyHistory}"
         Width="980" Height="620" MinWidth="760" MinHeight="480"
         WindowStartupLocation="CenterOwner"
         FocusManager.FocusedElement="{Binding ElementName=ReportList}"
         Background="{DynamicResource WindowBgBrush}">
+
+    <Window.Resources>
+        <!-- The run list shows a site summary and notes only when a run has them (a run of several sites, or one with folder issues). -->
+        <conv:BoolToVisibilityConverter x:Key="BoolToVis"/>
+    </Window.Resources>
 
     <Grid Margin="20" TextElement.Foreground="{DynamicResource TextPrimaryBrush}">
         <Grid.RowDefinitions>
@@ -26,8 +32,8 @@
             <Image Grid.Column="0" Source="pack://application:,,,/Resources/logo.png"
                    Height="70" VerticalAlignment="Center"
                    RenderOptions.BitmapScalingMode="HighQuality"/>
-            <TextBlock Grid.Column="2" Text="{loc:Loc Ui_CopyHistory}" FontSize="18" FontWeight="SemiBold"
-                       Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+            <TextBlock Grid.Column="2" Text="{loc:Loc Ui_HistoryIntro}" FontSize="13" TextWrapping="Wrap"
+                       Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
         </Grid>
 
         <!-- Main area -->
@@ -46,8 +52,12 @@
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
 
-                <TextBlock Grid.Row="0" Text="{loc:Loc Ui_PreviousRuns}" FontWeight="SemiBold"
-                           FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                <StackPanel Grid.Row="0">
+                    <TextBlock Text="{loc:Loc Ui_PreviousRuns}" FontWeight="SemiBold"
+                               FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                    <TextBlock Text="{loc:Loc Ui_HistoryLegend}" FontSize="11" TextWrapping="Wrap" Margin="0,2,0,0"
+                               Foreground="{DynamicResource TextTertiaryBrush}"/>
+                </StackPanel>
 
                 <StackPanel x:Name="ReportListLoading" Grid.Row="2" Orientation="Horizontal"
                             HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,16,0,0">
@@ -55,7 +65,7 @@
                     <TextBlock Text="{loc:Loc Ui_Loading}" FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}"/>
                 </StackPanel>
 
-                <ListBox Grid.Row="2" x:Name="ReportList" Visibility="Collapsed"
+                <ListBox Grid.Row="2" x:Name="ReportList" Visibility="Collapsed" AutomationProperties.Name="{loc:Loc Ui_PreviousRuns}"
                          BorderBrush="{DynamicResource BorderLightBrush}" BorderThickness="1" Background="{DynamicResource SurfaceBrush}"
                          SelectionChanged="ReportList_SelectionChanged">
                     <ListBox.ItemContainerStyle>
@@ -141,7 +151,7 @@
                 <!-- Detail DataGrid -->
                 <Border Grid.Row="4" BorderBrush="{DynamicResource BorderLightBrush}" BorderThickness="1">
                   <Grid>
-                    <DataGrid x:Name="DetailGrid"
+                    <DataGrid x:Name="DetailGrid" AutomationProperties.Name="{loc:Loc Ui_HistoryResultsGrid}"
                               AutoGenerateColumns="False" IsReadOnly="True"
                               CanUserAddRows="False" GridLinesVisibility="Horizontal"
                               HeadersVisibility="Column" Background="{DynamicResource SurfaceBrush}"
@@ -199,8 +209,26 @@
                         Click="VerifyCancelButton_Click"/>
 
                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="{loc:Loc Ui_HistorySelectedRun}" VerticalAlignment="Center" Margin="0,0,10,0" FontSize="12"
+                               Foreground="{DynamicResource TextSecondaryBrush}"/>
+                    <Button x:Name="ExportButton" Content="{loc:Loc Ui_ExportCsv}"
+                            Style="{StaticResource SecondaryBtn}"
+                            ToolTip="{loc:Loc Ui_HistoryExportTip}" ToolTipService.ShowOnDisabled="True"
+                            IsEnabled="False" Margin="0,0,10,0" Click="ExportButton_Click"/>
+                    <Button x:Name="MapUsersButton" Content="{loc:Loc Ui_MapUnresolvedUsers}"
+                            ToolTip="{loc:Loc Ui_MapUnresolvedUsersHint}"
+                            Style="{StaticResource SecondaryBtn}" Visibility="Collapsed"
+                            IsEnabled="False" Margin="0,0,10,0" Click="MapUsersButton_Click"/>
+                    <Button x:Name="ResumeButton" Content="{loc:Loc Ui_ResumeRun}"
+                            ToolTip="{loc:Loc Ui_ResumeRunHint}" ToolTipService.ShowOnDisabled="True"
+                            Style="{StaticResource SecondaryBtn}"
+                            IsEnabled="False" Margin="0,0,10,0" Click="ResumeButton_Click"/>
+                    <Button x:Name="VerifyButton" Content="{loc:Loc Ui_VerifyWithExcelReport}"
+                            Style="{StaticResource PrimaryBtn}"
+                            ToolTip="{loc:Loc Ui_HistoryVerifyTip}" ToolTipService.ShowOnDisabled="True"
+                            IsEnabled="False" Margin="0,0,10,0" Click="VerifyButton_Click"/>
                     <CheckBox x:Name="DeepVerifyCheckBox" VerticalAlignment="Center" FontSize="12"
-                              Margin="0,0,14,0" Checked="DeepVerifyCheckBox_Changed" Unchecked="DeepVerifyCheckBox_Changed"
+                              Margin="0,0,24,0" Checked="DeepVerifyCheckBox_Changed" Unchecked="DeepVerifyCheckBox_Changed"
                               AutomationProperties.Name="{loc:Loc Ui2_AutoDeepVerifyOffice}">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <TextBlock Text="{loc:Loc Ui_DeepVerifyOfficeFiles}" VerticalAlignment="Center"/>
@@ -214,20 +242,7 @@
                             </TextBlock>
                         </StackPanel>
                     </CheckBox>
-                    <Button x:Name="ExportButton" Content="{loc:Loc Ui_ExportCsv}"
-                            Style="{StaticResource SecondaryBtn}"
-                            IsEnabled="False" Margin="0,0,10,0" Click="ExportButton_Click"/>
-                    <Button x:Name="MapUsersButton" Content="{loc:Loc Ui_MapUnresolvedUsers}"
-                            ToolTip="{loc:Loc Ui_MapUnresolvedUsersHint}"
-                            Style="{StaticResource SecondaryBtn}" Visibility="Collapsed"
-                            IsEnabled="False" Margin="0,0,10,0" Click="MapUsersButton_Click"/>
-                    <Button x:Name="ResumeButton" Content="{loc:Loc Ui_ResumeRun}"
-                            ToolTip="{loc:Loc Ui_ResumeRunHint}"
-                            Style="{StaticResource SecondaryBtn}"
-                            IsEnabled="False" Margin="0,0,10,0" Click="ResumeButton_Click"/>
-                    <Button x:Name="VerifyButton" Content="{loc:Loc Ui_VerifyWithExcelReport}"
-                            Style="{StaticResource SecondaryBtn}"
-                            IsEnabled="False" Margin="0,0,10,0" Click="VerifyButton_Click"/>
+
                     <Button Content="{loc:Loc Ui_Close}" Style="{StaticResource SecondaryBtn}" IsCancel="True" Click="Close_Click"/>
                 </StackPanel>
             </Grid>

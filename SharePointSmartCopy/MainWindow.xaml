@@ -508,7 +508,11 @@
                 <!-- Persistent notice (e.g. the registration changed and both sites were disconnected). -->
                 <Border Style="{StaticResource WarningBanner}" Margin="0,0,0,16"
                         Visibility="{Binding ConnectionNotice, Converter={StaticResource NotNullToVis}}">
-                    <TextBlock TextWrapping="Wrap" FontSize="12" Text="{Binding ConnectionNotice}"/>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE7BA;" Style="{StaticResource GlyphIcon}" FontSize="14" Margin="0,0,8,0" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource WarningTextBrush}"/>
+                        <TextBlock TextWrapping="Wrap" FontSize="12" Text="{Binding ConnectionNotice}" VerticalAlignment="Center"/>
+                    </StackPanel>
                 </Border>
 
                 <!-- Connection mode. Single tenant = one shared sign-in (original behavior);
@@ -623,9 +627,13 @@
                             Visibility="{Binding SourceHasError, Converter={StaticResource BoolToVis}}">
                         <StackPanel>
                             <TextBox Style="{StaticResource SelectableText}" Text="{Binding SourceStatus, Mode=OneWay}" FontSize="12"/>
-                            <Button Content="{loc:Loc Ui_OpenSettings}" Style="{StaticResource LinkBtn}"
-                                    Click="OpenSettings_Click" HorizontalAlignment="Left" Margin="0,6,0,0" Padding="0" FontSize="12"
-                                    Visibility="{Binding SourceNeedsSettings, Converter={StaticResource BoolToVis}}"/>
+                            <WrapPanel Margin="0,6,0,0">
+                                <Button Content="{loc:Loc Ui_TryAgain}" Style="{StaticResource LinkBtn}" Command="{Binding ConnectSourceCommand}"
+                                        Padding="0" FontSize="12" Margin="0,0,16,0"/>
+                                <Button Content="{loc:Loc Ui_OpenSettings}" Style="{StaticResource LinkBtn}"
+                                        Click="OpenSettings_Click" Padding="0" FontSize="12"
+                                        Visibility="{Binding SourceNeedsSettings, Converter={StaticResource BoolToVis}}"/>
+                            </WrapPanel>
                         </StackPanel>
                     </Border>
                 </StackPanel>
@@ -866,10 +874,18 @@
                         <Button Content="{loc:Loc Ui_SiteSearch}" Style="{StaticResource PrimaryBtn}"
                                 Command="{Binding SearchSitesCommand}"
                                 IsEnabled="{Binding IsSearchingSites, Converter={StaticResource InvBool}}"/>
-                        <Button Content="{loc:Loc Ui_SiteImportCsv}" Margin="8,0,0,0" Padding="12,2" Command="{Binding ImportSitePairsCommand}"/>
-                        <Button Content="{loc:Loc Ui_SiteAssess}" Margin="8,0,0,0" Padding="12,2" Command="{Binding AssessSitesCommand}"
+                        <Button Content="{loc:Loc Ui_SiteImportCsv}" Style="{StaticResource SecondaryBtn}" Margin="8,0,0,0" Padding="12,2" Command="{Binding ImportSitePairsCommand}"
+                                ToolTip="{loc:Loc Ui_SiteCsvInfoTip}"/>
+                        <!-- What the CSV must look like: a short tip on hover, the full format and an example when clicked -->
+                        <Button Content="&#xE946;" FontFamily="{StaticResource GlyphFont}" FontSize="15" Style="{StaticResource LinkBtn}" Margin="2,0,0,0"
+                                Command="{Binding ShowSitesCsvHelpCommand}" ToolTip="{loc:Loc Ui_SiteCsvInfoTip}"
+                                AutomationProperties.Name="{loc:Loc Ui_SiteCsvHelpTitle}" AutomationProperties.HelpText="{loc:Loc Ui_SiteCsvInfoTip}"/>
+                        <Button Content="{loc:Loc Ui_SiteCsvTemplate}" Style="{StaticResource LinkBtn}" Margin="4,0,0,0"
+                                Command="{Binding SaveSitePairsTemplateCommand}" ToolTip="{loc:Loc Ui_SiteCsvTemplateTip}"/>
+                        <Button Content="{loc:Loc Ui_SiteAssess}" Style="{StaticResource SecondaryBtn}" Margin="8,0,0,0" Padding="12,2" Command="{Binding AssessSitesCommand}"
                                 IsEnabled="{Binding IsAssessing, Converter={StaticResource InvBool}}" ToolTip="{loc:Loc Ui_SiteAssessTip}"/>
-                        <TextBox Width="220" Margin="12,0,0,0" VerticalContentAlignment="Center"
+                        <TextBox Width="250" Margin="12,0,0,0" VerticalContentAlignment="Center"
+                                 Style="{StaticResource WatermarkTextBox}" Tag="{loc:Loc Ui_SiteFilterWatermark}"
                                  Text="{Binding SiteFilter, UpdateSourceTrigger=PropertyChanged}"
                                  AutomationProperties.Name="{loc:Loc Ui_SiteFilterHint}"
                                  ToolTip="{loc:Loc Ui_SiteFilterHint}"/>
@@ -913,6 +929,7 @@
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="{loc:Loc Ui_SiteAddByUrl}" VerticalAlignment="Center" FontSize="12" Margin="0,0,8,0"/>
                             <TextBox Width="360" VerticalContentAlignment="Center" Text="{Binding SiteAddUrl, UpdateSourceTrigger=PropertyChanged}"
+                                     Style="{StaticResource WatermarkTextBox}" Tag="https://contoso.sharepoint.com/sites/HR"
                                      AutomationProperties.Name="{loc:Loc Ui_SiteAddByUrl}">
                                 <TextBox.InputBindings>
                                     <KeyBinding Key="Return" Command="{Binding AddSiteByUrlCommand}"/>
@@ -1005,9 +1022,13 @@
                                 Visibility="{Binding TargetHasError, Converter={StaticResource BoolToVis}}">
                             <StackPanel>
                                 <TextBox Style="{StaticResource SelectableText}" Text="{Binding TargetStatus, Mode=OneWay}" FontSize="12"/>
-                                <Button Content="{loc:Loc Ui_OpenSettings}" Style="{StaticResource LinkBtn}"
-                                        Click="OpenSettings_Click" HorizontalAlignment="Left" Margin="0,6,0,0" Padding="0" FontSize="12"
-                                        Visibility="{Binding TargetNeedsSettings, Converter={StaticResource BoolToVis}}"/>
+                                <WrapPanel Margin="0,6,0,0">
+                                    <Button Content="{loc:Loc Ui_TryAgain}" Style="{StaticResource LinkBtn}" Command="{Binding ConnectTargetCommand}"
+                                            Padding="0" FontSize="12" Margin="0,0,16,0"/>
+                                    <Button Content="{loc:Loc Ui_OpenSettings}" Style="{StaticResource LinkBtn}"
+                                            Click="OpenSettings_Click" Padding="0" FontSize="12"
+                                            Visibility="{Binding TargetNeedsSettings, Converter={StaticResource BoolToVis}}"/>
+                                </WrapPanel>
                             </StackPanel>
                         </Border>
                     </StackPanel>
@@ -1121,10 +1142,22 @@
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
                             <StackPanel Orientation="Horizontal">
-                                <Button Content="{loc:Loc Ui_SiteMapCheck}" Style="{StaticResource PrimaryBtn}"
-                                        Command="{Binding CheckSitePairsCommand}"
-                                        IsEnabled="{Binding IsCheckingSitePairs, Converter={StaticResource InvBool}}"/>
-                                <Button Content="{loc:Loc Ui_SiteExportCsv}" Margin="8,0,0,0" Padding="12,2" Command="{Binding ExportSitePairsCommand}"/>
+                                <Button Content="{loc:Loc Ui_SiteMapCheck}" Command="{Binding CheckSitePairsCommand}"
+                                        IsEnabled="{Binding IsCheckingSitePairs, Converter={StaticResource InvBool}}">
+                                    <Button.Style>
+                                        <Style TargetType="Button" BasedOn="{StaticResource PrimaryBtn}">
+                                            <Style.Triggers>
+                                                <!-- every target confirmed: Next is the action now, Check targets only re-checks -->
+                                                <DataTrigger Binding="{Binding SitePairsChecked}" Value="True">
+                                                    <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+                                                    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
+                                                    <Setter Property="BorderBrush" Value="{DynamicResource BorderInputBrush}"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                </Button>
+                                <Button Content="{loc:Loc Ui_SiteExportCsv}" Style="{StaticResource SecondaryBtn}" Margin="8,0,0,0" Padding="12,2" Command="{Binding ExportSitePairsCommand}" ToolTip="{loc:Loc Ui_SiteExportCsvTip}"/>
                                 <ProgressBar IsIndeterminate="True" Width="80" Height="4" Margin="12,0,0,0" VerticalAlignment="Center"
                                              Visibility="{Binding IsCheckingSitePairs, Converter={StaticResource BoolToVis}}"/>
                             </StackPanel>
@@ -1238,7 +1271,7 @@
                             <StackPanel Visibility="{Binding ShowFileCopyOptions, Converter={StaticResource BoolToVis}}">
                                 <WrapPanel Orientation="Horizontal" Margin="0,0,0,8">
                                     <TextBlock TextWrapping="Wrap" Text="{loc:Loc Ui_IfFileExists}" FontSize="12" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                    <RadioButton GroupName="OverwriteMode" FontSize="12" Content="{loc:Loc Ui_Skip}" VerticalAlignment="Center"
+                                    <RadioButton GroupName="OverwriteMode" FontSize="12" Content="{loc:Loc Ui_SkipDefault}" VerticalAlignment="Center"
                                                  IsChecked="{Binding OverwriteMode, Converter={StaticResource EqToBool}, ConverterParameter=Skip}"/>
                                     <RadioButton GroupName="OverwriteMode" FontSize="12" Content="{loc:Loc Ui_Overwrite}" Margin="10,0,0,0" VerticalAlignment="Center"
                                                  IsChecked="{Binding OverwriteMode, Converter={StaticResource EqToBool}, ConverterParameter=Overwrite}"/>
@@ -1257,6 +1290,14 @@
                                         </WrapPanel>
                                     </RadioButton>
                                 </WrapPanel>
+                                <!-- Overwrite replaces what is at the target: say so where the choice is made, not in a tooltip. -->
+                                <Border Style="{StaticResource WarningBanner}" Margin="0,-2,0,8" Padding="10,6">
+                                    <Border.Visibility>
+                                        <Binding Path="OverwriteMode" Converter="{StaticResource EqToVis}" ConverterParameter="Overwrite"/>
+                                    </Border.Visibility>
+                                    <TextBlock TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource WarningTextBrush}"
+                                               Text="{loc:Loc Ui_OverwriteWarning}"/>
+                                </Border>
                                 <CheckBox IsChecked="{Binding CopyVersions}" Margin="0,0,0,8" FontSize="13"
                                           AutomationProperties.Name="{loc:Loc Ui2_AutoCopyVersionHistory}">
                                     <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
@@ -1384,6 +1425,8 @@
                                         </TextBlock>
                                     </WrapPanel>
                                 </RadioButton>
+                                <TextBlock Margin="22,-2,0,8" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}"
+                                           Text="{loc:Loc Ui_ExactVersionNumbersDatesAnd}"/>
                                 <RadioButton GroupName="CopyMode" FontSize="12" Margin="0,0,0,0"
                                              IsChecked="{Binding CopyMode, Converter={StaticResource EqToBool}, ConverterParameter=EnhancedRest}">
                                     <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
@@ -1397,6 +1440,8 @@
                                         </TextBlock>
                                     </WrapPanel>
                                 </RadioButton>
+                                <TextBlock Margin="22,2,0,0" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}"
+                                           Text="{loc:Loc Ui_CorrectDatesAndEditorsPer}"/>
                             </StackPanel>
                         </StackPanel>
                     </Border>
@@ -2106,6 +2151,31 @@
 
                 <StackPanel Grid.Row="0">
                     <TextBlock Text="{loc:Loc Ui_CopyReport}" Style="{StaticResource SectionHeader}"/>
+                    <!-- How the run ended, in one sentence, and what to do next. -->
+                    <Border Style="{StaticResource ErrorBanner}" Margin="0,2,0,10" Visibility="{Binding ReportHasFailures, Converter={StaticResource BoolToVis}}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE783;" Style="{StaticResource GlyphIcon}" FontSize="15" Margin="0,0,8,0" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource DangerBrush}"/>
+                            <TextBlock Text="{Binding ReportVerdictText}" TextWrapping="Wrap" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource DangerBrush}" AutomationProperties.LiveSetting="Polite"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource WarningBanner}" Margin="0,2,0,10" Visibility="{Binding ReportWasCanceled, Converter={StaticResource BoolToVis}}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE7BA;" Style="{StaticResource GlyphIcon}" FontSize="15" Margin="0,0,8,0" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource WarningTextBrush}"/>
+                            <TextBlock Text="{Binding ReportVerdictText}" TextWrapping="Wrap" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource WarningTextBrush}" AutomationProperties.LiveSetting="Polite"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource SuccessBanner}" Margin="0,2,0,10" Visibility="{Binding ReportIsClean, Converter={StaticResource BoolToVis}}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE73E;" Style="{StaticResource GlyphIcon}" FontSize="15" Margin="0,0,8,0" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource SuccessBrush}"/>
+                            <TextBlock Text="{Binding ReportVerdictText}" TextWrapping="Wrap" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource SuccessBrush}" AutomationProperties.LiveSetting="Polite"/>
+                        </StackPanel>
+                    </Border>
                     <!-- A clean pre-copy check is stated here too, with what it covered. -->
                     <TextBlock Margin="0,0,0,10" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource SuccessBrush}"
                                Text="{Binding PrecheckStatusText}"
@@ -2215,13 +2285,32 @@
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
                         <WrapPanel Grid.Column="0" Orientation="Horizontal" HorizontalAlignment="Left">
+                            <!-- The next step first: copy what failed again (only when something failed). -->
+                            <Button Style="{StaticResource PrimaryBtn}" Margin="0,0,16,6" Command="{Binding RetryFailedCommand}"
+                                    Visibility="{Binding ShowRetryFailed, Converter={StaticResource BoolToVis}}"
+                                    ToolTip="{loc:Loc Ui_RetryFailedTip}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE72C;" Style="{StaticResource GlyphIcon}" FontSize="13" Margin="0,0,6,0" Foreground="White"/>
+                                    <TextBlock Text="{loc:Loc Ui_RetryFailed}" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                            <TextBlock Text="{loc:Loc Ui_ReportGroupExport}" VerticalAlignment="Center" Margin="0,0,8,6" FontSize="12"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"/>
                             <Button Style="{StaticResource SecondaryBtn}" Margin="0,0,8,6" Command="{Binding ExportFilesReportCommand}">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="&#xE896;" Style="{StaticResource GlyphIcon}" FontSize="13" Margin="0,0,6,0"/>
                                     <TextBlock Text="{loc:Loc Ui_ExportCsv}" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </Button>
-                            <CheckBox IsChecked="{Binding DeepVerifyOfficeFiles}" Margin="6,0,14,6" FontSize="12"
+                            <Button Style="{StaticResource SecondaryBtn}" Margin="0,0,8,6"
+                                    Command="{Binding ExportVerificationReportCommand}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE896;" Style="{StaticResource GlyphIcon}" FontSize="13" Margin="0,0,6,0"/>
+                                    <TextBlock Text="{loc:Loc Ui_VerifyWithExcelReport}" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                            <!-- The option belongs to Verify, so it sits right after it. -->
+                            <CheckBox IsChecked="{Binding DeepVerifyOfficeFiles}" Margin="0,0,14,6" FontSize="12"
                                       VerticalAlignment="Center" IsEnabled="{Binding IsVerifying, Converter={StaticResource InvBool}}"
                                       AutomationProperties.Name="{loc:Loc Ui2_AutoDeepVerifyOffice}">
                                 <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
@@ -2236,35 +2325,22 @@
                                     </TextBlock>
                                 </WrapPanel>
                             </CheckBox>
-                            <Button Style="{StaticResource SecondaryBtn}" Margin="0,0,8,6"
-                                    Command="{Binding ExportVerificationReportCommand}">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="&#xE896;" Style="{StaticResource GlyphIcon}" FontSize="13" Margin="0,0,6,0"/>
-                                    <TextBlock Text="{loc:Loc Ui_VerifyWithExcelReport}" VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </Button>
                             <Button Style="{StaticResource DangerBtn}" Margin="0,0,8,6"
                                     Command="{Binding CancelVerificationCommand}"
                                     Visibility="{Binding IsVerifying, Converter={StaticResource BoolToVis}}">
                                 <TextBlock Text="{loc:Loc Ui_Cancel}"/>
                             </Button>
+                            <TextBlock Text="{loc:Loc Ui_ReportGroupReview}" VerticalAlignment="Center" Margin="8,0,4,6" FontSize="12"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"/>
                             <!-- Power features, surfaced where they are needed instead of only in the app bar. -->
-                            <Button Style="{StaticResource SecondaryBtn}" Margin="0,0,8,6" Click="CompareButton_Click"
+                            <Button Style="{StaticResource LinkBtn}" Margin="0,0,4,6" Click="CompareButton_Click"
                                     ToolTip="{loc:Loc Ui_CompareSourceTargetHint}">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="&#xE895;" Style="{StaticResource GlyphIcon}" FontSize="13" Margin="0,0,6,0"/>
                                     <TextBlock Text="{loc:Loc Ui_CompareSourceTarget}" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </Button>
-                            <Button Style="{StaticResource SecondaryBtn}" Margin="0,0,8,6" Command="{Binding RetryFailedCommand}"
-                                    Visibility="{Binding ShowRetryFailed, Converter={StaticResource BoolToVis}}"
-                                    ToolTip="{loc:Loc Ui_RetryFailedTip}">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="&#xE72C;" Style="{StaticResource GlyphIcon}" FontSize="13" Margin="0,0,6,0"/>
-                                    <TextBlock Text="{loc:Loc Ui_RetryFailed}" VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </Button>
-                            <Button Style="{StaticResource SecondaryBtn}" Margin="0,0,8,6" Click="HistoryButton_Click">
+                            <Button Style="{StaticResource LinkBtn}" Margin="0,0,8,6" Click="HistoryButton_Click">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="&#xE81C;" Style="{StaticResource GlyphIcon}" FontSize="13" Margin="0,0,6,0"/>
                                     <TextBlock Text="{loc:Loc Ui_OpenInHistory}" VerticalAlignment="Center"/>
@@ -2277,6 +2353,7 @@
                                       AutomationProperties.Name="{loc:Loc Ui_SiteColumn}"
                                       Visibility="{Binding IsMultiSiteRun, Converter={StaticResource BoolToVis}}"/>
                             <RadioButton Style="{StaticResource FilterChip}" GroupName="FileFilter" Content="{loc:Loc Ui_All}"
+                                         ToolTip="{loc:Loc Ui_FileChipsTip}"
                                          IsChecked="{Binding FileResultFilter, Converter={StaticResource EqToBool}, ConverterParameter=All}"/>
                             <RadioButton Style="{StaticResource FilterChip}" GroupName="FileFilter"
                                          IsChecked="{Binding FileResultFilter, Converter={StaticResource EqToBool}, ConverterParameter=Success}">
@@ -2325,8 +2402,9 @@
                                   ScrollViewer.HorizontalScrollBarVisibility="Auto">
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="{loc:Loc Ui_Item}"        Binding="{Binding FileName}"   Width="220"/>
-                                <DataGridTextColumn Header="{loc:Loc Ui_SiteColumn}" Binding="{Binding SiteLabel}"
-                                    Width="{Binding DataContext.SiteColumnWidth, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                <!-- Shown only for a multi-site run (set from code: a DataGrid column cannot bind through the window). -->
+                                <DataGridTextColumn x:Name="ReportSiteColumn" Header="{loc:Loc Ui_SiteColumn}" Binding="{Binding SiteLabel}"
+                                    Width="140" Visibility="Collapsed"/>
                                 <DataGridTemplateColumn Header="{loc:Loc Ui_Status}" Width="110" SortMemberPath="Status">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
@@ -2399,10 +2477,21 @@
                             Command="{Binding BackCommand}"
                             AutomationProperties.AutomationId="BackBtn"
                             Visibility="{Binding CurrentStep, Converter={StaticResource NeqToVis}, ConverterParameter=0}"/>
-                    <Button Style="{StaticResource SecondaryBtn}"
-                            Margin="8,0,0,0"
+                    <!-- Primary when the run had no failures (the next thing to do), secondary when Retry failed is the next thing. -->
+                    <Button Margin="8,0,0,0"
                             Click="StartNewCopy_Click"
                             Visibility="{Binding CurrentStep, Converter={StaticResource EqToVis}, ConverterParameter=5}">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource SecondaryBtn}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding ReportHasFailures}" Value="False">
+                                        <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+                                        <Setter Property="Foreground" Value="White"/>
+                                        <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE72C;" Style="{StaticResource GlyphIcon}" FontSize="13" Margin="0,0,6,0"/>
                             <TextBlock Text="{loc:Loc Ui_StartNewCopy}" VerticalAlignment="Center"/>
@@ -2412,11 +2501,19 @@
 
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"
                             Visibility="{Binding CurrentStep, Converter={StaticResource NeqToVis}, ConverterParameter=5}">
+                    <!-- What Start Copy is about to do (options step only, and only when nothing blocks it). -->
+                    <TextBlock Text="{Binding StartCopySummary}" FontSize="12" VerticalAlignment="Center" Margin="0,0,14,0"
+                               TextWrapping="Wrap" MaxWidth="460" Foreground="{DynamicResource TextSecondaryBrush}"
+                               Visibility="{Binding StartCopySummary, Converter={StaticResource NotNullToVis}}"/>
                     <!-- Why Next is greyed out (empty, and therefore hidden, when it is enabled). -->
-                    <TextBlock Text="{Binding NextBlockedReason}" FontSize="12" VerticalAlignment="Center"
-                               Margin="0,0,14,0" TextWrapping="Wrap" MaxWidth="360"
-                               Foreground="{DynamicResource TextTertiaryBrush}"
-                               Visibility="{Binding NextBlockedReason, Converter={StaticResource NotNullToVis}}"/>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,14,0"
+                                Visibility="{Binding NextBlockedReason, Converter={StaticResource NotNullToVis}}">
+                        <TextBlock Text="&#xE7BA;" Style="{StaticResource GlyphIcon}" FontSize="14" VerticalAlignment="Center" Margin="0,0,6,0"
+                                   Foreground="{DynamicResource WarningTextBrush}"/>
+                        <TextBlock Text="{Binding NextBlockedReason}" FontSize="13" VerticalAlignment="Center"
+                                   TextWrapping="Wrap" MaxWidth="480" AutomationProperties.LiveSetting="Polite"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"/>
+                    </StackPanel>
                     <!-- No AutomationProperties.Name here: it replaced the visible text, so screen readers
                          announced "NextBtn". The label itself is the accessible name. -->
                     <Button Style="{StaticResource PrimaryBtn}"

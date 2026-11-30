@@ -55,6 +55,8 @@ public partial class IdentityMappingDialog : Window
     private readonly AppSettings _settings;
     private readonly Func<string, Task<bool?>>? _checkInTarget;
     private readonly ObservableCollection<IdentityMappingRow> _rows = [];
+
+    private void OnlyAttention_Changed(object sender, RoutedEventArgs e) => System.Windows.Data.CollectionViewSource.GetDefaultView(_rows)?.Refresh();
     private CancellationTokenSource? _checkCts;
     private string _checkSummary = string.Empty;
 
@@ -97,12 +99,16 @@ public partial class IdentityMappingDialog : Window
             }
         }
 
-        MappingGrid.ItemsSource = _rows;
+        // "Only rows that need attention" hides the ones that are fine; the rows themselves are the same objects.
+        var view = System.Windows.Data.CollectionViewSource.GetDefaultView(_rows);
+        view.Filter = o => OnlyAttentionCheck.IsChecked != true || (o is IdentityMappingRow r && (r.HasError || r.IsNotFound));
+        MappingGrid.ItemsSource = view;
 
         if (_checkInTarget == null)
         {
             CheckButton.IsEnabled = false;
             CheckButton.ToolTip   = Loc.T("Ui_IdentityCheckDisabledHint");
+            CheckDisabledNote.Visibility = Visibility.Visible;   // the reason, in plain sight (only when there is no target connection)
         }
         else
         {

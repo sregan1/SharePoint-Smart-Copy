@@ -323,8 +323,8 @@
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="{loc:Loc Flows_ColPackage}" Binding="{Binding FileName}" Width="*"/>
                             <DataGridTextColumn Header="{loc:Loc Flows_ColFlows}" Binding="{Binding FlowNames}" Width="*"/>
-                            <DataGridTextColumn Header="{loc:Loc Flows_ColPkgSites}" Binding="{Binding SiteCount}" Width="56"/>
-                            <DataGridTextColumn Header="{loc:Loc Flows_ColPkgLists}" Binding="{Binding ListCount}" Width="52"/>
+                            <DataGridTextColumn Header="{loc:Loc Flows_ColPkgSites}" Binding="{Binding SiteCount}" Width="Auto" MinWidth="56"/>
+                            <DataGridTextColumn Header="{loc:Loc Flows_ColPkgLists}" Binding="{Binding ListCount}" Width="Auto" MinWidth="52"/>
                             <DataGridTemplateColumn Header="{loc:Loc Flows_ColStatus}" Width="170">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
@@ -365,8 +365,8 @@
                                       Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderLightBrush}">
                                 <DataGrid.Columns>
                                     <DataGridTextColumn Header="{loc:Loc Flows_ColService}" Binding="{Binding Service}" Width="180"/>
-                                    <DataGridTextColumn Header="{loc:Loc Flows_ColFlows}" Binding="{Binding Flows}" Width="60"/>
-                                    <DataGridTextColumn Header="{loc:Loc Flows_ColSteps}" Binding="{Binding Operations}" Width="60"/>
+                                    <DataGridTextColumn Header="{loc:Loc Flows_ColFlows}" Binding="{Binding Flows}" Width="Auto" MinWidth="60"/>
+                                    <DataGridTextColumn Header="{loc:Loc Flows_ColSteps}" Binding="{Binding Operations}" Width="Auto" MinWidth="60"/>
                                     <DataGridTextColumn Header="{loc:Loc Flows_ColFound}" Binding="{Binding Detail}" Width="*"/>
                                     <DataGridTextColumn Header="{loc:Loc Flows_ColHandling}" Binding="{Binding HandlingText}" Width="250"/>
                                 </DataGrid.Columns>
@@ -1067,7 +1067,8 @@
                         <Button Style="{StaticResource PrimaryBtn}" Margin="0,0,8,6" Content="{loc:Loc Flows_OpenOutput}" Click="OpenOutput_Click"/>
                         <Button Style="{StaticResource SecondaryBtn}" Margin="0,0,8,6" Content="{loc:Loc Flows_OpenReport}" Click="OpenReport_Click"/>
                         <Button Style="{StaticResource SecondaryBtn}" Margin="0,0,8,6" Content="{loc:Loc Flows_OpenPowerAutomate}" Click="OpenPowerAutomate_Click"/>
-                        <Button Style="{StaticResource SecondaryBtn}" Margin="0,0,8,6" Content="{loc:Loc Flows_SaveMapping}" Click="SaveMapping_Click"/>
+                        <Button Style="{StaticResource SecondaryBtn}" Margin="0,0,8,6" Content="{loc:Loc Flows_SaveMappingReuse}" Click="SaveMapping_Click"
+                                ToolTip="{loc:Loc Flows_SaveMappingReuseTip}"/>
                     </WrapPanel>
 
                     <DataGrid x:Name="PackagesGrid" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True"
@@ -1160,7 +1161,7 @@
                             IsEnabled="{Binding CanNext}"/>
                     <Button Style="{StaticResource SecondaryBtn}" Content="{loc:Loc Ui_Cancel}" Click="CancelRun_Click" Margin="0,0,8,0"
                             Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}"/>
-                    <Button Style="{StaticResource SecondaryBtn}" Content="{loc:Loc Flows_StartOver}" Click="StartOver_Click" Margin="0,0,8,0"
+                    <Button Style="{StaticResource PrimaryBtn}" Content="{loc:Loc Flows_StartOver}" Click="StartOver_Click" Margin="0,0,8,0"
                             Visibility="{Binding ShowStartOver, Converter={StaticResource BoolToVis}}"/>
                     <Button Style="{StaticResource SecondaryBtn}" Content="{loc:Loc Ui_Close}" IsCancel="True" Click="Close_Click"/>
                 </StackPanel>

@@ -698,7 +698,9 @@ public partial class SharePointService
                     break;
                 }
                 var body = await http.Content.ReadAsStringAsync(ct);
-                if (i == attempts.Length - 1)
+                // Still throttled after waiting it out: the request was never refused for its content, so asking again WITHOUT the version
+                // history would only copy the newest version and report a clean copy. Fail the item instead; a re-run copies it.
+                if (i == attempts.Length - 1 || GetBatchSubResponseThrottleDelay(http) != null)
                     return Loc.T("Svc_Sp_NativeCopyFailedTo", (int)http.StatusCode, body[..Math.Min(body.Length, 300)]);
             }
 

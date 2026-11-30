@@ -59,10 +59,10 @@
   <data name="VM_LookupSummary" xml:space="preserve"><value>{0} matched by item, {1} matched by text, {2} not found.</value></data>
   <data name="VM_TaxonomySummaryTitle" xml:space="preserve"><value>Managed metadata</value></data>
   <data name="VM_TaxonomySummary" xml:space="preserve"><value>{0} term values copied, {1} left out (term not found in the copied set).</value></data>
-  <data name="Svc_Lib_TaxonomyNotCopied" xml:space="preserve"><value>Managed metadata column "{0}" was not created: its term set belongs to another tenant, and copying term sets is not available (sign in to both tenants and grant the TermStore.ReadWrite.All permission).</value></data>
+  <data name="Svc_Lib_TaxonomyNotCopied" xml:space="preserve"><value>Managed metadata column "{0}" was not created: its term set belongs to another tenant, and copying term sets is not available (sign in to both tenants and grant the Microsoft Graph delegated permission TermStore.ReadWrite.All).</value></data>
   <data name="Svc_Lib_TermSetCopied" xml:space="preserve"><value>Term set "{0}" copied to the target: {1} created, {2} already there.</value></data>
   <data name="Ui_CopyTermSets" xml:space="preserve"><value>Copy managed-metadata term sets to the target tenant</value></data>
-  <data name="Ui_CopyTermSetsTip" xml:space="preserve"><value>A managed-metadata column is bound to a term set in the source tenant's term store. When this is on, the term set (terms, labels, synonyms, descriptions) is copied to the target term store, the column is bound to the copy and each value is remapped. Needs the optional TermStore.ReadWrite.All permission and a term store role at the target.</value></data>
+  <data name="Ui_CopyTermSetsTip" xml:space="preserve"><value>A managed-metadata column is bound to a term set in the source tenant's term store. When this is on, the term set (terms, labels, synonyms, descriptions) is copied to the target term store, the column is bound to the copy and each value is remapped. Needs the optional Microsoft Graph delegated permission TermStore.ReadWrite.All and a term store role at the target.</value></data>
   <data name="Dlg_ColLooksUp" xml:space="preserve"><value>Looks up the list "{0}"</value></data>
   <data name="Dlg_ColLooksUpOther" xml:space="preserve"><value>Looks up a list in another web</value></data>
   <data name="Dlg_ColTermSetCopy" xml:space="preserve"><value>Managed metadata: its term set will be copied to the target tenant</value></data>
@@ -196,6 +196,49 @@ Cancel: go back</value></data>
   <data name="Ui_DownloadsBothCopiesOfEach" xml:space="preserve"><value>Downloads both copies of each mismatched Office file and compares their internal content, ignoring the metadata parts SharePoint rewrites on upload (Document ID, custom properties, etc.). Slower — use when a hash or date difference needs to be proven real or harmless.</value></data>
   <data name="Ui_TargetPath" xml:space="preserve"><value>Target Path</value></data>
   <data name="Ui_Back" xml:space="preserve"><value>← Back</value></data>
+  <data name="VM_VerdictFailures" xml:space="preserve"><value>{0} of {1} items failed. Retry failed copies only those again; Export CSV lists the reason for each.</value></data>
+  <data name="VM_VerdictCanceled" xml:space="preserve"><value>The copy was canceled: {0} of {1} items were not copied. Start the same copy again with Copy if newer to finish it.</value></data>
+  <data name="VM_VerdictClean" xml:space="preserve"><value>All {0} items were copied or were already up to date.</value></data>
+  <data name="Ui_ReportGroupExport" xml:space="preserve"><value>Export and verify:</value></data>
+  <data name="Ui_ReportGroupReview" xml:space="preserve"><value>Review:</value></data>
+  <data name="Forms_ReportsCaption" xml:space="preserve"><value>Export and reports:</value></data>
+  <data name="Ui_ConnectSource" xml:space="preserve"><value>Connect source</value></data>
+  <data name="Ui_ConnectTarget" xml:space="preserve"><value>Connect target</value></data>
+  <data name="Ui_CompareModeSingle" xml:space="preserve"><value>One library or folder against another</value></data>
+  <data name="Ui_CompareModeSingleTip" xml:space="preserve"><value>Pick one library or folder on each side. Everything inside the two is compared.</value></data>
+  <data name="Ui_CompareModeMany" xml:space="preserve"><value>Several files and folders into one target folder</value></data>
+  <data name="Ui_CompareModeManyTip" xml:space="preserve"><value>Tick the files and folders on the source side, then pick the one target folder they were copied into. Each ticked item is compared with the item of the same name inside that folder.</value></data>
+  <data name="Ui_CompareManyNone" xml:space="preserve"><value>Nothing ticked yet. Expand a library and tick the files and folders to compare.</value></data>
+  <data name="Ui_CompareManyTicked" xml:space="preserve"><value>Ticked: {0} item(s): {1}</value></data>
+  <data name="Ui_CompareManyNoTarget" xml:space="preserve"><value>Pick the target folder the items were copied into: click a library or a folder.</value></data>
+  <data name="Ui_CompareManyTarget" xml:space="preserve"><value>Each ticked item is compared with the item of the same name inside: {0}</value></data>
+  <data name="Ui_CompareNoSelection" xml:space="preserve"><value>Nothing selected yet. Click a library to compare all of it, or expand it and click a folder to compare just that folder.</value></data>
+  <data name="Ui_CompareSelectedLibrary" xml:space="preserve"><value>Selected library: {0} (the whole library)</value></data>
+  <data name="Ui_CompareSelectedFolder" xml:space="preserve"><value>Selected folder: {0} (this folder and everything in it)</value></data>
+  <data name="Ui_CompareHowTo" xml:space="preserve"><value>Connect both sites, choose what to compare, then click Compare with Excel Report.</value></data>
+  <data name="Ui_CompareNeedsBoth" xml:space="preserve"><value>Connect both the source and the target first.</value></data>
+  <data name="Flows_SaveMappingReuse" xml:space="preserve"><value>Save mapping for reuse…</value></data>
+  <data name="Flows_SaveMappingReuseTip" xml:space="preserve"><value>Saves the site, list and column choices you made, so you can load them next time instead of choosing again.</value></data>
+  <data name="Ui_HistoryIntro" xml:space="preserve"><value>Earlier copy runs. Select a run to see its file-by-file results, then verify it, export it or run it again.</value></data>
+  <data name="Ui_HistoryLegend" xml:space="preserve"><value>Each run shows: copied, failed, skipped, duration and size.</value></data>
+  <data name="Ui_HistorySelectedRun" xml:space="preserve"><value>Selected run:</value></data>
+  <data name="Ui_HistoryVerifyTip" xml:space="preserve"><value>Reads the source and the target of the selected run again and writes an Excel report of every difference. Select a run first.</value></data>
+  <data name="Ui_HistoryExportTip" xml:space="preserve"><value>Saves the selected run's results as a CSV file. Select a run first.</value></data>
+  <data name="Ui_SkipDefault" xml:space="preserve"><value>Skip (default)</value></data>
+  <data name="Ui_OverwriteWarning" xml:space="preserve"><value>Overwrite replaces files that already exist at the target, including their version history there. Use Skip or If newer to keep what is already at the target.</value></data>
+  <data name="VM_StartSummary" xml:space="preserve"><value>Ready to copy {0} from {1} to {2}. If a file already exists: {3}.</value></data>
+  <data name="VM_StartSummaryItems" xml:space="preserve"><value>{0} selected item(s){1}</value></data>
+  <data name="VM_StartSummarySites" xml:space="preserve"><value>{0} sites</value></data>
+  <data name="VM_StartSummaryWholeSite" xml:space="preserve"><value>the whole site</value></data>
+  <data name="VM_StartSummaryLibraries" xml:space="preserve"><value>{0} librar(ies) and list(s)</value></data>
+  <data name="VM_StartSummarySkip" xml:space="preserve"><value>skip it</value></data>
+  <data name="VM_StartSummaryOverwrite" xml:space="preserve"><value>replace it</value></data>
+  <data name="VM_StartSummaryIfNewer" xml:space="preserve"><value>replace it only if the source is newer</value></data>
+  <data name="Ui_HistoryResultsGrid" xml:space="preserve"><value>Results of the selected run</value></data>
+  <data name="Ui_PrecheckIssueGrid" xml:space="preserve"><value>Items the pre-copy check refused</value></data>
+  <data name="Ui_ColumnMappingListPicker" xml:space="preserve"><value>List to map columns for</value></data>
+  <data name="Ui_TryAgain" xml:space="preserve"><value>Try again</value></data>
+  <data name="Ui_FileChipsTip" xml:space="preserve"><value>These filters count file and item rows. The tiles above also count library, list and permission rows, so their totals can be higher.</value></data>
   <data name="Ui_StartNewCopy" xml:space="preserve"><value>Start New Copy</value></data>
   <data name="Ui_ColumnMappings" xml:space="preserve"><value>Column Mappings</value></data>
   <data name="Ui_SourceColumn" xml:space="preserve"><value>Source Column</value></data>
@@ -215,6 +258,11 @@ Cancel: go back</value></data>
   <data name="Ui_SelectARunOnThe" xml:space="preserve"><value>Select a run on the left to see its file-by-file results.</value></data>
   <data name="Ui_DeleteRun" xml:space="preserve"><value>Delete Run</value></data>
   <data name="Ui_AzureAppRegistrations" xml:space="preserve"><value>App Registrations</value></data>
+  <data name="Ui_RemoveRegistration" xml:space="preserve"><value>Remove registration</value></data>
+  <data name="Settings_GeneralHeader" xml:space="preserve"><value>General</value></data>
+  <data name="Settings_AccountSupport" xml:space="preserve"><value>Account and support:</value></data>
+  <data name="Settings_LanguageRestartHint" xml:space="preserve"><value>(restart required)</value></data>
+  <data name="Settings_ApplyOnSave" xml:space="preserve"><value>Changes in this window apply when you click Save.</value></data>
   <data name="Ui_Registrations" xml:space="preserve"><value>Registrations</value></data>
   <data name="Ui_Add" xml:space="preserve"><value>Add</value></data>
   <data name="Ui_Remove" xml:space="preserve"><value>Remove</value></data>
@@ -585,7 +633,8 @@ Cancel: go back</value></data>
   <data name="VM_SiteTargetSameAsSource" xml:space="preserve"><value>The target must be a different site than the source.</value></data>
   <data name="VM_SiteSummary" xml:space="preserve"><value>{0} copied, {1} failed, {2} skipped</value></data>
   <data name="Ui_SiteSearch" xml:space="preserve"><value>Search sites</value></data>
-  <data name="Ui_SiteFilterHint" xml:space="preserve"><value>Filter sites</value></data>
+  <data name="Ui_SiteFilterHint" xml:space="preserve"><value>Narrows the list of sites below as you type. To find sites that are not listed, click Search sites.</value></data>
+  <data name="Ui_SiteFilterWatermark" xml:space="preserve"><value>Type to filter the sites below</value></data>
   <data name="Ui_SiteAddByUrl" xml:space="preserve"><value>Add a site by address</value></data>
   <data name="Ui_SiteAdd" xml:space="preserve"><value>Add</value></data>
   <data name="Ui_SiteSelectedCount" xml:space="preserve"><value>Sites selected:</value></data>
@@ -644,7 +693,28 @@ Cancel: go back</value></data>
   <data name="Flows_ReportFileName" xml:space="preserve"><value>rewrite-report - {0} - {1}</value></data>
   <data name="Flows_ReportFileNameMore" xml:space="preserve"><value>rewrite-report - {0} and {1} more - {2}</value></data>
   <data name="Teams_Progress_Count" xml:space="preserve"><value>{0} of {1} done</value></data>
-  <data name="Forms_TargetPermissionMissingTip" xml:space="preserve"><value>The target app registration does not have the delegated "Microsoft Forms" permission, so a form cannot be copied into that tenant. Exporting responses from the source still works. Add the permission under API permissions in the Azure portal, grant admin consent, and connect again.</value></data>
+  <data name="Forms_TargetPermissionMissingTip" xml:space="preserve"><value>The target app registration does not have the delegated Microsoft Forms permission Forms.ReadWrite, so a form cannot be copied into that tenant. Exporting responses from the source still works. Add Microsoft Forms (under "APIs my organization uses") > Delegated > Forms.ReadWrite under API permissions in the Azure portal, grant admin consent, and connect again.</value></data>
+  <data name="Ui_SiteCsvInfoTip" xml:space="preserve"><value>CSV with two columns, Source and Target: the full address of each site, one site per line (the Target is optional). Click for the full format and an example.</value></data>
+  <data name="Ui_SiteCsvHelpTitle" xml:space="preserve"><value>Importing sites from a CSV</value></data>
+  <data name="Ui_SiteCsvHelpBody" xml:space="preserve"><value>One line per site, with two columns:
+
+    Source,Target
+    {0}/sites/HR,{1}/sites/HR
+    {0}/sites/Finance,{1}/sites/Finance-New
+
+Source: the full address of a site on the same SharePoint host as the site you connected.
+
+Target: the full address of the existing site it is copied into. Leave it empty to use the same path on the target; you can change it in the table afterwards.
+
+Other details:
+  - The header line (Source,Target) is optional, and lines that start with # are ignored.
+  - Columns can be separated by commas, semicolons or tabs. Put an address in quotes if it contains a comma.
+  - Every site in the file is added to the list and checked. A site on another SharePoint host is skipped, and the status line says how many.
+
+Save template writes a file with this layout to start from. Export CSV, next to Check targets, saves the current list so it can be imported again.</value></data>
+  <data name="Ui_SiteCsvTemplate" xml:space="preserve"><value>Save template</value></data>
+  <data name="Ui_SiteCsvTemplateTip" xml:space="preserve"><value>Saves an example CSV (Source,Target) to fill in with the sites to copy, then use Import CSV.</value></data>
+  <data name="Ui_SiteExportCsvTip" xml:space="preserve"><value>Saves this list of source and target addresses as a CSV (Source,Target) that Import CSV can read again.</value></data>
   <data name="Ui_SiteImportCsv" xml:space="preserve"><value>Import CSV</value></data>
   <data name="Ui_SiteExportCsv" xml:space="preserve"><value>Export CSV</value></data>
   <data name="VM_SitesImported" xml:space="preserve"><value>CSV read: {0} site(s) added to the list, {1} with a target address, {2} line(s) skipped (not a site on the connected host).</value></data>
@@ -671,7 +741,7 @@ Cancel: go back</value></data>
   <data name="Teams_RemoveMeWhat" xml:space="preserve"><value>removing the copying user as owner</value></data>
   <data name="Teams_RemovedMe" xml:space="preserve"><value>The copying user was removed from the new team.</value></data>
   <data name="Teams_RemoveMeKept" xml:space="preserve"><value>The copying user is still an owner of the new team: none of the copied members is another owner (or members were not copied), and a team must keep an owner.</value></data>
-  <data name="Why_CheckSiteTargets" xml:space="preserve"><value>Check the target for every site first.</value></data>
+  <data name="Why_CheckSiteTargets" xml:space="preserve"><value>Click Check targets to confirm the target of every site first.</value></data>
   <data name="Svc_Meta_StampBumpedVersion" xml:space="preserve"><value>Created By / Modified By were set, but doing so changed the file's version from {0} to {1} (SharePoint adds a minor version when a published file is updated)</value></data>
   <data name="Svc_Meta_EditorUnresolved" xml:space="preserve"><value>Modified By ({0}) could not be found on the target: it follows the Created By instead of becoming the importing account</value></data>
   <data name="Svc_Meta_AuthorUnresolved" xml:space="preserve"><value>Created By ({0}) could not be found on the target: it was stamped as the System Account instead of the importing account</value></data>
@@ -849,7 +919,7 @@ Cancel: go back</value></data>
   <data name="Ui2_CustomColumnsAuto" xml:space="preserve"><value>All custom column values are copied automatically.</value></data>
   <data name="Ui2_FoldersEnumerated" xml:space="preserve"><value>Folders are recursively enumerated during the copy.</value></data>
   <data name="Ui2_FilesItemsEnumerated" xml:space="preserve"><value>Files in each library and items in each list are enumerated at copy time.</value></data>
-  <data name="Ui2_AppRegsIntro" xml:space="preserve"><value>Store one or more Microsoft Entra ID app registrations. The one selected when you click Save is used to sign in. Each app needs delegated permissions Sites.ReadWrite.All and Files.ReadWrite.All, with admin consent.</value></data>
+  <data name="Ui2_AppRegsIntro" xml:space="preserve"><value>Store one or more Microsoft Entra ID app registrations. The one selected when you click Save is used to sign in. Each app needs the Microsoft Graph delegated permissions Sites.ReadWrite.All and Files.ReadWrite.All, with admin consent.</value></data>
   <data name="Ui2_AppRegsSetup" xml:space="preserve"><value>Setup: portal.azure.com → Microsoft Entra ID → App registrations → New registration. Add a Mobile/Desktop redirect URI of http://localhost. Under API permissions, add Graph delegated: Sites.ReadWrite.All + Files.ReadWrite.All, then grant admin consent.</value></data>
   <data name="Ui2_NoMappableColumnsDetail" xml:space="preserve"><value>The source library has no custom columns of a supported type. Supported types: Text, Note, Number, Currency, Boolean, Date, Choice, Multi-choice, Hyperlink, Person, Lookup, Managed Metadata (same tenant only). Image and Location columns are not supported.</value></data>
   <data name="Ui_SingleTenant" xml:space="preserve"><value>Single tenant</value></data>
@@ -901,16 +971,16 @@ Cancel: go back</value></data>
   <data name="Err_PublicClient" xml:space="preserve"><value>The app registration is not set up for desktop sign-in. In Azure, turn on 'Allow public client flows' for the registration.</value></data>
   <data name="Err_AccountNotAllowed" xml:space="preserve"><value>This account is not allowed to use that app registration. Sign in with an account from the tenant that owns it, or choose a different registration in Settings.</value></data>
   <data name="Err_Unauthorized" xml:space="preserve"><value>SharePoint rejected the sign-in. Click Connect to sign in again.</value></data>
-  <data name="Err_Forbidden" xml:space="preserve"><value>You do not have access to this site. Make sure your account can open it in a browser, and that the app was granted the Sites.ReadWrite.All permission.</value></data>
+  <data name="Err_Forbidden" xml:space="preserve"><value>You do not have access to this site. Make sure your account can open it in a browser, and that the app was granted the Microsoft Graph delegated permission Sites.ReadWrite.All.</value></data>
   <data name="Err_SiteNotFound" xml:space="preserve"><value>That site could not be found. Check the address — it should look like https://contoso.sharepoint.com/sites/name.</value></data>
   <data name="Err_Details" xml:space="preserve"><value>(Details: {0})</value></data>
-  <data name="Why_ConnectSource" xml:space="preserve"><value>Connect to the source site to continue.</value></data>
-  <data name="Why_SelectItems" xml:space="preserve"><value>Select at least one item (check a checkbox) to continue.</value></data>
-  <data name="Why_ConnectTarget" xml:space="preserve"><value>Connect to the target site to continue.</value></data>
-  <data name="Why_ChooseFolder" xml:space="preserve"><value>Choose a destination folder to continue.</value></data>
-  <data name="Why_ChooseList" xml:space="preserve"><value>Choose a destination list to continue.</value></data>
+  <data name="Why_ConnectSource" xml:space="preserve"><value>Enter the source site address and click Connect to continue.</value></data>
+  <data name="Why_SelectItems" xml:space="preserve"><value>Check at least one item in the tree to continue.</value></data>
+  <data name="Why_ConnectTarget" xml:space="preserve"><value>Enter the target site address and click Connect to continue.</value></data>
+  <data name="Why_ChooseFolder" xml:space="preserve"><value>Pick a destination folder in the target tree to continue.</value></data>
+  <data name="Why_ChooseList" xml:space="preserve"><value>Pick a destination list for each selected list to continue.</value></data>
   <data name="Why_NameList" xml:space="preserve"><value>Enter a name for the new list to continue.</value></data>
-  <data name="Why_NothingToCopy" xml:space="preserve"><value>Nothing is selected to copy.</value></data>
+  <data name="Why_NothingToCopy" xml:space="preserve"><value>No files are selected to copy. Go Back and check at least one file or folder.</value></data>
   <data name="Why_CopyRunning" xml:space="preserve"><value>Waiting for the copy to finish…</value></data>
   <data name="Hdr_SourceAccount" xml:space="preserve"><value>Source: {0}</value></data>
   <data name="Hdr_TargetAccount" xml:space="preserve"><value>Target: {0}</value></data>
@@ -965,6 +1035,9 @@ Cancel: go back</value></data>
   <data name="Ui_IdentityMappingsFound" xml:space="preserve"><value>{0} mapping(s) found.</value></data>
   <data name="Ui_IdentityLinesInvalid" xml:space="preserve"><value>{0} line(s) can't be read (line {1}). Each line must look like source,target.</value></data>
   <data name="Ui_IdentityDomainsSame" xml:space="preserve"><value>The source and target domains are the same, so the domain swap will change nothing.</value></data>
+  <data name="Ui_IdentitySteps" xml:space="preserve"><value>Steps: 1. Enter the two email domains.  2. Fill targets from the domain swap, import a CSV, or add rows.  3. Check in target.  4. Save.</value></data>
+  <data name="Ui_IdentityImportCsvTip" xml:space="preserve"><value>A CSV with two columns, Source and Target, one person or group per line, for example: sarah.chen@contoso.com,sarah.chen@fabrikam.com. The header line is optional and lines starting with # are ignored.</value></data>
+  <data name="Ui_IdentityOnlyAttention" xml:space="preserve"><value>Only rows that need attention</value></data>
   <data name="Ui_IdentityImportCsv" xml:space="preserve"><value>Import CSV…</value></data>
   <data name="Dlg_IdentityFixLines" xml:space="preserve"><value>Some override lines can't be read (line {0}). Each line must be "source,target". Fix or remove them — or start a line with # to make it a comment.</value></data>
   <data name="Dlg_IdentitySaveFailed" xml:space="preserve"><value>Could not save the identity mapping: {0}</value></data>
@@ -1037,8 +1110,8 @@ Cancel: go back</value></data>
   <data name="Forms_ExportDonePartial" xml:space="preserve"><value>Exported responses for {0} forms to {2}; {1} failed (see the log).</value></data>
   <data name="Forms_Cancelled" xml:space="preserve"><value>Canceled.</value></data>
   <data name="Forms_Error" xml:space="preserve"><value>Error: {0}</value></data>
-  <data name="Forms_ConsentHelp" xml:space="preserve"><value>Hint: the app registration needs the delegated Microsoft Forms permission, with consent. Add it under API permissions (see the User Guide), then try again.</value></data>
-  <data name="Forms_AccessHelp" xml:space="preserve"><value>Hint: Microsoft Forms refused the request. Check that this account can open forms.office.com and that the app registration has the Microsoft Forms permission.</value></data>
+  <data name="Forms_ConsentHelp" xml:space="preserve"><value>Hint: the app registration needs delegated permissions from the Microsoft Forms API, listed under "APIs my organization uses" (Forms.Read and Responses.Read.All on the source, Forms.ReadWrite on the target). Add it under API permissions (see the User Guide), then try again.</value></data>
+  <data name="Forms_AccessHelp" xml:space="preserve"><value>Hint: Microsoft Forms refused the request. Check that this account can open forms.office.com and that the app registration has delegated permissions from the Microsoft Forms API (Forms.Read and Responses.Read.All on the source, Forms.ReadWrite on the target).</value></data>
   <data name="Forms_CountText" xml:space="preserve"><value>{0} of {1} selected</value></data>
   <data name="Forms_ColTitle" xml:space="preserve"><value>Title</value></data>
   <data name="Forms_ColType" xml:space="preserve"><value>Type</value></data>
@@ -1053,7 +1126,7 @@ Cancel: go back</value></data>
   <data name="Forms_TileTitle" xml:space="preserve"><value>Forms</value></data>
   <data name="Forms_TileDesc" xml:space="preserve"><value>Copy Microsoft Forms and export their responses</value></data>
   <data name="Forms_AutoTile" xml:space="preserve"><value>Forms tool</value></data>
-  <data name="Forms_PermissionMissingTip" xml:space="preserve"><value>The Forms tool needs the delegated "Microsoft Forms" permission, and this app registration does not have it. In the Azure portal open the registration, go to API permissions, add it under "APIs my organization uses", grant admin consent, then restart the app. See "Add API permissions" in the README.</value></data>
+  <data name="Forms_PermissionMissingTip" xml:space="preserve"><value>The Forms tool needs the delegated "Microsoft Forms" permission, and this app registration does not have it. In the Azure portal open the registration, go to API permissions, add Microsoft Forms under "APIs my organization uses" > Delegated: Forms.Read and Responses.Read.All on the source registration, Forms.ReadWrite on the target registration (Forms.ReadWrite and Responses.Read.All if one registration serves both), grant admin consent, then restart the app. See "Add API permissions" in the README.</value></data>
   <data name="Flows_Title" xml:space="preserve"><value>Rewrite Flows for the Target</value></data>
   <data name="Flows_Subtitle" xml:space="preserve"><value>Update exported Power Automate packages (.zip) so they point at the target: sites, lists, columns, copied forms, and email domains. Your original packages are never changed.</value></data>
   <data name="Flows_Step1" xml:space="preserve"><value>1. Choose exported flow packages</value></data>
@@ -1176,7 +1249,7 @@ Original packages are untouched. Connections are NOT migrated; recreate and re-s
   <data name="Forms_NotCopiedNote" xml:space="preserve"><value>What is copied: the questions, branching, settings and theme. What is not: responses (use Export responses on the first step to save them to Excel), collaborators and who the form is shared with. Only forms owned by the signed-in account are listed: forms owned by a group, or only shared with you, do not appear. Each copy is a new form owned by the target account, and images may need to be added again.</value></data>
   <data name="Forms_NextRewriteFlows" xml:space="preserve"><value>Next: if flows use these forms, open Rewrite Flows from the main window. It reads the form IDs saved by this copy and points each flow at the new form.</value></data>
   <data name="Forms_CancelCopyBody" xml:space="preserve"><value>Stop copying now? The form being copied right now is cut off and may be left half-built in the target account; delete it in Microsoft Forms if it is. Forms that are already finished are kept.</value></data>
-  <data name="Forms_CopyMore" xml:space="preserve"><value>Copy more forms</value></data>
+  <data name="Forms_CopyMore" xml:space="preserve"><value>Copy another</value></data>
   <data name="Forms_TargetHeader" xml:space="preserve"><value>Choose where the copies go</value></data>
   <data name="Forms_TargetIntroSingle" xml:space="preserve"><value>Single tenant: the copies are created in the same account you are using, next to the originals.</value></data>
   <data name="Forms_TargetIntroMulti" xml:space="preserve"><value>Multi-tenant: the copies are created in the target account. Sign in to it here; this is separate from the sign-in you used for the SharePoint sites.</value></data>
@@ -1266,7 +1339,7 @@ Original packages are untouched. Connections are NOT migrated; recreate and re-s
   <data name="Flows_PackageOk" xml:space="preserve"><value>Updated</value></data>
   <data name="Flows_PackageStillSource" xml:space="preserve"><value>{0} value(s) still point at the source</value></data>
   <data name="Flows_OpenReport" xml:space="preserve"><value>Open report</value></data>
-  <data name="Flows_StartOver" xml:space="preserve"><value>Start over</value></data>
+  <data name="Flows_StartOver" xml:space="preserve"><value>Copy another</value></data>
   <data name="Flows_ResultSuccess" xml:space="preserve"><value>Done: {0} package(s) written</value></data>
   <data name="Flows_ResultSuccessSub" xml:space="preserve"><value>Saved in {0}. Nothing was left pointing at the source. Follow the steps below to import them.</value></data>
   <data name="Flows_ResultReview" xml:space="preserve"><value>Done: {0} package(s) written, some items need your review</value></data>
@@ -1798,6 +1871,31 @@ Copying again creates a second copy of each. Continue?</value></data>
   <data name="Teams_TileDesc" xml:space="preserve"><value>Browse teams and chats, and copy a team&apos;s channels and files</value></data>
   <data name="Teams_Title" xml:space="preserve"><value>Teams</value></data>
   <data name="Teams_Intro" xml:space="preserve"><value>Lists the teams and chats you can see, with each channel marked standard, private or shared. Select a team to copy its settings, members, channels (including private and shared ones), files and, if you choose, messages to a new team, in the same tenant or in the target tenant. Select a chat to copy it and its messages. Messages need the target registration's client secret (see Settings). Private and shared channels only appear if you are a member.</value></data>
+  <data name="Teams_StepTeams" xml:space="preserve"><value>Teams</value></data>
+  <data name="Teams_StepChats" xml:space="preserve"><value>Chats</value></data>
+  <data name="Teams_NoneSelected" xml:space="preserve"><value>No team selected</value></data>
+  <data name="Teams_NoChatsSelected" xml:space="preserve"><value>No chat selected</value></data>
+  <data name="Teams_Chats_Header" xml:space="preserve"><value>Chats</value></data>
+  <data name="Teams_Chats_None" xml:space="preserve"><value>Don't copy any chats</value></data>
+  <data name="Teams_Chats_NoneHint" xml:space="preserve"><value>Only the teams you chose are copied. This is the default.</value></data>
+  <data name="Teams_Chats_Copy" xml:space="preserve"><value>Copy chats</value></data>
+  <data name="Teams_Chats_CopyHint" xml:space="preserve"><value>Choose the chats to copy. Each becomes a new group chat in the target; copying chats needs a client secret on the target registration.</value></data>
+  <data name="Teams_Chats_SelectAll" xml:space="preserve"><value>Select all chats</value></data>
+  <data name="Teams_Chats_Clear" xml:space="preserve"><value>Clear chats</value></data>
+  <data name="Teams_Chats_NeedOne" xml:space="preserve"><value>Tick at least one chat, or choose "Don't copy any chats" and go Back to pick a team.</value></data>
+  <data name="Teams_Chats_NothingChosen" xml:space="preserve"><value>Nothing is chosen to copy: go Back and tick a team, or choose Copy chats.</value></data>
+  <data name="Teams_Choose_TeamsHeader" xml:space="preserve"><value>Teams to copy</value></data>
+  <data name="Teams_Choose_Reload" xml:space="preserve"><value>Reload</value></data>
+  <data name="Teams_Choose_ReloadTip" xml:space="preserve"><value>Reads your teams and chats again.</value></data>
+  <data name="Teams_Choose_ChatsHeader" xml:space="preserve"><value>Find the chats of other people</value></data>
+  <data name="Teams_Choose_ChatsIntro" xml:space="preserve"><value>A chat is found through the people in it. Choose the people whose chats you want, then add their chats to the list below.</value></data>
+  <data name="Teams_Choose_Step1" xml:space="preserve"><value>1.  Choose the people</value></data>
+  <data name="Teams_Choose_Step2" xml:space="preserve"><value>2.  Add their chats to the list</value></data>
+  <data name="Teams_Choose_FindTip" xml:space="preserve"><value>Type the start of a name or an email address, then click Find people.</value></data>
+  <data name="Teams_Choose_Or" xml:space="preserve"><value>or</value></data>
+  <data name="Teams_Choose_PeopleList" xml:space="preserve"><value>People found</value></data>
+  <data name="Teams_Choose_PeopleSelectAll" xml:space="preserve"><value>Select all people</value></data>
+  <data name="Teams_Choose_PeopleClear" xml:space="preserve"><value>Clear people</value></data>
   <data name="Teams_Load" xml:space="preserve"><value>Load teams and chats</value></data>
   <data name="Teams_Loading" xml:space="preserve"><value>Loading…</value></data>
   <data name="Teams_LoadingTeam" xml:space="preserve"><value>Reading {0}…</value></data>
@@ -1816,7 +1914,7 @@ Copying again creates a second copy of each. Continue?</value></data>
   <data name="Tool_CopyForAdminHint" xml:space="preserve"><value>Right-click to copy this message and send it to your administrator.</value></data>
   <data name="Ui_ClientSecretTeams" xml:space="preserve"><value>Client secret (optional, for the Teams tool)</value></data>
   <data name="Ui_ClientSecretSaved" xml:space="preserve"><value>A client secret is saved (encrypted for your Windows account).</value></data>
-  <data name="Ui_ClientSecretClear" xml:space="preserve"><value>Remove</value></data>
+  <data name="Ui_ClientSecretClear" xml:space="preserve"><value>Clear secret</value></data>
   <data name="Ui_ClientSecretTeamsHint" xml:space="preserve"><value>Only the Teams tool uses this secret, as an application sign-in (no user). On the target registration it imports messages and chats, which Microsoft allows only this way, with the Graph application permission Teamwork.Migrate.All (admin consent). On the source registration it lets the Teams tool list every team in the tenant and the chats of the people you choose (the administrator view); the permissions are in PERMISSIONS.md. Create the secret on this app registration under Certificates &amp; secrets and paste its Value, not its ID. Leave it empty if you need neither.</value></data>
   <data name="Teams_OptMessages" xml:space="preserve"><value>Messages</value></data>
   <data name="Teams_OptMessagesTip" xml:space="preserve"><value>Imports each channel's messages and replies with their original time and author. File attachments are named in the text, not copied; reactions are not copied.</value></data>
@@ -1935,9 +2033,9 @@ Copying again creates a second copy of each. Continue?</value></data>
   <data name="Teams_Mixed_Done" xml:space="preserve"><value>Copied {0} teams and chats.</value></data>
   <data name="Teams_Mixed_Partial" xml:space="preserve"><value>Copied {0} of {1} teams and chats. See the details below.</value></data>
   <data name="Teams_Res_Chats" xml:space="preserve"><value>Chats</value></data>
-  <data name="Teams_ChooseHint" xml:space="preserve"><value>Check the teams and chats to copy. Each team's channels are checked too: uncheck the ones to leave out. Then click Next.</value></data>
+  <data name="Teams_ChooseHint" xml:space="preserve"><value>Check the teams to copy. Each team's channels are checked too: uncheck the ones to leave out. To copy only chats, check no team and click Next.</value></data>
   <data name="Teams_PermissionMissingTip" xml:space="preserve"><value>The Teams tool needs these delegated Microsoft Graph permissions, and this app registration has not been granted them yet (they are missing from the registration, or not consented to yet). You can still open the tool and consent when asked: Team.ReadBasic.All, Channel.ReadBasic.All, TeamMember.Read.All and Chat.Read. In the Azure portal open the registration, go to API permissions, add any that are missing and grant admin consent. See &quot;Add API permissions&quot; in the README.</value></data>
-  <data name="Flows_Live_PermissionMissingTip" xml:space="preserve"><value>Live copy needs the delegated Power Automate Service permissions Flows.Read.All and Flows.Manage.All, plus PowerApps Service User, and this app registration does not have them. Add them under API permissions, grant admin consent, then restart the app. Copying from exported packages works without them.</value></data>
+  <data name="Flows_Live_PermissionMissingTip" xml:space="preserve"><value>Live copy needs the delegated Power Automate Service permissions Flows.Read.All and Flows.Manage.All, plus the PowerApps Service permission User, and this app registration does not have them. Add them under API permissions, grant admin consent, then restart the app. Copying from exported packages works without them.</value></data>
   <data name="Teams_Step_MapStale" xml:space="preserve"><value>The team from the earlier copy no longer exists; creating a new one.</value></data>
   <data name="Teams_Step_CreatingTeam" xml:space="preserve"><value>Creating the team {0}…</value></data>
   <data name="Teams_Step_Resuming" xml:space="preserve"><value>Continuing the earlier copy into {0}.</value></data>

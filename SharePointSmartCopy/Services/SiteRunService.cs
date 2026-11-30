@@ -1,0 +1,1397 @@
+using System.Collections.ObjectModel;
+using SharePointSmartCopy.Localization;
+using SharePointSmartCopy.Models;
+using SpColumnDef = SharePointSmartCopy.Models.ColumnDefinition;
+
+namespace SharePointSmartCopy.Services;
+
+// What a site/library run needs from whoever hosts it: the options the user picked, the results list, and the few things that
+// report back to a screen. The main window's view model is the host in the app; the live test harness supplies its own.
+public interface ISiteRunHost
+{
+    // options
+    bool IsSiteScope { get; }
+    bool CopyPermissions { get; }
+    bool CopyLibraryContent { get; }
+    bool CopyVersions { get; }
+    bool CopyAllVersions { get; }
+    int MaxVersions { get; }
+    int ListItemVersionLimit { get; }
+    CopyMode CopyMode { get; }
+    OverwriteMode OverwriteMode { get; }
+    int MaxParallelCopies { get; }
+    bool EffectiveCopyCustomColumns { get; }
+    bool CopyCustomColumns { get; }
+    bool CopySiteDefinitions { get; }
+    bool CopyLookupDependencies { get; }
+    bool RemapPageWebPartUrls { get; }
+    bool PreserveMetadata { get; }
+    bool ReapplyFolderMetadataEveryRun { get; }
+    bool UpdateExistingStructure { get; }
+    ObservableCollection<ColumnMapping> ColumnMappings { get; }
+    IReadOnlyList<ListMappingContext> ListMappingContexts { get; }
+    // Library scope: the libraries and lists ticked in the source tree (unused in Site scope).
+    IEnumerable<SharePointNode> SourceLibraries { get; }
+
+    // results and progress
+    ObservableCollection<CopyResult> CopyResults { get; }
+    string StatusMessage { set; }
+    void PushActivity(string message);
+    IProgress<bool>? MakeMetadataProgress();
+    void AddPermissionResult(PermissionCopyResult perm, string targetPath, CopyResult? targetRow = null);
+    void AddColumnCreationResult(string listTitle, string targetPath, (List<string> Created, List<string> Failed) result);
+    void ReportBulkReadFailure(string siteUrl, Exception ex);
+
+    // the pair loop's bookkeeping (which site is being copied, how it ended)
+    void BeginPair(SitePair pair, int index, int count);
+    void PairDone(SitePair pair);
+    void PairCanceled(SitePair pair);
+    void PairFailed(SitePair pair, Exception ex);
+}
+
+// Copies the sites (or libraries) of one run: for each source/target pair its structure, lists, libraries, items, files and pages.
+// One site failing does not stop the others. Moved out of the main window's view model so a run can be driven and tested without a window.
+public sealed class SiteRunService(
+    ISiteRunHost host,
+    SharePointService spService,
+    LibraryCopyService libraryCopyService,
+    CopyService copyService,
+    PermissionCopyService permissionCopyService,
+    CancellationTokenSource copyCts)
+{
+    private readonly ISiteRunHost _host = host;
+    private SharePointService SpService => spService;
+    private readonly LibraryCopyService _libraryCopyService = libraryCopyService;
+    private readonly CopyService _copyService = copyService;
+    private PermissionCopyService _permissionCopyService = permissionCopyService;
+    private readonly CancellationTokenSource _copyCts = copyCts;
+
+    private SitePair _pair = new();
+    private bool _multiSite;
+    private Dictionary<string, Dictionary<string, object?>> _bulkFieldCache = [];
+    private Dictionary<string, FileMetadata> _sourceMetaCache = [];
+
+    // the pair being copied
+    private string SourceUrl => _pair.SourceUrl;
+    private string TargetUrl => _pair.TargetUrl;
+    private string SourceSiteId => _pair.SourceSiteId;
+    private string TargetSiteId => _pair.TargetSiteId;
+
+    // the host's options and outputs
+    private bool IsSiteScope => _host.IsSiteScope;
+    private bool CopyPermissions => _host.CopyPermissions;
+    private bool CopyLibraryContent => _host.CopyLibraryContent;
+    private bool CopyVersions => _host.CopyVersions;
+    private bool CopyAllVersions => _host.CopyAllVersions;
+    private int MaxVersions => _host.MaxVersions;
+    private int ListItemVersionLimit => _host.ListItemVersionLimit;
+    private CopyMode CopyMode => _host.CopyMode;
+    private OverwriteMode OverwriteMode => _host.OverwriteMode;
+    private int MaxParallelCopies => _host.MaxParallelCopies;
+    private bool EffectiveCopyCustomColumns => _host.EffectiveCopyCustomColumns;
+    private bool CopyCustomColumns => _host.CopyCustomColumns;
+    private bool CopySiteDefinitions => _host.CopySiteDefinitions;
+    private bool CopyLookupDependencies => _host.CopyLookupDependencies;
+    private bool RemapPageWebPartUrls => _host.RemapPageWebPartUrls;
+    private bool PreserveMetadata => _host.PreserveMetadata;
+    private bool ReapplyFolderMetadataEveryRun => _host.ReapplyFolderMetadataEveryRun;
+    private bool UpdateExistingStructure => _host.UpdateExistingStructure;
+    private ObservableCollection<ColumnMapping> ColumnMappings => _host.ColumnMappings;
+    private IReadOnlyList<ListMappingContext> ListMappingContexts => _host.ListMappingContexts;
+    private IEnumerable<SharePointNode> SourceLibraries => _host.SourceLibraries;
+    private ObservableCollection<CopyResult> CopyResults => _host.CopyResults;
+    private string StatusMessage { set => _host.StatusMessage = value; }
+    private void PushActivity(string message) => _host.PushActivity(message);
+    private IProgress<bool>? MakeMetadataProgress() => _host.MakeMetadataProgress();
+    private void AddPermissionResult(PermissionCopyResult perm, string targetPath, CopyResult? targetRow = null) => _host.AddPermissionResult(perm, targetPath, targetRow);
+    private void AddColumnCreationResult(string listTitle, string targetPath, (List<string> Created, List<string> Failed) result) => _host.AddColumnCreationResult(listTitle, targetPath, result);
+    private void ReportBulkReadFailure(string siteUrl, Exception ex) => _host.ReportBulkReadFailure(siteUrl, ex);
+
+    // Copies every pair in turn. A pair that fails is recorded and the next one still runs (only in a multi-site run: a single
+    // site's failure is the run's failure). Cancellation stops the whole run.
+    public async Task RunPairsAsync(IReadOnlyList<SitePair> pairs, bool multiSite)
+    {
+        _multiSite = multiSite;
+        for (var i = 0; i < pairs.Count; i++)
+        {
+            var pair = pairs[i];
+            _copyCts.Token.ThrowIfCancellationRequested();
+            if (multiSite) _host.BeginPair(pair, i, pairs.Count);
+            try
+            {
+                await CopyPairAsync(pair);
+                // The file copy turns a cancel into Cancelled rows and returns normally; the run must still stop here, and this site
+                // must not be reported as done.
+                _copyCts.Token.ThrowIfCancellationRequested();
+                if (multiSite) _host.PairDone(pair);
+            }
+            catch (OperationCanceledException)
+            {
+                if (multiSite) _host.PairCanceled(pair);
+                throw;
+            }
+            catch (Exception ex) when (multiSite)
+            {
+                // One site failing must not stop the others: record it and carry on.
+                _host.PairFailed(pair, ex);
+                var failed = new CopyResult
+                {
+                    FileName = pair.Label, SourcePath = pair.SourceUrl, TargetPath = pair.TargetUrl, SiteLabel = pair.Label,
+                    Status = CopyStatus.Failed, ErrorMessage = ex.Message, IsLibraryCreation = true,
+                };
+                System.Windows.Application.Current.Dispatcher.Invoke(() => CopyResults.Add(failed));
+            }
+        }
+        // Links from one copied site to another are rewritten to point at the copy (SharePointService.SiteUrlMap); said once, with the results.
+        if (multiSite && !_copyCts.IsCancellationRequested)
+        {
+            var note = new CopyResult
+            {
+                FileName = Loc.T("VM_CrossSiteLinksTitle"), SourcePath = string.Empty, TargetPath = Loc.T("VM_AllSites"),
+                Status = CopyStatus.Success, ErrorMessage = Loc.T("VM_CrossSiteLinksNote"), IsLibraryCreation = true,
+                SiteLabel = Loc.T("VM_AllSites"),
+            };
+            System.Windows.Application.Current.Dispatcher.Invoke(() => CopyResults.Add(note));
+        }
+    }
+
+    // One source/target pair, start to finish.
+    private async Task CopyPairAsync(SitePair pair)
+    {
+        _pair = pair;
+            // A new instance per pair: the previous pair's folder-metadata pass is still running in the background, holding its own copy of
+            // the target's role definitions and its user/group id caches. Re-initializing a shared instance would swap those underneath it,
+            // so it could grant ids that belong to people on the other site.
+            if (_multiSite) { _permissionCopyService = new PermissionCopyService(SpService); _permissionCopyService.GroupCreated += PushActivity; }
+            // Pre-warm permission cache once before any copy loops.
+            // For Site scope, also copy the web-level permissions.
+            if (CopyPermissions)
+            {
+                try { await _permissionCopyService.InitializeAsync(TargetUrl.TrimEnd('/'), _copyCts.Token); }
+                catch { /* non-fatal — proceed without permission copy */ }
+
+                if (IsSiteScope)
+                {
+                    try
+                    {
+                        var perm = await _permissionCopyService.CopyObjectPermissionsAsync(
+                            SourceUrl.TrimEnd('/'), TargetUrl.TrimEnd('/'),
+                            "web", "web",
+                            hasUniquePermissions: true,
+                            "Site", _copyCts.Token);
+                        if (perm.HasActivity)
+                            AddPermissionResult(perm, TargetUrl.TrimEnd('/'));
+                    }
+                    catch (OperationCanceledException) { throw; }
+                    catch { /* non-fatal */ }
+                }
+            }
+
+            // Site scope: the site-wide definitions first (custom site columns and content types, navigation, site settings),
+            // so the lists created below can use them.
+            if (IsSiteScope)
+            {
+                var siteResult = new CopyResult
+                {
+                    FileName   = Loc.T("VM_SiteStructure"),
+                    SourcePath = SourceUrl.TrimEnd('/'),
+                    TargetPath = TargetUrl.TrimEnd('/'),
+                    Status     = CopyStatus.Copying,
+                };
+                System.Windows.Application.Current.Dispatcher.Invoke(() => CopyResults.Add(siteResult));
+                try
+                {
+                    StatusMessage = Loc.T("VM_CopyingSiteStructure");
+                    var siteNotes = await _libraryCopyService.CopySiteStructureAsync(
+                        SourceUrl.TrimEnd('/'), TargetUrl.TrimEnd('/'), _copyCts.Token);
+                    siteResult.Status       = CopyStatus.Success;
+                    siteResult.ErrorMessage = siteNotes.Count > 0 ? string.Join("; ", siteNotes.Take(5)) : null;
+                }
+                catch (OperationCanceledException) { throw; }
+                catch (Exception ex)
+                {
+                    siteResult.Status       = CopyStatus.Failed;
+                    siteResult.ErrorMessage = ex.Message;
+                }
+            }
+
+            List<LibraryDefinition> definitions;
+            var listDefinitions = new List<(LibraryDefinition Def, int BaseTemplate, SharePointNode? SourceNode)>();
+            if (IsSiteScope)
+            {
+                StatusMessage = Loc.T("VM_ReadingSiteStructure");
+                definitions   = await _libraryCopyService.ReadAllLibraryDefinitionsAsync(
+                    SourceSiteId, SourceUrl.TrimEnd('/'));
+            }
+            else
+            {
+                StatusMessage = Loc.T("VM_ReadingLibraryStructure");
+                definitions   = [];
+                foreach (var lib in SourceLibraries)
+                {
+                    foreach (var node in lib.GetCheckedNodes().Where(n => n.Type == NodeType.Library))
+                    {
+                        if (node.IsCustomList)
+                        {
+                            var def = await _libraryCopyService.ReadListDefinitionAsync(
+                                SourceUrl.TrimEnd('/'), node.Id, node.Name);
+                            if (!string.IsNullOrWhiteSpace(node.OverrideName))
+                                def.Title = node.OverrideName.Trim();
+                            listDefinitions.Add((def, node.ListBaseTemplate, node));
+                        }
+                        else
+                        {
+                            var def = await _libraryCopyService.ReadLibraryDefinitionAsync(
+                                SourceUrl.TrimEnd('/'), node.DriveId);
+                            if (!string.IsNullOrWhiteSpace(node.OverrideName))
+                                def.Title = node.OverrideName.Trim();
+                            definitions.Add(def);
+                        }
+                    }
+
+                    // Items-only mode (IsChecked == null) or partial item selection (IsChecked == false with
+                    // individual children checked): list node itself is not fully checked.
+                    if (lib.Type == NodeType.Library && lib.IsCustomList && lib.IsChecked != true)
+                    {
+                        var isItemsOnly   = lib.IsChecked == null;
+                        var hasSelected   = isItemsOnly || lib.Children.Any(c => c.Type == NodeType.ListItem && c.IsChecked == true);
+                        if (hasSelected)
+                        {
+                            var def = await _libraryCopyService.ReadListDefinitionAsync(
+                                SourceUrl.TrimEnd('/'), lib.Id, lib.Name);
+                            if (!string.IsNullOrWhiteSpace(lib.OverrideName))
+                                def.Title = lib.OverrideName.Trim();
+                            listDefinitions.Add((def, lib.ListBaseTemplate, lib));
+                        }
+                    }
+                }
+            }
+
+            // Library scope: lists that the selected lists look up are copied too (so lookup columns can
+            // bind and values resolve), repeating until no new dependency appears. They get a synthetic
+            // checked node so they are copied as whole lists, not as items-only.
+            if (!IsSiteScope && CopyLookupDependencies && EffectiveCopyCustomColumns)
+            {
+                try
+                {
+                    static string Norm(string? id) => (id ?? string.Empty).Trim('{', '}').ToLowerInvariant();
+                    var customLists = (await SpService.GetCustomListsAsync(SourceUrl.TrimEnd('/')))
+                        .ToDictionary(l => Norm(l.Item1), l => l, StringComparer.OrdinalIgnoreCase);
+                    var have = new HashSet<string>(
+                        listDefinitions.Select(l => Norm(l.Def.SourceListId))
+                            .Concat(definitions.Select(d => Norm(d.SourceListId))),
+                        StringComparer.OrdinalIgnoreCase);
+                    for (var pass = 0; pass < 10; pass++)
+                    {
+                        var wanted = listDefinitions.Select(l => l.Def).Concat(definitions)
+                            .SelectMany(d => d.Columns)
+                            .Where(c => SpColumnDef.IsLookupType(c.FieldType) && !string.IsNullOrEmpty(c.LookupListId))
+                            .Select(c => Norm(c.LookupListId))
+                            .Where(id => !have.Contains(id) && customLists.ContainsKey(id))
+                            .Distinct().ToList();
+                        if (wanted.Count == 0) break;
+                        foreach (var id in wanted)
+                        {
+                            have.Add(id);
+                            var (listId, listTitle, listBase) = customLists[id];
+                            var dep = await _libraryCopyService.ReadListDefinitionAsync(
+                                SourceUrl.TrimEnd('/'), listId, listTitle);
+                            var node = new SharePointNode
+                            {
+                                Name = listTitle, Id = listId, Type = NodeType.Library,
+                                IsCustomList = true, ListBaseTemplate = listBase,
+                                SiteId = SourceSiteId, SiteUrl = SourceUrl.TrimEnd('/'),
+                                IsChecked = true,
+                            };
+                            listDefinitions.Add((dep, listBase, node));
+                        }
+                    }
+                }
+                catch (OperationCanceledException) { throw; }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.WriteLine($"[LibraryCopy] lookup dependency expansion failed: {ex.Message}");
+                }
+            }
+
+            StatusMessage = string.Empty;
+
+            // Site scope, in dependency order so a Lookup column can bind and its values resolve:
+            //   1. structure: create EVERY library and custom list (no content yet)
+            //   2. fix-up: re-add columns that couldn't be created in step 1 (a Lookup column needs
+            //      its target list to exist, and lists are created in source order)
+            //   3. custom-list items, ordered so a list is copied after the lists it looks up
+            //   4. library files (below) — their lookup values resolve against the copied items
+            // Values are matched by display text against the target list's items, so the referenced
+            // items must already be there when each value is written.
+            var preLibs           = new Dictionary<string, (string newDriveId, string newServerRelativeUrl)>(StringComparer.OrdinalIgnoreCase);
+            var preLists          = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            var preColumnFailures = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
+            var siteLists         = new List<SiteListInfo>();
+            if (IsSiteScope)
+            {
+                _copyCts.Token.ThrowIfCancellationRequested();
+                try
+                {
+                    StatusMessage = Loc.T("VM_ReadingCustomLists");
+                    foreach (var (srcListId, listTitle, baseTemplate) in await SpService.GetCustomListsAsync(SourceUrl.TrimEnd('/')))
+                    {
+                        _copyCts.Token.ThrowIfCancellationRequested();
+                        try
+                        {
+                            var def = await _libraryCopyService.ReadListDefinitionAsync(
+                                SourceUrl.TrimEnd('/'), srcListId, listTitle);
+                            siteLists.Add(new SiteListInfo(srcListId, listTitle, baseTemplate, def, null));
+                        }
+                        catch (OperationCanceledException) { throw; }
+                        catch (Exception ex) { siteLists.Add(new SiteListInfo(srcListId, listTitle, baseTemplate, null, ex.Message)); }
+                    }
+                    siteLists = OrderByLookupDependency(siteLists, l => l.Def);
+
+                    StatusMessage = Loc.T("VM_CreatingTargetColumns");
+                    foreach (var def in definitions)
+                    {
+                        _copyCts.Token.ThrowIfCancellationRequested();
+                        try
+                        {
+                            preLibs[def.Title] = await _libraryCopyService.CreateLibraryAsync(
+                                TargetUrl.TrimEnd('/'), TargetSiteId, def, ColumnMappings);
+                            preColumnFailures[def.Title] = [.. _libraryCopyService.LastColumnCreationFailures];
+                        }
+                        catch (OperationCanceledException) { throw; }
+                        catch { /* the library's own pass below retries and reports (incl. already-exists) */ }
+                    }
+                    foreach (var sl in siteLists.Where(l => l.Def != null))
+                    {
+                        _copyCts.Token.ThrowIfCancellationRequested();
+                        try
+                        {
+                            preLists[sl.Title] = await _libraryCopyService.CreateCustomListAsync(
+                                TargetUrl.TrimEnd('/'), TargetSiteId, sl.Def!, sl.BaseTemplate);
+                            preColumnFailures[sl.Title] = [.. _libraryCopyService.LastColumnCreationFailures];
+                        }
+                        catch (OperationCanceledException) { throw; }
+                        catch { /* the list's own pass below retries and reports (incl. already-exists) */ }
+                    }
+
+                    // Fix-up: any column still missing (typically a Lookup whose list didn't exist yet).
+                    // AddMissingColumnsAsync skips columns that exist, so this is a no-op otherwise.
+                    var shellDefs = definitions.Where(d => preLibs.ContainsKey(d.Title))
+                        .Select(d => (d.Title, Def: d, ListId: (string?)null, RelUrl: (string?)preLibs[d.Title].newServerRelativeUrl))
+                        .Concat(siteLists.Where(l => l.Def != null && preLists.ContainsKey(l.Title))
+                            .Select(l => (l.Title, Def: l.Def!, ListId: (string?)preLists[l.Title], RelUrl: (string?)null)));
+                    foreach (var (title, d, knownListId, relUrl) in shellDefs.ToList())
+                    {
+                        if (!preColumnFailures.TryGetValue(title, out var failed) || failed.Count == 0) continue;
+                        _copyCts.Token.ThrowIfCancellationRequested();
+                        try
+                        {
+                            var listId = knownListId
+                                ?? await SpService.GetListIdByServerRelativeUrlAsync(TargetUrl.TrimEnd('/'), relUrl!);
+                            var fix = await _libraryCopyService.AddMissingColumnsAsync(
+                                TargetUrl.TrimEnd('/'), listId, d.Columns, d.SourceSiteUrl);
+                            preColumnFailures[title] = fix.Failed;
+                        }
+                        catch (OperationCanceledException) { throw; }
+                        catch { /* keep the original failure list */ }
+                    }
+                }
+                catch (OperationCanceledException) { throw; }
+                catch (Exception ex) { StatusMessage = Loc.T("VM_ListCopyWarning", ex.Message); }
+                StatusMessage = string.Empty;
+
+                await CopySiteCustomListsAsync(siteLists, preLists, preColumnFailures);
+            }
+
+            foreach (var def in definitions)
+            {
+                _copyCts.Token.ThrowIfCancellationRequested();
+
+                // Emit a "library created" result row
+                var libResult = new CopyResult
+                {
+                    FileName          = def.Title,
+                    SourcePath        = $"{SourceUrl.TrimEnd('/')}/{def.Title}",
+                    TargetPath        = $"{TargetUrl.TrimEnd('/')}/{def.Title}",
+                    Status            = CopyStatus.Copying,
+                    IsLibraryCreation = true,
+                };
+                System.Windows.Application.Current.Dispatcher.Invoke(() => CopyResults.Add(libResult));
+
+                try
+                {
+                    // Site scope already created every library/list shell up front (see the structure
+                    // pass above) so lookup columns could bind to lists that exist.
+                    var hasShell = preLibs.TryGetValue(def.Title, out var shell);
+                    var (newDriveId, newServerRelUrl) = hasShell
+                        ? shell
+                        : await _libraryCopyService.CreateLibraryAsync(
+                            TargetUrl.TrimEnd('/'), TargetSiteId, def, ColumnMappings);
+                    libResult.Status = CopyStatus.Success;
+                    var colFailures = hasShell ? preColumnFailures[def.Title] : _libraryCopyService.LastColumnCreationFailures;
+                    if (colFailures.Count > 0)
+                        libResult.ErrorMessage =
+                            Loc.T("VM_ColumnsCouldNotBeCreated", colFailures.Count, string.Join("; ", colFailures.Take(3)));
+                    AppendViewNotes(libResult, def.Title);
+
+                    if (CopyPermissions)
+                    {
+                        try
+                        {
+                            var newListId = await SpService.GetListIdByServerRelativeUrlAsync(TargetUrl.TrimEnd('/'), newServerRelUrl);
+                            var srcHasUnique = await SpService.TryGetHasUniqueRoleAssignmentsAsync(
+                                SourceUrl.TrimEnd('/'), $"web/lists('{def.SourceListId}')", _copyCts.Token);
+                            var perm = await _permissionCopyService.CopyObjectPermissionsAsync(
+                                SourceUrl.TrimEnd('/'), TargetUrl.TrimEnd('/'),
+                                $"web/lists('{def.SourceListId}')",
+                                $"web/lists('{newListId}')",
+                                hasUniquePermissions: srcHasUnique,
+                                def.Title, _copyCts.Token);
+                            if (perm.HasActivity)
+                                AddPermissionResult(perm, $"{TargetUrl.TrimEnd('/')}/{def.Title}");
+                        }
+                        catch (OperationCanceledException) { throw; }
+                        catch { /* non-fatal */ }
+                    }
+
+                    if (CopyLibraryContent)
+                    {
+                        StatusMessage = Loc.T("VM_CopyingFilesInto", def.Title);
+
+                        // Build file jobs targeting the new library
+                        var newLibRoot = await SpService.GetLibraryRootItemIdAsync(newDriveId);
+                        if (newLibRoot == null)
+                        {
+                            libResult.ErrorMessage = Loc.T("VM_LibraryRootIdMissing");
+                        }
+                        else
+                        {
+                            var fileJobs = new List<CopyJob>
+                            {
+                                new CopyJob
+                                {
+                                    SourceDriveId                  = def.SourceDriveId,
+                                    SourceItemId                   = "root",
+                                    SourceName                     = def.Title,
+                                    SourceSiteUrl                  = def.SourceSiteUrl,
+                                    SourceDisplayPath              = $"{def.SourceSiteUrl}/{def.Title}",
+                                    TargetDriveId                  = newDriveId,
+                                    TargetParentItemId             = newLibRoot,
+                                    TargetSiteId                   = TargetSiteId,
+                                    TargetSiteUrl                  = TargetUrl.TrimEnd('/'),
+                                    TargetDisplayPath              = $"{TargetUrl.TrimEnd('/')}/{def.Title}",
+                                    TargetLibraryServerRelativeUrl = newServerRelUrl,
+                                    IsFolder                       = true,
+                                    IsLibrary                      = true,
+                                    ColumnMappings                 = [.. ColumnMappings],
+                                }
+                            };
+
+                            // Build bulk field cache for this library; also permission flags if enabled
+                            _bulkFieldCache = [];
+                            _sourceMetaCache = [];
+                            var libPermFlags = new Dictionary<string, bool>();
+                            try
+                            {
+                                if (EffectiveCopyCustomColumns)
+                                {
+                                    var wantsSystemMeta = CopyMode == CopyMode.MigrationApi && PreserveMetadata;
+                                    var systemMeta = wantsSystemMeta ? new Dictionary<string, FileMetadata>() : null;
+                                    var raw = await SpService.BulkReadCustomFieldsAsync(
+                                        def.SourceSiteUrl, def.SourceListId, def.Columns,
+                                        systemMetadataOut: systemMeta, ct: _copyCts.Token);
+                                    _bulkFieldCache = raw.ToDictionary(
+                                        kvp => $"{def.SourceListId}:{kvp.Key}", kvp => kvp.Value);
+                                    if (systemMeta != null)
+                                        _sourceMetaCache = systemMeta.ToDictionary(
+                                            kvp => $"{def.SourceListId}:{kvp.Key}", kvp => kvp.Value);
+                                }
+                                if (CopyPermissions)
+                                    libPermFlags = await SpService.BulkReadPermissionFlagsAsync(
+                                        def.SourceSiteUrl, def.SourceListId, _copyCts.Token);
+                            }
+                            catch (Exception ex) { ReportBulkReadFailure(def.SourceSiteUrl, ex); }
+
+                            int versionLimit = CopyVersions && !CopyAllVersions ? MaxVersions : 0;
+                            await _copyService.ExecuteAsync(
+                                fileJobs, CopyResults,
+                                new CopyRunOptions
+                                {
+                                    OverwriteMode         = OverwriteMode,
+                                    CopyVersions          = CopyVersions,
+                                    MaxParallel           = MaxParallelCopies,
+                                    MaxVersions           = versionLimit,
+                                    CopyMode              = CopyMode,
+                                    OnMetadataDone        = MakeMetadataProgress(),
+                                    CopyCustomColumns     = EffectiveCopyCustomColumns,
+                                    ColumnMappings        = [.. ColumnMappings],
+                                    BulkFieldCache        = _bulkFieldCache,
+                                    PreserveMetadata      = PreserveMetadata,
+                                    ReapplyFolderMetadata = ReapplyFolderMetadataEveryRun,
+                                    CopyPermissions       = CopyPermissions,
+                                    PermissionService     = CopyPermissions ? _permissionCopyService : null,
+                                    PermissionFlags       = libPermFlags,
+                                    SourceMetaCache       = _sourceMetaCache,
+                                },
+                                _copyCts.Token);
+                        }
+                        StatusMessage = string.Empty;
+                    }
+                }
+                catch (LibraryAlreadyExistsException alreadyEx)
+                {
+                    // Stays "Copying" while the existing library is brought up to date; the final status is set below.
+                    libResult.ErrorMessage = alreadyEx.Message;
+
+                    // Sync schema: add any source columns missing from the existing target library
+                    if (!string.IsNullOrEmpty(alreadyEx.ServerRelativeUrl) && def.Columns.Count > 0)
+                    {
+                        try
+                        {
+                            var existingListId = await SpService.GetListIdByServerRelativeUrlAsync(
+                                TargetUrl.TrimEnd('/'), alreadyEx.ServerRelativeUrl);
+                            var createdCols = await _libraryCopyService.AddMissingColumnsAsync(
+                                TargetUrl.TrimEnd('/'), existingListId, def.Columns, def.SourceSiteUrl);
+                            AddColumnCreationResult(def.Title, $"{TargetUrl.TrimEnd('/')}/{def.Title}", createdCols);
+                        }
+                        catch { }
+                    }
+
+                    // Existing library: add the content types and views it lacks (nothing it already has is changed).
+                    if (!string.IsNullOrEmpty(alreadyEx.ServerRelativeUrl) && EffectiveCopyCustomColumns)
+                    {
+                        try
+                        {
+                            var structListId = await SpService.GetListIdByServerRelativeUrlAsync(
+                                TargetUrl.TrimEnd('/'), alreadyEx.ServerRelativeUrl);
+                            await _libraryCopyService.AddMissingStructureAsync(def, TargetUrl.TrimEnd('/'), structListId, isLibrary: true);
+                            AppendViewNotes(libResult, def.Title);
+                        }
+                        catch (Exception ex) when (ex is not OperationCanceledException) { }
+                    }
+
+                    if (CopyLibraryContent && !string.IsNullOrEmpty(alreadyEx.DriveId))
+                    {
+                        StatusMessage = Loc.T("VM_CopyingFilesIntoExisting", def.Title);
+
+                        var newLibRoot = await SpService.GetLibraryRootItemIdAsync(alreadyEx.DriveId);
+                        if (newLibRoot == null)
+                        {
+                            libResult.ErrorMessage += Loc.T("VM_FileCopySkippedRootId");
+                        }
+                        else
+                        {
+                            var serverRelUrl = alreadyEx.ServerRelativeUrl ?? string.Empty;
+                            var fileJobs = new List<CopyJob>
+                            {
+                                new CopyJob
+                                {
+                                    SourceDriveId                  = def.SourceDriveId,
+                                    SourceItemId                   = "root",
+                                    SourceName                     = def.Title,
+                                    SourceSiteUrl                  = def.SourceSiteUrl,
+                                    SourceDisplayPath              = $"{def.SourceSiteUrl}/{def.Title}",
+                                    TargetDriveId                  = alreadyEx.DriveId,
+                                    TargetParentItemId             = newLibRoot,
+                                    TargetSiteId                   = TargetSiteId,
+                                    TargetSiteUrl                  = TargetUrl.TrimEnd('/'),
+                                    TargetDisplayPath              = $"{TargetUrl.TrimEnd('/')}/{def.Title}",
+                                    TargetLibraryServerRelativeUrl = serverRelUrl,
+                                    IsFolder                       = true,
+                                    IsLibrary                      = true,
+                                    ColumnMappings                 = [.. ColumnMappings],
+                                }
+                            };
+
+                            _bulkFieldCache = [];
+                            _sourceMetaCache = [];
+                            var existLibPermFlags = new Dictionary<string, bool>();
+                            try
+                            {
+                                if (EffectiveCopyCustomColumns)
+                                {
+                                    var wantsSystemMeta = CopyMode == CopyMode.MigrationApi && PreserveMetadata;
+                                    var systemMeta = wantsSystemMeta ? new Dictionary<string, FileMetadata>() : null;
+                                    var raw = await SpService.BulkReadCustomFieldsAsync(
+                                        def.SourceSiteUrl, def.SourceListId, def.Columns,
+                                        systemMetadataOut: systemMeta, ct: _copyCts.Token);
+                                    _bulkFieldCache = raw.ToDictionary(
+                                        kvp => $"{def.SourceListId}:{kvp.Key}", kvp => kvp.Value);
+                                    if (systemMeta != null)
+                                        _sourceMetaCache = systemMeta.ToDictionary(
+                                            kvp => $"{def.SourceListId}:{kvp.Key}", kvp => kvp.Value);
+                                }
+                                if (CopyPermissions)
+                                    existLibPermFlags = await SpService.BulkReadPermissionFlagsAsync(
+                                        def.SourceSiteUrl, def.SourceListId, _copyCts.Token);
+                            }
+                            catch (Exception ex) { ReportBulkReadFailure(def.SourceSiteUrl, ex); }
+
+                            int versionLimit = CopyVersions && !CopyAllVersions ? MaxVersions : 0;
+                            await _copyService.ExecuteAsync(
+                                fileJobs, CopyResults,
+                                new CopyRunOptions
+                                {
+                                    OverwriteMode         = OverwriteMode,
+                                    CopyVersions          = CopyVersions,
+                                    MaxParallel           = MaxParallelCopies,
+                                    MaxVersions           = versionLimit,
+                                    CopyMode              = CopyMode,
+                                    OnMetadataDone        = MakeMetadataProgress(),
+                                    CopyCustomColumns     = EffectiveCopyCustomColumns,
+                                    ColumnMappings        = [.. ColumnMappings],
+                                    BulkFieldCache        = _bulkFieldCache,
+                                    PreserveMetadata      = PreserveMetadata,
+                                    ReapplyFolderMetadata = ReapplyFolderMetadataEveryRun,
+                                    CopyPermissions       = CopyPermissions,
+                                    PermissionService     = CopyPermissions ? _permissionCopyService : null,
+                                    PermissionFlags       = existLibPermFlags,
+                                    SourceMetaCache       = _sourceMetaCache,
+                                },
+                                _copyCts.Token);
+                        }
+                        StatusMessage = string.Empty;
+                    }
+                    if (libResult.Status != CopyStatus.Failed)
+                        libResult.Status = CopyStatus.Skipped;
+                    MarkExistingUpdated(libResult, alreadyEx.Message, !string.IsNullOrEmpty(alreadyEx.ServerRelativeUrl) && EffectiveCopyCustomColumns);
+                }
+                catch (OperationCanceledException)
+                {
+                    // Not a failed library: the run was canceled while it was being copied.
+                    libResult.Status       = CopyStatus.Cancelled;
+                    libResult.ErrorMessage = Loc.T("Svc_Cancelled");
+                    throw;
+                }
+                catch (Exception ex)
+                {
+                    libResult.Status       = CopyStatus.Failed;
+                    libResult.ErrorMessage = ex.Message;
+                }
+            }
+
+            // For Library scope: copy any selected custom lists (Tasks, Calendars, etc.).
+            // Lists that others look up are copied first, so the referencing lists' lookup values resolve.
+            foreach (var (def, baseTemplate, sourceNode) in OrderByLookupDependency(listDefinitions, x => x.Def))
+            {
+                _copyCts.Token.ThrowIfCancellationRequested();
+
+                // Determine copy mode for this list node.
+                // isItemsOnly: IsChecked == null — copy all items, skip structure creation, use SelectedTargetList.
+                // isPartialSelection: IsChecked == false with individual children checked — copy those items only.
+                var isItemsOnly       = sourceNode?.IsChecked == null;
+                var loadedItems       = sourceNode?.Children.Where(c => c.Type == NodeType.ListItem).ToList() ?? [];
+                var selectedItemIds   = loadedItems.Where(c => c.IsChecked == true).Select(c => c.Id).ToHashSet();
+                // Items-only ticks every loaded item (the check cascades down), so a user who then
+                // UNCHECKS some of them is narrowing the selection — honoring only that subset. Before,
+                // items-only ignored the children entirely and copied every item in the list.
+                var narrowedItemsOnly  = isItemsOnly && selectedItemIds.Count > 0 && selectedItemIds.Count < loadedItems.Count;
+                var isPartialSelection = selectedItemIds.Count > 0 && (!isItemsOnly || narrowedItemsOnly);
+                var needsItemCopy      = CopyLibraryContent || isPartialSelection || isItemsOnly;
+
+                var listResult = new CopyResult
+                {
+                    FileName          = def.Title,
+                    SourcePath        = $"{SourceUrl.TrimEnd('/')}/{def.Title}",
+                    TargetPath        = $"{TargetUrl.TrimEnd('/')}/{def.Title}",
+                    Status            = CopyStatus.Copying,
+                    IsLibraryCreation = true,
+                };
+                System.Windows.Application.Current.Dispatcher.Invoke(() => CopyResults.Add(listResult));
+
+                // This list's own destination on the Target step (null for whole-list copies).
+                var itemDest = sourceNode?.DestinationList;
+                var itemDestTitle = (isPartialSelection || isItemsOnly) && itemDest != null
+                    ? sourceNode!.EffectiveDestinationName : null;
+
+                try
+                {
+                    StatusMessage = Loc.T("VM_CopyingList", def.Title);
+                    string targetListId;
+                    if ((isPartialSelection || isItemsOnly) && itemDest != null)
+                    {
+                        // Items-only or partial selection: create a new list or use this list's chosen destination.
+                        if (sourceNode!.IsCreatingNewDestination)
+                        {
+                            // The Target step is the single authority for each list's destination
+                            // name; the preview's Destination Name column mirrors it read-only.
+                            def.Title    = sourceNode.EffectiveDestinationName;
+                            targetListId = await _libraryCopyService.CreateCustomListAsync(
+                                TargetUrl.TrimEnd('/'), TargetSiteId, def, baseTemplate);
+                            AppendViewNotes(listResult, def.Title);
+                        }
+                        else
+                        {
+                            targetListId = itemDest.Id;
+                        }
+                        if (CopyCustomColumns && def.Columns.Count > 0)
+                        {
+                            var colTitle = sourceNode.IsCreatingNewDestination ? def.Title : itemDest.Title;
+                            try
+                            {
+                                var createdCols = await _libraryCopyService.AddMissingColumnsAsync(
+                                    TargetUrl.TrimEnd('/'), targetListId, def.Columns, def.SourceSiteUrl);
+                                AddColumnCreationResult(colTitle, $"{TargetUrl.TrimEnd('/')}/{colTitle}", createdCols);
+                            }
+                            catch { /* non-fatal — column creation best-effort */ }
+                        }
+                    }
+                    else
+                    {
+                        targetListId = await _libraryCopyService.CreateCustomListAsync(
+                            TargetUrl.TrimEnd('/'), TargetSiteId, def, baseTemplate);
+                        AppendViewNotes(listResult, def.Title);
+                    }
+
+                    if (CopyPermissions)
+                    {
+                        try
+                        {
+                            var srcHasUnique = await SpService.TryGetHasUniqueRoleAssignmentsAsync(
+                                SourceUrl.TrimEnd('/'), $"web/lists('{def.SourceListId}')", _copyCts.Token);
+                            var perm = await _permissionCopyService.CopyObjectPermissionsAsync(
+                                SourceUrl.TrimEnd('/'), TargetUrl.TrimEnd('/'),
+                                $"web/lists('{def.SourceListId}')",
+                                $"web/lists('{targetListId}')",
+                                hasUniquePermissions: srcHasUnique,
+                                def.Title, _copyCts.Token);
+                            if (perm.HasActivity)
+                                AddPermissionResult(perm, $"{TargetUrl.TrimEnd('/')}/{def.Title}");
+                        }
+                        catch (OperationCanceledException) { throw; }
+                        catch { /* non-fatal */ }
+                    }
+
+                    if (needsItemCopy)
+                        await CopyListItemsAsync(targetListId, def, selectedItemIds, isPartialSelection, listResult, itemDestTitle);
+
+                    if (listResult.Status != CopyStatus.Failed)
+                        listResult.Status = CopyStatus.Success;
+                }
+                catch (OperationCanceledException) { throw; }
+                catch (LibraryAlreadyExistsException alreadyEx)
+                {
+                    // Stays "Copying" while the existing list is brought up to date; the final status is set below.
+                    listResult.ErrorMessage = alreadyEx.Message;
+
+                    if (!string.IsNullOrEmpty(alreadyEx.ListId) && def.Columns.Count > 0)
+                    {
+                        try
+                        {
+                            var createdCols = await _libraryCopyService.AddMissingColumnsAsync(
+                                TargetUrl.TrimEnd('/'), alreadyEx.ListId, def.Columns, def.SourceSiteUrl);
+                            AddColumnCreationResult(def.Title, $"{TargetUrl.TrimEnd('/')}/{def.Title}", createdCols);
+                        }
+                        catch { }
+                    }
+
+                    // Existing list: add the content types and views it lacks (nothing it already has is changed).
+                    if (!string.IsNullOrEmpty(alreadyEx.ListId) && EffectiveCopyCustomColumns)
+                    {
+                        try
+                        {
+                            await _libraryCopyService.AddMissingStructureAsync(def, TargetUrl.TrimEnd('/'), alreadyEx.ListId, isLibrary: false);
+                            AppendViewNotes(listResult, def.Title);
+                        }
+                        catch (Exception ex) when (ex is not OperationCanceledException) { }
+                    }
+
+                    if (needsItemCopy && !string.IsNullOrEmpty(alreadyEx.ListId))
+                        await CopyListItemsAsync(alreadyEx.ListId, def, selectedItemIds, isPartialSelection, listResult, itemDestTitle);
+
+                    if (listResult.Status != CopyStatus.Failed)
+                        listResult.Status = CopyStatus.Skipped;
+                    MarkExistingUpdated(listResult, alreadyEx.Message, !string.IsNullOrEmpty(alreadyEx.ListId) && EffectiveCopyCustomColumns);
+                }
+                catch (Exception ex)
+                {
+                    listResult.Status       = CopyStatus.Failed;
+                    listResult.ErrorMessage = ex.Message;
+                }
+            }
+            StatusMessage = string.Empty;
+
+            // For Site scope: also copy Site Pages (excluded from the Drives API, so not
+            // captured by ReadAllLibraryDefinitionsAsync). The target Site Pages library
+            // always exists — no creation step needed, just copy pages into it.
+            if (IsSiteScope && CopyLibraryContent)
+            {
+                _copyCts.Token.ThrowIfCancellationRequested();
+                StatusMessage = Loc.T("VM_CopyingSitePages");
+                try
+                {
+                    var srcSitePages = await SpService.GetSitePagesLibraryAsync(SourceSiteId, SourceUrl.TrimEnd('/'));
+                    var tgtSitePages = await SpService.GetSitePagesLibraryAsync(TargetSiteId, TargetUrl.TrimEnd('/'));
+
+                    if (srcSitePages != null && tgtSitePages != null)
+                    {
+                        var pages = await SpService.GetChildrenAsync(
+                            srcSitePages.DriveId, srcSitePages.Id,
+                            srcSitePages.SiteId, srcSitePages.SiteUrl);
+
+                        var pageJobs = pages
+                            .Where(p => p.Type == NodeType.File)
+                            .Select(p => new CopyJob
+                            {
+                                SourceDriveId                  = srcSitePages.DriveId,
+                                SourceItemId                   = p.Id,
+                                SourceName                     = p.Name,
+                                SourceSiteUrl                  = SourceUrl.TrimEnd('/'),
+                                SourceDisplayPath              = $"{SourceUrl.TrimEnd('/')}/SitePages/{p.Name}",
+                                TargetDriveId                  = tgtSitePages.DriveId,
+                                TargetParentItemId             = tgtSitePages.Id,
+                                TargetSubFolderPath            = string.Empty,
+                                TargetSiteId                   = TargetSiteId,
+                                TargetSiteUrl                  = TargetUrl.TrimEnd('/'),
+                                TargetDisplayPath              = $"{TargetUrl.TrimEnd('/')}/SitePages/{p.Name}",
+                                TargetLibraryServerRelativeUrl = tgtSitePages.ServerRelativePath ?? string.Empty,
+                                IsFolder                       = false,
+                                IsPage                         = true,
+                            })
+                            .ToList();
+
+                        if (pageJobs.Count > 0)
+                        {
+                            // Pre-add result rows — non-folder jobs are not dynamically added during execution
+                            foreach (var pj in pageJobs)
+                            {
+                                var pr = new CopyResult
+                                {
+                                    FileName   = pj.SourceName,
+                                    SourcePath = pj.SourceDisplayPath,
+                                    TargetPath = pj.TargetDisplayPath,
+                                };
+                                System.Windows.Application.Current.Dispatcher.Invoke(() => CopyResults.Add(pr));
+                            }
+
+                            // Build field cache for any custom columns on the Site Pages library
+                            var pageBulkCache   = new Dictionary<string, Dictionary<string, object?>>();
+                            var pagePermFlags   = new Dictionary<string, bool>();
+                            if (srcSitePages.ServerRelativePath != null)
+                            {
+                                try
+                                {
+                                    var pagesListId = await SpService.GetListIdByServerRelativeUrlAsync(
+                                        SourceUrl.TrimEnd('/'), srcSitePages.ServerRelativePath);
+                                    if (EffectiveCopyCustomColumns)
+                                    {
+                                        var pageCols = await SpService.GetLibraryColumnsAsync(
+                                            SourceUrl.TrimEnd('/'), pagesListId);
+                                        if (pageCols.Count > 0)
+                                        {
+                                            // BulkReadCustomFieldsAsync keys its result by bare item ID;
+                                            // CopyService's lookup (ApplyCustomColumnsIfAny) uses the
+                                            // composite "{listId}:{itemId}" key the library-scope call
+                                            // sites already re-key to (see the def.SourceListId path
+                                            // above) — without this, every lookup here missed and page
+                                            // custom columns silently never applied, with no error.
+                                            var rawPageFields = await SpService.BulkReadCustomFieldsAsync(
+                                                SourceUrl.TrimEnd('/'), pagesListId, pageCols,
+                                                ct: _copyCts.Token);
+                                            pageBulkCache = rawPageFields.ToDictionary(
+                                                kvp => $"{pagesListId}:{kvp.Key}", kvp => kvp.Value);
+                                        }
+                                    }
+                                    if (CopyPermissions)
+                                        pagePermFlags = await SpService.BulkReadPermissionFlagsAsync(
+                                            SourceUrl.TrimEnd('/'), pagesListId, _copyCts.Token);
+                                }
+                                catch (Exception ex) { ReportBulkReadFailure(SourceUrl, ex); }
+                            }
+
+                            await _copyService.ExecuteAsync(
+                                pageJobs, CopyResults,
+                                new CopyRunOptions
+                                {
+                                    OverwriteMode         = OverwriteMode,
+                                    CopyVersions          = false,
+                                    MaxParallel           = MaxParallelCopies,
+                                    MaxVersions           = 0,
+                                    CopyMode              = CopyMode.EnhancedRest,
+                                    OnMetadataDone        = MakeMetadataProgress(),
+                                    CopyPages             = true,
+                                    RemapPageWebPartUrls  = RemapPageWebPartUrls,
+                                    PreserveMetadata      = PreserveMetadata,
+                                    ReapplyFolderMetadata = ReapplyFolderMetadataEveryRun,
+                                    CopyCustomColumns     = EffectiveCopyCustomColumns,
+                                    ColumnMappings        = [.. ColumnMappings],
+                                    BulkFieldCache        = pageBulkCache,
+                                    CopyPermissions       = CopyPermissions,
+                                    PermissionService     = CopyPermissions ? _permissionCopyService : null,
+                                    PermissionFlags       = pagePermFlags,
+                                },
+                                _copyCts.Token);
+                        }
+                    }
+                }
+                catch (OperationCanceledException) { throw; }
+                catch (Exception ex)
+                {
+                    StatusMessage = Loc.T("VM_SitePagesWarning", ex.Message);
+                }
+                StatusMessage = string.Empty;
+            }
+
+            // Site scope: lookup site columns, now that the lists they point at exist on the target.
+            if (IsSiteScope && CopySiteDefinitions)
+            {
+                _copyCts.Token.ThrowIfCancellationRequested();
+                try
+                {
+                    var lookupNotes = await _libraryCopyService.CopySiteLookupColumnsAsync(
+                        SourceUrl.TrimEnd('/'), TargetUrl.TrimEnd('/'), _copyCts.Token);
+                    if (lookupNotes.Count > 0)
+                    {
+                        var lookupResult = new CopyResult
+                        {
+                            FileName     = Loc.T("VM_SiteLookupColumns"),
+                            SourcePath   = SourceUrl.TrimEnd('/'),
+                            TargetPath   = TargetUrl.TrimEnd('/'),
+                            Status       = CopyStatus.Success,
+                            ErrorMessage = string.Join("; ", lookupNotes.Take(5)),
+                        };
+                        System.Windows.Application.Current.Dispatcher.Invoke(() => CopyResults.Add(lookupResult));
+                    }
+                }
+                catch (OperationCanceledException) { throw; }
+                catch { /* best effort */ }
+            }
+            // Navigation (Quick Launch and Top Navigation) is copied with the site structure above (LibraryCopyService.CopySiteStructureAsync):
+            // it only adds nodes the target does not have and reports each failure. A second pass that deleted every target node first
+            // used to run here; it lost the target's own nodes and reported Success when node creation failed.
+    }
+
+    // Adds what could not be copied of the list's/library's views (filled in when the list was created) to its result line.
+    // A list or library that already existed is normally reported as skipped (only what it lacked was added). With "Update existing
+    // lists" on, its structure was brought in line with the source, so it is reported as a success that says so.
+    private void MarkExistingUpdated(CopyResult result, string existsMessage, bool structureApplied)
+    {
+        if (!UpdateExistingStructure || !structureApplied || result.Status == CopyStatus.Failed) return;
+        result.Status = CopyStatus.Success;
+        var rest = result.ErrorMessage ?? string.Empty;
+        if (rest.StartsWith(existsMessage, StringComparison.Ordinal)) rest = rest[existsMessage.Length..].TrimStart();
+        result.ErrorMessage = string.IsNullOrEmpty(rest) ? Loc.T("VM_ExistingUpdated") : Loc.T("VM_ExistingUpdated") + " " + rest;
+    }
+
+    private void AppendViewNotes(CopyResult result, string title)
+    {
+        var notes = _libraryCopyService.ViewFailuresFor(title, TargetUrl);
+        if (notes.Count == 0) return;
+        var text = Loc.T("VM_ViewsNotes", notes.Count, string.Join("; ", notes.Take(3)));
+        result.ErrorMessage = string.IsNullOrEmpty(result.ErrorMessage) ? text : result.ErrorMessage + " " + text;
+    }
+
+    private sealed record SiteListInfo(string Id, string Title, int BaseTemplate, LibraryDefinition? Def, string? ReadError);
+
+    // Orders lists so each one comes after every list its Lookup columns point at (depth-first
+    // over source list GUIDs, taken from each definition's SourceListId). A cycle just stops
+    // recursing — those lists keep their given order. Entries with no definition go last.
+    private static List<T> OrderByLookupDependency<T>(List<T> items, Func<T, LibraryDefinition?> defOf)
+    {
+        static string Norm(string? id) => (id ?? string.Empty).Trim('{', '}').ToLowerInvariant();
+
+        var byId = new Dictionary<string, T>();
+        foreach (var l in items.Where(l => defOf(l) != null))
+            byId.TryAdd(Norm(defOf(l)!.SourceListId), l);
+
+        var ordered = new List<T>();
+        var visited = new HashSet<string>();
+        void Visit(T l)
+        {
+            if (!visited.Add(Norm(defOf(l)!.SourceListId))) return;
+            foreach (var col in defOf(l)!.Columns.Where(c => SpColumnDef.IsLookupType(c.FieldType) && !string.IsNullOrEmpty(c.LookupListId)))
+                if (byId.TryGetValue(Norm(col.LookupListId), out var dep))
+                    Visit(dep);
+            ordered.Add(l);
+        }
+
+        foreach (var l in items.Where(l => defOf(l) != null)) Visit(l);
+        ordered.AddRange(items.Where(l => defOf(l) == null));
+        return ordered;
+    }
+
+    // Site scope: copy custom lists (Tasks, Calendars, Announcements, etc.). Shells were already
+    // created by the structure pass (preLists); a list missing from it is created here, which also
+    // surfaces the real error / already-exists case for it.
+    private async Task CopySiteCustomListsAsync(
+        List<SiteListInfo> siteLists,
+        Dictionary<string, string> preLists,
+        Dictionary<string, List<string>> preColumnFailures)
+    {
+        _copyCts!.Token.ThrowIfCancellationRequested();
+        try
+        {
+            foreach (var info in siteLists)
+            {
+                _copyCts.Token.ThrowIfCancellationRequested();
+                var (srcListId, listTitle, baseTemplate, definition, readError) = info;
+
+                var listResult = new CopyResult
+                {
+                    FileName          = listTitle,
+                    SourcePath        = $"{SourceUrl.TrimEnd('/')}/{listTitle}",
+                    TargetPath        = $"{TargetUrl.TrimEnd('/')}/{listTitle}",
+                    Status            = CopyStatus.Copying,
+                    IsLibraryCreation = true,
+                };
+                System.Windows.Application.Current.Dispatcher.Invoke(() => CopyResults.Add(listResult));
+
+                if (definition == null)
+                {
+                    listResult.Status       = CopyStatus.Failed;
+                    listResult.ErrorMessage = readError;
+                    continue;
+                }
+
+                try
+                {
+                    StatusMessage = Loc.T("VM_CopyingList", listTitle);
+                    var hasShell     = preLists.TryGetValue(listTitle, out var shellListId);
+                    var targetListId = hasShell
+                        ? shellListId!
+                        : await _libraryCopyService.CreateCustomListAsync(
+                            TargetUrl.TrimEnd('/'), TargetSiteId, definition, baseTemplate);
+                    var colFailures = hasShell ? preColumnFailures[listTitle] : _libraryCopyService.LastColumnCreationFailures;
+                    if (colFailures.Count > 0)
+                        listResult.ErrorMessage =
+                            Loc.T("VM_ColumnsCouldNotBeCreated", colFailures.Count, string.Join("; ", colFailures.Take(3)));
+                    AppendViewNotes(listResult, listTitle);
+
+                    if (CopyPermissions)
+                    {
+                        try
+                        {
+                            var srcHasUnique = await SpService.TryGetHasUniqueRoleAssignmentsAsync(
+                                SourceUrl.TrimEnd('/'), $"web/lists('{srcListId}')", _copyCts.Token);
+                            var perm = await _permissionCopyService.CopyObjectPermissionsAsync(
+                                SourceUrl.TrimEnd('/'), TargetUrl.TrimEnd('/'),
+                                $"web/lists('{srcListId}')",
+                                $"web/lists('{targetListId}')",
+                                hasUniquePermissions: srcHasUnique,
+                                listTitle, _copyCts.Token);
+                            if (perm.HasActivity)
+                                AddPermissionResult(perm, $"{TargetUrl.TrimEnd('/')}/{listTitle}");
+                        }
+                        catch (OperationCanceledException) { throw; }
+                        catch { }
+                    }
+
+                    if (CopyLibraryContent)
+                        await CopyListItemsAsync(targetListId, definition, [], false, listResult);
+
+                    if (listResult.Status != CopyStatus.Failed)
+                        listResult.Status = CopyStatus.Success;
+                }
+                catch (OperationCanceledException) { throw; }
+                catch (LibraryAlreadyExistsException alreadyEx)
+                {
+                    // Stays "Copying" while the existing list is brought up to date; the final status is set below.
+                    listResult.ErrorMessage = alreadyEx.Message;
+
+                    if (!string.IsNullOrEmpty(alreadyEx.ListId) && definition.Columns.Count > 0)
+                    {
+                        try
+                        {
+                            var createdCols = await _libraryCopyService.AddMissingColumnsAsync(
+                                TargetUrl.TrimEnd('/'), alreadyEx.ListId, definition.Columns, definition.SourceSiteUrl);
+                            AddColumnCreationResult(listTitle, $"{TargetUrl.TrimEnd('/')}/{listTitle}", createdCols);
+                        }
+                        catch { }
+                    }
+
+                    // Existing list: add the content types and views it lacks (nothing it already has is changed).
+                    if (!string.IsNullOrEmpty(alreadyEx.ListId) && EffectiveCopyCustomColumns)
+                    {
+                        try
+                        {
+                            await _libraryCopyService.AddMissingStructureAsync(definition, TargetUrl.TrimEnd('/'), alreadyEx.ListId, isLibrary: false);
+                            AppendViewNotes(listResult, definition.Title);
+                        }
+                        catch (Exception ex) when (ex is not OperationCanceledException) { }
+                    }
+
+                    if (CopyLibraryContent && !string.IsNullOrEmpty(alreadyEx.ListId))
+                        await CopyListItemsAsync(alreadyEx.ListId, definition, [], false, listResult);
+
+                    if (listResult.Status != CopyStatus.Failed)
+                        listResult.Status = CopyStatus.Skipped;
+                    MarkExistingUpdated(listResult, alreadyEx.Message, !string.IsNullOrEmpty(alreadyEx.ListId) && EffectiveCopyCustomColumns);
+                }
+                catch (Exception ex)
+                {
+                    listResult.Status       = CopyStatus.Failed;
+                    listResult.ErrorMessage = ex.Message;
+                }
+            }
+        }
+        catch (OperationCanceledException) { throw; }
+        catch (Exception ex) { StatusMessage = Loc.T("VM_ListCopyWarning", ex.Message); }
+        StatusMessage = string.Empty;
+    }
+
+    // Copies items from a source list into an already-resolved target list.
+    // Fetches live target columns (bypassing cache) and resolves source InternalName →
+    // target InternalName by direct match first, then display-name fallback. Per-item
+    // errors are collected and surfaced on result rather than aborting the whole batch.
+    private async Task CopyListItemsAsync(
+        string targetListId,
+        LibraryDefinition def,
+        HashSet<string> selectedItemIds,
+        bool isPartialSelection,
+        CopyResult listResult,
+        string? destinationTitle = null)
+    {
+        var targetCols       = await SpService.GetLibraryColumnsAsync(TargetUrl.TrimEnd('/'), targetListId, skipCache: true);
+        // GroupBy/First: duplicate display names are legal in SharePoint and a plain
+        // ToDictionary would throw, aborting the whole list copy.
+        var targetByInternal = targetCols
+            .GroupBy(c => c.InternalName, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
+        var targetByDisplay  = targetCols
+            .GroupBy(c => c.DisplayName, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
+
+        // Honor mapping-dialog decisions (skip / rename) the same way the file writers do.
+        // Item-level copies use the mapping saved for THIS source list; anything else (or a list the user
+        // never opened in the dialog) falls back to the shared mapping.
+        var listMapping = ListMappingContexts.FirstOrDefault(c =>
+            string.Equals(c.SourceListId, def.SourceListId, StringComparison.OrdinalIgnoreCase));
+        var mappingLookup = ColumnMapping.BuildTargetNameMap(
+            listMapping is { Mappings.Count: > 0 } ? listMapping.Mappings : ColumnMappings);
+
+        // Fetch existing target items to support skip/overwrite by Title.
+        // Items are matched by Title, but a title is not unique (and may be blank), so existing target
+        // items sharing a title are kept as a queue in Id order and each SOURCE item with that title
+        // takes the next one. The old First()-only lookup sent two "Q1" source items to the SAME target
+        // item (the second overwrote the first), and never matched a blank title at all — so blank-title
+        // items were created again on every run, even in Skip mode. Pairing is positional, so it is exact
+        // when the same items are re-run and best-effort for a partial selection.
+        var existingTargetItems = await SpService.GetListItemTitlesAsync(
+            TargetUrl.TrimEnd('/'), targetListId, _copyCts!.Token);
+        var existingByTitle = new Dictionary<string, Queue<(string Id, DateTimeOffset? Modified)>>(StringComparer.OrdinalIgnoreCase);
+        foreach (var t in existingTargetItems.OrderBy(t => long.TryParse(t.Id, out var n) ? n : long.MaxValue))
+        {
+            if (!existingByTitle.TryGetValue(t.Title, out var queue))
+                existingByTitle[t.Title] = queue = new();
+            queue.Enqueue((t.Id, t.Modified));
+        }
+
+        var droppedColumns = new List<string>();
+        var allItems = await SpService.GetListItemsAsync(
+            SourceUrl.TrimEnd('/'), def.SourceListId ?? string.Empty, def.Columns,
+            ["HasUniqueRoleAssignments", "ContentTypeId"], _copyCts!.Token, droppedColumns);
+        // A column SharePoint said does not exist was left out of the read so the list could still copy.
+        // Its values are not copied, so say which column and why instead of letting it vanish silently.
+        foreach (var column in droppedColumns)
+            System.Windows.Application.Current.Dispatcher.Invoke(() => CopyResults.Add(new CopyResult
+            {
+                FileName          = Loc.T("VM_ColumnFailedTitle", destinationTitle ?? def.Title),
+                SourcePath        = string.Empty,
+                TargetPath        = $"{TargetUrl.TrimEnd('/')}/{destinationTitle ?? def.Title}",
+                Status            = CopyStatus.Failed,
+                ErrorMessage      = Loc.T("VM_ColumnNotReadable", column),
+                IsLibraryCreation = true,
+            }));
+
+        // Items go onto the target list's content type of the same name as their source type.
+        var contentTypeMap = await SpService.GetContentTypeIdMapAsync(
+            SourceUrl.TrimEnd('/'), def.SourceListId ?? string.Empty, TargetUrl.TrimEnd('/'), targetListId, _copyCts.Token);
+        var targetCtFields = await SpService.GetTargetContentTypeFieldsAsync(TargetUrl.TrimEnd('/'), targetListId, _copyCts.Token);
+
+        var items = (isPartialSelection
+            ? allItems.Where(i => i.TryGetValue("Id", out var id) && selectedItemIds.Contains(id?.ToString() ?? string.Empty)).ToList()
+            : allItems)
+            // Id order, to line duplicate titles up with the target queues built above.
+            .OrderBy(i => i.TryGetValue("Id", out var oid) && long.TryParse(oid?.ToString(), out var on) ? on : long.MaxValue)
+            .ToList();
+
+        var targetListTitle = !string.IsNullOrEmpty(destinationTitle) ? destinationTitle : def.Title;
+
+        // A source item (or one of its versions) with target column names: a direct internal-name match first, then the
+        // display name, after the mapping dialog's skip / rename decisions.
+        Dictionary<string, object?> MapToTarget(Dictionary<string, object?> source)
+        {
+            var result = new Dictionary<string, object?>();
+            if (source.TryGetValue("Title", out var title) && title != null) result["Title"] = title.ToString();
+
+            foreach (var col in def.Columns)
+            {
+                if (!source.TryGetValue(col.InternalName, out var v) || v == null) continue;
+
+                string? targetKey = null;
+                if (mappingLookup.TryGetValue(col.InternalName, out var mapped))
+                {
+                    if (mapped == null) continue; // explicitly skipped in the mapping dialog
+                    if (targetByInternal.ContainsKey(mapped))
+                        targetKey = mapped;
+                }
+                if (targetKey == null)
+                {
+                    if (targetByInternal.ContainsKey(col.InternalName))
+                        targetKey = col.InternalName;
+                    else if (targetByDisplay.TryGetValue(col.DisplayName, out var tc))
+                        targetKey = tc.InternalName;
+                }
+                if (targetKey == null) continue;
+                result[targetKey] = v;
+            }
+            return result;
+        }
+
+        foreach (var item in items)
+        {
+            _copyCts.Token.ThrowIfCancellationRequested();
+
+            var itemTitle = item.TryGetValue("Title", out var titleVal) ? titleVal?.ToString() : null;
+            var itemId    = item.TryGetValue("Id",    out var iidVal)   ? iidVal?.ToString()   : "?";
+            var rowLabel  = itemTitle ?? Loc.T("VM_ItemLabel", itemId);
+
+            var itemResult = new CopyResult
+            {
+                FileName   = rowLabel,
+                SourcePath = $"{SourceUrl.TrimEnd('/')}/{def.Title}",
+                TargetPath = $"{TargetUrl.TrimEnd('/')}/{targetListTitle}",
+                Status     = CopyStatus.Copying,
+            };
+            System.Windows.Application.Current.Dispatcher.Invoke(() => CopyResults.Add(itemResult));
+
+            var fields = MapToTarget(item);
+            // On the target type of the same name, but only when that type carries every column being written (a column the
+            // type lacks is not stored; column links cannot be added over REST).
+            if (item.TryGetValue("ContentTypeId", out var srcCtId) && srcCtId?.ToString() is { Length: > 0 } srcCt &&
+                contentTypeMap.TryGetValue(srcCt, out var targetCt) &&
+                targetCtFields.TryGetValue(targetCt.Name, out var ctColumns) &&
+                fields.Keys.All(ctColumns.Contains))
+                fields["ContentTypeId"] = targetCt.TargetId;
+
+            string? createdDate  = PreserveMetadata && item.TryGetValue("Created",  out var cd) ? cd?.ToString() : null;
+            string? modifiedDate = PreserveMetadata && item.TryGetValue("Modified", out var md) ? md?.ToString() : null;
+            string? createdByEmail  = PreserveMetadata && item.TryGetValue("AuthorEmail", out var ae) ? ae?.ToString() : null;
+            string? modifiedByEmail = PreserveMetadata && item.TryGetValue("EditorEmail", out var ee) ? ee?.ToString() : null;
+
+            // A blank/missing source title matches the target's blank-title items (stored under "").
+            (string Id, DateTimeOffset? Modified)? existing =
+                existingByTitle.TryGetValue(itemTitle ?? string.Empty, out var matchQueue) && matchQueue.Count > 0
+                    ? matchQueue.Dequeue() : null;
+            // An item already at the target (skipped or updated) is the copy of this one too, for lookups.
+            if (existing is { } alreadyThere && int.TryParse(alreadyThere.Id, out var alreadyNo) && int.TryParse(itemId, out var itemNo))
+                SpService.RecordCopiedItem(targetListId, itemNo, alreadyNo);
+            var hasUniquePerms = item.TryGetValue("HasUniqueRoleAssignments", out var hurv) && hurv is true;
+            try
+            {
+                string? resolvedTargetItemId = existing?.Id;
+                if (existing != null)
+                {
+                    if (OverwriteMode == Models.OverwriteMode.Skip)
+                    {
+                        itemResult.Status       = CopyStatus.Skipped;
+                        itemResult.ErrorMessage = Loc.T("VM_AlreadyExists");
+                        continue;
+                    }
+                    if (OverwriteMode == Models.OverwriteMode.IfNewer)
+                    {
+                        var srcModified = item.TryGetValue("Modified", out var sm) && sm is string sms &&
+                                          DateTimeOffset.TryParse(sms, out var smv) ? smv : (DateTimeOffset?)null;
+                        if (srcModified is { } sv && existing.Value.Modified is { } tv &&
+                            TimestampComparer.IsUpToDate(sv, tv))
+                        {
+                            itemResult.Status       = CopyStatus.Skipped;
+                            itemResult.ErrorMessage = CopyResult.UpToDate;
+                            continue;
+                        }
+                    }
+                    var updateFieldError = await SpService.UpdateListItemAsync(
+                        TargetUrl.TrimEnd('/'), targetListId, existing.Value.Id,
+                        fields, createdDate, modifiedDate,
+                        _copyCts.Token, createdByEmail, modifiedByEmail);
+                    itemResult.Status       = CopyStatus.Success;
+                    itemResult.ErrorMessage = updateFieldError != null ? Loc.T("VM_UpdatedFieldWarning", updateFieldError) : Loc.T("VM_Updated");
+                }
+                else
+                {
+                    // Version history is replayed for items this run creates (an existing target item keeps its own history).
+                    string? newItemId = null, createFieldError = null, historyWarning = null;
+                    var replayed = false;
+                    var versionLimit = ListItemVersionLimit;
+                    if (versionLimit > 0 && itemId != null)
+                    {
+                        try
+                        {
+                            var srcVersions = await SpService.GetListItemVersionsAsync(
+                                SourceUrl.TrimEnd('/'), def.SourceListId ?? string.Empty, itemId, def.Columns, _copyCts.Token);
+                            if (srcVersions.Count > 1)
+                            {
+                                if (srcVersions.Count > versionLimit)
+                                    srcVersions = srcVersions.Skip(srcVersions.Count - versionLimit).ToList();
+                                itemResult.VersionsTotal = srcVersions.Count;
+                                var mappedVersions = srcVersions.Select(sv => sv with { Fields = MapToTarget(sv.Fields) }).ToList();
+                                var (historyId, historyIssues, historyCopied) = await SpService.CreateListItemWithHistoryAsync(
+                                    TargetUrl.TrimEnd('/'), targetListId, mappedVersions, fields,
+                                    createdDate, modifiedDate, PreserveMetadata, _copyCts.Token, createdByEmail);
+                                if (historyId != null)
+                                {
+                                    newItemId = historyId;
+                                    replayed  = true;
+                                    itemResult.VersionsCopied = historyCopied;
+                                    if (historyIssues != null) createFieldError = historyIssues;
+                                }
+                                else historyWarning = historyIssues;
+                            }
+                        }
+                        catch (OperationCanceledException) { throw; }
+                        catch (Exception historyEx) { historyWarning = historyEx.Message; }
+                    }
+                    if (!replayed)
+                        (newItemId, createFieldError) = await SpService.CreateListItemAsync(
+                            TargetUrl.TrimEnd('/'), targetListId,
+                            fields, createdDate, modifiedDate,
+                            _copyCts.Token, createdByEmail, modifiedByEmail);
+                    resolvedTargetItemId    = newItemId;
+                    itemResult.Status       = CopyStatus.Success;
+                    itemResult.ErrorMessage = replayed
+                        ? (createFieldError != null ? Loc.T("VM_ItemHistoryPartial", createFieldError) : null)
+                        : (createFieldError != null ? Loc.T("VM_FieldWarning", createFieldError) + " " : "")
+                          + (historyWarning != null ? Loc.T("VM_ItemHistoryFailed", historyWarning) : "");
+                    if (string.IsNullOrEmpty(itemResult.ErrorMessage)) itemResult.ErrorMessage = null;
+                }
+
+                // Remember which target item this source item became: lookup values pointing at it are resolved through this.
+                if (resolvedTargetItemId != null && int.TryParse(resolvedTargetItemId, out var copiedTargetNo) && int.TryParse(itemId, out var copiedSourceNo))
+                    SpService.RecordCopiedItem(targetListId, copiedSourceNo, copiedTargetNo);
+
+                if (CopyPermissions && resolvedTargetItemId != null && hasUniquePerms)
+                {
+                    try
+                    {
+                        var srcItemId = item.TryGetValue("Id", out var srcId) ? srcId?.ToString() : null;
+                        if (srcItemId != null)
+                        {
+                            var perm = await _permissionCopyService.CopyObjectPermissionsAsync(
+                                SourceUrl.TrimEnd('/'), TargetUrl.TrimEnd('/'),
+                                $"web/lists('{def.SourceListId}')/items({srcItemId})",
+                                $"web/lists('{targetListId}')/items({resolvedTargetItemId})",
+                                hasUniquePermissions: true,
+                                rowLabel, _copyCts.Token);
+                            if (perm.HasActivity)
+                                AddPermissionResult(perm, itemResult.TargetPath, itemResult);
+                        }
+                    }
+                    catch (OperationCanceledException) { throw; }
+                    catch (Exception permEx)
+                    {
+                        // The item itself copied, so this stays non-fatal — but show it on the row.
+                        itemResult.PermissionStatus  = CopyStatus.Failed;
+                        itemResult.PermissionDetails = Loc.T("Svc_PermException", permEx.Message);
+                    }
+                }
+            }
+            catch (OperationCanceledException) { throw; }
+            catch (Exception itemEx)
+            {
+                itemResult.Status       = CopyStatus.Failed;
+                itemResult.ErrorMessage = itemEx.Message;
+                listResult.Status       = CopyStatus.Failed;
+            }
+        }
+    }
+}

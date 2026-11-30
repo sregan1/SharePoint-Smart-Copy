@@ -8,6 +8,9 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        // One tooltip timing everywhere: a short delay, and long enough on screen to read (only the info icons set their own).
+        System.Windows.Controls.ToolTipService.InitialShowDelayProperty.OverrideMetadata(typeof(DependencyObject), new FrameworkPropertyMetadata(400));
+        System.Windows.Controls.ToolTipService.ShowDurationProperty.OverrideMetadata(typeof(DependencyObject), new FrameworkPropertyMetadata(15000));
         var settings = Models.AppSettings.Load();
         Localization.Loc.Apply(settings.Language);
         if (Localization.Loc.IsRtl)

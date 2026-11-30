@@ -400,6 +400,32 @@ public partial class MainViewModel : ObservableObject
         if (complete) journal.Complete(); else journal.Dispose();
     }
 
+    // ── The verdict banner at the top of the report ───────────────────────────
+
+    public bool ReportHasFailures => IsCopyComplete && FailedCount > 0;
+    public bool ReportWasCanceled => IsCopyComplete && FailedCount == 0 && CancelledCount > 0;
+    public bool ReportIsClean     => IsCopyComplete && FailedCount == 0 && CancelledCount == 0;
+
+    // One sentence that says how the run ended and what to do about it.
+    public string ReportVerdictText
+    {
+        get
+        {
+            var total = SuccessCount + FailedCount + SkippedCount + CancelledCount;
+            return FailedCount > 0    ? Loc.T("VM_VerdictFailures", FailedCount, total)
+                 : CancelledCount > 0 ? Loc.T("VM_VerdictCanceled", CancelledCount, total)
+                 : Loc.T("VM_VerdictClean", total);
+        }
+    }
+
+    private void NotifyReportVerdict()
+    {
+        OnPropertyChanged(nameof(ReportHasFailures));
+        OnPropertyChanged(nameof(ReportWasCanceled));
+        OnPropertyChanged(nameof(ReportIsClean));
+        OnPropertyChanged(nameof(ReportVerdictText));
+    }
+
     // ── Retry what failed ─────────────────────────────────────────────────────
 
     // Shown on the report when something failed. It goes back to the Start step with "Copy if newer" chosen: everything that was copied is
@@ -414,6 +440,7 @@ public partial class MainViewModel : ObservableObject
         IsCopyComplete = false;
         CurrentStep    = 3;
         OnPropertyChanged(nameof(ShowRetryFailed));
+        NotifyReportVerdict();
     }
 
     // ── Throttling during a run ───────────────────────────────────────────────

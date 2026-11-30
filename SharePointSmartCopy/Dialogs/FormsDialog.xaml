@@ -194,7 +194,7 @@
                         <TextBlock Text="{loc:Loc Forms_ChooseFormsHeader}" Style="{StaticResource SectionHeader}"/>
                         <TextBlock TextWrapping="Wrap" Style="{StaticResource SubHeader}" Text="{Binding SourceAccountText}"/>
                     </StackPanel>
-                    <Button Grid.Column="1" x:Name="LoadButton" Style="{StaticResource PrimaryBtn}" VerticalAlignment="Center"
+                    <Button Grid.Column="1" x:Name="LoadButton" Style="{StaticResource SecondaryBtn}" VerticalAlignment="Center"
                             Content="{Binding LoadButtonText}" Click="Load_Click"
                             IsEnabled="{Binding IsBusy, Converter={StaticResource InvBool}}"/>
                 </Grid>
@@ -437,7 +437,9 @@
                     <WrapPanel>
                         <Button Style="{StaticResource SecondaryBtn}" Margin="0,0,8,6" Content="{loc:Loc Forms_OpenSelected}" Click="OpenSelectedCopy_Click"
                                 IsEnabled="{Binding HasOpenableCopy}"/>
-                        <Button Style="{StaticResource SecondaryBtn}" Margin="0,0,8,6" Content="{loc:Loc Forms_OpenForms}" Click="OpenForms_Click"/>
+                        <Button Style="{StaticResource PrimaryBtn}" Margin="0,0,16,6" Content="{loc:Loc Forms_OpenForms}" Click="OpenForms_Click"/>
+                        <TextBlock Text="{loc:Loc Forms_ReportsCaption}" VerticalAlignment="Center" Margin="0,0,8,6" FontSize="12"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"/>
                         <Button Style="{StaticResource SecondaryBtn}" Margin="0,0,8,6" Content="{loc:Loc Forms_ExportResults}" Click="ExportResults_Click"/>
                         <Button Style="{StaticResource SecondaryBtn}" Margin="0,0,8,6" Content="{loc:Loc Forms_ShowMap}" Click="ShowMap_Click"/>
                     </WrapPanel>

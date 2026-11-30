@@ -23,7 +23,7 @@
         </StackPanel>
 
         <!-- Paths and reasons are shown as written; paths are always left-to-right, even in right-to-left languages. -->
-        <DataGrid x:Name="IssueGrid" Grid.Row="1" FlowDirection="LeftToRight"
+        <DataGrid x:Name="IssueGrid" Grid.Row="1" FlowDirection="LeftToRight" AutomationProperties.Name="{loc:Loc Ui_PrecheckIssueGrid}"
                   AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" IsReadOnly="True"
                   SelectionMode="Extended" SelectionUnit="FullRow" HeadersVisibility="Column"
                   GridLinesVisibility="Horizontal"

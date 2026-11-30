@@ -26,6 +26,52 @@
                              Visibility="{Binding IsLoading, Converter={StaticResource BoolToVis}}"/>
             </StackPanel>
         </HierarchicalDataTemplate>
+        <!-- Several-items mode: the source tree has tick boxes and files. A library itself cannot be ticked: tick its folders and files. -->
+        <HierarchicalDataTemplate x:Key="CompareItemNodeTemplate"
+                                  DataType="{x:Type models:SharePointNode}"
+                                  ItemsSource="{Binding Children}">
+            <StackPanel Orientation="Horizontal" Margin="2,2">
+                <CheckBox IsChecked="{Binding IsChecked, Mode=TwoWay}" VerticalAlignment="Center" Margin="0,0,6,0"
+                          AutomationProperties.Name="{Binding Name}">
+                    <CheckBox.Style>
+                        <Style TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Type}" Value="Library">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </CheckBox.Style>
+                </CheckBox>
+                <TextBlock Text="{Binding TypeIcon}" Style="{StaticResource GlyphIcon}"
+                           Foreground="{DynamicResource AccentTextBrush}" Margin="0,0,6,0"/>
+                <TextBlock Text="{Binding Name}" VerticalAlignment="Center" FontSize="13"/>
+                <TextBlock Text="{Binding SizeDisplay}" VerticalAlignment="Center" FontSize="11" Margin="8,0,0,0"
+                           Foreground="{DynamicResource TextTertiaryBrush}"/>
+                <ProgressBar IsIndeterminate="True" Width="60" Height="4" Margin="8,0,0,0"
+                             Visibility="{Binding IsLoading, Converter={StaticResource BoolToVis}}"/>
+            </StackPanel>
+        </HierarchicalDataTemplate>
+        <!-- Connect is the action until a side is connected; after that it is only a way to reconnect, so it steps back to a
+             secondary button and the Compare button at the bottom becomes the one obvious action. -->
+        <Style x:Key="ConnectSourceBtn" TargetType="Button" BasedOn="{StaticResource SecondaryBtn}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding SourceSiteId}" Value="">
+                    <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+                    <Setter Property="Foreground" Value="White"/>
+                    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="ConnectTargetBtn" TargetType="Button" BasedOn="{StaticResource SecondaryBtn}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding TargetSiteId}" Value="">
+                    <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+                    <Setter Property="Foreground" Value="White"/>
+                    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
     </Window.Resources>
 
     <Grid Margin="20" TextElement.Foreground="{DynamicResource TextPrimaryBrush}">
@@ -43,6 +89,14 @@
                        Foreground="{DynamicResource TextPrimaryBrush}"/>
             <TextBlock TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}" Margin="0,4,0,0"
                        Text="{loc:Loc Ui_ConnectToAnySourceAnd}"/>
+            <TextBlock TextWrapping="Wrap" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,4,0,0"
+                       Text="{loc:Loc Ui_CompareHowTo}"/>
+            <WrapPanel Margin="0,8,0,0">
+                <RadioButton x:Name="ModeSingleRadio" GroupName="CompareMode" IsChecked="True" Content="{loc:Loc Ui_CompareModeSingle}"
+                             ToolTip="{loc:Loc Ui_CompareModeSingleTip}" Checked="CompareMode_Changed"/>
+                <RadioButton x:Name="ModeManyRadio" GroupName="CompareMode" Margin="20,0,0,0" Content="{loc:Loc Ui_CompareModeMany}"
+                             ToolTip="{loc:Loc Ui_CompareModeManyTip}" Checked="CompareMode_Changed"/>
+            </WrapPanel>
         </StackPanel>
 
         <!-- Main area: Source | Target -->
@@ -61,6 +115,7 @@
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="8"/>
                     <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
                 <TextBlock Grid.Row="0" Text="{loc:Loc Ui_Source}" Style="{StaticResource SectionHeader}"/>
@@ -70,7 +125,7 @@
                              Text="{Binding SourceUrl, UpdateSourceTrigger=PropertyChanged}"
                              Tag="https://contoso.sharepoint.com/sites/source"
                              Style="{StaticResource WatermarkTextBox}"/>
-                    <Button x:Name="SourceConnectButton" Content="{loc:Loc Ui_Connect}" Style="{StaticResource PrimaryBtn}" Margin="8,0,0,0"
+                    <Button x:Name="SourceConnectButton" Content="{loc:Loc Ui_ConnectSource}" Style="{StaticResource ConnectSourceBtn}" Margin="8,0,0,0"
                             Click="SourceConnect_Click"
                             IsEnabled="{Binding IsConnectingSource, Converter={StaticResource InvBool}}"/>
                 </StackPanel>
@@ -79,7 +134,7 @@
                            Margin="0,6,0,0" Foreground="{DynamicResource TextSecondaryBrush}"
                            Visibility="{Binding SourceStatus, Converter={StaticResource NotNullToVis}}"/>
 
-                <Border Grid.Row="4" BorderBrush="{DynamicResource BorderLightBrush}" BorderThickness="1"
+                <Border x:Name="SourceSingleBorder" Grid.Row="4" BorderBrush="{DynamicResource BorderLightBrush}" BorderThickness="1"
                         Background="{DynamicResource SurfaceBrush}" MinHeight="200">
                     <TreeView x:Name="SourceTreeView"
                               ItemsSource="{Binding SourceLibraries}"
@@ -97,6 +152,29 @@
                         </TreeView.ItemContainerStyle>
                     </TreeView>
                 </Border>
+                <Border x:Name="SourceManyBorder" Grid.Row="4" BorderBrush="{DynamicResource BorderLightBrush}" BorderThickness="1"
+                        Background="{DynamicResource SurfaceBrush}" MinHeight="200" Visibility="Collapsed">
+                    <TreeView x:Name="SourceItemsTree"
+                              ItemsSource="{Binding SourceItemLibraries}"
+                              ItemTemplate="{StaticResource CompareItemNodeTemplate}"
+                              VirtualizingPanel.IsVirtualizing="False"
+                              ScrollViewer.CanContentScroll="False"
+                              ScrollViewer.VerticalScrollBarVisibility="Visible"
+                              Padding="4">
+                        <TreeView.ItemContainerStyle>
+                            <Style TargetType="TreeViewItem">
+                                <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}"/>
+                                <EventSetter Event="Expanded" Handler="SourceItemsTreeItem_Expanded"/>
+                            </Style>
+                        </TreeView.ItemContainerStyle>
+                    </TreeView>
+                </Border>
+                <!-- What is selected, in words: the library, or the folder in it. -->
+                <Border Grid.Row="5" Margin="0,8,0,0" Padding="10,6" CornerRadius="4" BorderThickness="1"
+                        BorderBrush="{DynamicResource BorderLightBrush}" Background="{DynamicResource SurfaceAltBrush}">
+                    <TextBlock Text="{Binding SourceSelection}" TextWrapping="Wrap" FontSize="12" FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextSecondaryBrush}" AutomationProperties.LiveSetting="Polite"/>
+                </Border>
             </Grid>
 
             <!-- Vertical divider -->
@@ -110,6 +188,7 @@
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="8"/>
                     <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
                 <TextBlock Grid.Row="0" Text="{loc:Loc Ui_Target}" Style="{StaticResource SectionHeader}"/>
@@ -119,7 +198,7 @@
                              Text="{Binding TargetUrl, UpdateSourceTrigger=PropertyChanged}"
                              Tag="https://contoso.sharepoint.com/sites/target"
                              Style="{StaticResource WatermarkTextBox}"/>
-                    <Button x:Name="TargetConnectButton" Content="{loc:Loc Ui_Connect}" Style="{StaticResource PrimaryBtn}" Margin="8,0,0,0"
+                    <Button x:Name="TargetConnectButton" Content="{loc:Loc Ui_ConnectTarget}" Style="{StaticResource ConnectTargetBtn}" Margin="8,0,0,0"
                             Click="TargetConnect_Click"
                             IsEnabled="{Binding IsConnectingTarget, Converter={StaticResource InvBool}}"/>
                 </StackPanel>
@@ -145,6 +224,12 @@
                             </Style>
                         </TreeView.ItemContainerStyle>
                     </TreeView>
+                </Border>
+                <!-- What is selected, in words: the library, or the folder in it. -->
+                <Border Grid.Row="5" Margin="0,8,0,0" Padding="10,6" CornerRadius="4" BorderThickness="1"
+                        BorderBrush="{DynamicResource BorderLightBrush}" Background="{DynamicResource SurfaceAltBrush}">
+                    <TextBlock Text="{Binding TargetSelection}" TextWrapping="Wrap" FontSize="12" FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextSecondaryBrush}" AutomationProperties.LiveSetting="Polite"/>
                 </Border>
             </Grid>
         </Grid>
@@ -184,6 +269,7 @@
                     </CheckBox>
                     <Button x:Name="CompareButton" Content="{loc:Loc Ui_CompareWithExcelReport}"
                             Style="{StaticResource PrimaryBtn}"
+                            ToolTip="{loc:Loc Ui_CompareNeedsBoth}" ToolTipService.ShowOnDisabled="True"
                             IsEnabled="False" Margin="0,0,10,0" Click="CompareButton_Click"/>
                     <Button Content="{loc:Loc Ui_Close}" Style="{StaticResource SecondaryBtn}" IsCancel="True" Click="Close_Click"/>
                 </StackPanel>

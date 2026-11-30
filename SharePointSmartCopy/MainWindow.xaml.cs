@@ -77,6 +77,7 @@ public partial class MainWindow : Window
             // The Site column of the live copy log only takes room during a multi-site run (a GridViewColumn cannot bind its width).
             case nameof(MainViewModel.SiteColumnWidth):
                 ProgressSiteColumn.Width = VM.SiteColumnWidth;
+                ReportSiteColumn.Visibility = VM.IsMultiSiteRun ? Visibility.Visible : Visibility.Collapsed;
                 break;
         }
     }

@@ -37,11 +37,11 @@ public partial class SharePointService
     // 30-minute timeout: site copies involve large file downloads and long-running REST calls.
     // 2-min pooled connection lifetime (matching the Graph client): the default is infinite,
     // which pins DNS resolution for the whole multi-hour run.
-    private readonly HttpClient _httpClient = new(new System.Net.Http.SocketsHttpHandler
+    private readonly HttpClient _httpClient = new(new TestHooks.InterceptHandler(new System.Net.Http.SocketsHttpHandler
     {
         PooledConnectionLifetime = TimeSpan.FromMinutes(2),
         AutomaticDecompression   = System.Net.DecompressionMethods.All,
-    }) { Timeout = TimeSpan.FromMinutes(30) };
+    })) { Timeout = TimeSpan.FromMinutes(30) };
     private readonly System.Collections.Concurrent.ConcurrentDictionary<string, (string siteUrl, string listId, string listItemId)> _spIdsCache = new();
     // Form digests are site-scoped and valid ~30 minutes; without this a folder-correction pass
     // paid one _api/contextinfo POST per folder needing a CSOM write (thousands per run) where ~1

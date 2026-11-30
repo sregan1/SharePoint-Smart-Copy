@@ -13,6 +13,8 @@
     <SolidColorBrush x:Key="SuccessBrush"          Color="#4CAF50"/>
     <SolidColorBrush x:Key="SuccessBgBrush"        Color="#233A28"/>
     <SolidColorBrush x:Key="DangerBrush"           Color="#E5484D"/>
+    <!-- A darker red for a button FILL: white text on DangerBrush is only ~3.9:1, on this ~5.4:1. -->
+    <SolidColorBrush x:Key="DangerFillBrush"       Color="#C4314B"/>
     <SolidColorBrush x:Key="DangerBgBrush"         Color="#432324"/>
     <SolidColorBrush x:Key="WarningBrush"          Color="#D8A526"/>
     <SolidColorBrush x:Key="WarningBgBrush"        Color="#3A3324"/>
@@ -32,4 +34,17 @@
     <SolidColorBrush x:Key="TileSelectedTextBrush" Color="#CCE4F7"/>
     <!-- Toast: lighter than the dark window (#202020) so it stands out; text on it is always white. -->
     <SolidColorBrush x:Key="ToastBgBrush" Color="#4A4846"/>
+
+    <!-- Controls with no custom template (ComboBox lists, ListBox, TreeView and DataGrid selection, menus) read these system brushes:
+         without them they stay light in the dark theme. -->
+    <SolidColorBrush x:Key="{x:Static SystemColors.WindowBrushKey}"                         Color="#2B2B2B"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.WindowTextBrushKey}"                     Color="#F5F5F5"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.ControlBrushKey}"                        Color="#333333"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.ControlTextBrushKey}"                    Color="#F5F5F5"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.ControlLightBrushKey}"                   Color="#3F3F3F"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.GrayTextBrushKey}"                       Color="#9D9B99"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}"                      Color="#0078D4"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}"                  Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightBrushKey}"     Color="#2A5578"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightTextBrushKey}" Color="#F5F5F5"/>
 </ResourceDictionary>

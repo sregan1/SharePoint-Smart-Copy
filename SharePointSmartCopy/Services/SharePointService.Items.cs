@@ -448,6 +448,40 @@ public partial class SharePointService
         return (false, lastReason);
     }
 
+    // Graph answers a throttled upload with 429 (or 503) and a Retry-After. The SDK's own retry does not resend a request with a body
+    // stream, so the file used to fail and only a re-run copied it. Wait the time Graph names and send it again. A 503 without
+    // Retry-After may have been processed (a replay would then collide with the file just written), so only 429 and a 503 that
+    // says "come back later" are repeated.
+    // The SDK closes the stream it is given, so `send` must build a fresh stream for each attempt.
+    private static async Task<T> WithUploadThrottleRetryAsync<T>(Func<Task<T>> send, CancellationToken ct)
+    {
+        const int maxTries = 6;
+        for (var attempt = 1; ; attempt++)
+        {
+            try
+            {
+                return await send();
+            }
+            catch (Microsoft.Graph.Models.ODataErrors.ODataError oe) when (attempt < maxTries && IsRetryableThrottle(oe, out var wait))
+            {
+                await Task.Delay(wait, ct);
+            }
+        }
+    }
+
+    private static bool IsRetryableThrottle(Microsoft.Graph.Models.ODataErrors.ODataError oe, out TimeSpan wait)
+    {
+        wait = TimeSpan.FromSeconds(10);
+        var status = oe.ResponseStatusCode;
+        string? retryAfter = null;
+        if (oe.ResponseHeaders != null)
+            foreach (var h in oe.ResponseHeaders)
+                if (h.Key.Equals("Retry-After", StringComparison.OrdinalIgnoreCase)) { retryAfter = h.Value.FirstOrDefault(); break; }
+        if (status != 429 && !(status == 503 && retryAfter != null)) return false;
+        if (int.TryParse(retryAfter, out var seconds)) wait = TimeSpan.FromSeconds(Math.Clamp(seconds, 1, 120));
+        return true;
+    }
+
     public async Task<string> UploadFileAsync(
         string targetDriveId,
         string targetParentItemId,
@@ -465,10 +499,20 @@ public partial class SharePointService
         {
             var contentRb = Graph.Drives[targetDriveId].Items[targetParentItemId]
                 .ItemWithPath(Uri.EscapeDataString(fileName)).Content;
+            // A copy of the bytes (under 4 MiB): each attempt sends its own stream, because the SDK closes the one it is given.
+            var bytes = new byte[size];
+            content.Position = 0;
+            var read = 0;
+            while (read < bytes.Length)
+            {
+                var n = await content.ReadAsync(bytes.AsMemory(read), ct);
+                if (n == 0) break;
+                read += n;
+            }
             DriveItem? item;
             if (overwrite)
             {
-                item = await contentRb.PutAsync(content, cancellationToken: ct);
+                item = await WithUploadThrottleRetryAsync(() => contentRb.PutAsync(new MemoryStream(bytes, writable: false), cancellationToken: ct), ct);
             }
             else
             {
@@ -476,10 +520,10 @@ public partial class SharePointService
                 // so any path reaching here with overwrite=false (a race where the file appeared
                 // after the existence check) silently clobbered the target. Ask Graph to fail on
                 // conflict instead, matching the large-file upload-session behavior.
-                var req = contentRb.ToPutRequestInformation(content);
+                var req = contentRb.ToPutRequestInformation(new MemoryStream(bytes, writable: false));
                 var url = req.URI.ToString();
                 url += (url.Contains('?') ? "&" : "?") + "@microsoft.graph.conflictBehavior=fail";
-                item = await contentRb.WithUrl(url).PutAsync(content, cancellationToken: ct);
+                item = await WithUploadThrottleRetryAsync(() => contentRb.WithUrl(url).PutAsync(new MemoryStream(bytes, writable: false), cancellationToken: ct), ct);
             }
             progress?.Report(100);
             return item?.Id ?? string.Empty;
@@ -496,8 +540,8 @@ public partial class SharePointService
             }
         };
 
-        var session = await Graph.Drives[targetDriveId].Items[targetParentItemId]
-            .ItemWithPath(Uri.EscapeDataString(fileName)).CreateUploadSession.PostAsync(sessionBody, cancellationToken: ct);
+        var session = await WithUploadThrottleRetryAsync(() => Graph.Drives[targetDriveId].Items[targetParentItemId]
+            .ItemWithPath(Uri.EscapeDataString(fileName)).CreateUploadSession.PostAsync(sessionBody, cancellationToken: ct), ct);
 
         // 10 MiB slices (a multiple of the required 320 KiB granularity): at the old 320 KiB a
         // 1 GB file took ~3,200 sequential round trips; this cuts them ~32×. Graph allows slices

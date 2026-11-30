@@ -181,8 +181,8 @@ public class AuthService
     }
 
     // Token for the (unofficial) Microsoft Forms web API, audience forms.office.com. Delegated only: the
-    // API rejects app-only tokens. The app registration needs the Microsoft Forms delegated permission
-    // consented (and Group.Read.All for group-owned forms); without it MSAL surfaces a consent error that
+    // API rejects app-only tokens. The app registration needs the Microsoft Forms delegated permissions (Forms.Read and Responses.Read.All on the source, Forms.ReadWrite on the target)
+    // consented; without it MSAL surfaces a consent error that
     // the Forms dialog translates for the user. Same single-flight / pinned-account behavior as the other
     // token getters; the access token is an encrypted JWE, so its claims can't be read client-side.
     private const string FormsScope = "https://forms.office.com/.default";

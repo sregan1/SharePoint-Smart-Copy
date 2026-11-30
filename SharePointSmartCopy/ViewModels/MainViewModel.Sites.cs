@@ -244,6 +244,40 @@ public partial class MainViewModel
         SitesStatus = Loc.T("VM_SitesImported", added, _csvTargets.Count, skipped);
     }
 
+    // The format of the CSV that Import CSV reads, with an example built from the connected sites' own hosts.
+    [RelayCommand]
+    private void ShowSitesCsvHelp()
+    {
+        var (sourceHost, targetHost) = CsvExampleHosts();
+        System.Windows.MessageBox.Show(Loc.T("Ui_SiteCsvHelpBody", sourceHost, targetHost), Loc.T("Ui_SiteCsvHelpTitle"),
+            System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Information);
+    }
+
+    // Saves a starting file for Import CSV: the header, a comment line, and two example rows on the connected hosts.
+    [RelayCommand]
+    private void SaveSitePairsTemplate()
+    {
+        var dlg = new Microsoft.Win32.SaveFileDialog { Filter = Loc.T("Dlg_FilterCsv"), FileName = "site-pairs-template.csv" };
+        if (dlg.ShowDialog() != true) return;
+        var (sourceHost, targetHost) = CsvExampleHosts();
+        var rows = new[]
+        {
+            "# One line per site: the source address, then the target address (the target may be left empty). Lines starting with # are ignored.",
+            $"{CsvReportExport.Field(sourceHost + "/sites/HR")},{CsvReportExport.Field(targetHost + "/sites/HR")}",
+            $"{CsvReportExport.Field(sourceHost + "/sites/Finance")},{CsvReportExport.Field(targetHost + "/sites/Finance-New")}",
+        };
+        try { CsvReportExport.Save(dlg.FileName, "Source,Target", rows); SitesStatus = Loc.T("VM_SitesExported", dlg.FileName); }
+        catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException) { SitesStatus = ex.Message; }
+    }
+
+    // https://host of the connected source and target sites, or a readable placeholder when one is not known yet.
+    private (string Source, string Target) CsvExampleHosts()
+    {
+        static string HostOf(string url, string fallback) =>
+            Uri.TryCreate((url ?? string.Empty).Trim(), UriKind.Absolute, out var u) ? $"{u.Scheme}://{u.Host}" : fallback;
+        return (HostOf(SourceUrl, "https://source-tenant.sharepoint.com"), HostOf(TargetUrl, "https://target-tenant.sharepoint.com"));
+    }
+
     // Writes the site list with its target addresses as "source,target" lines, to be edited and imported again (a repeatable migration).
     [RelayCommand]
     private void ExportSitePairs()
@@ -449,6 +483,9 @@ public partial class MainViewModel
     }
 
     // Every mapped target must be resolved before a multi-site run can start.
+    // True once every picked site has a confirmed target (drives which button on the target table is the highlighted one).
+    public bool SitePairsChecked => SitePairs.Count > 0 && SitePairs.All(p => p.TargetResolved);
+
     private bool SitePairsReady() => !HasMultipleSites || (SitePairs.Count > 0 && SitePairs.All(p => p.TargetResolved));
 
     // A short per-site result line shown when a pair has finished.

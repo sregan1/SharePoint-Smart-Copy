@@ -22,9 +22,13 @@
 
         <StackPanel Grid.Row="0">
             <TextBlock Text="{loc:Loc Ui_IdentityMapping}" FontSize="18" FontWeight="SemiBold"/>
-            <TextBlock TextWrapping="Wrap" Margin="0,6,0,12" FontSize="12"
+            <TextBlock TextWrapping="Wrap" Margin="0,6,0,6" FontSize="12"
                        Foreground="{DynamicResource TextTertiaryBrush}"
                        Text="{loc:Loc Ui_IdentityMappingIntro}"/>
+            <!-- The order of the work, in one line. -->
+            <TextBlock TextWrapping="Wrap" Margin="0,0,0,12" FontSize="12" FontWeight="SemiBold"
+                       Foreground="{DynamicResource TextSecondaryBrush}"
+                       Text="{loc:Loc Ui_IdentitySteps}"/>
         </StackPanel>
 
         <!-- Shown only when the dialog was opened from a run's "unresolved users". -->
@@ -59,8 +63,14 @@
                     ToolTip="{loc:Loc Ui_IdentityFillFromDomainHint}" Click="FillFromDomain_Click"/>
             <Button x:Name="CheckButton" Content="{loc:Loc Ui_IdentityCheck}" Style="{StaticResource SecondaryBtn}" Margin="0,0,8,6"
                     Click="Check_Click"/>
-            <Button Content="{loc:Loc Ui_IdentityImportCsv}" Style="{StaticResource LinkBtn}" Margin="8,0,0,6" Click="ImportCsv_Click"/>
+            <!-- Why Check is greyed out, in plain sight (it used to be only a tooltip on the disabled button). -->
+            <TextBlock x:Name="CheckDisabledNote" Text="{loc:Loc Ui_IdentityCheckDisabledHint}" FontSize="12" VerticalAlignment="Center" Margin="0,0,8,6"
+                       TextWrapping="Wrap" MaxWidth="320" Foreground="{DynamicResource TextSecondaryBrush}" Visibility="Collapsed"/>
+            <Button Content="{loc:Loc Ui_IdentityImportCsv}" Style="{StaticResource LinkBtn}" Margin="8,0,0,6" Click="ImportCsv_Click"
+                    ToolTip="{loc:Loc Ui_IdentityImportCsvTip}"/>
             <Button Content="{loc:Loc Ui_IdentityExportCsv}" Style="{StaticResource LinkBtn}" Margin="0,0,0,6" Click="ExportCsv_Click"/>
+            <CheckBox x:Name="OnlyAttentionCheck" Content="{loc:Loc Ui_IdentityOnlyAttention}" VerticalAlignment="Center" Margin="16,0,0,6" FontSize="12"
+                      Checked="OnlyAttention_Changed" Unchecked="OnlyAttention_Changed"/>
         </WrapPanel>
 
         <!-- Emails and group names are always left-to-right, even in right-to-left languages. -->

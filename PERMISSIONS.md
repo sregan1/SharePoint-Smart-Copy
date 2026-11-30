@@ -33,13 +33,19 @@ Without the first two nothing connects to SharePoint. Without the third, Migrati
 
 **If you want to use the Forms tool**
 
-- Add: Microsoft Forms, Delegated: the Microsoft Forms permission (under *APIs my organization uses*)
+- Choose **Microsoft Forms** under *APIs my organization uses* (this is its own API: it is not Microsoft Graph, SharePoint or Power Automate). The list offers four **Delegated** permissions; the tool uses three of them:
+  - On the **source** registration: Microsoft Forms, Delegated: `Forms.Read` ("View user's forms") to list the forms and read their questions
+  - On the **source** registration: Microsoft Forms, Delegated: `Responses.Read.All` ("View responses of user's forms"), only for **Export responses**
+  - On the **target** registration: Microsoft Forms, Delegated: `Forms.ReadWrite` ("View and modify user's forms") to create the copies
+  - With one registration for both sides (single tenant): Microsoft Forms, Delegated: `Forms.ReadWrite` and `Responses.Read.All`
+  - Not needed: Microsoft Forms, Delegated: `Responses.ReadWrite` ("Submit responses for user"). The tool never submits responses
+- None of the four needs admin consent by default, so each user can consent when asked; clicking **Grant admin consent** once avoids the prompt for everyone.
 - Without it: the Forms tile is grayed out, and its tooltip names what to add.
 - The Forms tool uses Microsoft's unofficial Forms API.
 
 **If you want the Flows tool to rewrite exported flow packages**
 
-- Add nothing: the two required permissions are enough. Adding the Microsoft Forms permission above also lets it look up form titles.
+- Add nothing: the two required permissions are enough. Adding Microsoft Forms, Delegated: `Forms.Read` (above) also lets it look up form titles.
 
 **If you want Flows to copy flows live between environments**
 

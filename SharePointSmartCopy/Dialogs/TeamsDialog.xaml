@@ -21,11 +21,12 @@
         <!-- The same step indicator as the Forms tool and the main window. -->
         <x:Array x:Key="TeamsSteps" Type="models:StepInfo">
             <models:StepInfo Index="0" Display="1" Label="{loc:Loc Teams_StepConnect}"/>
-            <models:StepInfo Index="1" Display="2" Label="{loc:Loc Teams_StepChoose}"/>
-            <models:StepInfo Index="2" Display="3" Label="{loc:Loc Teams_StepOptions}"/>
-            <models:StepInfo Index="3" Display="4" Label="{loc:Loc Teams_StepReview}"/>
-            <models:StepInfo Index="4" Display="5" Label="{loc:Loc Teams_StepCopy}"/>
-            <models:StepInfo Index="5" Display="✓" Label="{loc:Loc Teams_StepResults}" IsFinal="True"/>
+            <models:StepInfo Index="1" Display="2" Label="{loc:Loc Teams_StepTeams}"/>
+            <models:StepInfo Index="2" Display="3" Label="{loc:Loc Teams_StepChats}"/>
+            <models:StepInfo Index="3" Display="4" Label="{loc:Loc Teams_StepOptions}"/>
+            <models:StepInfo Index="4" Display="5" Label="{loc:Loc Teams_StepReview}"/>
+            <models:StepInfo Index="5" Display="6" Label="{loc:Loc Teams_StepCopy}"/>
+            <models:StepInfo Index="6" Display="✓" Label="{loc:Loc Teams_StepResults}" IsFinal="True"/>
         </x:Array>
 
         <Style x:Key="StepBubble" TargetType="Border">
@@ -188,43 +189,107 @@
                 </StackPanel>
             </ScrollViewer>
 
-            <!-- Step 2: choose a team or chat -->
+            <!-- Step 2: choose the teams -->
             <Grid Visibility="{Binding CurrentStep, Converter={StaticResource EqToVis}, ConverterParameter=1}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <Border Grid.Row="0" Style="{StaticResource Card}" Margin="0,0,0,8">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="{loc:Loc Teams_Choose_TeamsHeader}" Style="{StaticResource SectionHeader}"/>
+                            <TextBlock Text="{loc:Loc Teams_ChooseHint}" TextWrapping="Wrap" Margin="0,4,0,0" FontSize="12"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"/>
+                            <WrapPanel Margin="0,6,0,0">
+                                <Button Style="{StaticResource LinkBtn}" Content="{loc:Loc Teams_SelectAll}" Click="SelectAll_Click"/>
+                                <Button Style="{StaticResource LinkBtn}" Content="{loc:Loc Teams_ClearSelection}" Click="ClearSelection_Click" Margin="8,0,0,0"/>
+                                <TextBlock x:Name="SelectionCount" VerticalAlignment="Center" Margin="16,0,0,0" FontWeight="SemiBold"/>
+                            </WrapPanel>
+                        </StackPanel>
+                        <Button x:Name="LoadButton" Grid.Column="1" Style="{StaticResource SecondaryBtn}" VerticalAlignment="Top" Margin="12,0,0,0"
+                                Content="{loc:Loc Teams_Choose_Reload}" ToolTip="{loc:Loc Teams_Choose_ReloadTip}" Click="Load_Click"
+                                AutomationProperties.HelpText="{loc:Loc Teams_Choose_ReloadTip}"/>
+                    </Grid>
+                </Border>
+                <TreeView x:Name="Tree" Grid.Row="1" Background="{DynamicResource SurfaceBrush}"
+                          BorderBrush="{DynamicResource BorderLightBrush}"/>
+            </Grid>
+
+            <!-- Step 3: choose the chats (or none) -->
+            <Grid Visibility="{Binding CurrentStep, Converter={StaticResource EqToVis}, ConverterParameter=2}">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
-                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                    <Button x:Name="LoadButton" Style="{StaticResource SecondaryBtn}" Content="{loc:Loc Teams_Load}" Click="Load_Click"/>
-                    <Button Style="{StaticResource SecondaryBtn}" Content="{loc:Loc Teams_SelectAll}" Click="SelectAll_Click" Margin="8,0,0,0"/>
-                    <Button Style="{StaticResource SecondaryBtn}" Content="{loc:Loc Teams_ClearSelection}" Click="ClearSelection_Click" Margin="8,0,0,0"/>
-                    <TextBlock x:Name="SelectionCount" VerticalAlignment="Center" Margin="12,0,0,0" FontWeight="SemiBold"/>
-                    <TextBlock Text="{loc:Loc Teams_ChooseHint}" VerticalAlignment="Center" Margin="12,0,0,0" TextWrapping="Wrap"
-                               Foreground="{DynamicResource TextSecondaryBrush}"/>
-                </StackPanel>
-                <StackPanel x:Name="AdminPanel" Grid.Row="1" Margin="0,0,0,8">
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="{loc:Loc Teams_Admin_FindLabel}" VerticalAlignment="Center"/>
-                        <TextBox x:Name="PersonBox" Width="240" Margin="8,0,0,0" KeyDown="PersonBox_KeyDown" TextChanged="PersonBox_TextChanged"/>
-                        <Button x:Name="FindPersonButton" Style="{StaticResource SecondaryBtn}" Content="{loc:Loc Teams_Admin_Find}" Click="FindPerson_Click" Margin="8,0,0,0"/>
-                        <Button x:Name="AddChatsButton" Style="{StaticResource SecondaryBtn}" Content="{loc:Loc Teams_Admin_AddChats}" Click="AddChats_Click" Margin="8,0,0,0" IsEnabled="False"/>
+
+                <!-- The decision first: chats are optional. -->
+                <Border Grid.Row="0" Style="{StaticResource Card}" Margin="0,0,0,8">
+                    <StackPanel>
+                        <TextBlock Text="{loc:Loc Teams_Chats_Header}" Style="{StaticResource SectionHeader}"/>
+                        <RadioButton x:Name="ChatsNoneRadio" GroupName="ChatsMode" IsChecked="True" Margin="0,6,0,0"
+                                     Content="{loc:Loc Teams_Chats_None}" Checked="ChatsMode_Changed"/>
+                        <TextBlock Text="{loc:Loc Teams_Chats_NoneHint}" TextWrapping="Wrap" Margin="22,2,0,6" FontSize="12"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"/>
+                        <RadioButton x:Name="ChatsCopyRadio" GroupName="ChatsMode"
+                                     Content="{loc:Loc Teams_Chats_Copy}" Checked="ChatsMode_Changed"/>
+                        <TextBlock Text="{loc:Loc Teams_Chats_CopyHint}" TextWrapping="Wrap" Margin="22,2,0,0" FontSize="12"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"/>
                     </StackPanel>
-                    <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
-                        <Button x:Name="ShowAllButton" Style="{StaticResource SecondaryBtn}" Content="{loc:Loc Teams_Admin_ShowAll}" Click="ShowAllPeople_Click"/>
-                        <Button x:Name="PeopleSelectAllButton" Style="{StaticResource SecondaryBtn}" Content="{loc:Loc Teams_SelectAll}" Click="PeopleSelectAll_Click" Margin="8,0,0,0"/>
-                        <Button x:Name="PeopleClearButton" Style="{StaticResource SecondaryBtn}" Content="{loc:Loc Teams_ClearSelection}" Click="PeopleClear_Click" Margin="8,0,0,0"/>
+                </Border>
+
+                <!-- Only when chats are to be copied: find people (administrator view), then tick chats. -->
+                <Border x:Name="AdminPanel" Grid.Row="1" Style="{StaticResource Card}" Margin="0,0,0,8" Visibility="Collapsed">
+                    <StackPanel>
+                        <TextBlock Text="{loc:Loc Teams_Choose_ChatsHeader}" Style="{StaticResource SectionHeader}"/>
+                        <TextBlock Text="{loc:Loc Teams_Choose_ChatsIntro}" TextWrapping="Wrap" Margin="0,4,0,0" FontSize="12"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"/>
+
+                        <TextBlock Text="{loc:Loc Teams_Choose_Step1}" FontWeight="SemiBold" Margin="0,10,0,4"/>
+                        <WrapPanel>
+                            <TextBox x:Name="PersonBox" Width="240" VerticalAlignment="Center" KeyDown="PersonBox_KeyDown" TextChanged="PersonBox_TextChanged"
+                                     ToolTip="{loc:Loc Teams_Choose_FindTip}" AutomationProperties.Name="{loc:Loc Teams_Admin_FindLabel}"/>
+                            <Button x:Name="FindPersonButton" Style="{StaticResource SecondaryBtn}" Content="{loc:Loc Teams_Admin_Find}" Click="FindPerson_Click" Margin="8,0,0,0"/>
+                            <TextBlock Text="{loc:Loc Teams_Choose_Or}" VerticalAlignment="Center" Margin="12,0,0,0"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"/>
+                            <Button x:Name="ShowAllButton" Style="{StaticResource SecondaryBtn}" Content="{loc:Loc Teams_Admin_ShowAll}" Click="ShowAllPeople_Click" Margin="12,0,0,0"/>
+                        </WrapPanel>
+                        <ListBox x:Name="PersonResults" MaxHeight="150" Margin="0,6,0,0" Visibility="Collapsed" SelectionMode="Extended" DisplayMemberPath="Label"
+                                 SelectionChanged="PersonResults_SelectionChanged" AutomationProperties.Name="{loc:Loc Teams_Choose_PeopleList}"/>
+                        <WrapPanel Margin="0,4,0,0" Visibility="{Binding Visibility, ElementName=PersonResults}">
+                            <Button x:Name="PeopleSelectAllButton" Style="{StaticResource LinkBtn}" Content="{loc:Loc Teams_Choose_PeopleSelectAll}" Click="PeopleSelectAll_Click"/>
+                            <Button x:Name="PeopleClearButton" Style="{StaticResource LinkBtn}" Content="{loc:Loc Teams_Choose_PeopleClear}" Click="PeopleClear_Click" Margin="8,0,0,0"/>
+                        </WrapPanel>
+                        <TextBlock x:Name="PeopleChosenText" TextWrapping="Wrap" Margin="0,6,0,0" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
+
+                        <TextBlock Text="{loc:Loc Teams_Choose_Step2}" FontWeight="SemiBold" Margin="0,10,0,4"/>
+                        <Button x:Name="AddChatsButton" Style="{StaticResource PrimaryBtn}" Content="{loc:Loc Teams_Admin_AddChats}" Click="AddChats_Click"
+                                HorizontalAlignment="Left" IsEnabled="False"/>
                     </StackPanel>
-                    <ListBox x:Name="PersonResults" MaxHeight="150" Margin="0,6,0,0" Visibility="Collapsed" SelectionMode="Extended" DisplayMemberPath="Label"
-                             SelectionChanged="PersonResults_SelectionChanged"/>
-                    <TextBlock x:Name="PeopleChosenText" TextWrapping="Wrap" Margin="0,6,0,0" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
-                </StackPanel>
-                <TreeView x:Name="Tree" Grid.Row="2" Background="{DynamicResource SurfaceBrush}"
-                          BorderBrush="{DynamicResource BorderLightBrush}"/>
+                </Border>
+
+                <Grid x:Name="ChatListPanel" Grid.Row="2" Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <WrapPanel Grid.Row="0" Margin="0,0,0,6">
+                        <Button Style="{StaticResource LinkBtn}" Content="{loc:Loc Teams_Chats_SelectAll}" Click="ChatSelectAll_Click"/>
+                        <Button Style="{StaticResource LinkBtn}" Content="{loc:Loc Teams_Chats_Clear}" Click="ChatClear_Click" Margin="8,0,0,0"/>
+                        <TextBlock x:Name="ChatSelectionCount" VerticalAlignment="Center" Margin="16,0,0,0" FontWeight="SemiBold"/>
+                    </WrapPanel>
+                    <TreeView x:Name="ChatTree" Grid.Row="1" Background="{DynamicResource SurfaceBrush}"
+                              BorderBrush="{DynamicResource BorderLightBrush}"/>
+                </Grid>
             </Grid>
 
             <!-- Step 3: options -->
-            <ScrollViewer Visibility="{Binding CurrentStep, Converter={StaticResource EqToVis}, ConverterParameter=2}" VerticalScrollBarVisibility="Auto">
+            <ScrollViewer Visibility="{Binding CurrentStep, Converter={StaticResource EqToVis}, ConverterParameter=3}" VerticalScrollBarVisibility="Auto">
                 <StackPanel>
                     <TextBlock x:Name="TargetText" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}"/>
                     <Border Style="{StaticResource Card}" Margin="0,12,0,0">
@@ -249,7 +314,7 @@
             </ScrollViewer>
 
             <!-- Step 4: review -->
-            <ScrollViewer Visibility="{Binding CurrentStep, Converter={StaticResource EqToVis}, ConverterParameter=3}" VerticalScrollBarVisibility="Auto">
+            <ScrollViewer Visibility="{Binding CurrentStep, Converter={StaticResource EqToVis}, ConverterParameter=4}" VerticalScrollBarVisibility="Auto">
                 <StackPanel>
                     <Border Style="{StaticResource Card}">
                         <TextBlock x:Name="ReviewText" TextWrapping="Wrap"/>
@@ -274,11 +339,11 @@
             </ScrollViewer>
 
             <!-- Step 5: copying -->
-            <TextBox x:Name="LogBox" Visibility="{Binding CurrentStep, Converter={StaticResource EqToVis}, ConverterParameter=4}"
+            <TextBox x:Name="LogBox" Visibility="{Binding CurrentStep, Converter={StaticResource EqToVis}, ConverterParameter=5}"
                      IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" FontFamily="Consolas" FontSize="12"/>
 
             <!-- Step 6: results, like the Files report: outcome banner, number tiles, a status line per part -->
-            <Grid Visibility="{Binding CurrentStep, Converter={StaticResource EqToVis}, ConverterParameter=5}">
+            <Grid Visibility="{Binding CurrentStep, Converter={StaticResource EqToVis}, ConverterParameter=6}">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>

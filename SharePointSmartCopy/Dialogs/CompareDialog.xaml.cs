@@ -26,6 +26,11 @@ public partial class CompareDialog : Window
         _prepareSite = prepareSite;
         InitializeComponent();
 
+        // A tick or untick in the several-items tree changes what Compare will do; the model is read after the binding has updated it.
+        foreach (var ev in new[] { System.Windows.Controls.Primitives.ToggleButton.CheckedEvent, System.Windows.Controls.Primitives.ToggleButton.UncheckedEvent,
+                                   System.Windows.Controls.Primitives.ToggleButton.IndeterminateEvent })
+            SourceItemsTree.AddHandler(ev, new RoutedEventHandler((_, _) => Dispatcher.BeginInvoke(UpdateCompareEnabled, System.Windows.Threading.DispatcherPriority.Background)));
+
         _verificationReportService = new VerificationReportService(spService);
         var settings = AppSettings.Load();
         DataContext = new CompareViewModel
@@ -81,6 +86,10 @@ public partial class CompareDialog : Window
             var libs = await _spService.GetLibrariesAsync(VM.SourceSiteId, url);
             VM.SourceLibraries.Clear();
             foreach (var lib in libs) VM.SourceLibraries.Add(lib);
+            // The several-items tree has its own nodes (it shows files and keeps ticks), loaded the same way.
+            var itemLibs = await _spService.GetLibrariesAsync(VM.SourceSiteId, url);
+            VM.SourceItemLibraries.Clear();
+            foreach (var lib in itemLibs) VM.SourceItemLibraries.Add(lib);
             VM.SourceStatus = Loc.T("Dlg_Connected");
         }
         catch (Exception ex)
@@ -129,13 +138,19 @@ public partial class CompareDialog : Window
         { e.Handled = true; await LoadChildrenAsync(node); }
     }
 
+    private async void SourceItemsTreeItem_Expanded(object sender, RoutedEventArgs e)
+    {
+        if (sender is TreeViewItem tvi && tvi.DataContext is SharePointNode node)
+        { e.Handled = true; await LoadChildrenAsync(node, foldersOnly: false); }
+    }
+
     private async void TargetTreeItem_Expanded(object sender, RoutedEventArgs e)
     {
         if (sender is TreeViewItem tvi && tvi.DataContext is SharePointNode node)
         { e.Handled = true; await LoadChildrenAsync(node); }
     }
 
-    private async Task LoadChildrenAsync(SharePointNode node)
+    private async Task LoadChildrenAsync(SharePointNode node, bool foldersOnly = true)
     {
         if (!node.HasChildren) return;
         if (!node.Children.Any(c => c.IsPlaceholder)) return;
@@ -143,7 +158,7 @@ public partial class CompareDialog : Window
         node.IsLoading = true;
         try
         {
-            var children = await _spService.GetChildrenAsync(node.DriveId, node.Id, node.SiteId, node.SiteUrl, foldersOnly: true);
+            var children = await _spService.GetChildrenAsync(node.DriveId, node.Id, node.SiteId, node.SiteUrl, foldersOnly: foldersOnly);
             node.Children.Clear();
             foreach (var child in children)
             {
@@ -167,12 +182,56 @@ public partial class CompareDialog : Window
         UpdateCompareEnabled();
     }
 
+    // One library or folder against one library or folder (the default), or several ticked files and folders into one target folder.
+    private bool ManyMode => ModeManyRadio?.IsChecked == true;
+
+    private void CompareMode_Changed(object sender, RoutedEventArgs e)
+    {
+        if (SourceManyBorder == null) return;   // raised while the window is still being built
+        SourceSingleBorder.Visibility = ManyMode ? Visibility.Collapsed : Visibility.Visible;
+        SourceManyBorder.Visibility   = ManyMode ? Visibility.Visible : Visibility.Collapsed;
+        UpdateCompareEnabled();
+    }
+
+    // The top-most ticked files and folders (a ticked folder stands for everything in it).
+    private List<SharePointNode> TickedItems() =>
+        VM.SourceItemLibraries.SelectMany(l => l.GetCheckedNodes()).Where(n => n.Type is NodeType.File or NodeType.Folder).ToList();
+
     private void UpdateCompareEnabled()
-        => CompareButton.IsEnabled = _selectedSourceNode != null && _selectedTargetNode != null;
+    {
+        if (ManyMode)
+        {
+            var ticked = TickedItems();
+            CompareButton.IsEnabled = ticked.Count > 0 && _selectedTargetNode != null;
+            VM.SourceSelection = ticked.Count == 0
+                ? Loc.T("Ui_CompareManyNone")
+                : Loc.T("Ui_CompareManyTicked", ticked.Count.ToString(), string.Join(", ", ticked.Take(3).Select(n => n.Name)) + (ticked.Count > 3 ? "…" : ""));
+            VM.TargetSelection = _selectedTargetNode == null ? Loc.T("Ui_CompareManyNoTarget") : Loc.T("Ui_CompareManyTarget", PathOf(_selectedTargetNode));
+            return;
+        }
+        CompareButton.IsEnabled = _selectedSourceNode != null && _selectedTargetNode != null;
+        VM.SourceSelection = SelectionText(_selectedSourceNode);
+        VM.TargetSelection = SelectionText(_selectedTargetNode);
+    }
+
+    private static string PathOf(SharePointNode node)
+    {
+        var names = new List<string>();
+        for (var n = node; n != null; n = n.Parent) names.Insert(0, n.Name);
+        return string.Join(" › ", names);
+    }
+
+    // "Selected: Library › Folder › Subfolder", or what to do when nothing is selected yet.
+    private static string SelectionText(SharePointNode? node)
+    {
+        if (node == null) return Loc.T("Ui_CompareNoSelection");
+        return Loc.T(node.Parent == null ? "Ui_CompareSelectedLibrary" : "Ui_CompareSelectedFolder", PathOf(node));
+    }
 
     private async void CompareButton_Click(object sender, RoutedEventArgs e)
     {
-        if (_selectedSourceNode == null || _selectedTargetNode == null) return;
+        if (_selectedTargetNode == null) return;
+        if (ManyMode ? TickedItems().Count == 0 : _selectedSourceNode == null) return;
 
         var settings = AppSettings.Load();
         var dlg = new Microsoft.Win32.SaveFileDialog
@@ -190,6 +249,9 @@ public partial class CompareDialog : Window
         SourceConnectButton.IsEnabled = false;
         TargetConnectButton.IsEnabled = false;
         SourceTreeView.IsEnabled      = false;
+        SourceItemsTree.IsEnabled     = false;
+        ModeSingleRadio.IsEnabled     = false;
+        ModeManyRadio.IsEnabled       = false;
         TargetTreeView.IsEnabled      = false;
         CompareButton.IsEnabled       = false;
         DeepVerifyCheckBox.IsEnabled  = false;
@@ -209,11 +271,21 @@ public partial class CompareDialog : Window
             // otherwise assumes the target is "the destination container a copy landed in" and nests
             // an extra SourceName segment under it (see its own Merge/target-root comments). Here the
             // user picked both sides directly, so no such nesting should happen.
-            var root = new VerificationRoot(
-                _selectedSourceNode.DriveId, _selectedSourceNode.Id, _selectedSourceNode.Name,
-                IsFolder: true, IsLibrary: true,
-                _selectedTargetNode.DriveId, _selectedTargetNode.Id, TargetSubFolderPath: "");
-            var roots = new List<VerificationRoot> { root };
+            //
+            // Several items: each ticked file or folder is looked for BY NAME inside the target folder the user picked, which is how a copy
+            // lands (IsLibrary false: the engine appends the item's own name under the target and labels the results with it).
+            var roots = ManyMode
+                ? TickedItems().Select(n => new VerificationRoot(
+                        n.DriveId, n.Id, n.Name,
+                        IsFolder: n.Type == NodeType.Folder, IsLibrary: false,
+                        _selectedTargetNode.DriveId, _selectedTargetNode.Id, TargetSubFolderPath: "")).ToList()
+                : new List<VerificationRoot>
+                {
+                    new VerificationRoot(
+                        _selectedSourceNode!.DriveId, _selectedSourceNode.Id, _selectedSourceNode.Name,
+                        IsFolder: true, IsLibrary: true,
+                        _selectedTargetNode.DriveId, _selectedTargetNode.Id, TargetSubFolderPath: ""),
+                };
 
             // Combine the persistent phase-status line with the most recent throttle/error notice —
             // identical pattern to HistoryDialog's VerifyButton_Click.
@@ -268,6 +340,9 @@ public partial class CompareDialog : Window
             SourceConnectButton.IsEnabled = true;
             TargetConnectButton.IsEnabled = true;
             SourceTreeView.IsEnabled      = true;
+            SourceItemsTree.IsEnabled     = true;
+            ModeSingleRadio.IsEnabled     = true;
+            ModeManyRadio.IsEnabled       = true;
             TargetTreeView.IsEnabled      = true;
             UpdateCompareEnabled();
             DeepVerifyCheckBox.IsEnabled  = true;
@@ -285,10 +360,13 @@ public partial class CompareDialog : Window
 // state (no CopyScope, CurrentStep, versions, overwrite mode, or permissions concepts at all).
 public partial class CompareViewModel : ObservableObject
 {
+    [ObservableProperty] private string _sourceSelection = Loc.T("Ui_CompareNoSelection");
+    [ObservableProperty] private string _targetSelection = Loc.T("Ui_CompareNoSelection");
     [ObservableProperty] private string _sourceUrl = string.Empty;
     [ObservableProperty] private string _sourceStatus = string.Empty;
     [ObservableProperty] private string _sourceSiteId = string.Empty;
     [ObservableProperty] private ObservableCollection<SharePointNode> _sourceLibraries = [];
+    [ObservableProperty] private ObservableCollection<SharePointNode> _sourceItemLibraries = [];
     [ObservableProperty] private bool _isConnectingSource;
 
     [ObservableProperty] private string _targetUrl = string.Empty;

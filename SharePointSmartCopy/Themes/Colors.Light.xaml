@@ -11,6 +11,8 @@
     <SolidColorBrush x:Key="SuccessBrush"          Color="#107C10"/>
     <SolidColorBrush x:Key="SuccessBgBrush"        Color="#DFF6DD"/>
     <SolidColorBrush x:Key="DangerBrush"           Color="#A4262C"/>
+    <!-- The danger color as a button FILL under white text (in the dark theme DangerBrush is the lighter text variant). -->
+    <SolidColorBrush x:Key="DangerFillBrush"       Color="#A4262C"/>
     <SolidColorBrush x:Key="DangerBgBrush"         Color="#FDE7E9"/>
     <SolidColorBrush x:Key="WarningBrush"          Color="#F7B900"/>
     <SolidColorBrush x:Key="WarningBgBrush"        Color="#FFF4CE"/>
@@ -20,8 +22,8 @@
     <SolidColorBrush x:Key="BorderInputBrush"      Color="#8A8886"/>
     <SolidColorBrush x:Key="TextPrimaryBrush"      Color="#1F1F1F"/>
     <SolidColorBrush x:Key="TextSecondaryBrush"    Color="#323130"/>
-    <SolidColorBrush x:Key="TextTertiaryBrush"     Color="#797775"/>
-    <SolidColorBrush x:Key="TextPlaceholderBrush"  Color="#A19F9D"/>
+    <SolidColorBrush x:Key="TextTertiaryBrush"     Color="#605E5C"/>
+    <SolidColorBrush x:Key="TextPlaceholderBrush"  Color="#767676"/>
     <SolidColorBrush x:Key="WindowBgBrush"         Color="#F3F3F3"/>
     <SolidColorBrush x:Key="SurfaceBrush"          Color="#FFFFFF"/>
     <SolidColorBrush x:Key="SurfaceAltBrush"       Color="#FAFAFA"/>
@@ -29,4 +31,16 @@
     <SolidColorBrush x:Key="UnmatchedBgBrush"      Color="#FFF9F0"/>
     <SolidColorBrush x:Key="TileSelectedTextBrush" Color="#CCE4F7"/>
     <SolidColorBrush x:Key="ToastBgBrush" Color="#323130"/>
+
+    <!-- The Windows defaults, so switching back from the dark theme restores them (see Colors.Dark.xaml). -->
+    <SolidColorBrush x:Key="{x:Static SystemColors.WindowBrushKey}"                         Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.WindowTextBrushKey}"                     Color="#000000"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.ControlBrushKey}"                        Color="#F0F0F0"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.ControlTextBrushKey}"                    Color="#000000"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.ControlLightBrushKey}"                   Color="#E3E3E3"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.GrayTextBrushKey}"                       Color="#6D6D6D"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}"                      Color="#3399FF"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}"                  Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightBrushKey}"     Color="#CCE4F7"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightTextBrushKey}" Color="#000000"/>
 </ResourceDictionary>

@@ -4,7 +4,7 @@
 
 A free and open source Windows desktop application for copying files, libraries, and pages between SharePoint Online site collections — preserving version history, metadata, and custom columns.
 
-![.NET](https://img.shields.io/badge/.NET-8.0-512BD4?logo=dotnet&logoColor=white) ![WPF](https://img.shields.io/badge/WPF-Windows-0078d4?logo=windows&logoColor=white) ![C#](https://img.shields.io/badge/C%23-12-239120?logo=csharp&logoColor=white)
+![.NET](https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet&logoColor=white) ![WPF](https://img.shields.io/badge/WPF-Windows-0078d4?logo=windows&logoColor=white) ![C#](https://img.shields.io/badge/C%23-14-239120?logo=csharp&logoColor=white)
 
 ---
 
@@ -46,16 +46,16 @@ Choose from four copy scopes in a step-by-step wizard:
 |---|---|
 | **Files** | Selected files and folders from a document library, with full version history and metadata |
 | **Libraries & Lists** | Entire document libraries or generic lists — schema, columns, views, settings, content types, versioning settings, and content |
-| **Site** | All document libraries and custom lists on a source site, plus site columns, site content types, navigation links, and site settings |
+| **Site** | All document libraries and custom lists on one source site, or on several sites in one run, each into its own target site, plus site columns, site content types, navigation links, and site settings |
 | **Pages** | Modern SharePoint pages (.aspx), with optional web part URL remapping |
 
 **Related tools** (two more tiles on the Browse step, not copy scopes):
 
 | Tool | What it does |
 |---|---|
-| **Forms** | Copies Microsoft Forms (all question types including Ranking and Likert, branching, quiz type, settings, theme, logo and background images) and exports responses to Excel. Uses the *unofficial* Microsoft Forms API and needs the delegated Microsoft Forms permission on your app registration |
+| **Forms** | Copies Microsoft Forms (all question types including Ranking and Likert, branching, quiz type, settings, theme, logo and background images) and exports responses to Excel. Uses the *unofficial* Microsoft Forms API and needs the delegated permissions `Forms.Read` and `Responses.Read.All` (source) and `Forms.ReadWrite` (target) from the **Microsoft Forms** API (under *APIs my organization uses*) on your app registration |
 | **Flows** | Rewrites exported Power Automate packages (including solution exports) or copies flows live between environments, for the target tenant: sites, lists (matched by name through your connections), columns (a column the target list lacks is left out of the steps that write it, with a warning), copied forms, and email domains; live copy can create the flows inside a Dataverse solution. Connections must be recreated after a package import |
-| **Teams** | A six-step wizard (Connect, Choose, Options, Review, Copy, Results) that copies one team, or several at once (choosing which channels), and any number of chats, to new teams, in the same tenant or in another one: settings, members and owners, every channel (standard, private and shared), the files and, if you choose, the messages and replies with their original time and author. It also copies a chat, with its messages, into a new group chat with the same people. With a client secret saved for the source registration it works as an **administrator**: it lists every team in the tenant and the chats of the people you choose, not just your own. People are found in the target by email through the identity mapping, and the Review step lets you map anyone who has no match. Messages and chats need an application permission and a client secret: see [PERMISSIONS.md](PERMISSIONS.md) |
+| **Teams** | A seven-step wizard (Connect, Teams, Chats, Options, Review, Copy, Results) that copies one team, or several at once (choosing which channels), and any number of chats, to new teams, in the same tenant or in another one: settings, members and owners, every channel (standard, private and shared), the files and, if you choose, the messages and replies with their original time and author. It also copies a chat, with its messages, into a new group chat with the same people. With a client secret saved for the source registration it works as an **administrator**: it lists every team in the tenant and the chats of the people you choose, not just your own. People are found in the target by email through the identity mapping, and the Review step lets you map anyone who has no match. Messages and chats need an application permission and a client secret: see [PERMISSIONS.md](PERMISSIONS.md) |
 
 **All scopes:**
 - Custom column values copied in both **Migration API** and **Enhanced REST** modes — including **Person/User**, **Managed Metadata**, **Lookup**, **Hyperlink**, and **Currency** columns
@@ -67,7 +67,7 @@ Choose from four copy scopes in a step-by-step wizard:
 - **Automatic recovery from Migration API batch aborts** — if SharePoint cancels an entire import after hitting its internal per-batch conflict threshold, the app clears the specific conflicting files and retries the batch automatically instead of requiring a manual re-run
 - Detailed per-item report with CSV export and inline permission status
 - Run history viewable in-app, with an independent **Verification Report** (Excel) that re-scans source and target to confirm every file actually landed
-- **Compare** — a standalone dialog (**Compare** under *Other tools* on the Browse step) generates the same kind of difference report for any source and target you connect to, with no copy or saved history required
+- **Compare** — a standalone dialog (**Compare** under *Other tools* on the Browse step) generates the same kind of difference report for any source and target you connect to, with no copy or saved history required: one library or folder against another, or several ticked files and folders against the one target folder they were copied into
 - **Deep Verify** (optional) — for Office files flagged as mismatched, downloads both copies and compares actual internal content, ignoring only the parts SharePoint itself rewrites on upload, so a hash/date difference can be proven real or harmless instead of left unresolved
 - History opens instantly regardless of run size — a saved run's full per-file results load only when you open, export, or verify that run, not for every entry in the list
 - **Cancelled status** — items still in progress when a run is stopped or the app closes mid-copy are reported as Cancelled rather than Failed, so an interrupted run's summary doesn't look like a mass failure
@@ -87,6 +87,9 @@ Choose from four copy scopes in a step-by-step wizard:
 - **Content types** — custom types are recreated with their columns, and copied items, files and folders (including Document Sets) are put on the matching type
 - **Document template and folder default column values** of a library
 - **Site scope only** — custom site columns and content types, navigation (left and top), and site settings, before the lists are created
+- **Several sites in one run** — tick any number of sites (followed sites, subsites, search, or by address), give each its target (or import the list from a CSV), and copy them together: per-site status and results, a Site column and filter in the report, links between the copied sites rewritten to point at the copies, and a failing site does not stop the others
+- **Assess** — before a migration, reads the ticked sites and saves a CSV of what could get in the way (very large lists, lists with their own permissions, settings the target must match, columns that cannot be recreated)
+- **Retry failed** — after a run, copies again only what failed or is missing
 - **Structure only:** untick *Copy files and list items (content)* to copy just the structure (no files or items)
 - Lists and libraries the app creates get all of this; ones that already exist on the target only get the missing content types and views (nothing existing is changed). A content type's own document template is copied into the library too. Anything that cannot be copied is listed on the item's result row. See the [User Guide](USER-GUIDE.md) for details and limits
 
@@ -174,13 +177,19 @@ Without the first two nothing connects to SharePoint. Without the third, Migrati
 
 **If you want to use the Forms tool**
 
-- Add: Microsoft Forms, Delegated: the Microsoft Forms permission (under *APIs my organization uses*)
+- Choose **Microsoft Forms** under *APIs my organization uses* (this is its own API: it is not Microsoft Graph, SharePoint or Power Automate). The list offers four **Delegated** permissions; the tool uses three of them:
+  - On the **source** registration: Microsoft Forms, Delegated: `Forms.Read` ("View user's forms") to list the forms and read their questions
+  - On the **source** registration: Microsoft Forms, Delegated: `Responses.Read.All` ("View responses of user's forms"), only for **Export responses**
+  - On the **target** registration: Microsoft Forms, Delegated: `Forms.ReadWrite` ("View and modify user's forms") to create the copies
+  - With one registration for both sides (single tenant): Microsoft Forms, Delegated: `Forms.ReadWrite` and `Responses.Read.All`
+  - Not needed: Microsoft Forms, Delegated: `Responses.ReadWrite` ("Submit responses for user"). The tool never submits responses
+- None of the four needs admin consent by default, so each user can consent when asked; clicking **Grant admin consent** once avoids the prompt for everyone.
 - Without it: the Forms tile is grayed out, and its tooltip names what to add.
 - The Forms tool uses Microsoft's unofficial Forms API.
 
 **If you want the Flows tool to rewrite exported flow packages**
 
-- Add nothing: the two required permissions are enough. Adding the Microsoft Forms permission above also lets it look up form titles.
+- Add nothing: the two required permissions are enough. Adding Microsoft Forms, Delegated: `Forms.Read` (above) also lets it look up form titles.
 
 **If you want Flows to copy flows live between environments**
 
