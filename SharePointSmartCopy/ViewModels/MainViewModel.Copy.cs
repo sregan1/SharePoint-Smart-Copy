@@ -360,6 +360,17 @@ public partial class MainViewModel : ObservableObject
         PushActivity(Loc.T("VM_BulkReadFailed", siteUrl, ex.Message));
     }
 
+    // End of a run: a library still switched to major-only (a restore failed in the run) is retried; if it cannot be restored the user is told.
+    private async Task FlushVersionLabelGatesAsync()
+    {
+        try
+        {
+            var failed = await SpService.FlushVersionLabelGatesAsync();
+            if (failed.Count > 0) PushActivity(Loc.T("VM_MinorVersionsNotRestored", string.Join(", ", failed.Distinct())));
+        }
+        catch (Exception) { }
+    }
+
     private void PushActivity(string message)
     {
         var now  = DateTime.Now;
@@ -560,6 +571,8 @@ public partial class MainViewModel : ObservableObject
     private async Task StartCopyAsync()
     {
         if (!ConfirmUserMapping()) return;
+        try { await SpService.RestorePendingMinorVersionsAsync(); }   // a library an earlier run left in major-only mode (Keep version labels)
+        catch (Exception) { /* a stale entry (a deleted site, another tenant) must never stop a copy from starting */ }
         _hasFolderJobs       = CopyJobs.Any(j => j.IsFolder);
         IsCopying            = true;
         IsCopyComplete       = false;
@@ -828,6 +841,7 @@ public partial class MainViewModel : ObservableObject
         {
             _copyEndTime   = DateTimeOffset.Now;
             progressTimer.Stop();
+            await FlushVersionLabelGatesAsync();
             IsCopying      = false;
             IsCopyComplete = true;
             OnPropertyChanged(nameof(IsPreflightInProgress));

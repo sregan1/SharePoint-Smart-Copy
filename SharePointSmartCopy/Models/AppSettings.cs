@@ -134,6 +134,9 @@ public class AppSettings
     // so repeated "mostly skipped" incremental runs skip that whole phase. Only has any effect while
     // PreserveMetadata is on. See MigrationJobService's folder-metadata fetch.
     public bool      ReapplyFolderMetadataEveryRun { get; set; } = true;
+    // Keep a published file at its version label (1.0) when the copy writes the original Editor/Modified: minor versions are turned off on
+    // the target library for that one write. See SharePointService.VersionLabels.
+    public bool      KeepVersionLabels    { get; set; } = false;
     public bool      CopyNavigation       { get; set; } = true;
     public bool      CopyLookupDependencies { get; set; } = true;
     public bool      CopyTermSets         { get; set; } = false;

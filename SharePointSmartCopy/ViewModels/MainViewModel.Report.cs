@@ -251,6 +251,7 @@ public partial class MainViewModel : ObservableObject
                     Settings.RemapPageWebPartUrls = RemapPageWebPartUrls;
                     Settings.PreserveMetadata     = PreserveMetadata;
                     Settings.ReapplyFolderMetadataEveryRun = ReapplyFolderMetadataEveryRun;
+                    Settings.KeepVersionLabels    = KeepVersionLabels;
                     Settings.CopyNavigation       = CopyNavigation;
                     Settings.CopyLookupDependencies = CopyLookupDependencies;
                     Settings.CopyTermSets         = CopyTermSets;

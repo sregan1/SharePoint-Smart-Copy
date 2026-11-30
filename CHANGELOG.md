@@ -4,6 +4,19 @@ All notable changes to SharePoint Smart Copy are documented here.
 
 ---
 
+## Unreleased
+
+### Added
+
+- **Site size in the site picker** — each site in the Site-scope list shows the storage its site collection uses (files, versions and the recycle bin), read in the background while the list is usable, and the line under the list shows the total for the ticked sites, so a run is not started on a bigger chunk of data than meant. A site whose size cannot be read shows "size unknown"; a subsite shows the size of its site collection.
+- **"Keep version labels" option** — writing the original Modified By and Modified Date on a published file makes SharePoint save a new minor version (1.0 becomes 1.1). With this option on (Copy options, off by default), minor versions are turned off on the target library for that one write and back on right after, so the file keeps its label; drafts are written with minor versions on, so they stay drafts. It needs permission to change library settings on the target (without it the copy continues as before), and while a library is switched off anyone else saving in it creates a major version. If a run is stopped while a library is switched off, the next copy turns it back on.
+
+### Changed
+
+- **An admin center address is refused with a clear message** — typing the SharePoint admin center (`https://contoso-admin.sharepoint.com/...`) or the Microsoft 365 admin center as the source or target used to end in a sign-in or "site not found" error that did not say why. Connect now stops before signing in and says the address is the admin center, not a site, with an example site address built from the tenant that was typed. The same check applies to the two sides of Compare.
+
+---
+
 ## 4.2.3 — 2026-11-29
 
 ### Added

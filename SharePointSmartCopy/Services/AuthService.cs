@@ -82,6 +82,7 @@ public class AuthService
             .WithAuthority($"https://login.microsoftonline.com/{(string.IsNullOrWhiteSpace(registration.TenantId) ? "common" : registration.TenantId)}")
             .WithRedirectUri("http://localhost")
             .Build();
+        TestHooks.ConfigureTokenCache?.Invoke(_app.UserTokenCache);
         _authResult = null;
         _pinnedAccountId = null;
         _formsAccountId = null;

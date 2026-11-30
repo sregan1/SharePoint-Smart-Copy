@@ -153,6 +153,9 @@ public partial class MainViewModel : ObservableObject
     // When false, folder date/author repair is limited to folders receiving new files this run (faster
     // repeated incremental runs). Only meaningful while PreserveMetadata is on. See AppSettings.
     [ObservableProperty] private bool _reapplyFolderMetadataEveryRun = true;
+    // Keep a published file at 1.0 while its original Editor/Modified are written (minor versions off on the target library for that write).
+    [ObservableProperty] private bool _keepVersionLabels;
+    partial void OnKeepVersionLabelsChanged(bool value) => SpService.KeepVersionLabels = value;
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(EffectiveCopyCustomColumns))]
     [NotifyPropertyChangedFor(nameof(CanConfigureMappings))]

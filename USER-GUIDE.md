@@ -330,6 +330,8 @@ When **Copy versions** is enabled, two additional controls appear:
 
 History is replayed for items the run creates: the item is created from its oldest version, then each later version is written with its own values, Modified date and editor, so the target shows the same version labels (1.0, 2.0, 3.0…). Items that already exist on the target keep their own history and are updated in place as before. Text, number, choice, yes/no and date columns follow the history; people, lookup, taxonomy and link columns copy their current value only. If a version cannot be written, the item row says which part did not copy.
 
+- **Keep version labels (1.0 stays 1.0)** — writing the original Modified By and Modified Date on a published file makes SharePoint save a new minor version (1.0 becomes 1.1). When checked (off by default), minor versions are turned off on the target library for that one write and back on right after, so the file keeps its label; drafts are written with minor versions on, so they stay drafts. It needs permission to change library settings on the target; without it the copy continues as before. While a library is switched off, anyone else saving in it creates a major version. If a run is stopped while a library is switched off, the next copy turns it back on. Available while *Preserve metadata* is on.
+
 The **Copy mode** selector sits in the **How to copy** card on the Options step (next to *Preserve metadata*) and controls how files are transferred:
 
 - **Migration API (Recommended)** — version numbers on the target exactly match the source (1.0, 2.0, 3.0…), with the correct Modified date and editor per version, and correct folder creation/modification dates and Created By/Modified By. With Copy Versions off, only the current version is imported via the same fast batched path. Requires Site Collection Administrator on the target site. Hover the ⓘ icon for a summary.
@@ -397,6 +399,8 @@ What to know:
 With **Site** scope the Browse step shows a site picker instead of a single site tree. It lists the sites you can reach on the source's SharePoint host (followed sites, subsites, and a **Search sites** box); a site that is not listed can be added with **Add a site by address**. Tick every site to copy; the site you connected is always included.
 
 Under the picker, **Target for each site** lists the target site for every source site. Each target address is filled in from the same path on the target host; change it where the sites are named differently. Every target must be an existing site and different from its source. **Check targets** confirms them, and Next stays disabled until each one has been checked. **Import CSV** and **Export CSV** read and write the list so a plan can be prepared in a spreadsheet. The file has two columns, `Source` and `Target`, one site per line, each a full site address: the source must be on the same SharePoint host as the site you connected, and the target is the existing site it is copied into (it may be left empty to use the same path on the target). The header line is optional, lines starting with `#` are ignored, and columns may be separated by commas, semicolons or tabs. The **ⓘ** button next to Import CSV shows this format with an example, and **Save template** writes a starting file.
+
+Each site shows the storage its site collection uses (files, versions and the recycle bin), and the line above the list shows the total for the ticked sites, so you can see how big a run is before starting it. The sizes arrive in the background; a site whose size cannot be read shows "size unknown", and a subsite shows the size of its site collection (a site and its own subsite both ticked count that storage twice).
 
 **Assess** reads the ticked sites without writing anything and saves a CSV with one row per list or library: its item count and whether it is over the 5,000-item threshold, its versioning and approval settings, whether it has its own permissions, the number of lookup and managed-metadata columns, and any columns of a type this app cannot recreate. Use it to find the lists that need attention before the run.
 
@@ -725,6 +729,7 @@ These are copied by one server-side copy, so the app writes the original dates a
 ### Cannot connect to source or target site
 
 - Verify the URL is the full root URL of the site collection, e.g. `https://company.sharepoint.com/sites/sitename` — not a document library URL.
+- The address must be a **site**, not an admin center. `https://company-admin.sharepoint.com` (the SharePoint admin center) and the Microsoft 365 admin center are refused with a message that says so; use the site's own address instead.
 - Confirm the signed-in account has at least Read access (Visitor permission level) on the site.
 - Check that admin consent has been granted for `Sites.ReadWrite.All`, `Files.ReadWrite.All`, and `AllSites.FullControl` in the Azure portal.
 - If the browser shows **Need admin approval** / **Approval required**, admin consent is missing or incomplete for *this specific tenant*. Have a Global Administrator for that tenant do the following:

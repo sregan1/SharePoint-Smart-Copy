@@ -74,6 +74,12 @@ public partial class CompareDialog : Window
     {
         var url = VM.SourceUrl.Trim();
         if (string.IsNullOrWhiteSpace(url)) return;
+        if (ConnectionErrors.AdminCenterProblem(url) is { } sourceProblem)
+        {
+            VM.SourceStatus = Loc.T("Dlg_ConnectFailed", sourceProblem);
+            _selectedSourceNode = null; UpdateCompareEnabled();   // the earlier tree no longer matches the address
+            return;
+        }
 
         _selectedSourceNode = null;
         UpdateCompareEnabled();
@@ -106,6 +112,12 @@ public partial class CompareDialog : Window
     {
         var url = VM.TargetUrl.Trim();
         if (string.IsNullOrWhiteSpace(url)) return;
+        if (ConnectionErrors.AdminCenterProblem(url) is { } targetProblem)
+        {
+            VM.TargetStatus = Loc.T("Dlg_ConnectFailed", targetProblem);
+            _selectedTargetNode = null; UpdateCompareEnabled();
+            return;
+        }
 
         _selectedTargetNode = null;
         UpdateCompareEnabled();

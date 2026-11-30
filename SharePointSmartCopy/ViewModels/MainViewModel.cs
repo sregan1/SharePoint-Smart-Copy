@@ -79,6 +79,7 @@ public partial class MainViewModel : ObservableObject
         MaxParallelCopies = Settings.MaxParallelCopies;
         PreserveMetadata    = Settings.PreserveMetadata;
         ReapplyFolderMetadataEveryRun = Settings.ReapplyFolderMetadataEveryRun;
+        KeepVersionLabels   = Settings.KeepVersionLabels;
         CopyNavigation      = Settings.CopyNavigation;
         CopyLookupDependencies = Settings.CopyLookupDependencies;
         CopyTermSets        = Settings.CopyTermSets;

@@ -17,6 +17,13 @@ public partial class SiteChoice : ObservableObject
     [ObservableProperty] private bool _isChecked;
     // The site the user connected on the first step: always part of the run, so it cannot be unticked.
     public bool IsConnectedSource { get; init; }
+
+    // The storage the site collection uses, in bytes: null until read, SizeUnknown when it could not be read (no permission).
+    [ObservableProperty] private long? _storageBytes;
+    [ObservableProperty] private bool _sizeUnknown;
+    partial void OnStorageBytesChanged(long? value) => OnPropertyChanged(nameof(SizeText));
+    partial void OnSizeUnknownChanged(bool value) => OnPropertyChanged(nameof(SizeText));
+    public string SizeText => StorageBytes is { } b ? SizeFormatter.FormatBytes(b) : SizeUnknown ? Loc.T("Ui_SiteSizeUnknown") : "\u2026";
 }
 
 // Partial class MainViewModel: Sites. Choosing several source sites for one Site-scope run and mapping each to a target site.
@@ -51,6 +58,44 @@ public partial class MainViewModel
     partial void OnSiteFilterChanged(string value) => AvailableSitesView.Refresh();
 
     public int SelectedSiteCount => AvailableSites.Count(s => s.IsChecked || s.IsConnectedSource);
+
+    // The storage of the ticked sites, so a run is not started on a bigger chunk of data than meant. A subsite reports the storage of its
+    // whole site collection, so a site and its own subsite both ticked count that storage twice.
+    public string SelectedSitesSizeText
+    {
+        get
+        {
+            var picked = AvailableSites.Where(s => s.IsChecked || s.IsConnectedSource).ToList();
+            var known = picked.Where(s => s.StorageBytes != null).Sum(s => s.StorageBytes!.Value);
+            var pending = picked.Count(s => s.StorageBytes == null);
+            return SizeFormatter.FormatBytes(known) + (pending > 0 ? " " + Loc.T("VM_SitesSizeMore", pending) : string.Empty);
+        }
+    }
+
+    private void OnSiteChoiceChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(SiteChoice.IsChecked)) OnPropertyChanged(nameof(SelectedSiteCount));
+        if (e.PropertyName is nameof(SiteChoice.IsChecked) or nameof(SiteChoice.StorageBytes) or nameof(SiteChoice.SizeUnknown))
+            OnPropertyChanged(nameof(SelectedSitesSizeText));
+    }
+
+    // Reads a site's storage in the background (a few at a time); the list is usable while the sizes arrive.
+    private readonly SemaphoreSlim _siteSizeGate = new(4);
+    private async void QueueSiteSize(SiteChoice choice)
+    {
+        try
+        {
+            await _siteSizeGate.WaitAsync();
+            try
+            {
+                if (!AvailableSites.Contains(choice)) return;   // removed (the list was rebuilt) while it waited its turn
+                var bytes = await SpService.GetSiteStorageBytesAsync(choice.Url);
+                if (bytes != null) choice.StorageBytes = bytes; else choice.SizeUnknown = true;
+            }
+            finally { _siteSizeGate.Release(); }
+        }
+        catch (Exception) { choice.SizeUnknown = true; }
+    }
 
     // The multi-site mapping is shown on the Target step only when more than the connected site is picked.
     public bool HasMultipleSites => IsSiteScope && SitePairs.Count > 1;
@@ -133,13 +178,17 @@ public partial class MainViewModel
         {
             var index = AvailableSites.IndexOf(old);
             AvailableSites.RemoveAt(index);
-            var demoted = new SiteChoice { Title = old.Title, Url = old.Url, IsChecked = false };
-            demoted.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(SiteChoice.IsChecked)) OnPropertyChanged(nameof(SelectedSiteCount)); };
+            var demoted = new SiteChoice { Title = old.Title, Url = old.Url, IsChecked = false, StorageBytes = old.StorageBytes, SizeUnknown = old.SizeUnknown };
+            demoted.PropertyChanged += OnSiteChoiceChanged;
             AvailableSites.Insert(index, demoted);
         }
         if (existing != null) AvailableSites.Remove(existing);
-        AvailableSites.Insert(0, new SiteChoice { Title = existing?.Title ?? SitePair.ShortUrl(url), Url = url, IsChecked = true, IsConnectedSource = true });
-        OnPropertyChanged(nameof(SelectedSiteCount));
+        var connectedChoice = new SiteChoice { Title = existing?.Title ?? SitePair.ShortUrl(url), Url = url, IsChecked = true, IsConnectedSource = true,
+                                               StorageBytes = existing?.StorageBytes, SizeUnknown = existing?.SizeUnknown ?? false };
+        connectedChoice.PropertyChanged += OnSiteChoiceChanged;
+        AvailableSites.Insert(0, connectedChoice);
+        if (connectedChoice.StorageBytes == null) QueueSiteSize(connectedChoice);
+        OnPropertyChanged(nameof(SelectedSiteCount)); OnPropertyChanged(nameof(SelectedSitesSizeText));
     }
 
     private CancellationTokenSource? _siteSearchCts;
@@ -163,7 +212,8 @@ public partial class MainViewModel
             {
                 if (known.Contains(url)) continue;
                 var choice = new SiteChoice { Title = title, Url = url };
-                choice.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(SiteChoice.IsChecked)) OnPropertyChanged(nameof(SelectedSiteCount)); };
+                choice.PropertyChanged += OnSiteChoiceChanged;
+                QueueSiteSize(choice);
                 AvailableSites.Add(choice);
             }
             // The connected site's real title, now that search found it.
@@ -174,7 +224,7 @@ public partial class MainViewModel
         }
         catch (OperationCanceledException) { SitesStatus = string.Empty; }
         catch (Exception ex) { SitesStatus = Loc.T("VM_SitesSearchFailed", ex.Message); }
-        finally { if (!searchCt.IsCancellationRequested) IsSearchingSites = false; OnPropertyChanged(nameof(SelectedSiteCount)); }
+        finally { if (!searchCt.IsCancellationRequested) IsSearchingSites = false; OnPropertyChanged(nameof(SelectedSiteCount)); OnPropertyChanged(nameof(SelectedSitesSizeText)); }
     }
 
     // Adds one site by its URL (also for a site that search cannot see). It must be on the same SharePoint host as the connected one.
@@ -198,14 +248,15 @@ public partial class MainViewModel
             else
             {
                 var choice = new SiteChoice { Title = SitePair.ShortUrl(url), Url = url, IsChecked = true };
-                choice.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(SiteChoice.IsChecked)) OnPropertyChanged(nameof(SelectedSiteCount)); };
+                choice.PropertyChanged += OnSiteChoiceChanged;
+                QueueSiteSize(choice);
                 AvailableSites.Add(choice);
             }
             SiteAddUrl = string.Empty;
             SitesStatus = string.Empty;
         }
         catch (Exception ex) { SitesStatus = ex.Message; }
-        finally { IsAddingSite = false; OnPropertyChanged(nameof(SelectedSiteCount)); }
+        finally { IsAddingSite = false; OnPropertyChanged(nameof(SelectedSiteCount)); OnPropertyChanged(nameof(SelectedSitesSizeText)); }
     }
 
     // Target addresses read from an imported CSV, by source address: applied to a pair that has not been typed over by hand.
@@ -234,13 +285,14 @@ public partial class MainViewModel
             else
             {
                 var choice = new SiteChoice { Title = SitePair.ShortUrl(url), Url = url, IsChecked = true };
-                choice.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(SiteChoice.IsChecked)) OnPropertyChanged(nameof(SelectedSiteCount)); };
+                choice.PropertyChanged += OnSiteChoiceChanged;
+                QueueSiteSize(choice);
                 AvailableSites.Add(choice);
                 added++;
             }
             if (!string.IsNullOrWhiteSpace(target)) _csvTargets[url] = NormalizeSiteUrl(target).TrimEnd('/');
         }
-        OnPropertyChanged(nameof(SelectedSiteCount));
+        OnPropertyChanged(nameof(SelectedSiteCount)); OnPropertyChanged(nameof(SelectedSitesSizeText));
         SitesStatus = Loc.T("VM_SitesImported", added, _csvTargets.Count, skipped);
     }
 

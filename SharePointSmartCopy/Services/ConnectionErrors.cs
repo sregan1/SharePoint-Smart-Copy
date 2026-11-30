@@ -12,9 +12,31 @@ namespace SharePointSmartCopy.Services;
 // advice so a bug report still has the technical detail.
 public static class ConnectionErrors
 {
+    // An address that is not a SharePoint site: the SharePoint admin center (https://contoso-admin.sharepoint.com/...) or the
+    // Microsoft 365 admin center. Typing one used to end in a sign-in or a "site not found" error with no hint of the real reason.
+    // Returns the message to show, or null when the address is fine (or is not an address at all: that is reported elsewhere).
+    public static string? AdminCenterProblem(string? url)
+    {
+        if (!Uri.TryCreate((url ?? string.Empty).Trim(), UriKind.Absolute, out var u)) return null;
+        var host = u.Host.ToLowerInvariant();
+        var firstLabel = host.Split('.')[0];
+        if (host.Contains(".sharepoint.") && firstLabel.EndsWith("-admin", StringComparison.Ordinal))
+        {
+            var siteHost = firstLabel[..^"-admin".Length] + host[firstLabel.Length..];
+            return Loc.T("Err_AdminCenterSharePoint", host, $"https://{siteHost}/sites/YourSite");
+        }
+        if (host is "admin.microsoft.com" or "admin.cloud.microsoft" || host.EndsWith(".admin.microsoft.com", StringComparison.Ordinal))
+            return Loc.T("Err_AdminCenterM365", host);
+        return null;
+    }
+
+    // Thrown by a Connect that was refused because the address is not a site; Translate shows its message as it is.
+    public sealed class NotASiteAddressException(string message) : Exception(message);
+
     // needsSettings: the fix is in Settings (so the UI offers an "Open Settings" button).
     public static (string Message, bool NeedsSettings) Translate(Exception ex, bool isConfigured)
     {
+        if (ex is NotASiteAddressException) return (ex.Message, false);
         if (!isConfigured)
             return (Loc.T("Err_NoRegistration"), true);
 

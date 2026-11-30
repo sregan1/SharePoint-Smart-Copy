@@ -897,6 +897,8 @@
                         <TextBlock Margin="12,0,0,0" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}">
                             <Run Text="{loc:Loc Ui_SiteSelectedCount}"/>
                             <Run Text="{Binding SelectedSiteCount, Mode=OneWay}" FontWeight="SemiBold"/>
+                            <Run Text="{loc:Loc Ui_SiteSelectedSize}"/>
+                            <Run Text="{Binding SelectedSitesSizeText, Mode=OneWay}" FontWeight="SemiBold"/>
                         </TextBlock>
                     </WrapPanel>
                     <Border Grid.Row="1" BorderBrush="{DynamicResource BorderLightBrush}" BorderThickness="1"
@@ -916,8 +918,9 @@
                                                 </Style.Triggers>
                                             </Style>
                                         </CheckBox.Style>
-                                        <TextBlock TextTrimming="CharacterEllipsis">
+                                        <TextBlock TextTrimming="CharacterEllipsis" ToolTip="{loc:Loc Ui_SiteSizeTip}">
                                             <Run Text="{Binding Title, Mode=OneWay}" FontWeight="SemiBold"/>
+                                            <Run Text="{Binding SizeText, Mode=OneWay}" Foreground="{DynamicResource AccentTextBrush}" FontWeight="SemiBold"/>
                                             <Run Text="{Binding Url, Mode=OneWay}" Foreground="{DynamicResource TextTertiaryBrush}"/>
                                         </TextBlock>
                                     </CheckBox>
@@ -1401,6 +1404,19 @@
                                             <ToolTip MaxWidth="280">
                                                 <TextBlock TextWrapping="Wrap" FontSize="12"
                                                            Text="{loc:Loc Ui_PreservesCreatedByCreatedDate}"/>
+                                            </ToolTip>
+                                        </TextBlock.ToolTip>
+                                    </TextBlock>
+                                </WrapPanel>
+                            </CheckBox>
+                            <CheckBox IsChecked="{Binding KeepVersionLabels}" IsEnabled="{Binding PreserveMetadata}" Margin="0,0,0,10" FontSize="12"
+                                      AutomationProperties.Name="{loc:Loc Ui_KeepVersionLabels}">
+                                <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock TextWrapping="Wrap" Text="{loc:Loc Ui_KeepVersionLabels}" VerticalAlignment="Center"/>
+                                    <TextBlock Style="{StaticResource ToolTipIcon}">
+                                        <TextBlock.ToolTip>
+                                            <ToolTip MaxWidth="320">
+                                                <TextBlock TextWrapping="Wrap" FontSize="12" Text="{loc:Loc Ui_KeepVersionLabelsHelp}"/>
                                             </ToolTip>
                                         </TextBlock.ToolTip>
                                     </TextBlock>

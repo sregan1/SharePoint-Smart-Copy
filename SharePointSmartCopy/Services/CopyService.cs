@@ -1635,7 +1635,7 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
                     }
                 }
                 System.Diagnostics.Debug.WriteLine($"[CopyCurrentVersion] applying file metadata…");
-                var err = await spService.ApplyFileMetadataAsync(job.TargetDriveId, targetItemId, job.TargetSiteId, metadata);
+                var err = await spService.ApplyFileMetadataAsync(job.TargetDriveId, targetItemId, job.TargetSiteId, metadata, keepVersionLabel: true);
                 if (err != null)
                 {
                     System.Diagnostics.Debug.WriteLine($"[CopyCurrentVersion] ApplyFileMetadata warning: {err}");
@@ -1791,7 +1791,7 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
                                            ?? SharePointService.GetIdentityEmail(lastVersion.LastModifiedBy?.User),
                     };
                     var restampErr = await spService.ApplyFileMetadataAsync(
-                        job.TargetDriveId, targetItemId, job.TargetSiteId, finalMeta);
+                        job.TargetDriveId, targetItemId, job.TargetSiteId, finalMeta, keepVersionLabel: true);
                     if (restampErr != null) result.ErrorMessage ??= restampErr;
                 }
             }

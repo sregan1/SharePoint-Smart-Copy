@@ -195,7 +195,8 @@ public partial class SharePointService
         if (!NeedsStamp(meta, unresolvedAsSystemAccount)) return null;
         var ids = await GetSharePointIdsAsync(targetDriveId, targetItemId);
         if (ids == null || !int.TryParse(ids.Value.listItemId, out var itemNo)) return null;
-        return await StampSystemAccountCoreAsync(ids.Value.siteUrl, ids.Value.listId, itemNo, meta, unresolvedAsSystemAccount);
+        return await WithVersionLabelKeptAsync(ids.Value.siteUrl, ids.Value.listId, itemNo,
+            () => StampSystemAccountCoreAsync(ids.Value.siteUrl, ids.Value.listId, itemNo, meta, unresolvedAsSystemAccount));
     }
 
     // Same, for a Migration API file that has no Graph item id: found by its server-relative path in a known list.
@@ -218,7 +219,8 @@ public partial class SharePointService
             // Writing a published file (1.0) creates a new minor version (1.1); a draft (0.3) keeps its label. Compare the label around
             // the write so a bumped version is reported instead of passing silently as a clean copy.
             var labelBefore = await GetFileVersionLabelAsync(siteUrl, serverRelativeUrl);
-            var stampError = await StampSystemAccountCoreAsync(siteUrl, listId, idEl.GetInt32(), meta, unresolvedAsSystemAccount);
+            var stampError = await WithVersionLabelKeptAsync(siteUrl, listId, idEl.GetInt32(),
+                () => StampSystemAccountCoreAsync(siteUrl, listId, idEl.GetInt32(), meta, unresolvedAsSystemAccount));
             if (stampError != null || labelBefore == null) return stampError;
             var labelAfter = await GetFileVersionLabelAsync(siteUrl, serverRelativeUrl);
             return labelAfter != null && labelAfter != labelBefore
@@ -1918,12 +1920,17 @@ public partial class SharePointService
         catch { return null; }
     }
 
+    // keepVersionLabel: the file's last write of Editor/Modified (not the per-version replay, which exists to make versions). With the
+    // "Keep version labels" option on, a published file is then written with minor versions off so it stays 1.0.
     public async Task<string?> ApplyFileMetadataAsync(
-        string driveId, string itemId, string siteId, FileMetadata metadata)
+        string driveId, string itemId, string siteId, FileMetadata metadata, bool keepVersionLabel = false)
     {
-        return await PatchTimestampsViaRestAsync(driveId, itemId,
+        Task<string?> Write() => PatchTimestampsViaRestAsync(driveId, itemId,
             metadata.ModifiedDateTime, metadata.CreatedDateTime,
             metadata.CreatedByEmail, metadata.ModifiedByEmail);
+        if (keepVersionLabel && KeepVersionLabels && await GetSharePointIdsAsync(driveId, itemId) is { } ids && int.TryParse(ids.listItemId, out var itemNo))
+            return await WithVersionLabelKeptAsync(ids.siteUrl, ids.listId, itemNo, Write);
+        return await Write();
     }
 
     public async Task<string?> GetCurrentVersionIdAsync(string driveId, string itemId)

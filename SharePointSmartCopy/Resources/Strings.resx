@@ -127,6 +127,8 @@ Cancel: go back</value></data>
   <data name="Ui_ReplacesSourceSiteUrlsIn" xml:space="preserve"><value>Replaces source site URLs in web part JSON. Web parts referencing specific list IDs may still need manual review after copy.</value></data>
   <data name="Ui_AdvancedOptions" xml:space="preserve"><value>Advanced options</value></data>
   <data name="Ui_Metadata" xml:space="preserve"><value>Metadata</value></data>
+  <data name="Ui_KeepVersionLabels" xml:space="preserve"><value>Keep version labels (1.0 stays 1.0)</value></data>
+  <data name="Ui_KeepVersionLabelsHelp" xml:space="preserve"><value>Writing the original Modified By and Modified Date on a published file makes SharePoint save a new minor version (1.0 becomes 1.1). When on, minor versions are turned off on the target library for that one write and back on right after, so the file keeps its label. Needs permission to change library settings on the target; without it the copy continues as before. While a library is switched off, anyone else saving in it creates a major version.</value></data>
   <data name="Ui_PreserveMetadata" xml:space="preserve"><value>Preserve metadata</value></data>
   <data name="Ui_PreservesCreatedByCreatedDate" xml:space="preserve"><value>Preserves Created By, Created Date, Modified By, and Modified Date on every copied item, and the folder color (if any) on copied folders. When off, items appear as created by you today.</value></data>
   <data name="Ui_ReApplyFolderMetadataEvery" xml:space="preserve"><value>Re-apply folder metadata every run</value></data>
@@ -626,6 +628,7 @@ Cancel: go back</value></data>
   <data name="VM_SiteRunFailedActivity" xml:space="preserve"><value>Site {0} failed: {1}. Continuing with the next site.</value></data>
   <data name="VM_AllSites" xml:space="preserve"><value>All sites</value></data>
   <data name="VM_SitesSearching" xml:space="preserve"><value>Searching for sites...</value></data>
+  <data name="VM_MinorVersionsNotRestored" xml:space="preserve"><value>Warning: minor versions could not be turned back on for the target library on {0}. It will be retried the next time a copy starts; until then, saves in that library create major versions. You can also turn them back on in the library's versioning settings.</value></data>
   <data name="VM_SitesFound" xml:space="preserve"><value>{0} site(s) found. Check the ones to copy.</value></data>
   <data name="VM_SitesSearchFailed" xml:space="preserve"><value>Could not search for sites: {0}</value></data>
   <data name="VM_SitesWrongHost" xml:space="preserve"><value>Enter the full address of a site on the same SharePoint host as the connected source site.</value></data>
@@ -637,6 +640,10 @@ Cancel: go back</value></data>
   <data name="Ui_SiteFilterWatermark" xml:space="preserve"><value>Type to filter the sites below</value></data>
   <data name="Ui_SiteAddByUrl" xml:space="preserve"><value>Add a site by address</value></data>
   <data name="Ui_SiteAdd" xml:space="preserve"><value>Add</value></data>
+  <data name="Ui_SiteSizeUnknown" xml:space="preserve"><value>size unknown</value></data>
+  <data name="Ui_SiteSizeTip" xml:space="preserve"><value>Storage used by the whole site collection (files, versions and the recycle bin), so a subsite shows the size of its site collection. It is the amount to plan for, not what a copy will transfer.</value></data>
+  <data name="Ui_SiteSelectedSize" xml:space="preserve"><value> | Total storage:</value></data>
+  <data name="VM_SitesSizeMore" xml:space="preserve"><value>(+ {0} still loading or unknown)</value></data>
   <data name="Ui_SiteSelectedCount" xml:space="preserve"><value>Sites selected:</value></data>
   <data name="Ui_SiteMapTitle" xml:space="preserve"><value>Target for each site</value></data>
   <data name="Ui_SiteMapHint" xml:space="preserve"><value>Each source site is copied into an existing target site. The target address was filled in from the same path on the target; change it where the sites are named differently, then check the targets.</value></data>
@@ -962,6 +969,8 @@ Save template writes a file with this layout to start from. Export CSV, next to 
   <data name="VM_SameTenantError" xml:space="preserve"><value>Source and target are on the same tenant. Switch to single-tenant mode for same-tenant copies.</value></data>
   <data name="Svc_Sp_NativeCopyCrossTenant" xml:space="preserve"><value>Native folder copy (OneNote notebooks, document sets) is not supported across tenants yet.</value></data>
   <data name="Svc_Sp_DriveNotConnected" xml:space="preserve"><value>Drive '{0}' is not associated with a connected tenant. Reconnect the source and target sites and try again.</value></data>
+  <data name="Err_AdminCenterSharePoint" xml:space="preserve"><value>{0} is the SharePoint admin center, not a site, so there is nothing to copy from or to there. Enter the address of a site instead, for example {1}.</value></data>
+  <data name="Err_AdminCenterM365" xml:space="preserve"><value>{0} is the Microsoft 365 admin center, not a SharePoint site. Enter the address of a site instead, for example https://yourtenant.sharepoint.com/sites/YourSite.</value></data>
   <data name="Err_NoRegistration" xml:space="preserve"><value>No app registration is set up yet. Open Settings and add your Azure app registration (its Application/Client ID) before connecting.</value></data>
   <data name="Err_SignInCancelled" xml:space="preserve"><value>Sign-in was canceled. Click Connect to try again.</value></data>
   <data name="Err_ConsentMissing" xml:space="preserve"><value>An administrator has not approved this app in this tenant yet. Ask a Global Administrator to grant admin consent for the app registration (see Setup in the User Guide).</value></data>

@@ -167,6 +167,7 @@ public partial class SettingsDialog : Window
             RemapPageWebPartUrls    = _original.RemapPageWebPartUrls,
             PreserveMetadata        = _original.PreserveMetadata,
             ReapplyFolderMetadataEveryRun = _original.ReapplyFolderMetadataEveryRun,
+            KeepVersionLabels       = _original.KeepVersionLabels,
             CopyNavigation          = _original.CopyNavigation,
             CopyLookupDependencies  = _original.CopyLookupDependencies,
             CopyTermSets            = _original.CopyTermSets,

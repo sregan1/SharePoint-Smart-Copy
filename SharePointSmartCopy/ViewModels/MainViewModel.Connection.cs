@@ -59,6 +59,7 @@ public partial class MainViewModel : ObservableObject
         IsConnectingSource = true;
         try
         {
+            if (ConnectionErrors.AdminCenterProblem(SourceUrl) is { } sourceProblem) throw new ConnectionErrors.NotASiteAddressException(sourceProblem);
             // Single tenant: one sign-in serves every site, and it stays valid until the app is reconfigured. A URL on a DIFFERENT
             // tenant than the one signed in to used to silently reuse that sign-in (no prompt), so "switching to tenant B"
             // kept using tenant A. A change of tenant now clears the sign-in and asks again.
@@ -390,6 +391,7 @@ public partial class MainViewModel : ObservableObject
         IsConnectingTarget = true;
         try
         {
+            if (ConnectionErrors.AdminCenterProblem(TargetUrl) is { } targetProblem) throw new ConnectionErrors.NotASiteAddressException(targetProblem);
             if (IsMultiTenant)
             {
                 // Routing is by SharePoint host, so both sides on one host cannot use different sign-ins.

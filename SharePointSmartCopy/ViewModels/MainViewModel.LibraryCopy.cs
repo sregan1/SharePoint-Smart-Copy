@@ -201,6 +201,7 @@ public partial class MainViewModel : ObservableObject
 
             _copyEndTime   = DateTimeOffset.Now;
             progressTimer.Stop();
+            await FlushVersionLabelGatesAsync();
             IsCopying      = false;
             IsCopyComplete = true;
             TotalCount     = CopyResults.Count;

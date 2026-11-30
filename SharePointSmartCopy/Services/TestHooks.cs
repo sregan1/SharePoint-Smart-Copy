@@ -13,6 +13,10 @@ public static class TestHooks
     // Called with every request and the answer it got (the harness counts throttles per area with it).
     public static Action<HttpRequestMessage, HttpResponseMessage>? Observe;
 
+    // Lets the test tools keep their sign-in between runs: called with each new sign-in cache so it can be saved and reloaded.
+    // Null in the app itself, which keeps its sign-in in memory only.
+    public static Action<Microsoft.Identity.Client.ITokenCache>? ConfigureTokenCache;
+
     internal sealed class InterceptHandler(HttpMessageHandler inner) : DelegatingHandler(inner)
     {
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
