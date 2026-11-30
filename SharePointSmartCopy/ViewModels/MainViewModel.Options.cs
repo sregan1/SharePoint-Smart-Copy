@@ -155,7 +155,20 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty] private bool _reapplyFolderMetadataEveryRun = true;
     // Keep a published file at 1.0 while its original Editor/Modified are written (minor versions off on the target library for that write).
     [ObservableProperty] private bool _keepVersionLabels;
-    partial void OnKeepVersionLabelsChanged(bool value) => SpService.KeepVersionLabels = value;
+    // Only the Migration API mode can use it: see SharePointService.VersionLabels.
+    public bool CanKeepVersionLabels => PreserveMetadata && CopyMode == CopyMode.MigrationApi;
+    partial void OnPreserveMetadataChanged(bool value) => OnPropertyChanged(nameof(CanKeepVersionLabels));
+    partial void OnCopyModeChanged(CopyMode value) => OnPropertyChanged(nameof(CanKeepVersionLabels));
+
+    // Before a copy starts: the option for this run, the size reads of the site picker stopped (they would compete with the copy for
+    // SharePoint's request budget), and any library an earlier run left switched to major-only turned back on.
+    private async Task PrepareVersionLabelsForRunAsync()
+    {
+        SpService.KeepVersionLabels = KeepVersionLabels && CanKeepVersionLabels;
+        CancelSiteSizeReads();
+        try { await SpService.RestorePendingMinorVersionsAsync(); }
+        catch (Exception) { /* a stale entry (a deleted site, another tenant) must never stop a copy from starting */ }
+    }
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(EffectiveCopyCustomColumns))]
     [NotifyPropertyChangedFor(nameof(CanConfigureMappings))]

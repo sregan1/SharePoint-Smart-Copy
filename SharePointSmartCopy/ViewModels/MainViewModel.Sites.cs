@@ -81,19 +81,29 @@ public partial class MainViewModel
 
     // Reads a site's storage in the background (a few at a time); the list is usable while the sizes arrive.
     private readonly SemaphoreSlim _siteSizeGate = new(4);
+    private CancellationTokenSource _siteSizeCts = new();
+    private void CancelSiteSizeReads()
+    {
+        _siteSizeCts.Cancel();
+        _siteSizeCts = new CancellationTokenSource();
+    }
     private async void QueueSiteSize(SiteChoice choice)
     {
+        var ct = _siteSizeCts.Token;
         try
         {
-            await _siteSizeGate.WaitAsync();
+            await Task.Yield();   // let the caller finish adding the choice to the list first
+            await _siteSizeGate.WaitAsync(ct);
             try
             {
-                if (!AvailableSites.Contains(choice)) return;   // removed (the list was rebuilt) while it waited its turn
-                var bytes = await SpService.GetSiteStorageBytesAsync(choice.Url);
+                if (ct.IsCancellationRequested || !AvailableSites.Contains(choice)) return;   // canceled, or removed while it waited its turn
+                var bytes = await SpService.GetSiteStorageBytesAsync(choice.Url, ct);
+                if (ct.IsCancellationRequested) return;
                 if (bytes != null) choice.StorageBytes = bytes; else choice.SizeUnknown = true;
             }
             finally { _siteSizeGate.Release(); }
         }
+        catch (OperationCanceledException) { }
         catch (Exception) { choice.SizeUnknown = true; }
     }
 
@@ -181,6 +191,7 @@ public partial class MainViewModel
             var demoted = new SiteChoice { Title = old.Title, Url = old.Url, IsChecked = false, StorageBytes = old.StorageBytes, SizeUnknown = old.SizeUnknown };
             demoted.PropertyChanged += OnSiteChoiceChanged;
             AvailableSites.Insert(index, demoted);
+            if (demoted.StorageBytes == null && !demoted.SizeUnknown) QueueSiteSize(demoted);
         }
         if (existing != null) AvailableSites.Remove(existing);
         var connectedChoice = new SiteChoice { Title = existing?.Title ?? SitePair.ShortUrl(url), Url = url, IsChecked = true, IsConnectedSource = true,
@@ -200,6 +211,8 @@ public partial class MainViewModel
         // A search still running for a previously connected site must not add its results to this one's list.
         _siteSearchCts?.Cancel();
         _siteSearchCts = new CancellationTokenSource();
+        CancelSiteSizeReads();
+        foreach (var known in AvailableSites.Where(c => c.StorageBytes == null && !c.SizeUnknown)) QueueSiteSize(known);   // re-queued under the new token
         var searchCt = _siteSearchCts.Token;
         IsSearchingSites = true;
         SitesStatus = Loc.T("VM_SitesSearching");
@@ -233,6 +246,7 @@ public partial class MainViewModel
     {
         var url = NormalizeSiteUrl(SiteAddUrl).TrimEnd('/');
         if (url.Length == 0) return;
+        if (ConnectionErrors.AdminCenterProblem(url) is { } adminProblem) { SitesStatus = adminProblem; return; }
         if (!Uri.TryCreate(url, UriKind.Absolute, out var added) || !Uri.TryCreate(SourceUrl.Trim(), UriKind.Absolute, out var src) ||
             !added.Host.Equals(src.Host, StringComparison.OrdinalIgnoreCase))
         {
@@ -279,6 +293,7 @@ public partial class MainViewModel
         foreach (var (source, target) in IdentityMapper.ParseCsvPairs(text))
         {
             var url = NormalizeSiteUrl(source).TrimEnd('/');
+            if (ConnectionErrors.AdminCenterProblem(url) != null || (!string.IsNullOrWhiteSpace(target) && ConnectionErrors.AdminCenterProblem(NormalizeSiteUrl(target)) != null)) { skipped++; continue; }
             if (!Uri.TryCreate(url, UriKind.Absolute, out var su) || !su.Host.Equals(connectedHost, StringComparison.OrdinalIgnoreCase)) { skipped++; continue; }
             var existing = AvailableSites.FirstOrDefault(s => s.Url.Equals(url, StringComparison.OrdinalIgnoreCase));
             if (existing != null) existing.IsChecked = true;

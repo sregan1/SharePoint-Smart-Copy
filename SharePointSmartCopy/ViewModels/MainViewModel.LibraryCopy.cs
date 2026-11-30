@@ -66,6 +66,7 @@ public partial class MainViewModel : ObservableObject
     private async Task StartLibraryCopyAsync()
     {
         if (!ConfirmUserMapping()) return;
+        await PrepareVersionLabelsForRunAsync();
         IsCopying      = true;
         IsCopyComplete = false;
         CopyDuration   = string.Empty;

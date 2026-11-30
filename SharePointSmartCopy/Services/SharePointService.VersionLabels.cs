@@ -1,3 +1,4 @@
+using SharePointSmartCopy.Localization;
 using System.Collections.Concurrent;
 using System.IO;
 using System.Net.Http;
@@ -10,9 +11,10 @@ namespace SharePointSmartCopy.Services;
 // "Keep version labels": writing Editor/Modified on a PUBLISHED file (1.0) in a library with minor versions makes SharePoint save a new
 // minor version (1.1). With minor versions turned off for that one write the file stays at 1.0. A draft (0.2) has to be written with
 // minor versions ON (with them off the write publishes it). So the stamps of published files and of drafts never run in the same library
-// at the same time: this gate switches the library setting off while published-file stamps run, back on as soon as the last one ends
-// (and drafts wait while it is off). The off state is written to a small file so a crash cannot leave a library in major-only mode:
-// RestorePendingMinorVersionsAsync turns it back on at the next run.
+// at the same time: this gate switches the library setting off while published-file stamps run, and back on once the library has been
+// idle for a moment (a draft waiting its turn switches it back at once). The off state is written to a small file so a crash cannot leave
+// a library in major-only mode: RestorePendingMinorVersionsAsync turns it back on at the next run, and FlushVersionLabelGatesAsync at the
+// end of a run. The draft limit and draft visibility are read first and sent again when minor versions are turned back on.
 public partial class SharePointService
 {
     // Set from the "Keep version labels" copy option. Off = stamps run as they always did.
@@ -23,17 +25,23 @@ public partial class SharePointService
         public readonly SemaphoreSlim Mutex = new(1, 1);
         public int Active;
         public bool Off;
-        public bool? MinorEnabled;   // null = not read yet
-        public bool Unavailable;     // the setting could not be changed (no Manage Lists permission): stamp as before
+        public bool? MinorEnabled;       // null = not read yet
+        public int? DraftLimit;          // MajorWithMinorVersionsLimit, sent again on restore
+        public int? DraftVisibility;     // DraftVersionVisibility, sent again on restore
+        public bool Denied;              // the setting cannot be changed here (no permission, or it kept failing): stamp as before
+        public int FailedToggles;
+        public int WaitingForOff, WaitingForOn;   // writers waiting for the other mode, so a stream of one kind cannot starve the other
+        public bool RestoreScheduled;
+        public bool Abandoned;           // replaced at the start of a new run: its background restore stops
     }
     private readonly ConcurrentDictionary<string, VersionGate> _versionGates = new(StringComparer.OrdinalIgnoreCase);
 
     private static readonly string PendingRestorePath = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SharePointSmartCopy", "pending-minor-versions.json");
     private static readonly object PendingLock = new();
-    private sealed record PendingRestore(string SiteUrl, string ListId);
+    private sealed record PendingRestore(string SiteUrl, string ListId, int? Limit = null, int? Visibility = null);
 
-    private static void SavePending(string siteUrl, string listId, bool add)
+    private static void SavePending(string siteUrl, string listId, bool add, int? limit = null, int? visibility = null)
     {
         lock (PendingLock)
         {
@@ -43,7 +51,7 @@ public partial class SharePointService
                     ? JsonSerializer.Deserialize<List<PendingRestore>>(File.ReadAllText(PendingRestorePath)) ?? []
                     : [];
                 list.RemoveAll(p => p.SiteUrl.Equals(siteUrl, StringComparison.OrdinalIgnoreCase) && p.ListId.Equals(listId, StringComparison.OrdinalIgnoreCase));
-                if (add) list.Add(new PendingRestore(siteUrl, listId));
+                if (add) list.Add(new PendingRestore(siteUrl, listId, limit, visibility));
                 Directory.CreateDirectory(Path.GetDirectoryName(PendingRestorePath)!);
                 if (list.Count == 0) File.Delete(PendingRestorePath);
                 else File.WriteAllText(PendingRestorePath, JsonSerializer.Serialize(list));
@@ -55,6 +63,10 @@ public partial class SharePointService
     // Turns minor versions back on for any library an earlier run left switched off (a crash or a kill). Cheap when nothing is pending.
     public async Task RestorePendingMinorVersionsAsync()
     {
+        // A new run starts from the real library settings: what an earlier run believed (a library it left switched off) is forgotten here
+        // and the pending file below is the record of what still needs restoring.
+        foreach (var g in _versionGates.Values) g.Abandoned = true;
+        _versionGates.Clear();
         List<PendingRestore> list;
         lock (PendingLock)
         {
@@ -62,43 +74,62 @@ public partial class SharePointService
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException) { return; }
         }
         foreach (var p in list)
-            if (await SetMinorVersionsAsync(p.SiteUrl, p.ListId, true)) SavePending(p.SiteUrl, p.ListId, false);
-    }
-
-    private async Task<bool> SetMinorVersionsAsync(string siteUrl, string listId, bool on)
-    {
-        try
         {
-            using var resp = await SendSharePointRequestAsync(token =>
-            {
-                var r = new HttpRequestMessage(HttpMethod.Post, $"{siteUrl.TrimEnd('/')}/_api/web/lists('{listId}')");
-                r.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
-                r.Headers.Accept.ParseAdd("application/json;odata=nometadata");
-                r.Headers.Add("X-HTTP-Method", "MERGE");
-                r.Headers.Add("IF-MATCH", "*");
-                r.Content = new StringContent(on ? "{\"EnableMinorVersions\":true}" : "{\"EnableMinorVersions\":false}", Encoding.UTF8, "application/json");
-                return r;
-            }, siteUrl);
-            return resp.IsSuccessStatusCode;
+            var (ok, denied, gone) = await ToggleMinorVersionsAsync(p.SiteUrl, p.ListId, true, p.Limit, p.Visibility);
+            if (ok || denied || gone) SavePending(p.SiteUrl, p.ListId, false);   // restored, or never can be (deleted library, no permission)
         }
-        catch (Exception) { return false; }
     }
 
-    // null = could not be read (throttled, refused): the answer is not cached, the next stamp asks again.
-    private async Task<bool?> ReadMinorEnabledAsync(string siteUrl, string listId)
+    // Turns EnableMinorVersions on or off, trying a few times (a throttled or timed-out write is not the same as "not allowed").
+    // Denied = the account may not change the setting (401/403): the caller stops trying for this library.
+    private async Task<(bool Ok, bool Denied, bool Gone)> ToggleMinorVersionsAsync(string siteUrl, string listId, bool on, int? limit = null, int? visibility = null)
+    {
+        var body = new StringBuilder(on ? "{\"EnableMinorVersions\":true" : "{\"EnableMinorVersions\":false");
+        if (on && limit is > 0) body.Append(",\"MajorWithMinorVersionsLimit\":").Append(limit);
+        if (on && visibility is >= 0) body.Append(",\"DraftVersionVisibility\":").Append(visibility);
+        body.Append('}');
+        for (var attempt = 1; attempt <= 3; attempt++)
+        {
+            try
+            {
+                using var resp = await SendSharePointRequestAsync(token =>
+                {
+                    var r = new HttpRequestMessage(HttpMethod.Post, $"{siteUrl.TrimEnd('/')}/_api/web/lists('{listId}')");
+                    r.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+                    r.Headers.Accept.ParseAdd("application/json;odata=nometadata");
+                    r.Headers.Add("X-HTTP-Method", "MERGE");
+                    r.Headers.Add("IF-MATCH", "*");
+                    r.Content = new StringContent(body.ToString(), Encoding.UTF8, "application/json");
+                    return r;
+                }, siteUrl);
+                if (resp.IsSuccessStatusCode) return (true, false, false);
+                if (resp.StatusCode is System.Net.HttpStatusCode.Unauthorized or System.Net.HttpStatusCode.Forbidden) return (false, true, false);
+                if (resp.StatusCode is System.Net.HttpStatusCode.NotFound or System.Net.HttpStatusCode.BadRequest) return (false, false, true);
+            }
+            catch (Exception) { }
+            if (attempt < 3) await Task.Delay(500 * attempt);
+        }
+        return (false, false, false);
+    }
+
+    // The library's versioning settings; null when they cannot be read (the answer is not cached, the next stamp asks again).
+    private async Task<(bool MinorEnabled, int? Limit, int? Visibility)?> ReadVersioningAsync(string siteUrl, string listId)
     {
         try
         {
             using var resp = await SendSharePointRequestAsync(token =>
             {
-                var r = new HttpRequestMessage(HttpMethod.Get, $"{siteUrl.TrimEnd('/')}/_api/web/lists('{listId}')?$select=EnableMinorVersions");
+                var r = new HttpRequestMessage(HttpMethod.Get, $"{siteUrl.TrimEnd('/')}/_api/web/lists('{listId}')?$select=EnableMinorVersions,MajorWithMinorVersionsLimit,DraftVersionVisibility");
                 r.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
                 r.Headers.Accept.ParseAdd("application/json;odata=nometadata");
                 return r;
             }, siteUrl);
             if (!resp.IsSuccessStatusCode) return null;
             using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
-            return doc.RootElement.TryGetProperty("EnableMinorVersions", out var e) ? e.ValueKind == JsonValueKind.True : null;
+            var root = doc.RootElement;
+            if (!root.TryGetProperty("EnableMinorVersions", out var e)) return null;
+            int? Int(string name) => root.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.Number && v.TryGetInt32(out var n) ? n : null;
+            return (e.ValueKind == JsonValueKind.True, Int("MajorWithMinorVersionsLimit"), Int("DraftVersionVisibility"));
         }
         catch (Exception) { return null; }
     }
@@ -122,20 +153,51 @@ public partial class SharePointService
         catch (Exception) { return null; }
     }
 
-    // At the end of a run: turns minor versions back on for any library still switched off (a restore that failed in the run).
-    // Returns the addresses of the libraries that could not be restored (they stay in the pending file for the next run), or empty.
+    // Once the library has had no published-file stamp running for a moment, turn minor versions back on (the window in which other
+    // people's saves become major versions stays short, without one off/on pair per file). A failed restore is tried again a few times.
+    private void ScheduleVersionRestore(string siteUrl, string listId, VersionGate gate)
+    {
+        if (gate.RestoreScheduled) return;   // called under gate.Mutex; the flag is only changed under it
+        gate.RestoreScheduled = true;
+        _ = Task.Run(async () =>
+        {
+            var delay = 2000;
+            while (true)
+            {
+                await Task.Delay(delay);
+                await gate.Mutex.WaitAsync();
+                try
+                {
+                    if (!gate.Off || gate.Active > 0 || gate.Abandoned) { gate.RestoreScheduled = false; return; }
+                    var (ok, _, gone) = await ToggleMinorVersionsAsync(siteUrl, listId, true, gate.DraftLimit, gate.DraftVisibility);
+                    if (ok || gone)
+                    {
+                        gate.Off = false;
+                        if (ok) SavePending(siteUrl, listId, false);
+                        gate.RestoreScheduled = false;
+                        return;
+                    }
+                }
+                catch (Exception) { }
+                finally { gate.Mutex.Release(); }
+                delay = Math.Min(delay * 2, 60_000);   // keep trying (throttling passes); the run-end flush also tries
+            }
+        });
+    }
+
+    // At the end of a run: turns minor versions back on for any library still switched off. Returns the addresses of the libraries that
+    // could not be restored (they stay in the pending file for the next run), or empty.
     public async Task<List<string>> FlushVersionLabelGatesAsync()
     {
         var failed = new List<string>();
         foreach (var (key, gate) in _versionGates)
         {
-            if (!gate.Off) continue;
             var parts = key.Split('|');
             await gate.Mutex.WaitAsync();
             try
             {
-                if (gate.Active > 0 || !gate.Off) continue;
-                if (await SetMinorVersionsAsync(parts[0], parts[1], true)) { gate.Off = false; SavePending(parts[0], parts[1], false); }
+                if (!gate.Off || gate.Active > 0) continue;
+                if ((await ToggleMinorVersionsAsync(parts[0], parts[1], true, gate.DraftLimit, gate.DraftVisibility)) is { Ok: true } or { Gone: true }) { gate.Off = false; SavePending(parts[0], parts[1], false); }
                 else failed.Add(parts[0]);
             }
             finally { gate.Mutex.Release(); }
@@ -145,47 +207,89 @@ public partial class SharePointService
 
     // Runs a stamp (a write of Editor/Modified) so it does not bump a published file's version. No effect unless KeepVersionLabels is on,
     // the library has minor versions, and the item is a file.
-    internal async Task<T> WithVersionLabelKeptAsync<T>(string siteUrl, string listId, int itemNo, Func<Task<T>> write)
+    internal async Task<string?> WithVersionLabelKeptAsync(string siteUrl, string listId, int itemNo, Func<Task<string?>> write)
     {
         if (!KeepVersionLabels) return await write();
-        var gate = _versionGates.GetOrAdd($"{siteUrl.TrimEnd('/')}|{listId}", _ => new VersionGate());
-        gate.MinorEnabled ??= await ReadMinorEnabledAsync(siteUrl, listId);
-        if (gate.MinorEnabled != true || gate.Unavailable) return await write();   // not read yet (null): this stamp goes ahead, the next asks again
+        var key = $"{siteUrl.TrimEnd('/')}|{listId}";
+        var gate = _versionGates.GetOrAdd(key, _ => new VersionGate());
+
+        // The library's settings are read once, under the gate, and never while the setting is switched off (it would read false).
+        await gate.Mutex.WaitAsync();
+        try
+        {
+            if (gate.MinorEnabled == null && !gate.Off)
+            {
+                if (await ReadVersioningAsync(siteUrl, listId) is { } v) { gate.MinorEnabled = v.MinorEnabled; gate.DraftLimit = v.Limit; gate.DraftVisibility = v.Visibility; }
+            }
+        }
+        finally { gate.Mutex.Release(); }
+        if (gate.MinorEnabled != true || gate.Denied) return await write();   // not read yet (null): this stamp goes ahead, the next asks again
+
         var published = await IsPublishedFileAsync(siteUrl, listId, itemNo);
         if (published == null) return await write();
         var wantOff = published.Value;
 
-        // enter: wait until the library is in the mode this write needs (other writes of the same kind can share it)
+        // enter: wait until the library is in the mode this write needs (writes of the same kind share it; a writer of the other kind that
+        // is waiting closes the door to new ones, so each kind gets its turn)
+        var counted = false;
+        var draftDeadline = DateTime.UtcNow.AddMinutes(2);
         while (true)
         {
             var entered = false;
+            var ungated = false;
+            var givingUp = false;
             await gate.Mutex.WaitAsync();
             try
             {
-                if (gate.Unavailable) { entered = false; }
-                else if (gate.Active == 0 || gate.Off == wantOff)
+                // Denied is only ever set while the library is in its normal mode (turning it OFF was refused), so writing ungated is safe.
+                if (gate.Denied && !gate.Off) ungated = true;
+                else
                 {
-                    if (gate.Active == 0 && gate.Off != wantOff)
+                    var oppositeWaiting = wantOff ? gate.WaitingForOn : gate.WaitingForOff;
+                    if (gate.Active == 0 || (gate.Off == wantOff && oppositeWaiting == 0))
                     {
-                        if (wantOff)
+                        if (gate.Active == 0 && gate.Off != wantOff)
                         {
-                            SavePending(siteUrl, listId, true);
-                            if (await SetMinorVersionsAsync(siteUrl, listId, false)) gate.Off = true;
-                            else { SavePending(siteUrl, listId, false); gate.Unavailable = true; }
+                            if (wantOff)
+                            {
+                                SavePending(siteUrl, listId, true, gate.DraftLimit, gate.DraftVisibility);
+                                var (ok, denied, _) = await ToggleMinorVersionsAsync(siteUrl, listId, false);
+                                if (ok) gate.Off = true;
+                                else
+                                {
+                                    // the library is still in its normal mode: this published file is stamped as before (its version may change)
+                                    SavePending(siteUrl, listId, false);
+                                    ungated = true;
+                                    if (denied || ++gate.FailedToggles >= 3) gate.Denied = true;
+                                }
+                            }
+                            else if ((await ToggleMinorVersionsAsync(siteUrl, listId, true, gate.DraftLimit, gate.DraftVisibility)).Ok)
+                            {
+                                gate.Off = false;
+                                SavePending(siteUrl, listId, false);
+                            }
+                            // else: a draft is NEVER written while the library is major-only (that would publish it); it waits and tries again
                         }
-                        else
-                        {
-                            if (await SetMinorVersionsAsync(siteUrl, listId, true)) { SavePending(siteUrl, listId, false); gate.Off = false; }
-                            else gate.Unavailable = true;
-                        }
+                        if (!ungated && gate.Off == wantOff) { gate.Active++; entered = true; }
                     }
-                    if (!gate.Unavailable) { gate.Active++; entered = true; }
+                    if (!entered && !ungated && !counted)
+                    {
+                        if (wantOff) gate.WaitingForOff++; else gate.WaitingForOn++;
+                        counted = true;
+                    }
+                }
+                givingUp = !entered && !ungated && !wantOff && DateTime.UtcNow > draftDeadline;
+                if ((entered || ungated || givingUp) && counted)
+                {
+                    if (wantOff) gate.WaitingForOff--; else gate.WaitingForOn--;
+                    counted = false;
                 }
             }
             finally { gate.Mutex.Release(); }
             if (entered) break;
-            if (gate.Unavailable) return await write();   // outside the mutex: other stamps are not held up behind this one
-            await Task.Delay(150);
+            if (ungated) return await write();   // outside the mutex: other stamps are not held up behind this one
+            if (givingUp) return Loc.T("Svc_Meta_DraftStampSkipped");
+            await Task.Delay(wantOff ? 150 : 500);
         }
 
         try { return await write(); }
@@ -195,15 +299,7 @@ public partial class SharePointService
             try
             {
                 gate.Active--;
-                if (gate.Active == 0 && gate.Off)
-                {
-                    // restore right away: the window in which other saves in the library become major versions is as short as possible
-                    for (var i = 0; i < 3 && gate.Off; i++)
-                    {
-                        if (await SetMinorVersionsAsync(siteUrl, listId, true)) { gate.Off = false; SavePending(siteUrl, listId, false); }
-                        else await Task.Delay(1000);
-                    }
-                }
+                if (gate.Active == 0 && gate.Off) ScheduleVersionRestore(siteUrl, listId, gate);
             }
             finally { gate.Mutex.Release(); }
         }

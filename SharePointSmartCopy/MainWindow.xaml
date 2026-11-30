@@ -1409,7 +1409,7 @@
                                     </TextBlock>
                                 </WrapPanel>
                             </CheckBox>
-                            <CheckBox IsChecked="{Binding KeepVersionLabels}" IsEnabled="{Binding PreserveMetadata}" Margin="0,0,0,10" FontSize="12"
+                            <CheckBox IsChecked="{Binding KeepVersionLabels}" IsEnabled="{Binding CanKeepVersionLabels}" Margin="0,0,0,10" FontSize="12"
                                       AutomationProperties.Name="{loc:Loc Ui_KeepVersionLabels}">
                                 <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
                                     <TextBlock TextWrapping="Wrap" Text="{loc:Loc Ui_KeepVersionLabels}" VerticalAlignment="Center"/>

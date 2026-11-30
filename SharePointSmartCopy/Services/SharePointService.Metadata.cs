@@ -1920,17 +1920,12 @@ public partial class SharePointService
         catch { return null; }
     }
 
-    // keepVersionLabel: the file's last write of Editor/Modified (not the per-version replay, which exists to make versions). With the
-    // "Keep version labels" option on, a published file is then written with minor versions off so it stays 1.0.
     public async Task<string?> ApplyFileMetadataAsync(
-        string driveId, string itemId, string siteId, FileMetadata metadata, bool keepVersionLabel = false)
+        string driveId, string itemId, string siteId, FileMetadata metadata)
     {
-        Task<string?> Write() => PatchTimestampsViaRestAsync(driveId, itemId,
+        return await PatchTimestampsViaRestAsync(driveId, itemId,
             metadata.ModifiedDateTime, metadata.CreatedDateTime,
             metadata.CreatedByEmail, metadata.ModifiedByEmail);
-        if (keepVersionLabel && KeepVersionLabels && await GetSharePointIdsAsync(driveId, itemId) is { } ids && int.TryParse(ids.listItemId, out var itemNo))
-            return await WithVersionLabelKeptAsync(ids.siteUrl, ids.listId, itemNo, Write);
-        return await Write();
     }
 
     public async Task<string?> GetCurrentVersionIdAsync(string driveId, string itemId)

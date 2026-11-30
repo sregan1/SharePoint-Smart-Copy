@@ -20,7 +20,10 @@ public static class ConnectionErrors
         if (!Uri.TryCreate((url ?? string.Empty).Trim(), UriKind.Absolute, out var u)) return null;
         var host = u.Host.ToLowerInvariant();
         var firstLabel = host.Split('.')[0];
-        if (host.Contains(".sharepoint.") && firstLabel.EndsWith("-admin", StringComparison.Ordinal))
+        // A tenant whose own name ends in "-admin" has site addresses on that host: a /sites/, /teams/ or /personal/ address is a site.
+        var isSitePath = u.AbsolutePath.StartsWith("/sites/", StringComparison.OrdinalIgnoreCase) || u.AbsolutePath.StartsWith("/teams/", StringComparison.OrdinalIgnoreCase)
+                         || u.AbsolutePath.StartsWith("/personal/", StringComparison.OrdinalIgnoreCase);
+        if (host.Contains(".sharepoint.") && firstLabel.EndsWith("-admin", StringComparison.Ordinal) && !isSitePath)
         {
             var siteHost = firstLabel[..^"-admin".Length] + host[firstLabel.Length..];
             return Loc.T("Err_AdminCenterSharePoint", host, $"https://{siteHost}/sites/YourSite");

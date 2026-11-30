@@ -571,8 +571,7 @@ public partial class MainViewModel : ObservableObject
     private async Task StartCopyAsync()
     {
         if (!ConfirmUserMapping()) return;
-        try { await SpService.RestorePendingMinorVersionsAsync(); }   // a library an earlier run left in major-only mode (Keep version labels)
-        catch (Exception) { /* a stale entry (a deleted site, another tenant) must never stop a copy from starting */ }
+        await PrepareVersionLabelsForRunAsync();
         _hasFolderJobs       = CopyJobs.Any(j => j.IsFolder);
         IsCopying            = true;
         IsCopyComplete       = false;
