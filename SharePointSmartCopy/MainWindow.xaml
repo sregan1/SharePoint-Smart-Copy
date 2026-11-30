@@ -2530,6 +2530,31 @@
                                    TextWrapping="Wrap" MaxWidth="480" AutomationProperties.LiveSetting="Polite"
                                    Foreground="{DynamicResource TextSecondaryBrush}"/>
                     </StackPanel>
+                    <!-- Options step, Files scope: run the pre-copy check on its own, before Start Copy. -->
+                    <TextBlock Text="{Binding CheckNowStatus}" FontSize="12" VerticalAlignment="Center" Margin="0,0,10,0"
+                               TextWrapping="Wrap" MaxWidth="320" Foreground="{DynamicResource TextSecondaryBrush}"
+                               Visibility="{Binding CheckNowStatus, Converter={StaticResource NotNullToVis}}"/>
+                    <Button Content="{loc:Loc Ui_CancelCheck}" Command="{Binding CancelPrecheckCommand}" Margin="0,0,10,0"
+                            Style="{StaticResource SecondaryBtn}"
+                            Visibility="{Binding IsCheckingNow, Converter={StaticResource BoolToVis}}"/>
+                    <Button Content="{loc:Loc Ui_RunPrecheck}" Command="{Binding RunPrecheckCommand}" Margin="0,0,10,0"
+                            ToolTip="{loc:Loc Ui_RunPrecheckTip}">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource SecondaryBtn}">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <MultiDataTrigger>
+                                        <MultiDataTrigger.Conditions>
+                                            <Condition Binding="{Binding CurrentStep}" Value="3"/>
+                                            <Condition Binding="{Binding IsFilesScope}" Value="True"/>
+                                            <Condition Binding="{Binding IsCopyComplete}" Value="False"/>
+                                        </MultiDataTrigger.Conditions>
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </MultiDataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
                     <!-- No AutomationProperties.Name here: it replaced the visible text, so screen readers
                          announced "NextBtn". The label itself is the accessible name. -->
                     <Button Style="{StaticResource PrimaryBtn}"

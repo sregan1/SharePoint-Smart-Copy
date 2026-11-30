@@ -11,12 +11,18 @@ public partial class PrecheckDialog : Window
 {
     private readonly IReadOnlyList<PrecheckIssue> _issues;
 
-    public PrecheckDialog(IReadOnlyList<PrecheckIssue> issues)
+    // checkOnly: opened by the "Run pre-copy check" button, so there is nothing to continue with: the list, "Save list" and Close.
+    public PrecheckDialog(IReadOnlyList<PrecheckIssue> issues, bool checkOnly = false)
     {
         InitializeComponent();
         _issues = issues;
         IssueGrid.ItemsSource = issues;
-        IntroText.Text = Loc.T("Ui_PrecheckIntro", issues.Count);
+        IntroText.Text = Loc.T(checkOnly ? "Ui_PrecheckIntroCheckOnly" : "Ui_PrecheckIntro", issues.Count);
+        if (checkOnly)
+        {
+            CopyRestBtn.Visibility = Visibility.Collapsed;
+            CancelBtn.Content = Loc.T("Ui_Close");
+        }
     }
 
     private void SaveList_Click(object sender, RoutedEventArgs e)

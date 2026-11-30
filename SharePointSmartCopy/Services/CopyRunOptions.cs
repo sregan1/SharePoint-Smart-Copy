@@ -52,6 +52,9 @@ public sealed record CopyRunOptions
     // flagged something. Return true to copy everything else (flagged items stay uncopied), false to
     // cancel the run. Null means "carry on without asking" (the harness, Teams).
     public Func<IReadOnlyList<PrecheckIssue>, Task<bool>>? ConfirmPrecheckAsync { get; init; }
+    // The "Run pre-copy check" button: scan the source and check the destination names and paths, report what is flagged, and stop before
+    // anything is written. The rows added to the results collection are throw-away (the caller passes its own collection).
+    public bool PrecheckOnly { get; init; }
     // Reported once the scan is done: how many files and folders were checked, and how many were flagged.
     // Drives the "Pre-copy check passed" status line, so a clean check is visible without interrupting the copy.
     public IProgress<(int Checked, int Flagged)>? OnPrecheckDone { get; init; }

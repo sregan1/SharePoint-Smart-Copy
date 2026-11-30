@@ -560,6 +560,15 @@ Cancel: go back</value></data>
   <data name="Ui_PrecheckPassedLine" xml:space="preserve"><value>✔ Pre-copy check passed: {0:N0} file and folder name(s) and path(s) checked at the destination for spaces at the start or end, names ending in a period, names over 255 characters, and paths over 400 characters.</value></data>
   <data name="Ui_PrecheckFlaggedLine" xml:space="preserve"><value>⚠ Pre-copy check: {0:N0} of {1:N0} file and folder name(s) and path(s) cannot be copied as named (spaces at the start or end, names ending in a period, names over 255 characters, or paths over 400 characters).</value></data>
   <data name="Ui_PrecheckTitle" xml:space="preserve"><value>Pre-copy check: items that cannot be copied</value></data>
+  <data name="Ui_RunPrecheck" xml:space="preserve"><value>Run pre-copy check</value></data>
+  <data name="Ui_RunPrecheckTip" xml:space="preserve"><value>Scans the selection and checks every name and path at the destination, without copying anything. Start Copy runs the same check again before it writes.</value></data>
+  <data name="Ui_PrecheckIntroCheckOnly" xml:space="preserve"><value>{0:N0} item(s) have a name or path that SharePoint would reject at the destination. Nothing was copied. Rename them at the source, or leave them: a copy skips them and copies everything else.</value></data>
+  <data name="Ui_CancelCheck" xml:space="preserve"><value>Cancel check</value></data>
+  <data name="VM_CheckNowCanceled" xml:space="preserve"><value>Check canceled. Nothing was copied.</value></data>
+  <data name="VM_CheckNowRunning" xml:space="preserve"><value>Checking…</value></data>
+  <data name="VM_CheckNowPassed" xml:space="preserve"><value>✔ Check passed: {0:N0} name(s) and path(s) are valid at the destination.</value></data>
+  <data name="VM_CheckNowFlagged" xml:space="preserve"><value>⚠ {0:N0} of {1:N0} name(s) and path(s) would be rejected.</value></data>
+  <data name="VM_CheckNowFailed" xml:space="preserve"><value>The check could not finish: {0}</value></data>
   <data name="Ui_PrecheckIntro" xml:space="preserve"><value>{0:N0} item(s) have a name or path that SharePoint would reject at the destination. Everything else is ready to copy.</value></data>
   <data name="Ui_PrecheckColItem" xml:space="preserve"><value>Item</value></data>
   <data name="Ui_PrecheckColProblem" xml:space="preserve"><value>Problem</value></data>

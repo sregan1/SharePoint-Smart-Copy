@@ -112,7 +112,8 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
             reapplyFolderMetadata: options.ReapplyFolderMetadata,
             sourceMetaCache:       options.SourceMetaCache,
             confirmPrecheckAsync:  options.ConfirmPrecheckAsync,
-            onPrecheckDone:        options.OnPrecheckDone);
+            onPrecheckDone:        options.OnPrecheckDone,
+            precheckOnly:          options.PrecheckOnly);
 
     private async Task ExecuteCoreImplAsync(
         IList<CopyJob> jobs,
@@ -144,7 +145,8 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
         // consulted in Migration API mode; falls back to a live per-file fetch on a cache miss.
         Dictionary<string, FileMetadata>? sourceMetaCache = null,
         Func<IReadOnlyList<PrecheckIssue>, Task<bool>>? confirmPrecheckAsync = null,
-        IProgress<(int Checked, int Flagged)>? onPrecheckDone = null)
+        IProgress<(int Checked, int Flagged)>? onPrecheckDone = null,
+        bool precheckOnly = false)
     {
         // In SPMI mode the controller semaphore is never used as a download gate
         // (MigrationJobService has its own download controller). Suppress cosmetic step-downs.
@@ -851,6 +853,15 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
         }
         await FlushPendingResultsAsync();
         onPrecheckDone?.Report((precheckChecked, precheckIssues.Count));
+
+        // "Run pre-copy check": the verdict is all that was asked for. The caller shows the flagged items (its callback answers nothing
+        // that matters here); nothing is written, and the copy below never starts.
+        if (precheckOnly)
+        {
+            activityLog?.Report(precheckIssues.Count == 0 ? Loc.T("Pre_Passed") : Loc.T("Pre_Flagged", precheckIssues.Count));
+            if (precheckIssues.Count > 0 && confirmPrecheckAsync != null) await confirmPrecheckAsync(precheckIssues);
+            return;
+        }
 
         // Pre-copy check verdict. Nothing has been written to the target yet (see deferredScanWork), so
         // this is the last point where the user can still back out cleanly.

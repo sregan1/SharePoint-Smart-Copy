@@ -58,9 +58,9 @@
                     Click="SaveList_Click"/>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                 <!-- Cancel is the default and the Esc / close-button answer: a copy only goes ahead when the user says so. -->
-                <Button Content="{loc:Loc Ui_PrecheckCancelCopy}" Style="{StaticResource SecondaryBtn}" Margin="0,0,12,0"
+                <Button x:Name="CancelBtn" Content="{loc:Loc Ui_PrecheckCancelCopy}" Style="{StaticResource SecondaryBtn}" Margin="0,0,12,0"
                         IsCancel="True" IsDefault="True" Click="CancelCopy_Click"/>
-                <Button Content="{loc:Loc Ui_PrecheckCopyRest}" Style="{StaticResource PrimaryBtn}" Click="CopyRest_Click"/>
+                <Button x:Name="CopyRestBtn" Content="{loc:Loc Ui_PrecheckCopyRest}" Style="{StaticResource PrimaryBtn}" Click="CopyRest_Click"/>
             </StackPanel>
         </DockPanel>
     </Grid>
