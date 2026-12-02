@@ -303,6 +303,7 @@ public partial class MainViewModel : ObservableObject
         var overwrite = OverwriteMode switch
         {
             Models.OverwriteMode.IfNewer => Loc.T("VM_OverwriteIfNewer"),
+            Models.OverwriteMode.KeepBoth => Loc.T("VM_OverwriteKeepBoth"),
             var m => m.ToString()
         };
         // Record the EFFECTIVE values, not the selected ones: Pages scope forces Enhanced REST
@@ -367,6 +368,8 @@ public partial class MainViewModel : ObservableObject
         {
             var failed = await SpService.FlushVersionLabelGatesAsync();
             if (failed.Count > 0) PushActivity(Loc.T("VM_MinorVersionsNotRestored", string.Join(", ", failed.Distinct())));
+            var switched = SpService.TakeSwitchedLibraryCount();
+            if (switched > 0) PushActivity(Loc.T("VM_MinorVersionsSwitched", switched));
         }
         catch (Exception) { }
     }
@@ -830,6 +833,9 @@ public partial class MainViewModel : ObservableObject
                     SourceMetaCache       = _sourceMetaCache,
                     ReapplyFolderMetadata = ReapplyFolderMetadataEveryRun,
                     ConfirmPrecheckAsync  = ConfirmPrecheckAsync,
+                    AutoFixNames          = AutoFixNames,
+                    Incremental           = IncrementalChanges,
+                    Filter                = BuildCopyFilter(),
                     OnPrecheckDone        = new Progress<(int Checked, int Flagged)>(OnPrecheckResult),
                 },
                 _copyCts.Token);
@@ -841,6 +847,8 @@ public partial class MainViewModel : ObservableObject
             _copyEndTime   = DateTimeOffset.Now;
             progressTimer.Stop();
             await FlushVersionLabelGatesAsync();
+            CommitDeltaIfClean();
+            EndRunControls();
             IsCopying      = false;
             IsCopyComplete = true;
             OnPropertyChanged(nameof(IsPreflightInProgress));

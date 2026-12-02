@@ -722,7 +722,11 @@ public partial class SharePointService
     // The key under which an item's (custom) content type name travels in the custom-field dictionary. "ContentType" is on
     // the excluded-columns list, so it can never collide with a real column.
     internal const string ContentTypeFieldKey = "ContentType";
-    internal static readonly HashSet<string> DefaultContentTypeNames = new(StringComparer.OrdinalIgnoreCase) { "Document", "Folder", "Item" };
+    // The built-in types every file, folder and item starts with. The modern page types are here too: a page is created with its type, and
+    // writing the type onto a page item again is refused by SharePoint ("Additions to this Web site have been blocked", HTTP 500), which
+    // failed every page's custom column write.
+    internal static readonly HashSet<string> DefaultContentTypeNames = new(StringComparer.OrdinalIgnoreCase)
+        { "Document", "Folder", "Item", "Site Page", "Repost Page", "News Link", "Page" };
 
     // The content type names of a target list, loaded once per list. Used to put a copied file on its type only when the
     // target list has that type, so a type that was not copied never turns into an error on every file.
@@ -855,6 +859,25 @@ public partial class SharePointService
         catch { return null; }
     }
 
+    // "Update links in copied files": a link column (and the links inside a rich-text column) of a copied file points at the copy when it led to something
+    // this run copied. Nothing changes when the option is off.
+    private static Dictionary<string, object?> FixLinksInFields(Dictionary<string, object?> fields, string itemLabel)
+    {
+        if (!LinkFixing.Enabled || fields.Count == 0) return fields;
+        var changed = new Dictionary<string, object?>(fields);
+        foreach (var (name, value) in fields)
+        {
+            var where = Loc.T("Link_WhereColumn", name);
+            if (value is HyperlinkFieldValue link)
+            {
+                if (LinkFixing.FixUrl(link.Url, itemLabel, where) is { } newUrl) changed[name] = link with { Url = newUrl };
+            }
+            else if (value is string html && html.Contains("href=", StringComparison.OrdinalIgnoreCase))
+                changed[name] = LinkFixing.FixHtml(html, itemLabel, where);
+        }
+        return changed;
+    }
+
     private async Task<string?> ApplyFileCustomFieldsCoreAsync(
         string siteUrl, string listId, string listItemId,
         Dictionary<string, object?> fields,
@@ -862,6 +885,7 @@ public partial class SharePointService
         FileMetadata? restamp,
         CancellationToken ct)
     {
+        fields = FixLinksInFields(fields, listItemId);
         var mappingLookup = SpColumnMap.BuildTargetNameMap(mappings);
 
         // Fetch target column defs (cached) to resolve lookup list GUIDs.

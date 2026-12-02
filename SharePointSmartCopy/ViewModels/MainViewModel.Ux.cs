@@ -1,3 +1,4 @@
+using CommunityToolkit.Mvvm.Input;
 // Partial class MainViewModel: user-experience helpers — confirmations, "why is Next disabled",
 // friendly connection errors, registration pickers, header account text and taskbar progress.
 using System.Windows.Shell;
@@ -49,7 +50,7 @@ public partial class MainViewModel
             return CurrentStep switch
             {
                 0 => Loc.T("Why_ConnectSource"),
-                1 => Loc.T("Why_SelectItems"),
+                1 => Loc.T("Why_SelectItems"),   // Site scope: a ticked site with nothing chosen under "Choose what to copy" says the same
                 2 => !TargetConnected                                                      ? Loc.T("Why_ConnectTarget")
                    : !SitePairsReady()                                                     ? Loc.T("Why_CheckSiteTargets")
                    : NeedsTargetFolder && SelectedTargetFolder == null                     ? Loc.T("Why_ChooseFolder")
@@ -71,7 +72,7 @@ public partial class MainViewModel
 
     // Any status change clears the error flags; SetSourceError/SetTargetError set them AFTER the text.
     partial void OnSourceStatusChanged(string value) { SourceHasError = false; SourceNeedsSettings = false; }
-    partial void OnTargetStatusChanged(string value) { TargetHasError = false; TargetNeedsSettings = false; }
+    partial void OnTargetStatusChanged(string value) { TargetHasError = false; TargetNeedsSettings = false; TargetCanCreate = false; }
 
     private void SetSourceError(Exception ex)
     {
@@ -87,6 +88,30 @@ public partial class MainViewModel
         TargetStatus        = message;
         TargetHasError      = true;
         TargetNeedsSettings = needsSettings;
+        // a target that is simply not there can be created from the source ("Create this site")
+        TargetCanCreate     = SourceConnected && (ex is Microsoft.Graph.Models.ODataErrors.ODataError { ResponseStatusCode: 404 }
+            || ex.Message.Contains(Loc.T("Svc_Sp_CouldNotFindSite", string.Empty).Trim(), StringComparison.OrdinalIgnoreCase));
+    }
+
+    [ObservableProperty] private bool _targetCanCreate;
+
+    [RelayCommand]
+    private async Task CreateTargetSiteAsync()
+    {
+        TargetCanCreate = false;
+        TargetStatus    = Loc.T("Prov_CreatingSite", TargetUrl);
+        IsBusy          = true;
+        try
+        {
+            var prov = new SiteProvisioningService(SpService);
+            var info = await prov.ReadSourceAsync(SourceUrl.Trim().TrimEnd('/'), CancellationToken.None);
+            var result = await prov.CreateAsync(info, TargetUrl.Trim().TrimEnd('/'), new Progress<string>(m => TargetStatus = m), CancellationToken.None);
+            if (!result.Created) { TargetStatus = Loc.T("Prov_CreateFailed", result.Problem ?? string.Empty); TargetHasError = true; return; }
+            if (!string.IsNullOrEmpty(result.Url)) TargetUrl = result.Url.TrimEnd('/');
+        }
+        catch (Exception ex) { TargetStatus = Loc.T("Prov_CreateFailed", ex.Message); TargetHasError = true; return; }
+        finally { IsBusy = false; }
+        await ConnectTargetAsync();
     }
 
     // ── First run / settings changes ──────────────────────────────────────────
@@ -331,6 +356,6 @@ public partial class MainViewModel
         OnPropertyChanged(nameof(CanCheckTargetUsers));
     }
 
-    partial void OnCurrentStepChanged(int value) => RefreshTaskbar();
+    partial void OnCurrentStepChanged(int value) { RefreshTaskbar(); RunPrecheckCommand.NotifyCanExecuteChanged(); }
     partial void OnIsCopyCompleteChanged(bool value) => RefreshTaskbar();
 }

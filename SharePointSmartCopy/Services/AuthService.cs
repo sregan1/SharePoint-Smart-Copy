@@ -43,6 +43,44 @@ public class AuthService
     // account in the MSAL cache can never be picked by accident (matters once two tenants sign in).
     private string? _pinnedAccountId;
 
+    // App-only mode (a certificate, no user): see Configure. The people-based features (Forms, Flows, the Teams import) do not work in it.
+    private IConfidentialClientApplication? _cca;
+    private string? _configError;
+    private bool _appOnlyAuthenticated;
+    public bool IsAppOnly => _cca != null;
+
+    private static System.Security.Cryptography.X509Certificates.X509Certificate2? FindCertificate(string thumbprint)
+    {
+        var wanted = new string(thumbprint.Where(Uri.IsHexDigit).ToArray());   // a pasted thumbprint often carries spaces or an invisible mark
+        foreach (var location in new[] { System.Security.Cryptography.X509Certificates.StoreLocation.CurrentUser, System.Security.Cryptography.X509Certificates.StoreLocation.LocalMachine })
+        {
+            using var store = new System.Security.Cryptography.X509Certificates.X509Store(System.Security.Cryptography.X509Certificates.StoreName.My, location);
+            try { store.Open(System.Security.Cryptography.X509Certificates.OpenFlags.ReadOnly); }
+            catch (System.Security.Cryptography.CryptographicException) { continue; }
+            var hit = store.Certificates.Find(System.Security.Cryptography.X509Certificates.X509FindType.FindByThumbprint, wanted, validOnly: false);
+            if (hit.Count > 0) return hit[0];
+        }
+        return null;
+    }
+
+    // The token for a resource when signing in as the app: always the resource's /.default (everything the app was granted, nothing per scope).
+    private async Task<string> AppOnlyTokenAsync(string resourceDefaultScope, CancellationToken cancellationToken, bool forceRefresh = false)
+    {
+        if (_configError != null) throw new InvalidOperationException(_configError);
+        if (!forceRefresh && TryGetCachedToken(resourceDefaultScope, out var fast)) return fast;
+        var result = await _cca!.AcquireTokenForClient([resourceDefaultScope]).WithForceRefresh(forceRefresh).ExecuteAsync(cancellationToken);
+        _tokenCache[resourceDefaultScope] = result;
+        _appOnlyAuthenticated = true;
+        return result.AccessToken;
+    }
+
+    private void ThrowIfAppOnly()
+    {
+        if (_cca != null) throw new NotSupportedException(Loc.T("Svc_Auth_AppOnlyNotSupported"));
+    }
+    private string _clientId = string.Empty;
+    private string _tenantIdForCache = string.Empty;
+
     private async Task<IAccount?> GetPinnedAccountAsync()
     {
         var accounts = (await _app!.GetAccountsAsync()).ToList();
@@ -77,11 +115,35 @@ public class AuthService
 
     public void Configure(AzureRegistration registration)
     {
+        _cca = null;
+        _configError = null;
+        _appOnlyAuthenticated = false;
+        if (!string.IsNullOrWhiteSpace(registration.CertificateThumbprint))
+        {
+            _app = null;
+            _clientId = registration.ClientId;
+            _tenantIdForCache = registration.TenantId ?? string.Empty;
+            _authResult = null; _pinnedAccountId = null; _formsAccountId = null; FormsUserName = null; _tokenCache.Clear();
+            var tenant = registration.TenantId?.Trim() ?? string.Empty;
+            if (tenant.Length == 0 || tenant.Equals("common", StringComparison.OrdinalIgnoreCase) || tenant.Equals("organizations", StringComparison.OrdinalIgnoreCase))
+                _configError = Loc.T("Svc_Auth_AppOnlyNeedsTenant");
+            else if (FindCertificate(registration.CertificateThumbprint) is not { } certificate)
+                _configError = Loc.T("Svc_Auth_CertNotFound", registration.CertificateThumbprint.Trim());
+            else
+                _cca = ConfidentialClientApplicationBuilder.Create(registration.ClientId)
+                    .WithAuthority($"https://login.microsoftonline.com/{tenant}")
+                    .WithCertificate(certificate)
+                    .Build();
+            return;
+        }
         _app = PublicClientApplicationBuilder
             .Create(registration.ClientId)
             .WithAuthority($"https://login.microsoftonline.com/{(string.IsNullOrWhiteSpace(registration.TenantId) ? "common" : registration.TenantId)}")
             .WithRedirectUri("http://localhost")
             .Build();
+        _clientId = registration.ClientId;
+        _tenantIdForCache = registration.TenantId ?? string.Empty;
+        if (TokenCacheStore.Enabled) TokenCacheStore.Attach(_app.UserTokenCache, registration.ClientId, _tenantIdForCache);
         TestHooks.ConfigureTokenCache?.Invoke(_app.UserTokenCache);
         _authResult = null;
         _pinnedAccountId = null;
@@ -92,6 +154,7 @@ public class AuthService
 
     public async Task<string> GetAccessTokenAsync(bool forceInteractive = false, CancellationToken cancellationToken = default)
     {
+        if (_cca != null || _configError != null) return await AppOnlyTokenAsync("https://graph.microsoft.com/.default", cancellationToken, forceRefresh: forceInteractive);
         if (_app == null)
             throw new InvalidOperationException(Loc.T("Svc_Auth_NotConfiguredClientId"));
 
@@ -137,6 +200,7 @@ public class AuthService
     // The Azure AD app must have the requested permission registered and admin-consented.
     public async Task<string> GetSharePointTokenAsync(string siteUrl, string spScope = "Sites.ReadWrite.All", CancellationToken cancellationToken = default, bool forceRefresh = false)
     {
+        if (_cca != null || _configError != null) return await AppOnlyTokenAsync($"https://{new Uri(siteUrl.TrimEnd('/')).Host}/.default", cancellationToken, forceRefresh);
         if (_app == null)
             throw new InvalidOperationException(Loc.T("Svc_Auth_NotConfiguredSignIn"));
 
@@ -193,6 +257,7 @@ public class AuthService
 
     public async Task<string> GetFormsTokenAsync(CancellationToken cancellationToken = default, bool forceRefresh = false)
     {
+        ThrowIfAppOnly();
         if (_app == null)
             throw new InvalidOperationException(Loc.T("Svc_Auth_NotConfiguredSignIn"));
 
@@ -244,6 +309,7 @@ public class AuthService
     // cached Forms token with the new account's, and remembers its name.
     public async Task<string> SignInFormsAsync(CancellationToken cancellationToken = default)
     {
+        ThrowIfAppOnly();
         if (_app == null)
             throw new InvalidOperationException(Loc.T("Svc_Auth_NotConfiguredSignIn"));
         await _refreshLock.WaitAsync(cancellationToken);
@@ -361,6 +427,7 @@ public class AuthService
     // Same single-flight / pinned-account / silent-then-interactive behavior as GetFormsTokenAsync, for any resource scope.
     private async Task<string> GetResourceTokenAsync(string scope, CancellationToken cancellationToken, bool forceRefresh)
     {
+        ThrowIfAppOnly();
         if (_app == null)
             throw new InvalidOperationException(Loc.T("Svc_Auth_NotConfiguredSignIn"));
 
@@ -406,6 +473,7 @@ public class AuthService
     // not been granted the permission; callers translate that for the user.
     public async Task<string> GetGraphTokenAsync(string[] extraScopes, CancellationToken cancellationToken = default, bool forceRefresh = false)
     {
+        if (_cca != null || _configError != null) return await AppOnlyTokenAsync("https://graph.microsoft.com/.default", cancellationToken, forceRefresh);
         if (_app == null)
             throw new InvalidOperationException(Loc.T("Svc_Auth_NotConfiguredSignIn"));
 
@@ -449,6 +517,7 @@ public class AuthService
 
     public async Task SignOutAsync()
     {
+        if (_cca != null) { _tokenCache.Clear(); _appOnlyAuthenticated = false; return; }
         if (_app == null) return;
         foreach (var account in await _app.GetAccountsAsync())
             await _app.RemoveAsync(account);
@@ -457,11 +526,12 @@ public class AuthService
         _formsAccountId = null;
         FormsUserName = null;
         _tokenCache.Clear();
+        if (_clientId.Length > 0) TokenCacheStore.Delete(_clientId, _tenantIdForCache);   // a remembered sign-in goes with the sign-out
     }
 
-    public bool IsAuthenticated => _authResult != null;
-    public bool IsConfigured => _app != null;
-    public string? UserName => _authResult?.Account?.Username;
+    public bool IsAuthenticated => _authResult != null || _appOnlyAuthenticated;
+    public bool IsConfigured => _app != null || _cca != null || _configError != null;
+    public string? UserName => _authResult?.Account?.Username ?? (_cca != null ? Loc.T("Svc_Auth_AppOnlyName", _clientId) : null);
 
     // The tenant (directory) ID of the signed-in account, as reported by Microsoft Entra ID; null before sign-in. Used to
     // fill in the target tenant ID in the Flows tool.

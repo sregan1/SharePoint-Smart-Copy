@@ -189,6 +189,22 @@ public partial class HistoryDialog : Window
             new System.Diagnostics.ProcessStartInfo(dlg.FileName) { UseShellExecute = true });
     }
 
+    // The link report of a run that used "Fix links to copied content": the CSV kept beside the run, saved where the user chooses.
+    private void LinkReportButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (ReportList.SelectedItem is not SavedReportSummary summary || !summary.HasLinkReport) return;
+        var source = ReportHistoryService.LinkReportPath(summary.Id);
+        if (!System.IO.File.Exists(source)) { MessageBox.Show(this, Loc.T("Dlg_LinkReportMissing"), Title, MessageBoxButton.OK, MessageBoxImage.Information); return; }
+        var dlg = new Microsoft.Win32.SaveFileDialog
+        {
+            Filter   = Loc.T("Dlg_FilterCsv"),
+            FileName = $"{SiteUrlHelper.ReportFilenamePrefix(summary.SourceUrl, summary.TargetUrl, AppSettings.Load().PrefixReportFilenamesWithSiteNames)}LinkReport_{summary.Id}.csv"
+        };
+        if (dlg.ShowDialog() != true) return;
+        System.IO.File.Copy(source, dlg.FileName, overwrite: true);
+        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(dlg.FileName) { UseShellExecute = true });
+    }
+
     private async void VerifyButton_Click(object sender, RoutedEventArgs e)
     {
         if (ReportList.SelectedItem is not SavedReportSummary report || report.Roots.Count == 0) return;
@@ -271,7 +287,8 @@ public partial class HistoryDialog : Window
                 }
             });
             var result = await _verificationReportService.RunAsync(
-                roots, maxParallel, activityLog: onNotice, progress: onScanned, _verifyCts.Token, deepVerify);
+                roots, maxParallel, activityLog: onNotice, progress: onScanned, _verifyCts.Token, deepVerify, autoFixNames: report.AutoFixNames,
+                linkFixedFiles: report.LinkFixedFiles);
             VerifyStatus.Text = Loc.T("Dlg_WritingWorkbook");
             // Off the UI thread: ClosedXML builds the whole workbook in memory and SaveAs is
             // CPU-heavy — a 100k-row run froze the window for a long time.

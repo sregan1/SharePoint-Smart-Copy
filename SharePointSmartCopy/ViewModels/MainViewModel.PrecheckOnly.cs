@@ -36,6 +36,8 @@ public partial class MainViewModel
             using var cts = new CancellationTokenSource();
             _checkCts = cts;
             var verdict = (Checked: 0, Flagged: 0);
+            var fixedNames = 0;
+            CopyPreview? preview = null;
             await _copyService.ExecuteAsync(
                 CopyJobs,
                 scratch,
@@ -51,13 +53,20 @@ public partial class MainViewModel
                     PreserveMetadata     = PreserveMetadata,
                     CopyPermissions      = false,
                     PrecheckOnly         = true,
+                    AutoFixNames         = AutoFixNames,
+                    Filter               = BuildCopyFilter(),
+                    OnNamesFixed         = new Progress<int>(n => fixedNames = n),
+                    OnPreview            = new Progress<CopyPreview>(p => preview = p),
                     ConfirmPrecheckAsync = ConfirmPrecheckAsync,
                     OnPrecheckDone       = new Progress<(int Checked, int Flagged)>(r => verdict = r),
                 },
                 cts.Token);
-            CheckNowStatus = verdict.Flagged == 0
+            CheckNowStatus = (verdict.Flagged == 0
                 ? Loc.T("VM_CheckNowPassed", verdict.Checked)
-                : Loc.T("VM_CheckNowFlagged", verdict.Flagged, verdict.Checked);
+                : Loc.T("VM_CheckNowFlagged", verdict.Flagged, verdict.Checked))
+                + (fixedNames > 0 ? " " + Loc.T("VM_CheckNowFixed", fixedNames) : string.Empty)
+                + (preview is { } p ? " " + Loc.T("VM_CheckNowPreview", p.New, p.Replace, p.Skip) + (p.KeptBoth > 0 ? " " + Loc.T("VM_CheckNowKeptBoth", p.KeptBoth) : string.Empty)
+                                      + (p.LeftOut > 0 ? " " + Loc.T("VM_CheckNowLeftOut", p.LeftOut) : string.Empty) : string.Empty);
         }
         catch (OperationCanceledException) { CheckNowStatus = Loc.T("VM_CheckNowCanceled"); }
         catch (Exception ex) { CheckNowStatus = Loc.T("VM_CheckNowFailed", ex.Message); }

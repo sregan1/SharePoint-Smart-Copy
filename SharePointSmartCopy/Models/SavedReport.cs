@@ -73,6 +73,14 @@ public class SavedReport
     public DateTimeOffset Timestamp { get; set; }
     public string SourceUrl { get; set; } = string.Empty;
     public string TargetUrl { get; set; } = string.Empty;
+    // The run used "Fix invalid names automatically": Verify compares the source names after the same repair (NameSanitizer).
+    public bool AutoFixNames { get; set; }
+    // "Fix links to copied content": how many links were pointed at the copy and how many were looked at and left, and the files that changed
+    // because of it (Verify does not call them a mismatch). The full list is the links_<id>.csv beside the report.
+    public int LinksFixed { get; set; }
+    public int LinksLeft { get; set; }
+    public bool HasLinkReport { get; set; }
+    public List<string> LinkFixedFiles { get; set; } = [];
     public int SuccessCount { get; set; }
     public int FailedCount { get; set; }
     public int SkippedCount { get; set; }
@@ -166,6 +174,12 @@ public class SavedReportSummary
     [JsonConverter(typeof(JsonStringEnumConverter))]
     public CopyMode CopyMode { get; set; }
 
+    // The run repaired invalid names, so Verify compares the source names after the same repair.
+    public int LinksFixed { get; set; }
+    public int LinksLeft { get; set; }
+    public bool HasLinkReport { get; set; }
+    public List<string> LinkFixedFiles { get; set; } = [];
+    public bool AutoFixNames { get; set; }
     public List<SavedReportRoot> Roots { get; set; } = [];
 
     // Problems met after the copy itself had finished (the folder dates / people / permissions pass).

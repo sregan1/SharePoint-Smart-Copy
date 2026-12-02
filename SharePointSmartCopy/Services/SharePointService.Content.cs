@@ -37,6 +37,18 @@ public partial class SharePointService
     // over (a reset 3 GB into a 4 GB file used to fail the file on the Enhanced REST path), waiting out a throttle for as long as the
     // server says, and starting over only when the file changed under the transfer. A real HTTP error (404, 403...) is not retried.
     // The destination must be seekable; on return it is positioned at 0 and holds the whole content.
+    // The address of an item as SharePoint shows it in a browser (Graph's webUrl), for matching links to it. Null when it cannot be read.
+    public async Task<string?> GetItemWebUrlAsync(string driveId, string itemId, CancellationToken ct = default)
+    {
+        try
+        {
+            var item = await Graph.Drives[driveId].Items[itemId].GetAsync(cfg => cfg.QueryParameters.Select = ["webUrl"], ct);
+            return item?.WebUrl;
+        }
+        catch (OperationCanceledException) { throw; }
+        catch (Exception) { return null; }
+    }
+
     public async Task DownloadToStreamAsync(string driveId, string itemId, string? versionId, Stream destination, CancellationToken ct)
     {
         string? etag = null;
@@ -62,7 +74,7 @@ public partial class SharePointService
                 await using (content.Content)
                 {
                     destination.Position = destination.Length;
-                    await content.Content.CopyToAsync(destination, ct);
+                    await CopyRunControl.CopyThrottledAsync(content.Content, destination, ct);
                 }
                 destination.Position = 0;
                 return;

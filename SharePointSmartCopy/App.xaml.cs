@@ -13,6 +13,7 @@ public partial class App : Application
         System.Windows.Controls.ToolTipService.ShowDurationProperty.OverrideMetadata(typeof(DependencyObject), new FrameworkPropertyMetadata(15000));
         var settings = Models.AppSettings.Load();
         Localization.Loc.Apply(settings.Language);
+        Services.TokenCacheStore.Enabled = settings.RememberSignIn;
         if (Localization.Loc.IsRtl)
             EventManager.RegisterClassHandler(typeof(Window), FrameworkElement.LoadedEvent,
                 new EventHandler((s, _) => ((Window)s!).FlowDirection = Localization.Loc.FlowDirection));
@@ -30,6 +31,9 @@ public partial class App : Application
                 Loc.T("Dlg_ErrorTitle"), MessageBoxButton.OK, MessageBoxImage.Error);
             args.Handled = true;
         };
+
+        // --run-job / --list-jobs: no window; the job runs and the process exits with a code (see HeadlessRunner).
+        if (HeadlessRunner.IsCommandLine(e.Args)) { HeadlessRunner.Start(e.Args); return; }
 
         InitDemoMode(e);
         if (_demoStarted) return;

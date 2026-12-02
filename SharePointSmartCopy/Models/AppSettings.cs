@@ -12,6 +12,11 @@ public partial class AzureRegistration : ObservableObject
     [ObservableProperty] private string _clientId = string.Empty;
     [ObservableProperty] private string _tenantId = string.Empty;
 
+    // Unattended sign-in as the APP (no user): the thumbprint of a certificate in the Windows certificate store (Current User or Local Machine,
+    // "Personal") whose public key is uploaded to this app registration, which then needs APPLICATION permissions (not delegated ones). Empty =
+    // the usual sign-in as a person. See AuthService.
+    [ObservableProperty] private string _certificateThumbprint = string.Empty;
+
     // Optional client secret, used only by the Teams tool's message import (Microsoft allows that API as application-only).
     // Stored encrypted for the current Windows user (DPAPI), never as text; it cannot be decrypted on another PC or account.
     public string ProtectedClientSecret { get; set; } = string.Empty;
@@ -48,8 +53,9 @@ public enum CopyMode { MigrationApi, EnhancedRest }
 
 // What to do when a file already exists at the target:
 // Skip — leave it; Overwrite — always replace; IfNewer — replace only when the
-// source was modified more recently (incremental re-copy for staged cutovers).
-public enum OverwriteMode { Skip, Overwrite, IfNewer }
+// source was modified more recently (incremental re-copy for staged cutovers);
+// KeepBoth — copy the incoming file under a new name ("name (1).ext") and leave the existing one alone.
+public enum OverwriteMode { Skip, Overwrite, IfNewer, KeepBoth }
 
 // Version history for list ITEMS (files follow CopyVersions/CopyAllVersions/MaxVersions):
 // SameAsFiles — follow the file version options; All — every version; Off — current values only.
@@ -123,7 +129,7 @@ public class AppSettings
     public int      MaxVersions          { get; set; } = 10;
     public int      MaxParallelCopies    { get; set; } = 8;
     public CopyScope Scope                { get; set; } = CopyScope.Files;
-    public bool      CopyCustomColumns    { get; set; } = false;
+    public bool      CopyCustomColumns    { get; set; } = true;
     public bool      CopyLibraryContent   { get; set; } = true;
     public bool      RemapPageWebPartUrls { get; set; } = true;
     public bool      PreserveMetadata     { get; set; } = true;
@@ -136,7 +142,19 @@ public class AppSettings
     public bool      ReapplyFolderMetadataEveryRun { get; set; } = true;
     // Keep a published file at its version label (1.0) when the copy writes the original Editor/Modified: minor versions are turned off on
     // the target library for that one write. See SharePointService.VersionLabels.
-    public bool      KeepVersionLabels    { get; set; } = false;
+    public bool      KeepVersionLabels    { get; set; } = true;
+    // Repair names and paths SharePoint would refuse at the destination (spaces at the ends, a trailing period, illegal characters,
+    // reserved names, over-long names) instead of skipping those items. See NameSanitizer.
+    public bool      AutoFixNames         { get; set; } = false;
+    // Point links to copied content at the copy (Office files, list item hyperlink and rich-text columns). Opt-in. See LinkFixing.
+    public bool      FixLinks             { get; set; } = false;
+    // Site scope with Copy permissions: also copy the members of the site's groups, custom permission levels and site collection administrators
+    // (SitePermissionSetupService). Off by default: it grants access.
+    public bool      CopySiteGroupMembers { get; set; } = false;
+    // Site scope: also copy the site logo and hub association (SiteAppearanceService).
+    public bool      CopySiteAppearance   { get; set; } = false;
+    // Copy only what changed since the last run (Files scope): see DeltaState.
+    public bool      IncrementalChanges   { get; set; } = false;
     public bool      CopyNavigation       { get; set; } = true;
     public bool      CopyLookupDependencies { get; set; } = true;
     public bool      CopyTermSets         { get; set; } = false;
@@ -164,6 +182,8 @@ public class AppSettings
     // Prefixes default report filenames with "{SourceSite}-{TargetSite}-", e.g.
     // "Marketing-Archive-CopyReport_Files_....csv" — see SiteUrlHelper.
     public bool PrefixReportFilenamesWithSiteNames { get; set; } = true;
+    // Keep the Microsoft sign-in between runs (encrypted for this Windows account) so a scheduled job can sign in without a browser. See TokenCacheStore.
+    public bool RememberSignIn { get; set; } = false;
 
     private static readonly JsonSerializerOptions _jsonOptions = new()
     {

@@ -45,6 +45,7 @@ public partial class SettingsDialog : Window
         LanguageCombo.SelectedValue = current.Language ?? string.Empty;
         if (LanguageCombo.SelectedIndex < 0) LanguageCombo.SelectedIndex = 0;
         PrefixFilenamesCheckBox.IsChecked = current.PrefixReportFilenamesWithSiteNames;
+        RememberSignInCheckBox.IsChecked = current.RememberSignIn;
 
         // The target registration only matters in multi-tenant mode — don't offer it otherwise.
         TargetRegistrationPanel.Visibility = current.ConnectionMode == ConnectionMode.MultiTenant
@@ -168,6 +169,11 @@ public partial class SettingsDialog : Window
             PreserveMetadata        = _original.PreserveMetadata,
             ReapplyFolderMetadataEveryRun = _original.ReapplyFolderMetadataEveryRun,
             KeepVersionLabels       = _original.KeepVersionLabels,
+            AutoFixNames            = _original.AutoFixNames,
+            FixLinks                = _original.FixLinks,
+            CopySiteGroupMembers    = _original.CopySiteGroupMembers,
+            CopySiteAppearance      = _original.CopySiteAppearance,
+            IncrementalChanges      = _original.IncrementalChanges,
             CopyNavigation          = _original.CopyNavigation,
             CopyLookupDependencies  = _original.CopyLookupDependencies,
             CopyTermSets            = _original.CopyTermSets,
@@ -184,9 +190,13 @@ public partial class SettingsDialog : Window
             Language                = LanguageCombo.SelectedValue as string ?? string.Empty,
             DeepVerifyOfficeFiles   = _original.DeepVerifyOfficeFiles,
             PrefixReportFilenamesWithSiteNames = PrefixFilenamesCheckBox.IsChecked ?? true,
+            RememberSignIn = RememberSignInCheckBox.IsChecked ?? false,
         };
 
         Result.Save();
+        // Turning the setting off removes every remembered sign-in; turning it on takes effect with the next sign-in.
+        if (_original.RememberSignIn && !Result.RememberSignIn) TokenCacheStore.DeleteAll();
+        TokenCacheStore.Enabled = Result.RememberSignIn;
         ThemeManager.Apply(Result.Theme);
         if (!string.Equals(Result.Language, _original.Language ?? string.Empty, StringComparison.OrdinalIgnoreCase))
             MessageBox.Show(Localization.Loc.T("Settings_LanguageRestart"), Title,

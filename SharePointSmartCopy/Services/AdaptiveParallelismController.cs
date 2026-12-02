@@ -82,6 +82,7 @@ internal sealed class AdaptiveParallelismController : IDisposable
     {
         while (true)
         {
+            await CopyRunControl.WaitWhilePausedAsync(ct);   // Pause / the time window (see CopyRunControl)
             TimeSpan remaining;
             lock (_lock) { remaining = _nextRestoreTime - DateTimeOffset.UtcNow; }
             if (remaining > TimeSpan.Zero)

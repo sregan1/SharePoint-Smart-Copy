@@ -1858,4 +1858,493 @@
   <data name="Svc_Meta_EditorUnresolved" xml:space="preserve"><value>Ο τελευταίος τροποποιητής ({0}) δεν βρέθηκε στον προορισμό: ακολουθεί τον δημιουργό αντί να γίνει ο λογαριασμός εισαγωγής</value></data>
   <data name="Svc_Meta_AuthorUnresolved" xml:space="preserve"><value>Ο δημιουργός ({0}) δεν βρέθηκε στον προορισμό: καταχωρίστηκε ως Λογαριασμός συστήματος αντί για τον λογαριασμό εισαγωγής</value></data>
   <data name="Svc_Mig_FolderPeopleMissing" xml:space="preserve"><value>ℹ {0:N0} φάκελοι (συμπεριλαμβανομένων των Document Sets) δεν είχαν email για τον δημιουργό ή/και τον τελευταίο τροποποιητή (λογαριασμός συστήματος, SharePoint App ή διαγραμμένος λογαριασμός): κάθε τέτοιο άτομο καταχωρίζεται ως Λογαριασμός συστήματος, όπως και στα αρχεία, αντί για τον λογαριασμό εισαγωγής</value></data>
+  <data name="Svc_Meta_DraftStampSkipped" xml:space="preserve"><value>Τα Τροποποιήθηκε από / Ημερομηνία τροποποίησης δεν ορίστηκαν: οι δευτερεύουσες εκδόσεις δεν μπόρεσαν να ενεργοποιηθούν ξανά για αυτήν τη βιβλιοθήκη και η εγγραφή τους σε πρόχειρο, ενώ είναι απενεργοποιημένες, θα το είχε δημοσιεύσει.</value></data>
+  <data name="Ui_FilterHeader" xml:space="preserve"><value>Αντιγραφή μόνο των αρχείων που ταιριάζουν (προαιρετικό)</value></data>
+  <data name="Ui_FilterIntro" xml:space="preserve"><value>Κάθε κανόνας που συμπληρώνετε πρέπει να ικανοποιείται. Τα αρχεία που δεν ταιριάζουν εξαιρούνται από την αντιγραφή (το αρχείο καταγραφής αναφέρει πόσα). Οι φάκελοι στους οποίους δεν μπαίνει κανένα αρχείο που ταιριάζει δεν δημιουργούνται. Οι κανόνες αυτοί δεν αποθηκεύονται: ισχύουν μόνο για αυτήν την εκτέλεση.</value></data>
+  <data name="Ui_FilterAfter" xml:space="preserve"><value>Τροποποιήθηκε την ή μετά την</value></data>
+  <data name="Ui_FilterBefore" xml:space="preserve"><value>Τροποποιήθηκε την ή πριν από την</value></data>
+  <data name="Ui_FilterDateHint" xml:space="preserve"><value>π.χ. 1/31/2024</value></data>
+  <data name="Ui_FilterInclude" xml:space="preserve"><value>Μόνο αυτοί οι τύποι</value></data>
+  <data name="Ui_FilterExclude" xml:space="preserve"><value>Εξαίρεση τύπων</value></data>
+  <data name="Ui_FilterMin" xml:space="preserve"><value>Τουλάχιστον (MB)</value></data>
+  <data name="Ui_FilterMax" xml:space="preserve"><value>Το πολύ (MB)</value></data>
+  <data name="Ui_FilterAuthor" xml:space="preserve"><value>Δημιουργήθηκε από: περιέχει</value></data>
+  <data name="Flt_Summary" xml:space="preserve"><value>Μόνο αρχεία που ταιριάζουν: {0}.</value></data>
+  <data name="Flt_BadDate" xml:space="preserve"><value>Το &quot;{0}&quot; δεν είναι ημερομηνία που αναγνωρίζει αυτός ο υπολογιστής, επομένως ο κανόνας δεν εφαρμόζεται.</value></data>
+  <data name="Flt_BadSize" xml:space="preserve"><value>Το &quot;{0}&quot; δεν είναι αριθμός megabyte, επομένως ο κανόνας δεν εφαρμόζεται.</value></data>
+  <data name="Flt_NotIncluded" xml:space="preserve"><value>Εξαιρέθηκε: το {0} δεν είναι ένας από τους τύπους προς αντιγραφή.</value></data>
+  <data name="Flt_NoExtension" xml:space="preserve"><value>χωρίς επέκταση</value></data>
+  <data name="Flt_Excluded" xml:space="preserve"><value>Εξαιρέθηκε: τα αρχεία {0} δεν αντιγράφονται.</value></data>
+  <data name="Flt_TooOld" xml:space="preserve"><value>Εξαιρέθηκε: τροποποιήθηκε {0}, πριν από {1}.</value></data>
+  <data name="Flt_TooNew" xml:space="preserve"><value>Εξαιρέθηκε: τροποποιήθηκε {0}, μετά από {1}.</value></data>
+  <data name="Flt_TooSmall" xml:space="preserve"><value>Εξαιρέθηκε: το {0} είναι μικρότερο από {1}.</value></data>
+  <data name="Flt_TooBig" xml:space="preserve"><value>Εξαιρέθηκε: το {0} είναι μεγαλύτερο από {1}.</value></data>
+  <data name="Flt_WrongAuthor" xml:space="preserve"><value>Εξαιρέθηκε: δημιουργήθηκε από {0}, όχι από {1}.</value></data>
+  <data name="Flt_DescAfter" xml:space="preserve"><value>τροποποιήθηκε την ή μετά την {0}</value></data>
+  <data name="Flt_DescBefore" xml:space="preserve"><value>τροποποιήθηκε την ή πριν από την {0}</value></data>
+  <data name="Flt_DescInclude" xml:space="preserve"><value>μόνο {0}</value></data>
+  <data name="Flt_DescExclude" xml:space="preserve"><value>όχι {0}</value></data>
+  <data name="Flt_DescMin" xml:space="preserve"><value>τουλάχιστον {0}</value></data>
+  <data name="Flt_DescMax" xml:space="preserve"><value>το πολύ {0}</value></data>
+  <data name="Flt_DescAuthor" xml:space="preserve"><value>δημιουργήθηκε από {0}</value></data>
+  <data name="Flt_LeftOut" xml:space="preserve"><value>{0:N0} αρχείο(α) δεν ταίριαζαν με το φίλτρο και εξαιρέθηκαν ({1}).</value></data>
+  <data name="Ui_KeepBoth" xml:space="preserve"><value>Διατήρηση και των δύο</value></data>
+  <data name="Ui_KeepBothHelp" xml:space="preserve"><value>Όταν υπάρχει ήδη αρχείο με το ίδιο όνομα στον προορισμό, το εισερχόμενο αρχείο αντιγράφεται ως &quot;όνομα (1).επέκταση&quot; (έπειτα (2) κ.ο.κ.) και το υπάρχον δεν αλλάζει. Τα Document Sets και άλλα κοντέινερ που υπάρχουν ήδη διατρέχονται σαν φάκελοι, ώστε και τα αρχεία τους να διατηρούνται και στις δύο πλευρές. Τα στοιχεία λίστας που υπάρχουν ήδη δεν αλλάζουν.</value></data>
+  <data name="VM_StartSummaryKeepBoth" xml:space="preserve"><value>διατήρηση και των δύο (το νέο αρχείο παίρνει αριθμό στο όνομά του)</value></data>
+  <data name="VM_OverwriteKeepBoth" xml:space="preserve"><value>Διατήρηση και των δύο</value></data>
+  <data name="Res_KeptBoth" xml:space="preserve"><value>Διατηρήθηκαν και τα δύο: ο προορισμός είχε ήδη το &quot;{0}&quot;, οπότε αυτό το αρχείο αντιγράφηκε ως &quot;{1}&quot;.</value></data>
+  <data name="Res_KeptBothCount" xml:space="preserve"><value>{0:N0} αρχείο(α) υπήρχαν ήδη στον προορισμό και αντιγράφηκαν με νέο όνομα (Διατήρηση και των δύο).</value></data>
+  <data name="Job_CliUsage" xml:space="preserve"><value>SharePointSmartCopy.exe --run-job &quot;job name&quot; [--no-notify]   εκτελεί μια αποθηκευμένη εργασία χωρίς παράθυρο&apos;
+SharePointSmartCopy.exe --list-jobs                          εμφανίζει τις αποθηκευμένες εργασίες&apos;
+Κωδικοί εξόδου: 0 ολοκληρώθηκε, καμία αποτυχία; 1 ολοκληρώθηκε, κάποια στοιχεία απέτυχαν ή ακυρώθηκαν; 2 δεν ήταν δυνατή η εκτέλεση; 3 η γραμμή εντολών δεν έγινε κατανοητή.</value></data>
+  <data name="Job_CliNone" xml:space="preserve"><value>Δεν υπάρχουν αποθηκευμένες εργασίες. Αποθηκεύστε μία από το βήμα Επιλογές με το &quot;Save as job&quot;.</value></data>
+  <data name="Job_CliNotFound" xml:space="preserve"><value>Δεν υπάρχει αποθηκευμένη εργασία με όνομα &quot;{0}&quot;. Εκτελέστε με --list-jobs για να δείτε τα ονόματα.</value></data>
+  <data name="Job_CliStart" xml:space="preserve"><value>Εκτέλεση αποθηκευμένης εργασίας &quot;{0}&quot;: {1}</value></data>
+  <data name="Job_CliDone" xml:space="preserve"><value>Ολοκληρώθηκε: {0:N0} αντιγράφηκαν, {1:N0} απέτυχαν, {2:N0} παραλείφθηκαν, {3:N0} ακυρώθηκαν, σε {4} λεπτό(ά).</value></data>
+  <data name="Job_CliNotRun" xml:space="preserve"><value>Η εργασία δεν ήταν δυνατό να εκτελεστεί: {0}</value></data>
+  <data name="Job_CliNotifyProblem" xml:space="preserve"><value>Η ειδοποίηση δεν ήταν δυνατό να σταλεί: {0}</value></data>
+  <data name="Job_LastResult" xml:space="preserve"><value>{0:N0} αντιγράφηκαν, {1:N0} απέτυχαν, {2:N0} παραλείφθηκαν</value></data>
+  <data name="Job_LastNotRun" xml:space="preserve"><value>δεν ήταν δυνατή η εκτέλεση: {0}</value></data>
+  <data name="Job_NotifyClean" xml:space="preserve"><value>Η εργασία αντιγραφής &quot;{0}&quot; ολοκληρώθηκε</value></data>
+  <data name="Job_NotifyProblems" xml:space="preserve"><value>Η εργασία αντιγραφής &quot;{0}&quot; ολοκληρώθηκε με προβλήματα</value></data>
+  <data name="Job_NotifyCouldNotRun" xml:space="preserve"><value>Η εργασία αντιγραφής &quot;{0}&quot; δεν ήταν δυνατό να εκτελεστεί</value></data>
+  <data name="Job_NotifyBody" xml:space="preserve"><value>{0}. Αντιγράφηκαν {1:N0}, απέτυχαν {2:N0}, παραλείφθηκαν {3:N0}, ακυρώθηκαν {4:N0}, σε {5} λεπτό(ά). Η πλήρης αναφορά βρίσκεται στην εφαρμογή, στο Ιστορικό.</value></data>
+  <data name="Job_NotifyBodyNotRun" xml:space="preserve"><value>{0}. Δεν ήταν δυνατή η εκτέλεση: {1}</value></data>
+  <data name="Job_NotifyWebhookFailed" xml:space="preserve"><value>Το webhook δεν δέχτηκε το μήνυμα: {0}.</value></data>
+  <data name="Job_NotifyMailFailed" xml:space="preserve"><value>Το email δεν ήταν δυνατό να σταλεί (απαιτεί το delegated δικαίωμα Mail.Send του Microsoft Graph): {0}.</value></data>
+  <data name="Job_ScheduleNoExe" xml:space="preserve"><value>Η διαδρομή αυτού του προγράμματος δεν ήταν δυνατό να διαβαστεί, επομένως δεν μπορεί να δημιουργηθεί εργασία.</value></data>
+  <data name="Job_ScheduleNoStart" xml:space="preserve"><value>Ο Προγραμματιστής εργασιών των Windows (schtasks.exe) δεν ήταν δυνατό να ξεκινήσει.</value></data>
+  <data name="Ui_SavedJobs" xml:space="preserve"><value>Αποθηκευμένες εργασίες</value></data>
+  <data name="Ui_SavedJobsIntro" xml:space="preserve"><value>Μια αποθηκευμένη εργασία διατηρεί από πού προς πού αντιγράφετε, τι είναι επιλεγμένο και τις επιλογές, ώστε να ανοίγει εδώ, να εκτελείται στο παρασκήνιο ή να εκτελείται με πρόγραμμα χωρίς να είναι κάποιος στο πληκτρολόγιο.</value></data>
+  <data name="Ui_SavedJobsNone" xml:space="preserve"><value>Δεν υπάρχουν ακόμη αποθηκευμένες εργασίες. Ρυθμίστε μια αντιγραφή και, στο βήμα Επιλογές, κάντε κλικ στο &quot;Save as job&quot;.</value></data>
+  <data name="Ui_SaveJob" xml:space="preserve"><value>Αποθήκευση ως εργασία...</value></data>
+  <data name="Ui_SaveJobTip" xml:space="preserve"><value>Διατηρεί αυτή τη ρύθμιση ώστε να εκτελεστεί ξανά, στο παρασκήνιο ή με πρόγραμμα.</value></data>
+  <data name="Ui_SaveJobTitle" xml:space="preserve"><value>Αποθήκευση ως εργασία</value></data>
+  <data name="Ui_SaveJobSummary" xml:space="preserve"><value>Αποθηκεύει: {0}, με τις επιλογές αυτού του βήματος.</value></data>
+  <data name="Ui_SaveJobName" xml:space="preserve"><value>Όνομα εργασίας</value></data>
+  <data name="Ui_SaveJobNeedName" xml:space="preserve"><value>Δώστε ένα όνομα στην εργασία.</value></data>
+  <data name="Ui_SaveJobReplace" xml:space="preserve"><value>Υπάρχει ήδη εργασία με όνομα &quot;{0}&quot;. Να αντικατασταθεί;</value></data>
+  <data name="Ui_SaveJobNotify" xml:space="preserve"><value>Ειδοποίησέ με όταν τελειώσει μια εκτέλεση χωρίς επίβλεψη (προαιρετικό)</value></data>
+  <data name="Ui_SaveJobNotifyHelp" xml:space="preserve"><value>Μια διεύθυνση incoming webhook του Microsoft Teams ή του Slack δεν χρειάζεται καμία εγγραφή. Ένα email αποστέλλεται από τον συνδεδεμένο λογαριασμό μέσω Microsoft Graph και απαιτεί το προαιρετικό delegated δικαίωμα Mail.Send.</value></data>
+  <data name="Ui_SaveJobWebhook" xml:space="preserve"><value>Διεύθυνση webhook Teams ή Slack</value></data>
+  <data name="Ui_SaveJobEmail" xml:space="preserve"><value>Διεύθυνση email</value></data>
+  <data name="Ui_SaveJobOnlyProblems" xml:space="preserve"><value>Ειδοποίηση μόνο όταν κάτι απέτυχε ή δεν μπόρεσε να εκτελεστεί</value></data>
+  <data name="Ui_SaveJobBadWebhook" xml:space="preserve"><value>Η διεύθυνση webhook πρέπει να αρχίζει με https://.</value></data>
+  <data name="Ui_SaveJobSaved" xml:space="preserve"><value>Η εργασία &quot;{0}&quot; αποθηκεύτηκε.</value></data>
+  <data name="Ui_JobOpen" xml:space="preserve"><value>Άνοιγμα στον οδηγό</value></data>
+  <data name="Ui_JobOpenTip" xml:space="preserve"><value>Συνδέει και τους δύο ιστότοπους και φορτώνει την επιλογή και τις επιλογές ώστε να τα ελέγξετε και να πατήσετε Έναρξη αντιγραφής.</value></data>
+  <data name="Ui_JobRunNow" xml:space="preserve"><value>Εκτέλεση στο παρασκήνιο τώρα</value></data>
+  <data name="Ui_JobRunNowTip" xml:space="preserve"><value>Ξεκινά την εργασία χωρίς παράθυρο (όπως από τη γραμμή εντολών). Το αποτέλεσμα βρίσκεται στο Ιστορικό.</value></data>
+  <data name="Ui_JobSchedule" xml:space="preserve"><value>Προγραμματισμός...</value></data>
+  <data name="Ui_JobUnschedule" xml:space="preserve"><value>Κατάργηση προγράμματος</value></data>
+  <data name="Ui_JobDelete" xml:space="preserve"><value>Διαγραφή</value></data>
+  <data name="Ui_JobDeleteConfirm" xml:space="preserve"><value>Να διαγραφεί η αποθηκευμένη εργασία &quot;{0}&quot; (και το πρόγραμμά της);</value></data>
+  <data name="Ui_JobLastRun" xml:space="preserve"><value>Τελευταία εκτέλεση {0}: {1}</value></data>
+  <data name="Ui_JobNeverRun" xml:space="preserve"><value>Δεν έχει εκτελεστεί ακόμη</value></data>
+  <data name="Ui_JobScheduled" xml:space="preserve"><value>Προγραμματισμένη</value></data>
+  <data name="Ui_JobNextRun" xml:space="preserve"><value>Προγραμματισμένη. Επόμενη εκτέλεση: {0}</value></data>
+  <data name="Ui_JobStarted" xml:space="preserve"><value>Η &quot;{0}&quot; ξεκίνησε στο παρασκήνιο. Το αποτέλεσμα θα βρίσκεται στο Ιστορικό.</value></data>
+  <data name="Ui_JobScheduleCreated" xml:space="preserve"><value>Η &quot;{0}&quot; προγραμματίστηκε με τον Προγραμματιστή εργασιών των Windows.</value></data>
+  <data name="Ui_JobScheduleRemoved" xml:space="preserve"><value>Το πρόγραμμα της &quot;{0}&quot; καταργήθηκε.</value></data>
+  <data name="Ui_JobScheduleTitle" xml:space="preserve"><value>Προγραμματισμός &quot;{0}&quot;</value></data>
+  <data name="Ui_JobScheduleHelp" xml:space="preserve"><value>Ο Προγραμματιστής εργασιών των Windows ξεκινά την εργασία ως εσάς, όσο είστε συνδεδεμένοι στα Windows. Απαιτεί σύνδεση που δεν ζητά πρόγραμμα περιήγησης: δείτε το &quot;Remember sign-in for scheduled jobs&quot; στις Ρυθμίσεις.</value></data>
+  <data name="Ui_JobOnce" xml:space="preserve"><value>Μία φορά</value></data>
+  <data name="Ui_JobDaily" xml:space="preserve"><value>Κάθε μέρα</value></data>
+  <data name="Ui_JobWeekly" xml:space="preserve"><value>Κάθε εβδομάδα</value></data>
+  <data name="Ui_JobAtTime" xml:space="preserve"><value>Στις</value></data>
+  <data name="Ui_JobOnDay" xml:space="preserve"><value>Την</value></data>
+  <data name="Ui_JobOnDate" xml:space="preserve"><value>Στις</value></data>
+  <data name="Ui_JobScheduleCreate" xml:space="preserve"><value>Δημιουργία προγράμματος</value></data>
+  <data name="Ui_JobBadTime" xml:space="preserve"><value>Το &quot;{0}&quot; δεν είναι ώρα της ημέρας (για παράδειγμα 02:00).</value></data>
+  <data name="Ui_JobBadDate" xml:space="preserve"><value>Το &quot;{0}&quot; δεν είναι ημερομηνία.</value></data>
+  <data name="Ui_RememberSignIn" xml:space="preserve"><value>Απομνημόνευση σύνδεσης για προγραμματισμένες εργασίες</value></data>
+  <data name="Ui_RememberSignInHelp" xml:space="preserve"><value>Διατηρεί τη σύνδεσή σας Microsoft μεταξύ των εκτελέσεων, κρυπτογραφημένη για τον λογαριασμό σας Windows, ώστε μια εργασία που ξεκινά ο Προγραμματιστής εργασιών να μη χρειάζεται πρόγραμμα περιήγησης. Αποσυνδεθείτε ή απενεργοποιήστε την επιλογή για να τη διαγράψετε. Όποιος μπορεί να εκτελεί προγράμματα ως εσείς μπορεί να τη χρησιμοποιήσει, όπως μια αποθηκευμένη συνεδρία προγράμματος περιήγησης.</value></data>
+  <data name="Ui_CertificateThumbprint" xml:space="preserve"><value>Αποτύπωμα πιστοποιητικού (σύνδεση ως η εφαρμογή, χωρίς χρήστη)</value></data>
+  <data name="Ui_CertificateThumbprintHint" xml:space="preserve"><value>Προαιρετικό, για εκτελέσεις χωρίς επίβλεψη. Το πιστοποιητικό πρέπει να βρίσκεται στο κατάστημα πιστοποιητικών των Windows αυτού του υπολογιστή (Personal), το δημόσιο κλειδί του να έχει ανεβεί σε αυτήν την εγγραφή εφαρμογής και η εγγραφή χρειάζεται δικαιώματα APPLICATION με συναίνεση διαχειριστή: Microsoft Graph Sites.FullControl.All και SharePoint Sites.FullControl.All. Αφήστε κενό για σύνδεση ως άτομο. Τα Forms, Flows και η εισαγωγή Teams απαιτούν άτομο και δεν είναι διαθέσιμα σε αυτήν τη λειτουργία. Το αναγνωριστικό μισθωτή πρέπει να είναι πραγματικός μισθωτής (όχι &quot;common&quot;).</value></data>
+  <data name="Svc_Auth_AppOnlyNotSupported" xml:space="preserve"><value>Αυτό απαιτεί συνδεδεμένο άτομο, επομένως δεν είναι διαθέσιμο όταν η εφαρμογή συνδέεται με πιστοποιητικό. Διαγράψτε το αποτύπωμα πιστοποιητικού στις Ρυθμίσεις για να συνδεθείτε ως άτομο.</value></data>
+  <data name="Svc_Auth_AppOnlyNeedsTenant" xml:space="preserve"><value>Η σύνδεση με πιστοποιητικό απαιτεί το αναγνωριστικό μισθωτή του καταλόγου (όχι &quot;common&quot;). Εισαγάγετέ το στις Ρυθμίσεις.</value></data>
+  <data name="Svc_Auth_CertNotFound" xml:space="preserve"><value>Δεν βρέθηκε πιστοποιητικό με αποτύπωμα {0} στο κατάστημα πιστοποιητικών αυτού του υπολογιστή (Personal, Τρέχων χρήστης ή Τοπικός υπολογιστής).</value></data>
+  <data name="Svc_Auth_AppOnlyName" xml:space="preserve"><value>η εφαρμογή ({0})</value></data>
+  <data name="Job_NotifyMailNeedsPerson" xml:space="preserve"><value>Το email αποστέλλεται από συνδεδεμένο άτομο, επομένως δεν είναι διαθέσιμο όταν η εφαρμογή συνδέεται με πιστοποιητικό. Χρησιμοποιήστε αντί γι’ αυτό webhook Teams ή Slack.</value></data>
+  <data name="Ui_RunControlsHeader" xml:space="preserve"><value>Όριο ταχύτητας και χρονικό παράθυρο (προαιρετικό)</value></data>
+  <data name="Ui_RunControlsIntro" xml:space="preserve"><value>Περιορίστε πόσο γρήγορα η αντιγραφή διαβάζει από την πηγή (ρυθμίζει τον ρυθμό ολόκληρης της αντιγραφής) ή/και αφήστε την να αντιγράφει μόνο σε ορισμένες ώρες: εκτός παραθύρου η αντιγραφή περιμένει μόνη της και συνεχίζει μέσα σε αυτό. Ένα αρχείο που ήδη αποστέλλεται ολοκληρώνεται. Μπορείτε επίσης να παύσετε και να συνεχίσετε μια αντιγραφή που εκτελείται. Αυτές οι ρυθμίσεις ισχύουν μόνο για αυτήν την εκτέλεση. Μια αποθηκευμένη εργασία τις διατηρεί.</value></data>
+  <data name="Ui_SpeedLimit" xml:space="preserve"><value>Όριο ταχύτητας (MB ανά δευτερόλεπτο)</value></data>
+  <data name="Ui_NoLimit" xml:space="preserve"><value>κανένα</value></data>
+  <data name="Ui_OnlyBetween" xml:space="preserve"><value>Αντιγραφή μόνο μεταξύ</value></data>
+  <data name="Ui_And" xml:space="preserve"><value>και</value></data>
+  <data name="Ui_WindowFrom" xml:space="preserve"><value>Έναρξη παραθύρου</value></data>
+  <data name="Ui_WindowTo" xml:space="preserve"><value>Λήξη παραθύρου</value></data>
+  <data name="Ui_PauseCopy" xml:space="preserve"><value>Παύση</value></data>
+  <data name="Ui_ResumeCopy" xml:space="preserve"><value>Συνέχεια</value></data>
+  <data name="Run_Paused" xml:space="preserve"><value>Σε παύση. Κανένα νέο αρχείο δεν ξεκινά μέχρι να κάνετε κλικ στο Συνέχεια (ένα αρχείο που αποστέλλεται ολοκληρώνεται).</value></data>
+  <data name="Run_WaitingForWindow" xml:space="preserve"><value>Αναμονή για το παράθυρο αντιγραφής ({0} έως {1}). Συνεχίζει μόνη της.</value></data>
+  <data name="Run_BadSpeed" xml:space="preserve"><value>Το &quot;{0}&quot; δεν είναι αριθμός megabyte ανά δευτερόλεπτο, επομένως δεν εφαρμόζεται όριο.</value></data>
+  <data name="Run_WindowNeedsBoth" xml:space="preserve"><value>Συμπληρώστε και τις δύο ώρες του παραθύρου (ή καμία).</value></data>
+  <data name="Run_BadTime" xml:space="preserve"><value>Οι ώρες του παραθύρου πρέπει να μοιάζουν με 20:00 και 06:00.</value></data>
+  <data name="Link_RowNote" xml:space="preserve"><value>Διορθώθηκαν σύνδεσμοι: {0:N0} σύνδεσμος(οι) σε αυτό το αρχείο δείχνουν πλέον στο αντίγραφο (δείτε την αναφορά συνδέσμων).</value></data>
+  <data name="Link_WhereColumn" xml:space="preserve"><value>στήλη &quot;{0}&quot;</value></data>
+  <data name="Ui_AdvancedRepeatSection" xml:space="preserve"><value>Επαναλαμβανόμενες αντιγραφές και αντιγραφές χωρίς επίβλεψη (όλα απενεργοποιημένα από προεπιλογή)</value></data>
+  <data name="VM_StartSummaryExtras" xml:space="preserve"><value>Επίσης ενεργά: {0}.</value></data>
+  <data name="Ui_AdvancedFilesSection" xml:space="preserve"><value>Ποια αρχεία και τα ονόματά τους</value></data>
+  <data name="Ui_AdvancedOptionsHint" xml:space="preserve"><value>μέθοδος αντιγραφής, ποια αρχεία, εκδόσεις, σύνδεσμοι, επαναλαμβανόμενες εκτελέσεις</value></data>
+  <data name="Ui_AdvSecTransfer" xml:space="preserve"><value>Πώς μεταφέρονται τα αρχεία</value></data>
+  <data name="Ui_AdvSecTransferHint" xml:space="preserve"><value>Μην τα αλλάζετε, εκτός αν μια αντιγραφή είναι αργή, περιορίζεται συνεχώς ή δεν είστε Διαχειριστής ομάδας τοποθεσιών (Site Collection Admin) στον προορισμό.</value></data>
+  <data name="Ui_AdvSecFiles" xml:space="preserve"><value>Ποια αρχεία αντιγράφονται</value></data>
+  <data name="Ui_AdvSecFilesHint" xml:space="preserve"><value>Περιορίστε την αντιγραφή σε ορισμένα αρχεία ή διορθώστε ονόματα αρχείων και φακέλων που το SharePoint θα απέρριπτε.</value></data>
+  <data name="Ui_AdvSecDates" xml:space="preserve"><value>Ημερομηνίες, συντάκτες και αριθμοί εκδόσεων</value></data>
+  <data name="Ui_AdvSecDatesHint" xml:space="preserve"><value>Λεπτομερής έλεγχος του τι διατηρεί η αντιγραφή από την πηγή.</value></data>
+  <data name="Ui_AdvSecLinks" xml:space="preserve"><value>Σύνδεσμοι μέσα στο αντιγραμμένο περιεχόμενο</value></data>
+  <data name="Ui_AdvSecLinksHint" xml:space="preserve"><value>Ένας σύνδεσμος σε αντιγραμμένο αρχείο Word, Excel ή PowerPoint ή σε στοιχείο λίστας, που δείχνει κάτι που αντιγράφηκε επίσης, αλλάζει ώστε να δείχνει στο αντίγραφο. Η πηγή δεν αλλάζει ποτέ.</value></data>
+  <data name="Ui_AdvSecRepeat" xml:space="preserve"><value>Επαναλαμβανόμενες αντιγραφές και αντιγραφές χωρίς επίβλεψη</value></data>
+  <data name="Ui_AdvSecRepeatHint" xml:space="preserve"><value>Για μια αντιγραφή που εκτελείτε ξανά ή τη νύχτα. Αποθηκεύστε τη ρύθμιση ως εργασία (Save as job) για να εκτελείται με πρόγραμμα.</value></data>
+  <data name="Ui_FixLinks" xml:space="preserve"><value>Ενημέρωση συνδέσμων στα αντιγραμμένα αρχεία ώστε να δείχνουν στα αντίγραφα</value></data>
+  <data name="Ui_FixLinksHelp" xml:space="preserve"><value>Απενεργοποιημένο από προεπιλογή.
+Παράδειγμα: ένα αντιγραμμένο αρχείο Word που παρέπεμπε στο Budget.xlsx της πηγής παραπέμπει πλέον στο αντίγραφο του Budget.xlsx στον προορισμό, ώστε ο σύνδεσμος να λειτουργεί και μετά την κατάργηση της πηγής.
+Αλλάζουν: σύνδεσμοι σε αρχεία Word, Excel και PowerPoint (.docx .xlsx .pptx και οι μορφές τους με μακροεντολές και πρότυπα· μόνο η τρέχουσα έκδοση) και σε στήλες συνδέσμων και εμπλουτισμένου κειμένου στοιχείων λίστας και αντιγραμμένων αρχείων βιβλιοθήκης. Αλλάζουν μόνο σύνδεσμοι προς στοιχεία που αντιγράφηκαν επίσης.
+Παραμένουν όπως είναι: σύνδεσμοι προς οτιδήποτε δεν αντιγράφηκε, σύνδεσμοι κοινής χρήσης, σχετικοί σύνδεσμοι, σύνδεσμοι σε παλαιότερα αρχεία .doc/.xls/.ppt και υπογεγραμμένα ή προστατευμένα με κωδικό αρχεία.
+Μια αναφορά συνδέσμων απαριθμεί κάθε σύνδεσμο που εξετάστηκε, σε τι έγινε και γιατί ένας σύνδεσμος παρέμεινε. Ένα αρχείο του οποίου οι σύνδεσμοι άλλαξαν δεν ταιριάζει πλέον ακριβώς με την πηγή και η Επαλήθευση το αναφέρει.</value></data>
+  <data name="Ui_ExportLinkReport" xml:space="preserve"><value>Αναφορά συνδέσμων</value></data>
+  <data name="Link_Summary" xml:space="preserve"><value>Σύνδεσμοι: {0:N0} διορθώθηκαν, {1:N0} εξετάστηκαν και παρέμειναν όπως ήταν.</value></data>
+  <data name="Dlg_LinkReportMissing" xml:space="preserve"><value>Το αρχείο αναφοράς συνδέσμων αυτής της εκτέλεσης δεν υπάρχει πλέον.</value></data>
+  <data name="Svc_Ver_LinksFixedNote" xml:space="preserve"><value>Οι σύνδεσμοι σε αυτό το αρχείο δείχνουν σκόπιμα στο αντίγραφο, επομένως διαφέρει από την πηγή. Δείτε την αναφορά συνδέσμων.</value></data>
+  <data name="Link_SharingLink" xml:space="preserve"><value>Ένας σύνδεσμος κοινής χρήσης αναφέρει το στοιχείο του με διακριτικό (token), όχι με διεύθυνση, επομένως δεν μπορεί να δείξει στο αντίγραφο. Κάντε ξανά κοινή χρήση του αντιγράφου και αντικαταστήστε τον σύνδεσμο.</value></data>
+  <data name="Link_RuleItem" xml:space="preserve"><value>αυτό ακριβώς το αρχείο ή ο φάκελος αντιγράφηκε</value></data>
+  <data name="Link_RuleFolder" xml:space="preserve"><value>βρίσκεται μέσα σε φάκελο που αντιγράφηκε</value></data>
+  <data name="Link_RuleSite" xml:space="preserve"><value>βρίσκεται μέσα σε ιστότοπο που αντιγράφηκε ολόκληρος</value></data>
+  <data name="Link_NotCopied" xml:space="preserve"><value>Ο σύνδεσμος δείχνει κάτι που δεν αποτελεί μέρος αυτής της αντιγραφής, επομένως εξακολουθεί να δείχνει στην πηγή.</value></data>
+  <data name="Link_SkipLegacy" xml:space="preserve"><value>Παλαιό δυαδικό αρχείο Office (.doc .xls .ppt): οι σύνδεσμοί του δεν μπορούν να τροποποιηθούν με ασφάλεια, επομένως αντιγράφηκε ως έχει.</value></data>
+  <data name="Link_SkipTooBig" xml:space="preserve"><value>Το αρχείο υπερβαίνει τα 100 MB: αντιγράφηκε ως έχει, οι σύνδεσμοί του δεν εξετάστηκαν.</value></data>
+  <data name="Link_SkipSigned" xml:space="preserve"><value>Το αρχείο φέρει ψηφιακή υπογραφή: η αλλαγή ενός συνδέσμου θα την καταστρέψει, επομένως αντιγράφηκε ως έχει.</value></data>
+  <data name="Link_SkipNotZip" xml:space="preserve"><value>Το αρχείο προστατεύεται με κωδικό ή είναι κατεστραμμένο (δεν είναι αναγνώσιμο πακέτο Office): αντιγράφηκε ως έχει.</value></data>
+  <data name="Link_Outcome_Fixed" xml:space="preserve"><value>Διορθώθηκε</value></data>
+  <data name="Link_Outcome_LeftNotCopied" xml:space="preserve"><value>Παρέμεινε: δεν αποτελεί μέρος αυτής της αντιγραφής</value></data>
+  <data name="Link_Outcome_LeftSharingLink" xml:space="preserve"><value>Παρέμεινε: σύνδεσμος κοινής χρήσης</value></data>
+  <data name="Link_Outcome_SkippedFile" xml:space="preserve"><value>Το αρχείο δεν άλλαξε</value></data>
+  <data name="Link_CsvHeader" xml:space="preserve"><value>Στοιχείο,Πού στο στοιχείο,Αποτέλεσμα,Αρχικός σύνδεσμος,Νέος σύνδεσμος,Αιτία</value></data>
+  <data name="Ui_IncrementalChanges" xml:space="preserve"><value>Αντιγραφή μόνο όσων άλλαξαν από την τελευταία εκτέλεση</value></data>
+  <data name="Ui_IncrementalChangesHelp" xml:space="preserve"><value>Για μια αντιγραφή που επαναλαμβάνετε (σταδιακή μετάβαση, νυχτερινός συγχρονισμός). Η πρώτη εκτέλεση αντιγράφει τα πάντα ως συνήθως και κρατά έναν σελιδοδείκτη αλλαγών της βιβλιοθήκης προέλευσης. Οι επόμενες εκτελέσεις ρωτούν το SharePoint μόνο τι άλλαξε μετά τον σελιδοδείκτη, ώστε να μη διαβάζουν ξανά ολόκληρη την πηγή, και αντιγράφουν μόνο αυτά τα αρχεία (με If newer, ώστε τα αλλαγμένα αρχεία να ενημερώνονται). Ο σελιδοδείκτης προχωρά μόνο όταν μια εκτέλεση ολοκληρώνεται χωρίς αποτυχίες ή ακυρώσεις. Δεν εφαρμόζονται στον προορισμό: αρχεία που διαγράφηκαν στην πηγή και φάκελοι που μετονομάστηκαν ή μετακινήθηκαν στην πηγή (το αρχείο καταγραφής τα απαριθμεί). Αν αλλάξετε ή διαγράψετε στοιχεία στον προορισμό, εκτελέστε μία φορά χωρίς αυτήν την επιλογή για να ευθυγραμμιστεί ξανά. Μόνο για εύρος Αρχείων.</value></data>
+  <data name="Delta_Unavailable" xml:space="preserve"><value>Η παρακολούθηση αλλαγών δεν μπόρεσε να χρησιμοποιηθεί ({0}): διαβάζονται τα πάντα.</value></data>
+  <data name="Delta_TargetGone" xml:space="preserve"><value>Ο φάκελος προορισμού &quot;{0}&quot; δεν υπάρχει πλέον, επομένως ο αποθηκευμένος σελιδοδείκτης αλλαγών δεν χρησιμοποιείται: αντιγράφονται τα πάντα.</value></data>
+  <data name="Delta_Restart" xml:space="preserve"><value>Ο αποθηκευμένος σελιδοδείκτης αλλαγών δεν μπόρεσε να χρησιμοποιηθεί ({0}): διαβάζονται ξανά τα πάντα και κρατείται νέος σελιδοδείκτης.</value></data>
+  <data name="Delta_Changes" xml:space="preserve"><value>Αλλαγές από την τελευταία εκτέλεση ({1}): {0:N0} αρχείο(α) προς αντιγραφή.</value></data>
+  <data name="Delta_Deleted" xml:space="preserve"><value>{0:N0} στοιχείο(α) διαγράφηκαν στην πηγή από την τελευταία εκτέλεση. Δεν διαγράφονται στον προορισμό.</value></data>
+  <data name="Delta_FolderMoved" xml:space="preserve"><value>Ένας φάκελος μετονομάστηκε ή μετακινήθηκε στην πηγή: {0}. Ο προορισμός κρατά το παλιό όνομα.</value></data>
+  <data name="Delta_FolderMovedMore" xml:space="preserve"><value>Μετονομάστηκαν ή μετακινήθηκαν στην πηγή ακόμη {0:N0} φάκελος(οι).</value></data>
+  <data name="Delta_FirstRun" xml:space="preserve"><value>Πρώτη εκτέλεση με παρακολούθηση αλλαγών: διαβάστηκαν τα πάντα και κρατείται σελιδοδείκτης για την επόμενη εκτέλεση.</value></data>
+  <data name="Delta_NoBookmarkSaved" xml:space="preserve"><value>Δεν ήταν δυνατό να κρατηθεί σελιδοδείκτης αλλαγών για αυτήν την επιλογή (η παρακολούθηση αλλαγών δεν ήταν διαθέσιμη ή η ανάγνωση ήταν ελλιπής): η επόμενη εκτέλεση διαβάζει ξανά τα πάντα.</value></data>
+  <data name="Delta_BookmarkExpired" xml:space="preserve"><value>η πηγή τον απέρριψε (HTTP {0})</value></data>
+  <data name="Delta_NoBookmark" xml:space="preserve"><value>η πηγή δεν επέστρεψε νέο σελιδοδείκτη</value></data>
+  <data name="Delta_Saved" xml:space="preserve"><value>Ο σελιδοδείκτης αλλαγών προχώρησε: η επόμενη εκτέλεση αντιγράφει μόνο ό,τι αλλάζει από εδώ και πέρα.</value></data>
+  <data name="Delta_NotSaved" xml:space="preserve"><value>Ο σελιδοδείκτης αλλαγών ΔΕΝ προχώρησε, επειδή κάτι απέτυχε ή η εκτέλεση ακυρώθηκε: η επόμενη εκτέλεση απαριθμεί ξανά αυτές τις αλλαγές.</value></data>
+  <data name="Ui_CopySiteGroupMembers" xml:space="preserve"><value>Αντιγραφή και των μελών ομάδων, των προσαρμοσμένων επιπέδων δικαιωμάτων και των διαχειριστών ιστότοπου</value></data>
+  <data name="Ui_CopySiteGroupMembersHelp" xml:space="preserve"><value>Απενεργοποιημένο από προεπιλογή, επειδή παρέχει πρόσβαση σε άτομα. Με ενεργή την Αντιγραφή δικαιωμάτων, ο προορισμός λαμβάνει τα άτομα που ανήκουν στις ομάδες του ιστότοπου προέλευσης (Owners, Members, Visitors και προσαρμοσμένες ομάδες), τα προσαρμοσμένα επίπεδα δικαιωμάτων που ο προορισμός δεν έχει και τους ίδιους διαχειριστές ομάδας τοποθεσιών. Τα άτομα αντιστοιχίζονται με την αντιστοίχιση χρηστών. Ένα άτομο που δεν βρίσκει ο προορισμός, μια ομάδα ασφαλείας από άλλον μισθωτή και οι δηλώσεις &quot;everyone&quot; παραλείπονται και απαριθμούνται στην αναφορά.</value></data>
+  <data name="Perm_SetupName" xml:space="preserve"><value>Ομάδες ιστότοπου, επίπεδα δικαιωμάτων και διαχειριστές</value></data>
+  <data name="Perm_SetupDone" xml:space="preserve"><value>Η πρόσβαση στον ιστότοπο αντιγράφηκε: {0:N0} επίπεδο(α) δικαιωμάτων δημιουργήθηκαν, {1:N0} μέλος(η) ομάδας προστέθηκαν, {2:N0} διαχειριστής(ές) ιστότοπου προστέθηκαν, {3:N0} εξαιρέθηκαν (απαριθμούνται στην αναφορά).</value></data>
+  <data name="Perm_SetupFailed" xml:space="preserve"><value>Οι ομάδες ιστότοπου, τα μέλη και οι διαχειριστές δεν ήταν δυνατό να αντιγραφούν: {0}</value></data>
+  <data name="Perm_LevelsNotRead" xml:space="preserve"><value>Τα επίπεδα δικαιωμάτων του ιστότοπου προέλευσης δεν ήταν δυνατό να διαβαστούν.</value></data>
+  <data name="Perm_LevelFailed" xml:space="preserve"><value>Το επίπεδο δικαιωμάτων &quot;{0}&quot; δεν ήταν δυνατό να δημιουργηθεί (HTTP {1}: {2})</value></data>
+  <data name="Perm_GroupsNotRead" xml:space="preserve"><value>Οι ομάδες του ιστότοπου προέλευσης δεν ήταν δυνατό να διαβαστούν.</value></data>
+  <data name="Perm_GroupMissing" xml:space="preserve"><value>Η ομάδα &quot;{0}&quot; δεν βρέθηκε ή δεν ήταν δυνατό να δημιουργηθεί στον προορισμό.</value></data>
+  <data name="Perm_MembersNotRead" xml:space="preserve"><value>Τα μέλη της &quot;{0}&quot; δεν ήταν δυνατό να διαβαστούν.</value></data>
+  <data name="Perm_AdminLabel" xml:space="preserve"><value>Διαχειριστής ιστότοπου</value></data>
+  <data name="Perm_NotOnTarget" xml:space="preserve"><value>δεν βρέθηκε στον προορισμό</value></data>
+  <data name="Perm_AddFailed" xml:space="preserve"><value>δεν ήταν δυνατή η προσθήκη, HTTP {0}</value></data>
+  <data name="Perm_AdminFailed" xml:space="preserve"><value>Ο διαχειριστής ιστότοπου &quot;{0}&quot; δεν ήταν δυνατό να προστεθεί (HTTP {1}: {2})</value></data>
+  <data name="Ui_CreateTargetSite" xml:space="preserve"><value>Δημιουργία αυτού του ιστότοπου</value></data>
+  <data name="Ui_CreateTargetSiteHelp" xml:space="preserve"><value>Δημιουργεί τον ιστότοπο προορισμού από την πηγή: τον τίτλο, την περιγραφή, τη γλώσσα και το είδος του (συνδεδεμένος με ομάδα, επικοινωνίας, ιστότοπος ομάδας ή υποϊστότοπος). Το λογότυπο, το θέμα, οι τοπικές ρυθμίσεις και ο σύνδεσμος hub δεν αντιγράφονται. Απαιτεί δικαίωμα δημιουργίας ιστότοπων (η ρύθμιση μισθωτή &quot;users can create sites&quot; ή διαχειριστής SharePoint).</value></data>
+  <data name="Prov_SourceNotRead" xml:space="preserve"><value>Τα στοιχεία του ιστότοπου προέλευσης δεν ήταν δυνατό να διαβαστούν.</value></data>
+  <data name="Prov_BadAddress" xml:space="preserve"><value>Το &quot;{0}&quot; δεν είναι διεύθυνση ιστότοπου που μπορεί να δημιουργηθεί.</value></data>
+  <data name="Prov_CreatingSubsite" xml:space="preserve"><value>Δημιουργία του υποϊστότοπου {0}...</value></data>
+  <data name="Prov_CreatingSite" xml:space="preserve"><value>Δημιουργία του ιστότοπου {0}...</value></data>
+  <data name="Prov_CreatingGroup" xml:space="preserve"><value>Δημιουργία της ομάδας Microsoft 365 {0} και του ιστότοπού της...</value></data>
+  <data name="Prov_GroupNotCreated" xml:space="preserve"><value>Η ομάδα δεν ήταν δυνατό να δημιουργηθεί.</value></data>
+  <data name="Prov_Waiting" xml:space="preserve"><value>Αναμονή να είναι έτοιμος ο ιστότοπος ({0} δ)...</value></data>
+  <data name="Prov_TimedOut" xml:space="preserve"><value>Ο ιστότοπος δεν ήταν έτοιμος μετά από 5 λεπτά. Ελέγξτε ξανά αργότερα· ίσως ολοκληρωθεί ακόμη.</value></data>
+  <data name="Prov_SubsiteFailed" xml:space="preserve"><value>Ο υποϊστότοπος δεν ήταν δυνατό να δημιουργηθεί (HTTP {0}): {1}</value></data>
+  <data name="Prov_SiteFailed" xml:space="preserve"><value>Ο ιστότοπος δεν ήταν δυνατό να δημιουργηθεί (HTTP {0}): {1}</value></data>
+  <data name="Prov_SiteStatusError" xml:space="preserve"><value>Το SharePoint ανέφερε σφάλμα κατά τη δημιουργία του ιστότοπου (κατάσταση {0}).</value></data>
+  <data name="Prov_CreateFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η δημιουργία του ιστότοπου: {0}</value></data>
+  <data name="Ui_CopySiteAppearance" xml:space="preserve"><value>Αντιγραφή και του λογοτύπου ιστότοπου και της συσχέτισης με hub</value></data>
+  <data name="Ui_CopySiteAppearanceHelp" xml:space="preserve"><value>Ορίζει το λογότυπο του προορισμού ίδιο με της πηγής και εντάσσει τον προορισμό στον ίδιο hub ιστότοπο (μόνο εντός ενός μισθωτή· απαιτεί διαχειριστή SharePoint). Το θέμα του ιστότοπου δεν αντιγράφεται.</value></data>
+  <data name="Look_Name" xml:space="preserve"><value>Λογότυπο ιστότοπου και hub</value></data>
+  <data name="Look_NoLogo" xml:space="preserve"><value>η πηγή δεν έχει προσαρμοσμένο λογότυπο</value></data>
+  <data name="Look_LogoFailed" xml:space="preserve"><value>Το λογότυπο δεν ήταν δυνατό να αντιγραφεί: {0}</value></data>
+  <data name="Look_LogoNotStored" xml:space="preserve"><value>Η εικόνα του λογοτύπου δεν ήταν δυνατό να αποθηκευτεί στον προορισμό.</value></data>
+  <data name="Look_GroupPhotoLeft" xml:space="preserve"><value>Η εικόνα της ομάδας δεν ορίστηκε: {0}</value></data>
+  <data name="Look_NoHub" xml:space="preserve"><value>η πηγή δεν είναι ενταγμένη σε hub</value></data>
+  <data name="Look_SourceIsHub" xml:space="preserve"><value>η πηγή είναι η ίδια hub ιστότοπος</value></data>
+  <data name="Look_HubOtherTenant" xml:space="preserve"><value>το hub ανήκει σε άλλον μισθωτή, επομένως ο προορισμός δεν εντάχθηκε σε αυτό</value></data>
+  <data name="Look_HubFailed" xml:space="preserve"><value>Η ένταξη στο hub δεν ήταν δυνατή: {0}</value></data>
+  <data name="Ui_ExpandAll" xml:space="preserve"><value>Ανάπτυξη όλων</value></data>
+  <data name="Ui_ExpandAllTip" xml:space="preserve"><value>Ανοίγει κάθε φάκελο, τρία επίπεδα κάτω από κάθε βιβλιοθήκη. Οι βαθύτεροι φάκελοι ανοίγουν όταν κάνετε κλικ σε αυτούς.</value></data>
+  <data name="Ui_CollapseAll" xml:space="preserve"><value>Σύμπτυξη όλων</value></data>
+  <data name="Ui_SiteChooseContent" xml:space="preserve"><value>Επιλέξτε τι θα αντιγραφεί</value></data>
+  <data name="Ui_SiteChooseContentHint" xml:space="preserve"><value>Αντιγράφονται τα πάντα, εκτός αν περιορίσετε την επιλογή εδώ. Καταργήστε την επιλογή μιας βιβλιοθήκης ή λίστας για να την εξαιρέσετε, ή ανοίξτε μια βιβλιοθήκη και καταργήστε την επιλογή φακέλων. Οι σελίδες και οι ρυθμίσεις ιστότοπου ακολουθούν τις επιλογές όπως πριν. Μια λίστα στην οποία παραπέμπουν άλλες πρέπει να παραμείνει επιλεγμένη, αλλιώς οι αναζητήσεις δεν θα επιλύονται.</value></data>
+  <data name="Sel_Summary" xml:space="preserve"><value> — μόνο {0} από {1} βιβλιοθήκες και {3} από {4} λίστες· {2} επιλογή(ές) φακέλων ή αρχείων</value></data>
+  <data name="Sel_Active" xml:space="preserve"><value>Αντιγραφή μόνο του επιλεγμένου περιεχομένου: {0} βιβλιοθήκη(ες), {1} επιλογή(ές) φακέλων ή αρχείων· οι λίστες αντιγράφονται μόνο όταν επιλεγούν.</value></data>
+  <data name="VM_MinorVersionsSwitched" xml:space="preserve"><value>Οι δευτερεύουσες εκδόσεις απενεργοποιήθηκαν για λίγο και ενεργοποιήθηκαν ξανά σε {0} βιβλιοθήκη(ες) του προορισμού, ώστε τα δημοσιευμένα αρχεία να κρατήσουν τις ετικέτες εκδόσεών τους.</value></data>
+  <data name="Sel_LoadFailed" xml:space="preserve"><value>Οι βιβλιοθήκες αυτού του ιστότοπου δεν ήταν δυνατό να διαβαστούν ({0}): {1}. Ο ιστότοπος ίσως έχει διαγραφεί (η αναζήτηση ιστότοπων μπορεί να τον εμφανίζει ακόμη για λίγο) ή αυτός ο λογαριασμός ίσως δεν έχει πρόσβαση σε αυτόν. Καταργήστε την επιλογή του ή προσθέστε ξανά τον ιστότοπο με τη διεύθυνσή του.</value></data>
+  <data name="Svc_PublishFailed" xml:space="preserve"><value>Το αρχείο αντιγράφηκε αλλά δεν ήταν δυνατό να δημοσιευτεί: {0}</value></data>
+  <data name="Job_AlreadyRunning" xml:space="preserve"><value>Μια αντιγραφή εκτελείται ήδη.</value></data>
+  <data name="Job_CouldNotConnect" xml:space="preserve"><value>Δεν ήταν δυνατή η σύνδεση με το {0}: {1}</value></data>
+  <data name="Job_NothingSelected" xml:space="preserve"><value>Η αποθηκευμένη εργασία δεν έχει τίποτα επιλεγμένο.</value></data>
+  <data name="Job_TargetsNotReady" xml:space="preserve"><value>Ένας ή περισσότεροι ιστότοποι προορισμού της αποθηκευμένης εργασίας δεν ήταν δυνατό να χρησιμοποιηθούν (δείτε το Check targets).</value></data>
+  <data name="Job_DescSite" xml:space="preserve"><value>{0} ιστότοπος(οι): {1} προς {2}</value></data>
+  <data name="Job_DescFiles" xml:space="preserve"><value>{0} επιλεγμένο(α) στοιχείο(α): {1} προς {2}</value></data>
+  <data name="Ui_AutoFixNames" xml:space="preserve"><value>Αυτόματη διόρθωση μη έγκυρων ονομάτων</value></data>
+  <data name="Ui_AutoFixNamesHelp" xml:space="preserve"><value>Το SharePoint απορρίπτει ορισμένα ονόματα και διαδρομές: κενά στην αρχή ή στο τέλος, όνομα που τελειώνει με τελεία, χαρακτήρες όπως * : &lt; &gt; ? | &quot; και \, δεσμευμένα ονόματα (CON, PRN, πρόθεμα ~$, _vti_) και ονόματα ή διαδρομές που είναι πολύ μακριά. Όταν είναι ενεργό, αυτά τα στοιχεία αντιγράφονται με διορθωμένο όνομα (οι μη έγκυροι χαρακτήρες γίνονται _, τα μακριά ονόματα συντομεύονται και κρατούν την επέκτασή τους) αντί να παραλείπονται, και κάθε μετονομασμένο στοιχείο αναφέρει πώς λεγόταν. Οι φάκελοι διορθώνονται με τον ίδιο τρόπο, ώστε τα αρχεία να μένουν στον σωστό φάκελο. Όταν είναι απενεργοποιημένο, επισημαίνονται από τον έλεγχο πριν από την αντιγραφή και παραλείπονται.</value></data>
+  <data name="VM_CheckNowPreview" xml:space="preserve"><value>Η Έναρξη αντιγραφής θα αντιγράψει {0:N0} νέο(α) αρχείο(α), θα αντικαταστήσει {1:N0} και θα αφήσει {2:N0} όπως είναι.</value></data>
+  <data name="VM_CheckNowKeptBoth" xml:space="preserve"><value>{0:N0} θα αντιγραφούν με νέο όνομα (Διατήρηση και των δύο).</value></data>
+  <data name="VM_CheckNowLeftOut" xml:space="preserve"><value>{0:N0} θα εξαιρεθούν από το φίλτρο.</value></data>
+  <data name="VM_CheckNowFixed" xml:space="preserve"><value>{0:N0} όνομα(τα) θα διορθωθούν.</value></data>
+  <data name="Ui_KeepVersionLabels" xml:space="preserve"><value>Να μη προστίθεται επιπλέον δευτερεύουσα έκδοση (βιβλιοθήκες με δευτερεύουσες εκδόσεις)</value></data>
+  <data name="Ui_KeepVersionLabelsHelp" xml:space="preserve"><value>Έχει σημασία μόνο όταν η βιβλιοθήκη προορισμού χρησιμοποιεί δευτερεύουσες εκδόσεις (1.0, 1.1, 2.0...). Οι εκδόσεις αρχείων αντιγράφονται πάντα με τους δικούς τους αριθμούς. Μετά την αντιγραφή, όμως, το αρχικό Τροποποιήθηκε από και η Ημερομηνία τροποποίησης γράφονται στο αρχείο, και σε βιβλιοθήκη με δευτερεύουσες εκδόσεις το SharePoint αποθηκεύει αυτήν την εγγραφή ως μία ακόμη δευτερεύουσα έκδοση, οπότε μια δημοσιευμένη 1.0 καταλήγει 1.1. Ενεργοποιήστε την επιλογή για να το αποτρέψετε: οι δευτερεύουσες εκδόσεις απενεργοποιούνται στη βιβλιοθήκη προορισμού για αυτήν την εγγραφή και ενεργοποιούνται ξανά αμέσως μετά, ώστε η 1.0 να μένει 1.0. Απαιτεί λειτουργία Migration API και Διατήρηση μεταδεδομένων, καθώς και δικαίωμα αλλαγής ρυθμίσεων βιβλιοθήκης στον προορισμό (χωρίς αυτό η αντιγραφή συνεχίζει όπως πριν). Όσο μια βιβλιοθήκη είναι απενεργοποιημένη, όποιος άλλος αποθηκεύει σε αυτήν δημιουργεί κύρια έκδοση. Ενεργό από προεπιλογή.</value></data>
+  <data name="VM_OutcomeClean" xml:space="preserve"><value> Η αντιγραφή ολοκληρώθηκε: {0:N0} αντιγράφηκαν, {1:N0} ήταν ήδη ενημερωμένα ή παραλείφθηκαν.</value></data>
+  <data name="VM_OutcomeFailures" xml:space="preserve"><value> Η αντιγραφή ολοκληρώθηκε με προβλήματα: {0:N0} αντιγράφηκαν, {1:N0} απέτυχαν, {2:N0} παραλείφθηκαν.</value></data>
+  <data name="VM_OutcomeCanceled" xml:space="preserve"><value> Η αντιγραφή ακυρώθηκε: {0:N0} αντιγράφηκαν, {1:N0} δεν αντιγράφηκαν, {2:N0} παραλείφθηκαν.</value></data>
+  <data name="Ui_ClickViewReportForDetails" xml:space="preserve"><value> Δείτε την αναφορά για λεπτομέρειες.</value></data>
+  <data name="VM_VerdictFailures" xml:space="preserve"><value>{0} από {1} στοιχεία απέτυχαν. Η Επανάληψη αποτυχημένων αντιγράφει ξανά μόνο αυτά· η Εξαγωγή CSV απαριθμεί την αιτία για καθένα.</value></data>
+  <data name="VM_VerdictCanceled" xml:space="preserve"><value>Η αντιγραφή ακυρώθηκε: {0} από {1} στοιχεία δεν αντιγράφηκαν. Ξεκινήστε ξανά την ίδια αντιγραφή με Αντιγραφή αν είναι νεότερο για να την ολοκληρώσετε.</value></data>
+  <data name="VM_VerdictClean" xml:space="preserve"><value>Και τα {0} στοιχεία αντιγράφηκαν ή ήταν ήδη ενημερωμένα.</value></data>
+  <data name="Ui_ReportGroupExport" xml:space="preserve"><value>Εξαγωγή και επαλήθευση:</value></data>
+  <data name="Ui_ReportGroupReview" xml:space="preserve"><value>Έλεγχος:</value></data>
+  <data name="Forms_ReportsCaption" xml:space="preserve"><value>Εξαγωγή και αναφορές:</value></data>
+  <data name="Ui_ConnectSource" xml:space="preserve"><value>Σύνδεση πηγής</value></data>
+  <data name="Ui_ConnectTarget" xml:space="preserve"><value>Σύνδεση προορισμού</value></data>
+  <data name="Ui_CompareModeSingle" xml:space="preserve"><value>Μια βιβλιοθήκη ή ένας φάκελος έναντι άλλου</value></data>
+  <data name="Ui_CompareModeSingleTip" xml:space="preserve"><value>Επιλέξτε μια βιβλιοθήκη ή έναν φάκελο σε κάθε πλευρά. Συγκρίνονται όλα όσα περιέχονται και στα δύο.</value></data>
+  <data name="Ui_CompareModeMany" xml:space="preserve"><value>Πολλά αρχεία και φάκελοι σε έναν φάκελο προορισμού</value></data>
+  <data name="Ui_CompareModeManyTip" xml:space="preserve"><value>Επιλέξτε τα αρχεία και τους φακέλους στην πλευρά της πηγής και, στη συνέχεια, τον έναν φάκελο προορισμού στον οποίο αντιγράφηκαν. Κάθε επιλεγμένο στοιχείο συγκρίνεται με το στοιχείο με το ίδιο όνομα μέσα στον φάκελο αυτόν.</value></data>
+  <data name="Ui_CompareManyNone" xml:space="preserve"><value>Δεν έχει επιλεγεί ακόμη τίποτα. Αναπτύξτε μια βιβλιοθήκη και επιλέξτε τα αρχεία και τους φακέλους προς σύγκριση.</value></data>
+  <data name="Ui_CompareManyTicked" xml:space="preserve"><value>Επιλέχθηκαν: {0} στοιχεία: {1}</value></data>
+  <data name="Ui_CompareManyNoTarget" xml:space="preserve"><value>Επιλέξτε τον φάκελο προορισμού στον οποίο αντιγράφηκαν τα στοιχεία: κάντε κλικ σε μια βιβλιοθήκη ή έναν φάκελο.</value></data>
+  <data name="Ui_CompareManyTarget" xml:space="preserve"><value>Κάθε επιλεγμένο στοιχείο συγκρίνεται με το στοιχείο με το ίδιο όνομα μέσα στο: {0}</value></data>
+  <data name="Ui_CompareNoSelection" xml:space="preserve"><value>Δεν έχει επιλεγεί ακόμη τίποτα. Κάντε κλικ σε μια βιβλιοθήκη για να συγκρίνετε ολόκληρη, ή αναπτύξτε την και κάντε κλικ σε έναν φάκελο για να συγκρίνετε μόνο αυτόν.</value></data>
+  <data name="Ui_CompareSelectedLibrary" xml:space="preserve"><value>Επιλεγμένη βιβλιοθήκη: {0} (ολόκληρη η βιβλιοθήκη)</value></data>
+  <data name="Ui_CompareSelectedFolder" xml:space="preserve"><value>Επιλεγμένος φάκελος: {0} (αυτός ο φάκελος και όλα όσα περιέχει)</value></data>
+  <data name="Ui_CompareHowTo" xml:space="preserve"><value>Συνδέστε και τους δύο ιστότοπους, επιλέξτε τι θα συγκριθεί και κάντε κλικ στο Σύγκριση με αναφορά Excel.</value></data>
+  <data name="Ui_CompareNeedsBoth" xml:space="preserve"><value>Συνδέστε πρώτα και την πηγή και τον προορισμό.</value></data>
+  <data name="Flows_SaveMappingReuse" xml:space="preserve"><value>Αποθήκευση αντιστοίχισης για επαναχρησιμοποίηση…</value></data>
+  <data name="Flows_SaveMappingReuseTip" xml:space="preserve"><value>Αποθηκεύει τις επιλογές ιστότοπου, λίστας και στηλών που κάνατε, ώστε να τις φορτώσετε την επόμενη φορά αντί να τις επιλέγετε ξανά.</value></data>
+  <data name="Ui_HistoryIntro" xml:space="preserve"><value>Προηγούμενες εκτελέσεις αντιγραφής. Επιλέξτε μια εκτέλεση για να δείτε τα αποτελέσματά της αρχείο προς αρχείο και, στη συνέχεια, επαληθεύστε την, εξαγάγετέ την ή εκτελέστε την ξανά.</value></data>
+  <data name="Ui_HistoryLegend" xml:space="preserve"><value>Κάθε εκτέλεση εμφανίζει: αντιγράφηκαν, απέτυχαν, παραλείφθηκαν, διάρκεια και μέγεθος.</value></data>
+  <data name="Ui_HistorySelectedRun" xml:space="preserve"><value>Επιλεγμένη εκτέλεση:</value></data>
+  <data name="Ui_HistoryVerifyTip" xml:space="preserve"><value>Διαβάζει ξανά την πηγή και τον προορισμό της επιλεγμένης εκτέλεσης και γράφει μια αναφορά Excel με κάθε διαφορά. Επιλέξτε πρώτα μια εκτέλεση.</value></data>
+  <data name="Ui_HistoryExportTip" xml:space="preserve"><value>Αποθηκεύει τα αποτελέσματα της επιλεγμένης εκτέλεσης ως αρχείο CSV. Επιλέξτε πρώτα μια εκτέλεση.</value></data>
+  <data name="Ui_SkipDefault" xml:space="preserve"><value>Παράλειψη (προεπιλογή)</value></data>
+  <data name="Ui_OverwriteWarning" xml:space="preserve"><value>Η Αντικατάσταση αντικαθιστά τα αρχεία που υπάρχουν ήδη στον προορισμό, μαζί με το ιστορικό εκδόσεών τους εκεί. Χρησιμοποιήστε Παράλειψη ή If newer για να κρατήσετε ό,τι υπάρχει ήδη στον προορισμό.</value></data>
+  <data name="VM_StartSummary" xml:space="preserve"><value>Έτοιμο για αντιγραφή {0} από {1} προς {2}. Αν ένα αρχείο υπάρχει ήδη: {3}.</value></data>
+  <data name="VM_StartSummaryItems" xml:space="preserve"><value>{0} επιλεγμένο(α) στοιχείο(α){1}</value></data>
+  <data name="VM_StartSummarySites" xml:space="preserve"><value>{0} ιστότοποι</value></data>
+  <data name="VM_StartSummaryWholeSite" xml:space="preserve"><value>ολόκληρος ο ιστότοπος</value></data>
+  <data name="VM_StartSummaryLibraries" xml:space="preserve"><value>{0} βιβλιοθήκη(ες) και λίστα(ες)</value></data>
+  <data name="VM_StartSummarySkip" xml:space="preserve"><value>παράλειψη</value></data>
+  <data name="VM_StartSummaryOverwrite" xml:space="preserve"><value>αντικατάσταση</value></data>
+  <data name="VM_StartSummaryIfNewer" xml:space="preserve"><value>αντικατάσταση μόνο αν η πηγή είναι νεότερη</value></data>
+  <data name="Ui_HistoryResultsGrid" xml:space="preserve"><value>Αποτελέσματα της επιλεγμένης εκτέλεσης</value></data>
+  <data name="Ui_PrecheckIssueGrid" xml:space="preserve"><value>Στοιχεία που απέρριψε ο έλεγχος πριν από την αντιγραφή</value></data>
+  <data name="Ui_ColumnMappingListPicker" xml:space="preserve"><value>Λίστα για αντιστοίχιση στηλών</value></data>
+  <data name="Ui_TryAgain" xml:space="preserve"><value>Δοκιμάστε ξανά</value></data>
+  <data name="Ui_FileChipsTip" xml:space="preserve"><value>Αυτά τα φίλτρα μετρούν γραμμές αρχείων και στοιχείων. Τα πλακίδια παραπάνω μετρούν επίσης γραμμές βιβλιοθηκών, λιστών και δικαιωμάτων, επομένως τα σύνολά τους μπορεί να είναι υψηλότερα.</value></data>
+  <data name="Ui_RemoveRegistration" xml:space="preserve"><value>Κατάργηση εγγραφής</value></data>
+  <data name="Settings_GeneralHeader" xml:space="preserve"><value>Γενικά</value></data>
+  <data name="Settings_AccountSupport" xml:space="preserve"><value>Λογαριασμός και υποστήριξη:</value></data>
+  <data name="Settings_LanguageRestartHint" xml:space="preserve"><value>(απαιτείται επανεκκίνηση)</value></data>
+  <data name="Settings_ApplyOnSave" xml:space="preserve"><value>Οι αλλαγές σε αυτό το παράθυρο εφαρμόζονται όταν κάνετε κλικ στο Αποθήκευση.</value></data>
+  <data name="Svc_Perm_NothingApplicableKept" xml:space="preserve"><value>Τα δικαιώματα δεν αντιγράφηκαν· το στοιχείο εξακολουθεί να κληρονομεί τα δικαιώματά του, επειδή κανένα δεν μπόρεσε να εφαρμοστεί: {0}</value></data>
+  <data name="Ui_RunPrecheck" xml:space="preserve"><value>Εκτέλεση ελέγχου πριν από την αντιγραφή</value></data>
+  <data name="Ui_RunPrecheckTip" xml:space="preserve"><value>Σαρώνει την επιλογή και ελέγχει κάθε όνομα και διαδρομή στον προορισμό, χωρίς να αντιγράψει τίποτα. Η Έναρξη αντιγραφής εκτελεί τον ίδιο έλεγχο ξανά πριν γράψει.</value></data>
+  <data name="Ui_PrecheckIntroCheckOnly" xml:space="preserve"><value>{0:N0} στοιχείο(α) έχουν όνομα ή διαδρομή που το SharePoint θα απέρριπτε στον προορισμό. Δεν αντιγράφηκε τίποτα. Μετονομάστε τα στην πηγή ή αφήστε τα: η αντιγραφή τα παραλείπει και αντιγράφει όλα τα υπόλοιπα.</value></data>
+  <data name="Ui_CancelCheck" xml:space="preserve"><value>Ακύρωση ελέγχου</value></data>
+  <data name="VM_CheckNowCanceled" xml:space="preserve"><value>Ο έλεγχος ακυρώθηκε. Δεν αντιγράφηκε τίποτα.</value></data>
+  <data name="VM_CheckNowRunning" xml:space="preserve"><value>Έλεγχος…</value></data>
+  <data name="VM_CheckNowPassed" xml:space="preserve"><value>✔ Ο έλεγχος πέρασε: {0:N0} όνομα(τα) και διαδρομή(ές) είναι έγκυρα στον προορισμό.</value></data>
+  <data name="VM_CheckNowFlagged" xml:space="preserve"><value>⚠ {0:N0} από {1:N0} όνομα(τα) και διαδρομή(ές) θα απορρίπτονταν.</value></data>
+  <data name="VM_CheckNowFailed" xml:space="preserve"><value>Ο έλεγχος δεν ήταν δυνατό να ολοκληρωθεί: {0}</value></data>
+  <data name="Pre_RenamedFrom" xml:space="preserve"><value>Μετονομάστηκε (διορθώθηκε μη έγκυρο όνομα). Ήταν: {0}</value></data>
+  <data name="Pre_ItemRenamed" xml:space="preserve"><value>Το όνομα διορθώθηκε: {0} → {1}</value></data>
+  <data name="Pre_NamesFixed" xml:space="preserve"><value>{0:N0} όνομα(τα) ή διαδρομή(ές) ήταν μη έγκυρα στον προορισμό και διορθώθηκαν αυτόματα· κάθε μετονομασμένο στοιχείο αναφέρει πώς λεγόταν.</value></data>
+  <data name="Svc_TimedOut" xml:space="preserve"><value>Λήξη χρονικού ορίου για αυτό το αρχείο (η υπηρεσία ήταν αργή ή περιόριζε τον ρυθμό). Εκτελέστε ξανά την αντιγραφή για να το επαναλάβετε.</value></data>
+  <data name="Svc_ScanFolderFailed" xml:space="preserve"><value>Αυτός ο φάκελος δεν ήταν δυνατό να διαβαστεί, επομένως το περιεχόμενό του δεν αντιγράφηκε: {0}</value></data>
+  <data name="Svc_ReplayFailedTargetRemoved" xml:space="preserve"><value>Η αντιγραφή του ιστορικού εκδόσεων σταμάτησε στη μέση, οπότε το ημιτελές αντίγραφο αφαιρέθηκε από τον προορισμό: {0}</value></data>
+  <data name="Svc_ReplayFailedTargetKept" xml:space="preserve"><value>Η αντιγραφή του ιστορικού εκδόσεων σταμάτησε στη μέση και το ημιτελές αντίγραφο δεν ήταν δυνατό να αφαιρεθεί. Διαγράψτε το από τον προορισμό πριν αντιγράψετε ξανά: {0}</value></data>
+  <data name="VM_SiteRunStart" xml:space="preserve"><value>Ιστότοπος {0} από {1}: {2}</value></data>
+  <data name="VM_SiteRunCopying" xml:space="preserve"><value>Αντιγραφή</value></data>
+  <data name="VM_SiteRunDone" xml:space="preserve"><value>Ολοκληρώθηκε</value></data>
+  <data name="VM_SiteRunFailed" xml:space="preserve"><value>Απέτυχε</value></data>
+  <data name="VM_SiteRunCancelled" xml:space="preserve"><value>Ακυρώθηκε</value></data>
+  <data name="VM_SiteRunFailedActivity" xml:space="preserve"><value>Ο ιστότοπος {0} απέτυχε: {1}. Συνέχεια με τον επόμενο ιστότοπο.</value></data>
+  <data name="VM_AllSites" xml:space="preserve"><value>Όλοι οι ιστότοποι</value></data>
+  <data name="VM_SitesSearching" xml:space="preserve"><value>Αναζήτηση ιστότοπων...</value></data>
+  <data name="VM_MinorVersionsNotRestored" xml:space="preserve"><value>Προειδοποίηση: οι δευτερεύουσες εκδόσεις δεν ήταν δυνατό να ενεργοποιηθούν ξανά για τη βιβλιοθήκη προορισμού στο {0}. Θα επαναληφθεί την επόμενη φορά που θα ξεκινήσει μια αντιγραφή· μέχρι τότε, οι αποθηκεύσεις σε αυτήν τη βιβλιοθήκη δημιουργούν κύριες εκδόσεις. Μπορείτε επίσης να τις ενεργοποιήσετε ξανά στις ρυθμίσεις εκδόσεων της βιβλιοθήκης.</value></data>
+  <data name="VM_SitesFound" xml:space="preserve"><value>Βρέθηκαν {0} ιστότοποι. Επιλέξτε αυτούς που θα αντιγραφούν.</value></data>
+  <data name="VM_SitesSearchFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η αναζήτηση ιστότοπων: {0}</value></data>
+  <data name="VM_SitesWrongHost" xml:space="preserve"><value>Εισαγάγετε την πλήρη διεύθυνση ενός ιστότοπου στον ίδιο κεντρικό υπολογιστή SharePoint με τον συνδεδεμένο ιστότοπο προέλευσης.</value></data>
+  <data name="VM_SiteTargetMissing" xml:space="preserve"><value>Εισαγάγετε τη διεύθυνση του ιστότοπου προορισμού.</value></data>
+  <data name="VM_SiteTargetSameAsSource" xml:space="preserve"><value>Ο προορισμός πρέπει να είναι διαφορετικός ιστότοπος από την πηγή.</value></data>
+  <data name="VM_SiteSummary" xml:space="preserve"><value>{0} αντιγράφηκαν, {1} απέτυχαν, {2} παραλείφθηκαν</value></data>
+  <data name="Ui_SiteSearch" xml:space="preserve"><value>Αναζήτηση ιστότοπων</value></data>
+  <data name="Ui_SiteFilterHint" xml:space="preserve"><value>Περιορίζει τη λίστα ιστότοπων παρακάτω καθώς πληκτρολογείτε. Για να βρείτε ιστότοπους που δεν αναφέρονται, κάντε κλικ στο Αναζήτηση ιστότοπων.</value></data>
+  <data name="Ui_SiteFilterWatermark" xml:space="preserve"><value>Πληκτρολογήστε για φιλτράρισμα των ιστότοπων παρακάτω</value></data>
+  <data name="Ui_SiteAddByUrl" xml:space="preserve"><value>Προσθήκη ιστότοπου με διεύθυνση</value></data>
+  <data name="Ui_SiteAdd" xml:space="preserve"><value>Προσθήκη</value></data>
+  <data name="Ui_SiteNotReachable" xml:space="preserve"><value>μη προσβάσιμος</value></data>
+  <data name="Ui_SiteNotReachableTip" xml:space="preserve"><value>Αυτός ο ιστότοπος αναφέρθηκε από την αναζήτηση ιστότοπων αλλά δεν μπορεί να ανοιχτεί: ίσως έχει διαγραφεί (η αναζήτηση μπορεί να εμφανίζει έναν διαγραμμένο ιστότοπο για λίγο) ή αυτός ο λογαριασμός ίσως δεν έχει πρόσβαση σε αυτόν. Δεν μπορεί να αντιγραφεί.</value></data>
+  <data name="Ui_SiteSizeUnknown" xml:space="preserve"><value>άγνωστο μέγεθος</value></data>
+  <data name="Ui_SiteSizeTip" xml:space="preserve"><value>Χώρος αποθήκευσης που χρησιμοποιεί ολόκληρη η ομάδα τοποθεσιών (αρχεία, εκδόσεις και κάδος ανακύκλωσης), επομένως ένας υποϊστότοπος εμφανίζει το μέγεθος της ομάδας τοποθεσιών του. Είναι το μέγεθος που πρέπει να προγραμματίσετε, όχι ό,τι θα μεταφέρει μια αντιγραφή.</value></data>
+  <data name="Ui_SiteSelectedSize" xml:space="preserve"><value> | Συνολικός χώρος αποθήκευσης:</value></data>
+  <data name="VM_SitesSizeMore" xml:space="preserve"><value>(+ {0} ακόμη φορτώνονται ή είναι άγνωστα)</value></data>
+  <data name="Ui_SiteSelectedCount" xml:space="preserve"><value>Επιλεγμένοι ιστότοποι:</value></data>
+  <data name="Ui_SiteMapTitle" xml:space="preserve"><value>Προορισμός για κάθε ιστότοπο</value></data>
+  <data name="Ui_SiteMapHint" xml:space="preserve"><value>Κάθε ιστότοπος προέλευσης αντιγράφεται σε έναν υπάρχοντα ιστότοπο προορισμού. Η διεύθυνση προορισμού συμπληρώθηκε από την ίδια διαδρομή στον προορισμό· αλλάξτε την όπου οι ιστότοποι έχουν διαφορετικά ονόματα και, στη συνέχεια, ελέγξτε τους προορισμούς.</value></data>
+  <data name="Ui_SiteMapCheck" xml:space="preserve"><value>Έλεγχος προορισμών</value></data>
+  <data name="Ui_SiteColumnSource" xml:space="preserve"><value>Ιστότοπος προέλευσης</value></data>
+  <data name="Ui_SiteColumnTarget" xml:space="preserve"><value>Ιστότοπος προορισμού</value></data>
+  <data name="Ui_SiteColumn" xml:space="preserve"><value>Ιστότοπος</value></data>
+  <data name="Ui_SiteConnectedTag" xml:space="preserve"><value>Αυτός είναι ο ιστότοπος που συνδέσατε, επομένως αντιγράφεται πάντα.</value></data>
+  <data name="VM_SitesListSummary" xml:space="preserve"><value>{0} ιστότοποι: {1}</value></data>
+  <data name="VM_CrossSiteLinksTitle" xml:space="preserve"><value>Σύνδεσμοι μεταξύ των αντιγραμμένων ιστότοπων</value></data>
+  <data name="VM_CrossSiteLinksNote" xml:space="preserve"><value>Κάθε ιστότοπος αντιγράφηκε μόνος του. Ένας σύνδεσμος από έναν αντιγραμμένο ιστότοπο προς έναν άλλον δείχνει πλέον στο αντίγραφο στην πλοήγηση, στα τμήματα web των σελίδων και στις στήλες αναζήτησης. Οι σύνδεσμοι μέσα σε στοιχεία λίστας, έγγραφα και ροές Power Automate δεν άλλαξαν.</value></data>
+  <data name="VM_LookupThreshold" xml:space="preserve"><value>{0} λίστα(ες) αναζήτησης έχουν περισσότερα από 5.000 στοιχεία και δεν μπορούν να αναζητηθούν με αυτήν τη στήλη (το όριο προβολής λίστας), επομένως οι τιμές αυτές έμειναν κενές. Δημιουργήστε ευρετήριο για τη στήλη στη λίστα προορισμού και αντιγράψτε ξανά.</value></data>
+  <data name="Svc_Sites_ProblemSearch" xml:space="preserve"><value>αναζήτηση: {0}</value></data>
+  <data name="Svc_Sites_ProblemFollowed" xml:space="preserve"><value>ιστότοποι που ακολουθείτε: {0}</value></data>
+  <data name="Svc_Sites_ProblemSubsites" xml:space="preserve"><value>υποϊστότοποι: {0}</value></data>
+  <data name="VM_SitesProblems" xml:space="preserve"><value>Ορισμένες πηγές απέτυχαν: {0}</value></data>
+  <data name="VM_ReportNotesLine" xml:space="preserve"><value>{0} πρόβλημα(τα) μετά την αντιγραφή (ημερομηνίες φακέλων, άτομα ή δικαιώματα): {1}</value></data>
+  <data name="Teams_MicrosoftSaid" xml:space="preserve"><value>Η Microsoft ανέφερε: {0}</value></data>
+  <data name="Teams_ProtectedApiMessage" xml:space="preserve"><value>Η Microsoft αποκλείει την ανάγνωση μηνυμάτων και συνομιλιών με δικαίωμα εφαρμογής μέχρι να εγκρίνει τον μισθωτή για τα προστατευμένα API του Teams (η συναίνεση διαχειριστή από μόνη της δεν αρκεί). Ζητήστε πρόσβαση με τη φόρμα που συνδέεται από το &quot;Protected APIs in Microsoft Teams&quot; στο learn.microsoft.com, περιμένετε την έγκριση και δοκιμάστε ξανά. Η αντιγραφή μιας ομάδας χωρίς τα μηνύματά της και η απαρίθμηση ομάδων, καναλιών, μελών και αρχείων δεν το χρειάζονται.</value></data>
+  <data name="Teams_AdminAccessMessage" xml:space="preserve"><value>Το Microsoft Teams απέρριψε την ανάγνωση διαχειριστή. Η εγγραφή εφαρμογής προέλευσης {0} χρειάζεται αυτά τα δικαιώματα APPLICATION του Microsoft Graph (τύπος Application, με παραχωρημένη συναίνεση διαχειριστή): Group.Read.All, Team.ReadBasic.All, Channel.ReadBasic.All, TeamMember.Read.All, ChannelMember.Read.All, Files.Read.All και User.Read.All· για αντιγραφή μηνυμάτων επίσης ChannelMessage.Read.All, Chat.Read.All και ChatMember.Read.All (και αυτά τα τρία χρειάζονται έγκριση προστατευμένου API της Microsoft). Το μυστικό πελάτη (client secret) που έχει αποθηκευτεί στις Ρυθμίσεις πρέπει να ανήκει στην ίδια εγγραφή. Μετά την παραχώρηση συναίνεσης, περιμένετε ένα λεπτό και δοκιμάστε ξανά.</value></data>
+  <data name="Teams_DefaultAccessMessage" xml:space="preserve"><value>Το Microsoft Teams απέρριψε το αίτημα. Η εγγραφή εφαρμογής χρειάζεται τα delegated δικαιώματα του Microsoft Graph Team.ReadBasic.All, Channel.ReadBasic.All, TeamMember.Read.All και Chat.Read και, για να αντιγραφεί μια ομάδα, επίσης Team.Create, Channel.Create, ChannelMember.ReadWrite.All, TeamMember.ReadWrite.All και TeamSettings.ReadWrite.All (με συναίνεση διαχειριστή), και ο συνδεδεμένος λογαριασμός πρέπει να είναι μέλος της ομάδας ή του καναλιού. Δείτε το README για λεπτομέρειες.</value></data>
+  <data name="Teams_SecretRejected" xml:space="preserve"><value>Η Microsoft απέρριψε το μυστικό πελάτη (client secret) που έχει αποθηκευτεί για την εγγραφή {0} (AADSTS7000215). Στις Ρυθμίσεις, επικολλήστε την ΤΙΜΗ (Value) του μυστικού, όχι το Secret ID, στο πλαίσιο μυστικού πελάτη αυτής της εγγραφής. Η τιμή εμφανίζεται μόνο όταν δημιουργείται το μυστικό, οπότε αν δεν την αντιγράψατε τότε, δημιουργήστε νέο μυστικό στο Certificates &amp; secrets (και ελέγξτε ότι δεν έχει λήξει). Το μυστικό πρέπει να ανήκει στην ίδια εγγραφή που έχει επιλεγεί ως {0}.</value></data>
+  <data name="Teams_ImportAccessMessage" xml:space="preserve"><value>Το Microsoft Teams απέρριψε την εισαγωγή μηνυμάτων. Η εγγραφή εφαρμογής προορισμού {0} χρειάζεται τα δικαιώματα APPLICATION του Microsoft Graph Teamwork.Migrate.All (και, για συνομιλίες, ChatMember.ReadWrite.All), που προστίθενται στα API permissions ως τύπος Application, με παραχωρημένη συναίνεση διαχειριστή. Είναι ξεχωριστά από τα delegated δικαιώματα. Το μυστικό πελάτη (client secret) που έχει αποθηκευτεί στις Ρυθμίσεις πρέπει να ανήκει στην ίδια εγγραφή. Μετά την παραχώρηση συναίνεσης, περιμένετε ένα λεπτό και εκτελέστε ξανά την αντιγραφή: συνεχίζει στην ίδια ομάδα.</value></data>
+  <data name="Teams_ImportAccessMessageShort" xml:space="preserve"><value>Το Microsoft Teams απέρριψε την εισαγωγή μηνυμάτων. Χρειάζεται τα δικαιώματα εφαρμογής Teamwork.Migrate.All (και, για συνομιλίες, ChatMember.ReadWrite.All) (Microsoft Graph, τύπος Application, με συναίνεση διαχειριστή) στην εγγραφή εφαρμογής προορισμού, καθώς και το μυστικό πελάτη (client secret) της εγγραφής αυτής αποθηκευμένο στις Ρυθμίσεις. Δείτε το README για λεπτομέρειες.</value></data>
+  <data name="Teams_NoLinkReturned" xml:space="preserve"><value>(δεν επιστράφηκε σύνδεσμος)</value></data>
+  <data name="Flows_Res_SharePoint" xml:space="preserve"><value>{0} ιστότοποι, {1} λίστες, {2} στήλες</value></data>
+  <data name="Flows_Res_Forms" xml:space="preserve"><value>{0} φόρμες</value></data>
+  <data name="Flows_Res_Office365" xml:space="preserve"><value>{0} διευθύνσεις email, {1} κοινόχρηστα γραμματοκιβώτια</value></data>
+  <data name="Flows_Res_Office365Users" xml:space="preserve"><value>αναζητήσεις χρηστών (χωρίς αναγνωριστικά ειδικά για τον μισθωτή)</value></data>
+  <data name="Flows_Res_Approvals" xml:space="preserve"><value>οι εγκρίνοντες είναι διευθύνσεις email (δείτε Outlook)</value></data>
+  <data name="Flows_Res_OtherFound" xml:space="preserve"><value>βρέθηκαν {0} αναγνωριστικά πόρων (δεν ξαναγράφτηκαν· ελέγξτε μετά την εισαγωγή)</value></data>
+  <data name="Flows_Res_OtherNone" xml:space="preserve"><value>δεν βρέθηκαν αναγνωριστικά πόρων</value></data>
+  <data name="Flows_Lookup_SiteContext" xml:space="preserve"><value>{0} ({1} ιστότοπος: {2})</value></data>
+  <data name="Flows_Lookup_Source" xml:space="preserve"><value>Πηγή</value></data>
+  <data name="Flows_Lookup_Target" xml:space="preserve"><value>Προορισμός</value></data>
+  <data name="Flows_Lookup_ListUnreadable" xml:space="preserve"><value>Η λίστα {0} στο {1} δεν ήταν δυνατό να διαβαστεί (ίσως δεν υπάρχει ή αυτός ο λογαριασμός ίσως δεν έχει πρόσβαση).</value></data>
+  <data name="Flows_Lookup_ListsUnreadable" xml:space="preserve"><value>Δεν ήταν δυνατή η ανάγνωση των λιστών στο {0}: {1}</value></data>
+  <data name="Flows_Lookup_ColumnsUnreadable" xml:space="preserve"><value>Δεν ήταν δυνατή η ανάγνωση των στηλών της λίστας {0} στο {1}: {2}</value></data>
+  <data name="Flows_Cat_GlobalColumn" xml:space="preserve"><value>Στήλη (οπουδήποτε)</value></data>
+  <data name="Flows_Cat_Omitted" xml:space="preserve"><value>Η στήλη εξαιρέθηκε (δεν υπάρχει στη λίστα προορισμού)</value></data>
+  <data name="Flows_Cat_OmittedQuery" xml:space="preserve"><value>Η στήλη εξαιρέθηκε αλλά χρησιμοποιείται ακόμη σε ερώτημα (αποτυγχάνει όταν εκτελείται η ροή)</value></data>
+  <data name="Flows_Cat_ValueForm" xml:space="preserve"><value>Η μορφή τιμής της στήλης άλλαξε (η στήλη προορισμού είναι άλλου τύπου)</value></data>
+  <data name="Flows_Cat_Unreadable" xml:space="preserve"><value>Δεν ξαναγράφτηκε (το αρχείο ροής δεν ήταν δυνατό να διαβαστεί)</value></data>
+  <data name="Flows_Cat_Column" xml:space="preserve"><value>Στήλη</value></data>
+  <data name="Flows_Cat_NotRenamed" xml:space="preserve"><value>Στήλη (δεν μετονομάστηκε: το νέο όνομα χρησιμοποιείται ήδη σε αυτό το βήμα)</value></data>
+  <data name="Flows_Cat_Site" xml:space="preserve"><value>Ιστότοπος</value></data>
+  <data name="Flows_Cat_List" xml:space="preserve"><value>Λίστα</value></data>
+  <data name="Flows_Cat_Form" xml:space="preserve"><value>Φόρμα</value></data>
+  <data name="Flows_Cat_Email" xml:space="preserve"><value>Διεύθυνση email</value></data>
+  <data name="Flows_Cat_EmailDomain" xml:space="preserve"><value>Τομέας email</value></data>
+  <data name="Flows_Cat_Text" xml:space="preserve"><value>Κείμενο</value></data>
+  <data name="Flows_Cat_Tenant" xml:space="preserve"><value>Μισθωτής</value></data>
+  <data name="Flows_Cat_TenantNoDashes" xml:space="preserve"><value>Μισθωτής (χωρίς παύλες)</value></data>
+  <data name="Flows_ReportFileName" xml:space="preserve"><value>rewrite-report - {0} - {1}</value></data>
+  <data name="Flows_ReportFileNameMore" xml:space="preserve"><value>rewrite-report - {0} και {1} ακόμη - {2}</value></data>
+  <data name="Teams_Progress_Count" xml:space="preserve"><value>{0} από {1} ολοκληρώθηκαν</value></data>
+  <data name="Forms_TargetPermissionMissingTip" xml:space="preserve"><value>Η εγγραφή εφαρμογής προορισμού δεν έχει το delegated δικαίωμα Forms.ReadWrite του Microsoft Forms, επομένως δεν μπορεί να αντιγραφεί μια φόρμα σε αυτόν τον μισθωτή. Η εξαγωγή απαντήσεων από την πηγή εξακολουθεί να λειτουργεί. Προσθέστε Microsoft Forms (στο &quot;APIs my organization uses&quot;) &gt; Delegated &gt; Forms.ReadWrite στα API permissions στο Azure portal, παραχωρήστε συναίνεση διαχειριστή και συνδεθείτε ξανά.</value></data>
+  <data name="Ui_SiteCsvInfoTip" xml:space="preserve"><value>CSV με δύο στήλες, Source και Target: η πλήρης διεύθυνση κάθε ιστότοπου, ένας ιστότοπος ανά γραμμή (το Target είναι προαιρετικό). Κάντε κλικ για την πλήρη μορφή και ένα παράδειγμα.</value></data>
+  <data name="Ui_SiteCsvHelpTitle" xml:space="preserve"><value>Εισαγωγή ιστότοπων από CSV</value></data>
+  <data name="Ui_SiteCsvHelpBody" xml:space="preserve"><value>Μία γραμμή ανά ιστότοπο, με δύο στήλες:
+    Source,Target
+    {0}/sites/HR,{1}/sites/HR
+    {0}/sites/Finance,{1}/sites/Finance-New
+Source: η πλήρης διεύθυνση ενός ιστότοπου στον ίδιο κεντρικό υπολογιστή SharePoint με τον ιστότοπο που συνδέσατε.
+Target: η πλήρης διεύθυνση του υπάρχοντος ιστότοπου στον οποίο θα αντιγραφεί. Αφήστε το κενό για να χρησιμοποιηθεί η ίδια διαδρομή στον προορισμό· μπορείτε να το αλλάξετε αργότερα στον πίνακα.
+Άλλες λεπτομέρειες:
+  - Η γραμμή κεφαλίδας (Source,Target) είναι προαιρετική και οι γραμμές που αρχίζουν με # αγνοούνται.
+  - Οι στήλες μπορούν να χωρίζονται με κόμματα, ερωτηματικά ή tab. Βάλτε μια διεύθυνση σε εισαγωγικά αν περιέχει κόμμα.
+  - Κάθε ιστότοπος του αρχείου προστίθεται στη λίστα και ελέγχεται. Ένας ιστότοπος σε άλλον κεντρικό υπολογιστή SharePoint παραλείπεται και η γραμμή κατάστασης αναφέρει πόσοι.
+Η Αποθήκευση προτύπου γράφει ένα αρχείο με αυτή τη διάταξη για να ξεκινήσετε. Η Εξαγωγή CSV, δίπλα στο Έλεγχος προορισμών, αποθηκεύει την τρέχουσα λίστα ώστε να εισαχθεί ξανά.</value></data>
+  <data name="Ui_SiteCsvTemplate" xml:space="preserve"><value>Αποθήκευση προτύπου</value></data>
+  <data name="Ui_SiteCsvTemplateTip" xml:space="preserve"><value>Αποθηκεύει ένα παράδειγμα CSV (Source,Target) για να το συμπληρώσετε με τους ιστότοπους προς αντιγραφή και, στη συνέχεια, χρησιμοποιήστε το Εισαγωγή CSV.</value></data>
+  <data name="Ui_SiteExportCsvTip" xml:space="preserve"><value>Αποθηκεύει αυτήν τη λίστα διευθύνσεων προέλευσης και προορισμού ως CSV (Source,Target) που μπορεί να διαβάσει ξανά η Εισαγωγή CSV.</value></data>
+  <data name="Ui_SiteImportCsv" xml:space="preserve"><value>Εισαγωγή CSV</value></data>
+  <data name="Ui_SiteExportCsv" xml:space="preserve"><value>Εξαγωγή CSV</value></data>
+  <data name="VM_SitesImported" xml:space="preserve"><value>Το CSV διαβάστηκε: {0} ιστότοπος(οι) προστέθηκαν στη λίστα, {1} με διεύθυνση προορισμού, {2} γραμμή(ές) παραλείφθηκαν (δεν είναι ιστότοπος στον συνδεδεμένο κεντρικό υπολογιστή).</value></data>
+  <data name="VM_SitesExported" xml:space="preserve"><value>Αποθηκεύτηκε στο {0}</value></data>
+  <data name="Ui_RetryFailed" xml:space="preserve"><value>Επανάληψη αποτυχημένων</value></data>
+  <data name="Ui_RetryFailedTip" xml:space="preserve"><value>Επιστρέφει στην Έναρξη με &quot;Αντιγραφή αν είναι νεότερο&quot;: ό,τι αντιγράφηκε παραλείπεται ως ενημερωμένο και αντιγράφονται ξανά μόνο όσα απέτυχαν ή λείπουν.</value></data>
+  <data name="VM_ThrottleSummary" xml:space="preserve"><value>Η υπηρεσία ζήτησε από την αντιγραφή να επιβραδυνθεί {0} φορά(ές) κατά αυτήν την εκτέλεση, με συνολική αναμονή {1}.</value></data>
+  <data name="Ui_SiteAssess" xml:space="preserve"><value>Αξιολόγηση</value></data>
+  <data name="Ui_SiteAssessTip" xml:space="preserve"><value>Διαβάζει τους επιλεγμένους ιστότοπους (δεν γράφεται τίποτα) και αποθηκεύει ένα CSV με ό,τι θα μπορούσε να εμποδίσει την αντιγραφή τους: πολύ μεγάλες λίστες, ρυθμίσεις που πρέπει να ταιριάζουν στον προορισμό, λίστες με δικά τους δικαιώματα, στήλες αναζήτησης και διαχειριζόμενων μεταδεδομένων και στήλες που δεν μπορούν να αναδημιουργηθούν.</value></data>
+  <data name="VM_AssessingSite" xml:space="preserve"><value>Αξιολόγηση ιστότοπου {0} από {1}: {2}</value></data>
+  <data name="VM_AssessmentDone" xml:space="preserve"><value>Η αξιολόγηση αποθηκεύτηκε: {0} λίστα(ες) και βιβλιοθήκη(ες), {1} με πάνω από 5.000 στοιχεία, {2} με στήλες που δεν μπορούν να αναδημιουργηθούν. {3}</value></data>
+  <data name="VM_AssessmentFailed" xml:space="preserve"><value>Η αξιολόγηση απέτυχε: {0}</value></data>
+  <data name="VM_AssessmentHeader" xml:space="preserve"><value>Ιστότοπος,Λίστα,Τύπος,Στοιχεία,Πάνω από 5000 στοιχεία,Δικά της δικαιώματα,Έκδοση,Δευτερεύουσες εκδόσεις,Έγκριση περιεχομένου,Απαιτείται check-out,Στήλες αναζήτησης,Στήλες διαχειριζόμενων μεταδεδομένων,Στήλες που δεν μπορούν να αναδημιουργηθούν,Πρόβλημα ανάγνωσης</value></data>
+  <data name="VM_Library" xml:space="preserve"><value>Βιβλιοθήκη</value></data>
+  <data name="VM_List" xml:space="preserve"><value>Λίστα</value></data>
+  <data name="Svc_Perm_GroupDescription" xml:space="preserve"><value>Δημιουργήθηκε από το SharePoint Smart Copy για δικαίωμα που αντιγράφηκε από τον ιστότοπο προέλευσης. Προσθέστε τα μέλη της.</value></data>
+  <data name="Svc_Perm_GroupCreated" xml:space="preserve"><value>Η ομάδα &quot;{0}&quot; δεν υπήρχε στον προορισμό, οπότε δημιουργήθηκε κενή. Προσθέστε εκεί τα μέλη της.</value></data>
+  <data name="Flows_Live_TurnOn" xml:space="preserve"><value>Ενεργοποίηση των αντιγραμμένων ροών</value></data>
+  <data name="Flows_Live_TurnOnTip" xml:space="preserve"><value>Οι αντιγραμμένες ροές δημιουργούνται απενεργοποιημένες. Με αυτήν την επιλογή ενεργή, κάθε ροή της οποίας όλες οι συνδέσεις δεσμεύτηκαν ενεργοποιείται αμέσως μετά τη δημιουργία της. Μια ροή με μη δεσμευμένη σύνδεση μένει απενεργοποιημένη.</value></data>
+  <data name="Flows_Live_LogTurnedOn" xml:space="preserve"><value>{0}: ενεργοποιήθηκε.</value></data>
+  <data name="Flows_Live_LogNotTurnedOn" xml:space="preserve"><value>{0}: δημιουργήθηκε, αλλά δεν ήταν δυνατό να ενεργοποιηθεί: {1}</value></data>
+  <data name="Teams_OptRemoveMe" xml:space="preserve"><value>Αφαίρεσή μου ως κατόχου όταν ολοκληρωθεί η αντιγραφή</value></data>
+  <data name="Teams_OptRemoveMeTip" xml:space="preserve"><value>Η δημιουργία μιας ομάδας κάνει τον λογαριασμό που εκτελεί την αντιγραφή κάτοχο. Με αυτήν την επιλογή ενεργή, ο λογαριασμός αυτός αφαιρείται στο τέλος, εφόσον τα αντιγραμμένα μέλη περιλαμβάνουν άλλον κάτοχο.</value></data>
+  <data name="Teams_RemoveMeWhat" xml:space="preserve"><value>αφαίρεση του χρήστη αντιγραφής ως κατόχου</value></data>
+  <data name="Teams_RemovedMe" xml:space="preserve"><value>Ο χρήστης αντιγραφής αφαιρέθηκε από τη νέα ομάδα.</value></data>
+  <data name="Teams_RemoveMeKept" xml:space="preserve"><value>Ο χρήστης αντιγραφής εξακολουθεί να είναι κάτοχος της νέας ομάδας: κανένα από τα αντιγραμμένα μέλη δεν είναι άλλος κάτοχος (ή δεν αντιγράφηκαν μέλη), και μια ομάδα πρέπει να διατηρεί έναν κάτοχο.</value></data>
+  <data name="Why_CheckSiteTargets" xml:space="preserve"><value>Κάντε κλικ στο Έλεγχος προορισμών για να επιβεβαιώσετε πρώτα τον προορισμό κάθε ιστότοπου.</value></data>
+  <data name="Svc_Meta_StampBumpedVersion" xml:space="preserve"><value>Τα Δημιουργήθηκε από / Τροποποιήθηκε από ορίστηκαν, αλλά αυτό άλλαξε την έκδοση του αρχείου από {0} σε {1} (το SharePoint προσθέτει δευτερεύουσα έκδοση όταν ενημερώνεται ένα δημοσιευμένο αρχείο)</value></data>
+  <data name="Svc_Mig_TargetRemovedImportFailed" xml:space="preserve"><value>Το υπάρχον αρχείο στον προορισμό αφαιρέθηκε πριν από την εισαγωγή και δεν έχει αποκατασταθεί.</value></data>
+  <data name="Ui2_EnterTargetSiteUrlMulti" xml:space="preserve"><value>Εισαγάγετε πρώτα τον προορισμό για τον ιστότοπο που συνδέσατε. Οι άλλοι ιστότοποι που επιλέξατε παίρνουν ο καθένας τον δικό του προορισμό στη λίστα αυτής της σελίδας· αλλάξτε οποιονδήποτε από αυτούς εκεί.</value></data>
+  <data name="Err_AdminCenterSharePoint" xml:space="preserve"><value>Το {0} είναι το κέντρο διαχείρισης του SharePoint, όχι ιστότοπος, επομένως δεν υπάρχει τίποτα για αντιγραφή από ή προς αυτό. Εισαγάγετε αντί γι’ αυτό τη διεύθυνση ενός ιστότοπου, για παράδειγμα {1}.</value></data>
+  <data name="Err_AdminCenterM365" xml:space="preserve"><value>Το {0} είναι το κέντρο διαχείρισης του Microsoft 365, όχι ιστότοπος SharePoint. Εισαγάγετε αντί γι’ αυτό τη διεύθυνση ενός ιστότοπου, για παράδειγμα https://yourtenant.sharepoint.com/sites/YourSite.</value></data>
+  <data name="Ui_IdentitySteps" xml:space="preserve"><value>Βήματα: 1. Εισαγάγετε τους δύο τομείς email.  2. Συμπληρώστε τους προορισμούς από την αντικατάσταση τομέα, εισαγάγετε ένα CSV ή προσθέστε γραμμές.  3. Έλεγχος στον προορισμό.  4. Αποθήκευση.</value></data>
+  <data name="Ui_IdentityImportCsvTip" xml:space="preserve"><value>Ένα CSV με δύο στήλες, Source και Target, ένα άτομο ή μία ομάδα ανά γραμμή, για παράδειγμα: sarah.chen@contoso.com,sarah.chen@fabrikam.com. Η γραμμή κεφαλίδας είναι προαιρετική και οι γραμμές που αρχίζουν με # αγνοούνται.</value></data>
+  <data name="Ui_IdentityOnlyAttention" xml:space="preserve"><value>Μόνο γραμμές που χρειάζονται προσοχή</value></data>
+  <data name="Forms_Cp_QuestionIdsChanged" xml:space="preserve"><value>{0} ερώτηση(εις) πήραν διαφορετικό αναγνωριστικό στο αντίγραφο. Η διακλάδωση δείχνει πλέον στα νέα αναγνωριστικά, αλλά μια ροή Power Automate που διαβάζει αυτές τις ερωτήσεις (body/r...) πρέπει να ρυθμιστεί ξανά ώστε να δείχνει σε αυτά.</value></data>
+  <data name="Forms_Cp_NoQuestionsCopied" xml:space="preserve"><value>Καμία ερώτηση δεν ήταν δυνατό να αντιγραφεί, επομένως η νέα φόρμα στον προορισμό είναι κενή. Διαγράψτε την εκεί και δοκιμάστε ξανά.</value></data>
+  <data name="Forms_Cp_PartialNotMapped" xml:space="preserve"><value>Αντιγράφηκαν μόνο {0} από {1} ερωτήσεις, επομένως αυτό το αντίγραφο δεν καταγράφεται για το εργαλείο Flows. Αντιγράψτε ξανά τη φόρμα για να έχετε πλήρες αντίγραφο.</value></data>
+  <data name="Forms_AddWatermark" xml:space="preserve"><value>Προσθήκη κοινόχρηστης φόρμας: επικολλήστε τον σύνδεσμο ή το αναγνωριστικό της</value></data>
+  <data name="Forms_AddTip" xml:space="preserve"><value>Μια φόρμα που έχει κοινοποιηθεί σε εσάς δεν υπάρχει στη δική σας λίστα. Επικολλήστε τη διεύθυνση της σελίδας επεξεργασίας ή απαντήσεων (χρησιμοποιείται το τμήμα &quot;id=...&quot;) ή το αναγνωριστικό της φόρμας. Οι σύντομοι σύνδεσμοι forms.office.com/r/... δεν περιέχουν το αναγνωριστικό.</value></data>
+  <data name="Forms_AddButton" xml:space="preserve"><value>Προσθήκη φόρμας</value></data>
+  <data name="Forms_AddChecking" xml:space="preserve"><value>Έλεγχος της φόρμας…</value></data>
+  <data name="Forms_AddBadLink" xml:space="preserve"><value>Δεν βρέθηκε αναγνωριστικό φόρμας. Επικολλήστε την πλήρη διεύθυνση της φόρμας (σύνδεσμο με id=...) ή το ίδιο το αναγνωριστικό της φόρμας· οι σύντομοι σύνδεσμοι forms.office.com/r/... δεν μπορούν να χρησιμοποιηθούν.</value></data>
+  <data name="Forms_AddNotFound" xml:space="preserve"><value>Αυτή η φόρμα δεν ήταν δυνατό να διαβαστεί με αυτόν τον λογαριασμό. Ελέγξτε ότι έχει κοινοποιηθεί στον συνδεδεμένο λογαριασμό και ότι ο σύνδεσμος είναι πλήρης.</value></data>
+  <data name="Forms_AddedOne" xml:space="preserve"><value>Η &quot;{0}&quot; προστέθηκε και επιλέχθηκε.</value></data>
+  <data name="Forms_AddAlready" xml:space="preserve"><value>Η &quot;{0}&quot; υπάρχει ήδη στη λίστα· είναι επιλεγμένη.</value></data>
+  <data name="Flows_CancelledPartial" xml:space="preserve"><value>Ακυρώθηκε μετά από {0} από {1} πακέτο(α). Τα ενημερωμένα πακέτα που είχαν ήδη γραφτεί διατηρούνται στο {2}· τα υπόλοιπα δεν άλλαξαν.</value></data>
+  <data name="Svc_CT_ParentNotKept" xml:space="preserve"><value>Ο τύπος περιεχομένου {0} δημιουργήθηκε χωρίς τον γονικό τύπο του ({1}), επειδή το SharePoint δεν δέχτηκε τον γονικό τύπο· ίσως του λείπουν οι ενσωματωμένες στήλες αυτού του τύπου</value></data>
+  <data name="Teams_Warn_StillImporting" xml:space="preserve"><value>Το {0} βρίσκεται ακόμη σε λειτουργία εισαγωγής επειδή η αντιγραφή σταμάτησε πριν ολοκληρωθεί, οπότε οι χρήστες δεν μπορούν ακόμη να δημοσιεύσουν σε αυτό. Αντιγράψτε ξανά την ομάδα ή τη συνομιλία για να ολοκληρωθεί.</value></data>
+  <data name="Teams_CloseWhileCopying" xml:space="preserve"><value>Μια αντιγραφή εκτελείται ακόμη. Αν κλείσετε τώρα, τα κανάλια και οι συνομιλίες που εισάγονται παραμένουν κλειδωμένα (σε λειτουργία εισαγωγής) μέχρι να εκτελέσετε ξανά την αντιγραφή. Να κλείσει παρ’ όλα αυτά;</value></data>
+  <data name="Teams_CancelStillImporting" xml:space="preserve"><value>Τα κανάλια και οι συνομιλίες των οποίων τα μηνύματα εισάγονταν παραμένουν σε λειτουργία εισαγωγής (οι χρήστες δεν μπορούν να δημοσιεύσουν σε αυτά) μέχρι να εκτελέσετε ξανά την αντιγραφή για να ολοκληρωθούν.</value></data>
+  <data name="Teams_Msg_ImportedName" xml:space="preserve"><value>Εισήχθη</value></data>
+  <data name="Teams_Msg_ImageNotCopied" xml:space="preserve"><value>[η εικόνα δεν αντιγράφηκε]</value></data>
+  <data name="Teams_Chat_HistoryNotShared" xml:space="preserve"><value>{0}: {1} μέλος(η) προστέθηκαν ξανά χωρίς το ιστορικό συνομιλίας (το Teams δεν το κοινοποίησε σε αυτά), επομένως δεν μπορούν να δουν τα εισαγμένα μηνύματα.</value></data>
+  <data name="Teams_MapInUse" xml:space="preserve"><value>Το αποθηκευμένο αρχείο προόδου αντιγραφής Teams χρησιμοποιείται (από άλλο αντίγραφο της εφαρμογής ή άλλο πρόγραμμα). Δοκιμάστε ξανά σε λίγο.</value></data>
+  <data name="Teams_StepTeams" xml:space="preserve"><value>Ομάδες</value></data>
+  <data name="Teams_StepChats" xml:space="preserve"><value>Συνομιλίες</value></data>
+  <data name="Teams_NoneSelected" xml:space="preserve"><value>Δεν έχει επιλεγεί ομάδα</value></data>
+  <data name="Teams_NoChatsSelected" xml:space="preserve"><value>Δεν έχει επιλεγεί συνομιλία</value></data>
+  <data name="Teams_Chats_Header" xml:space="preserve"><value>Συνομιλίες</value></data>
+  <data name="Teams_Chats_None" xml:space="preserve"><value>Να μην αντιγραφούν συνομιλίες</value></data>
+  <data name="Teams_Chats_NoneHint" xml:space="preserve"><value>Αντιγράφονται μόνο οι ομάδες που επιλέξατε. Αυτή είναι η προεπιλογή.</value></data>
+  <data name="Teams_Chats_Copy" xml:space="preserve"><value>Αντιγραφή συνομιλιών</value></data>
+  <data name="Teams_Chats_CopyHint" xml:space="preserve"><value>Επιλέξτε τις συνομιλίες προς αντιγραφή. Καθεμία γίνεται νέα ομαδική συνομιλία στον προορισμό· η αντιγραφή συνομιλιών απαιτεί μυστικό πελάτη (client secret) στην εγγραφή προορισμού.</value></data>
+  <data name="Teams_Chats_SelectAll" xml:space="preserve"><value>Επιλογή όλων των συνομιλιών</value></data>
+  <data name="Teams_Chats_Clear" xml:space="preserve"><value>Εκκαθάριση συνομιλιών</value></data>
+  <data name="Teams_Chats_NeedOne" xml:space="preserve"><value>Επιλέξτε τουλάχιστον μία συνομιλία ή επιλέξτε &quot;Να μην αντιγραφούν συνομιλίες&quot; και επιστρέψτε με Πίσω για να διαλέξετε ομάδα.</value></data>
+  <data name="Teams_Chats_NothingChosen" xml:space="preserve"><value>Δεν έχει επιλεγεί τίποτα για αντιγραφή: επιστρέψτε με Πίσω και επιλέξτε μια ομάδα ή επιλέξτε Αντιγραφή συνομιλιών.</value></data>
+  <data name="Teams_Choose_TeamsHeader" xml:space="preserve"><value>Ομάδες προς αντιγραφή</value></data>
+  <data name="Teams_Choose_Reload" xml:space="preserve"><value>Επαναφόρτωση</value></data>
+  <data name="Teams_Choose_ReloadTip" xml:space="preserve"><value>Διαβάζει ξανά τις ομάδες και τις συνομιλίες σας.</value></data>
+  <data name="Teams_Choose_ChatsHeader" xml:space="preserve"><value>Εύρεση συνομιλιών άλλων ατόμων</value></data>
+  <data name="Teams_Choose_ChatsIntro" xml:space="preserve"><value>Μια συνομιλία βρίσκεται μέσω των ατόμων που συμμετέχουν. Επιλέξτε τα άτομα των οποίων τις συνομιλίες θέλετε και, στη συνέχεια, προσθέστε τις συνομιλίες τους στη λίστα παρακάτω.</value></data>
+  <data name="Teams_Choose_Step1" xml:space="preserve"><value>1.  Επιλέξτε τα άτομα</value></data>
+  <data name="Teams_Choose_Step2" xml:space="preserve"><value>2.  Προσθέστε τις συνομιλίες τους στη λίστα</value></data>
+  <data name="Teams_Choose_FindTip" xml:space="preserve"><value>Πληκτρολογήστε την αρχή ενός ονόματος ή μια διεύθυνση email και, στη συνέχεια, κάντε κλικ στο Εύρεση ατόμων.</value></data>
+  <data name="Teams_Choose_Or" xml:space="preserve"><value>ή</value></data>
+  <data name="Teams_Choose_PeopleList" xml:space="preserve"><value>Άτομα που βρέθηκαν</value></data>
+  <data name="Teams_Choose_PeopleSelectAll" xml:space="preserve"><value>Επιλογή όλων των ατόμων</value></data>
+  <data name="Teams_Choose_PeopleClear" xml:space="preserve"><value>Εκκαθάριση ατόμων</value></data>
 </root>

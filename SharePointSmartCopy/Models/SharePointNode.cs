@@ -67,6 +67,11 @@ public partial class SharePointNode : ObservableObject
 
     partial void OnIsCheckedChanged(bool? value)
     {
+        // Unticking something inside a ticked folder: the folder no longer stands for "everything in here", so it goes to the dash
+        // (the folder alone is deselected, the rest of what is ticked stays). Without this a ticked folder would still copy the item
+        // that was just unticked. Custom lists keep their own rule (their dash means items only).
+        if (value != true && !IsPlaceholder && Parent is { IsChecked: true, IsCustomList: false } parent)
+            parent.IsChecked = null;
         // Folder null (indeterminate): parent deselected but children retain their state — no cascade.
         // Custom list null (items-only): cascade true to children so their content is included.
         // true: cascade true. false: cascade false.
@@ -77,6 +82,15 @@ public partial class SharePointNode : ObservableObject
             if (!child.IsPlaceholder)
                 child.IsChecked = childValue;
         }
+    }
+
+    // Ticks or clears this node and everything already loaded under it, even when this node already has that value (the change
+    // handler above only runs on a change, so a node that was already ticked would leave its freshly opened children as they were).
+    public void SetCheckedDeep(bool value)
+    {
+        IsChecked = value;
+        foreach (var child in Children)
+            if (!child.IsPlaceholder) child.SetCheckedDeep(value);
     }
 
     public IEnumerable<SharePointNode> GetCheckedNodes()

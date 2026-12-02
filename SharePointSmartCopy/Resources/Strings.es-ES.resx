@@ -1858,4 +1858,493 @@ Cancelar: volver</value></data>
   <data name="Svc_Meta_EditorUnresolved" xml:space="preserve"><value>Modificado por ({0}) no se encontró en el destino: sigue a Creado por en lugar de convertirse en la cuenta que importa</value></data>
   <data name="Svc_Meta_AuthorUnresolved" xml:space="preserve"><value>Creado por ({0}) no se encontró en el destino: se registró como la cuenta del sistema en lugar de la cuenta que importa</value></data>
   <data name="Svc_Mig_FolderPeopleMissing" xml:space="preserve"><value>ℹ {0:N0} carpeta(s) (incluidos los conjuntos de documentos) no tenían correo electrónico en Creado por y/o Modificado por (una cuenta del sistema, una aplicación de SharePoint o una cuenta eliminada): cada una de esas personas se registra como la cuenta del sistema, igual que en los archivos, en lugar de la cuenta que importa</value></data>
+  <data name="Svc_Meta_DraftStampSkipped" xml:space="preserve"><value>No se establecieron Modificado por / Fecha de modificación: no se pudieron volver a activar las versiones secundarias de esta biblioteca, y escribirlos en un borrador mientras están desactivadas lo habría publicado.</value></data>
+  <data name="Ui_FilterHeader" xml:space="preserve"><value>Copiar solo los archivos que coincidan (opcional)</value></data>
+  <data name="Ui_FilterIntro" xml:space="preserve"><value>Deben cumplirse todas las reglas que rellene. Los archivos que no coinciden se excluyen de la copia (el registro indica cuántos); no se crean las carpetas en las que no entra ningún archivo coincidente. Estas reglas no se guardan: se aplican solo a esta ejecución.</value></data>
+  <data name="Ui_FilterAfter" xml:space="preserve"><value>Modificado el o después del</value></data>
+  <data name="Ui_FilterBefore" xml:space="preserve"><value>Modificado el o antes del</value></data>
+  <data name="Ui_FilterDateHint" xml:space="preserve"><value>p. ej., 31/1/2024</value></data>
+  <data name="Ui_FilterInclude" xml:space="preserve"><value>Solo estos tipos</value></data>
+  <data name="Ui_FilterExclude" xml:space="preserve"><value>Excluir tipos</value></data>
+  <data name="Ui_FilterMin" xml:space="preserve"><value>Al menos (MB)</value></data>
+  <data name="Ui_FilterMax" xml:space="preserve"><value>Como máximo (MB)</value></data>
+  <data name="Ui_FilterAuthor" xml:space="preserve"><value>Creado por contiene</value></data>
+  <data name="Flt_Summary" xml:space="preserve"><value>Solo los archivos que coinciden: {0}.</value></data>
+  <data name="Flt_BadDate" xml:space="preserve"><value>&quot;{0}&quot; no es una fecha que este equipo entienda, por lo que no se aplica esa regla.</value></data>
+  <data name="Flt_BadSize" xml:space="preserve"><value>&quot;{0}&quot; no es un número de megabytes, por lo que no se aplica esa regla.</value></data>
+  <data name="Flt_NotIncluded" xml:space="preserve"><value>Excluido: {0} no es uno de los tipos que se van a copiar.</value></data>
+  <data name="Flt_NoExtension" xml:space="preserve"><value>sin extensión</value></data>
+  <data name="Flt_Excluded" xml:space="preserve"><value>Excluido: no se copian los archivos {0}.</value></data>
+  <data name="Flt_TooOld" xml:space="preserve"><value>Excluido: modificado el {0}, antes del {1}.</value></data>
+  <data name="Flt_TooNew" xml:space="preserve"><value>Excluido: modificado el {0}, después del {1}.</value></data>
+  <data name="Flt_TooSmall" xml:space="preserve"><value>Excluido: {0} es menor que {1}.</value></data>
+  <data name="Flt_TooBig" xml:space="preserve"><value>Excluido: {0} es mayor que {1}.</value></data>
+  <data name="Flt_WrongAuthor" xml:space="preserve"><value>Excluido: creado por {0}, no por {1}.</value></data>
+  <data name="Flt_DescAfter" xml:space="preserve"><value>modificado el o después del {0}</value></data>
+  <data name="Flt_DescBefore" xml:space="preserve"><value>modificado el o antes del {0}</value></data>
+  <data name="Flt_DescInclude" xml:space="preserve"><value>solo {0}</value></data>
+  <data name="Flt_DescExclude" xml:space="preserve"><value>excepto {0}</value></data>
+  <data name="Flt_DescMin" xml:space="preserve"><value>al menos {0}</value></data>
+  <data name="Flt_DescMax" xml:space="preserve"><value>como máximo {0}</value></data>
+  <data name="Flt_DescAuthor" xml:space="preserve"><value>creado por {0}</value></data>
+  <data name="Flt_LeftOut" xml:space="preserve"><value>{0:N0} archivo(s) no coincidieron con el filtro y se excluyeron ({1}).</value></data>
+  <data name="Ui_KeepBoth" xml:space="preserve"><value>Conservar ambos</value></data>
+  <data name="Ui_KeepBothHelp" xml:space="preserve"><value>Cuando ya existe un archivo con el mismo nombre en el destino, el archivo entrante se copia como &quot;nombre (1).ext&quot; (luego (2), etc.) y el existente no se toca. Los conjuntos de documentos y otros contenedores que ya existen se recorren como carpetas, por lo que sus archivos también se conservan en ambos lados. Los elementos de lista que ya existen no se tocan.</value></data>
+  <data name="VM_StartSummaryKeepBoth" xml:space="preserve"><value>conservar ambos (el archivo nuevo recibe un número en su nombre)</value></data>
+  <data name="VM_OverwriteKeepBoth" xml:space="preserve"><value>Conservar ambos</value></data>
+  <data name="Res_KeptBoth" xml:space="preserve"><value>Se conservaron ambos: el destino ya tenía &quot;{0}&quot;, por lo que este archivo se copió como &quot;{1}&quot;.</value></data>
+  <data name="Res_KeptBothCount" xml:space="preserve"><value>{0:N0} archivo(s) ya existían en el destino y se copiaron con un nombre nuevo (Conservar ambos).</value></data>
+  <data name="Job_CliUsage" xml:space="preserve"><value>SharePointSmartCopy.exe --run-job &quot;nombre del trabajo&quot; [--no-notify]   ejecuta un trabajo guardado sin ventana&apos;
+SharePointSmartCopy.exe --list-jobs                          muestra los trabajos guardados&apos;
+Códigos de salida: 0 terminado, sin errores; 1 terminado, algunos elementos fallaron o se cancelaron; 2 no se pudo ejecutar; 3 línea de comandos no reconocida.</value></data>
+  <data name="Job_CliNone" xml:space="preserve"><value>No hay trabajos guardados. Guarde uno desde el paso Opciones con &quot;Guardar como trabajo&quot;.</value></data>
+  <data name="Job_CliNotFound" xml:space="preserve"><value>No hay ningún trabajo guardado llamado &quot;{0}&quot;. Ejecute con --list-jobs para ver los nombres.</value></data>
+  <data name="Job_CliStart" xml:space="preserve"><value>Ejecutando el trabajo guardado &quot;{0}&quot;: {1}</value></data>
+  <data name="Job_CliDone" xml:space="preserve"><value>Listo: {0:N0} copiados, {1:N0} con error, {2:N0} omitidos, {3:N0} cancelados, en {4} minuto(s).</value></data>
+  <data name="Job_CliNotRun" xml:space="preserve"><value>No se pudo ejecutar el trabajo: {0}</value></data>
+  <data name="Job_CliNotifyProblem" xml:space="preserve"><value>No se pudo enviar la notificación: {0}</value></data>
+  <data name="Job_LastResult" xml:space="preserve"><value>{0:N0} copiados, {1:N0} con error, {2:N0} omitidos</value></data>
+  <data name="Job_LastNotRun" xml:space="preserve"><value>no se pudo ejecutar: {0}</value></data>
+  <data name="Job_NotifyClean" xml:space="preserve"><value>El trabajo de copia &quot;{0}&quot; ha finalizado</value></data>
+  <data name="Job_NotifyProblems" xml:space="preserve"><value>El trabajo de copia &quot;{0}&quot; ha finalizado con problemas</value></data>
+  <data name="Job_NotifyCouldNotRun" xml:space="preserve"><value>No se pudo ejecutar el trabajo de copia &quot;{0}&quot;</value></data>
+  <data name="Job_NotifyBody" xml:space="preserve"><value>{0}. Copiados {1:N0}, con error {2:N0}, omitidos {3:N0}, cancelados {4:N0}, en {5} minuto(s). El informe completo está en la aplicación, en Historial.</value></data>
+  <data name="Job_NotifyBodyNotRun" xml:space="preserve"><value>{0}. No se pudo ejecutar: {1}</value></data>
+  <data name="Job_NotifyWebhookFailed" xml:space="preserve"><value>El webhook no aceptó el mensaje: {0}.</value></data>
+  <data name="Job_NotifyMailFailed" xml:space="preserve"><value>No se pudo enviar el correo (requiere el permiso delegado de Microsoft Graph Mail.Send): {0}.</value></data>
+  <data name="Job_ScheduleNoExe" xml:space="preserve"><value>No se pudo leer la ruta de este programa, por lo que no se puede crear una tarea.</value></data>
+  <data name="Job_ScheduleNoStart" xml:space="preserve"><value>No se pudo iniciar el Programador de tareas de Windows (schtasks.exe).</value></data>
+  <data name="Ui_SavedJobs" xml:space="preserve"><value>Trabajos guardados</value></data>
+  <data name="Ui_SavedJobsIntro" xml:space="preserve"><value>Un trabajo guardado conserva el origen y el destino de la copia, lo seleccionado y las opciones, para poder abrirlo aquí, ejecutarlo en segundo plano o programarlo sin que nadie esté ante el teclado.</value></data>
+  <data name="Ui_SavedJobsNone" xml:space="preserve"><value>Aún no hay trabajos guardados. Configure una copia y, en el paso Opciones, haga clic en &quot;Guardar como trabajo&quot;.</value></data>
+  <data name="Ui_SaveJob" xml:space="preserve"><value>Guardar como trabajo...</value></data>
+  <data name="Ui_SaveJobTip" xml:space="preserve"><value>Conserva esta configuración para poder ejecutarla de nuevo, en segundo plano o según una programación.</value></data>
+  <data name="Ui_SaveJobTitle" xml:space="preserve"><value>Guardar como trabajo</value></data>
+  <data name="Ui_SaveJobSummary" xml:space="preserve"><value>Guarda: {0}, con las opciones elegidas en este paso.</value></data>
+  <data name="Ui_SaveJobName" xml:space="preserve"><value>Nombre del trabajo</value></data>
+  <data name="Ui_SaveJobNeedName" xml:space="preserve"><value>Asigne un nombre al trabajo.</value></data>
+  <data name="Ui_SaveJobReplace" xml:space="preserve"><value>Ya existe un trabajo llamado &quot;{0}&quot;. ¿Reemplazarlo?</value></data>
+  <data name="Ui_SaveJobNotify" xml:space="preserve"><value>Avisarme cuando termine una ejecución desatendida (opcional)</value></data>
+  <data name="Ui_SaveJobNotifyHelp" xml:space="preserve"><value>Una dirección de webhook entrante de Microsoft Teams o Slack no requiere registrar nada. El correo se envía desde la cuenta con la sesión iniciada mediante Microsoft Graph y requiere el permiso delegado opcional Mail.Send.</value></data>
+  <data name="Ui_SaveJobWebhook" xml:space="preserve"><value>Dirección de webhook de Teams o Slack</value></data>
+  <data name="Ui_SaveJobEmail" xml:space="preserve"><value>Dirección de correo electrónico</value></data>
+  <data name="Ui_SaveJobOnlyProblems" xml:space="preserve"><value>Avisarme solo cuando algo falle o no se pueda ejecutar</value></data>
+  <data name="Ui_SaveJobBadWebhook" xml:space="preserve"><value>La dirección del webhook debe empezar por https://.</value></data>
+  <data name="Ui_SaveJobSaved" xml:space="preserve"><value>Trabajo &quot;{0}&quot; guardado.</value></data>
+  <data name="Ui_JobOpen" xml:space="preserve"><value>Abrir en el asistente</value></data>
+  <data name="Ui_JobOpenTip" xml:space="preserve"><value>Conecta ambos sitios y carga la selección y las opciones para que pueda revisarlas y pulsar Iniciar copia.</value></data>
+  <data name="Ui_JobRunNow" xml:space="preserve"><value>Ejecutar ahora en segundo plano</value></data>
+  <data name="Ui_JobRunNowTip" xml:space="preserve"><value>Inicia el trabajo sin ventana (equivale a la línea de comandos). El resultado está en Historial.</value></data>
+  <data name="Ui_JobSchedule" xml:space="preserve"><value>Programar...</value></data>
+  <data name="Ui_JobUnschedule" xml:space="preserve"><value>Quitar programación</value></data>
+  <data name="Ui_JobDelete" xml:space="preserve"><value>Eliminar</value></data>
+  <data name="Ui_JobDeleteConfirm" xml:space="preserve"><value>¿Eliminar el trabajo guardado &quot;{0}&quot; (y su programación)?</value></data>
+  <data name="Ui_JobLastRun" xml:space="preserve"><value>Última ejecución {0}: {1}</value></data>
+  <data name="Ui_JobNeverRun" xml:space="preserve"><value>Aún no se ha ejecutado</value></data>
+  <data name="Ui_JobScheduled" xml:space="preserve"><value>Programado</value></data>
+  <data name="Ui_JobNextRun" xml:space="preserve"><value>Programado. Próxima ejecución: {0}</value></data>
+  <data name="Ui_JobStarted" xml:space="preserve"><value>Se inició &quot;{0}&quot; en segundo plano. El resultado estará en Historial.</value></data>
+  <data name="Ui_JobScheduleCreated" xml:space="preserve"><value>Se programó &quot;{0}&quot; con el Programador de tareas de Windows.</value></data>
+  <data name="Ui_JobScheduleRemoved" xml:space="preserve"><value>Se quitó la programación de &quot;{0}&quot;.</value></data>
+  <data name="Ui_JobScheduleTitle" xml:space="preserve"><value>Programar &quot;{0}&quot;</value></data>
+  <data name="Ui_JobScheduleHelp" xml:space="preserve"><value>El Programador de tareas de Windows inicia el trabajo como usted, mientras tenga la sesión de Windows iniciada. Requiere un inicio de sesión que no pida el navegador: consulte &quot;Recordar inicio de sesión para trabajos programados&quot; en Configuración.</value></data>
+  <data name="Ui_JobOnce" xml:space="preserve"><value>Una vez</value></data>
+  <data name="Ui_JobDaily" xml:space="preserve"><value>Todos los días</value></data>
+  <data name="Ui_JobWeekly" xml:space="preserve"><value>Todas las semanas</value></data>
+  <data name="Ui_JobAtTime" xml:space="preserve"><value>A las</value></data>
+  <data name="Ui_JobOnDay" xml:space="preserve"><value>El</value></data>
+  <data name="Ui_JobOnDate" xml:space="preserve"><value>El</value></data>
+  <data name="Ui_JobScheduleCreate" xml:space="preserve"><value>Crear programación</value></data>
+  <data name="Ui_JobBadTime" xml:space="preserve"><value>&quot;{0}&quot; no es una hora del día (por ejemplo, 02:00).</value></data>
+  <data name="Ui_JobBadDate" xml:space="preserve"><value>&quot;{0}&quot; no es una fecha.</value></data>
+  <data name="Ui_RememberSignIn" xml:space="preserve"><value>Recordar inicio de sesión para trabajos programados</value></data>
+  <data name="Ui_RememberSignInHelp" xml:space="preserve"><value>Conserva su inicio de sesión de Microsoft entre ejecuciones, cifrado para su cuenta de Windows, de modo que un trabajo iniciado por el Programador de tareas no necesite el navegador. Cierre sesión o desactive esta opción para eliminarlo. Cualquiera que pueda ejecutar programas como usted puede usarlo, igual que la sesión guardada de un navegador.</value></data>
+  <data name="Ui_CertificateThumbprint" xml:space="preserve"><value>Huella digital del certificado (iniciar sesión como la aplicación, sin usuario)</value></data>
+  <data name="Ui_CertificateThumbprintHint" xml:space="preserve"><value>Opcional, para ejecuciones desatendidas. El certificado debe estar en el almacén de certificados de Windows de este equipo (Personal), su clave pública cargada en este registro de aplicación, y el registro necesita permisos de APLICACIÓN con consentimiento de administrador: Microsoft Graph Sites.FullControl.All y SharePoint Sites.FullControl.All. Déjelo vacío para iniciar sesión como una persona. Formularios, Flujos y la importación de Teams requieren una persona y no están disponibles en este modo; el id. de inquilino debe ser un inquilino real (no &quot;common&quot;).</value></data>
+  <data name="Svc_Auth_AppOnlyNotSupported" xml:space="preserve"><value>Esto requiere una persona con la sesión iniciada, por lo que no está disponible cuando la aplicación inicia sesión con un certificado. Borre la huella digital del certificado en Configuración para iniciar sesión como una persona.</value></data>
+  <data name="Svc_Auth_AppOnlyNeedsTenant" xml:space="preserve"><value>Iniciar sesión con un certificado requiere el id. de inquilino del directorio (no &quot;common&quot;). Introdúzcalo en Configuración.</value></data>
+  <data name="Svc_Auth_CertNotFound" xml:space="preserve"><value>No se encontró ningún certificado con la huella digital {0} en el almacén de certificados de este equipo (Personal, usuario actual o equipo local).</value></data>
+  <data name="Svc_Auth_AppOnlyName" xml:space="preserve"><value>la aplicación ({0})</value></data>
+  <data name="Job_NotifyMailNeedsPerson" xml:space="preserve"><value>El correo se envía desde una persona con la sesión iniciada, por lo que no está disponible cuando la aplicación inicia sesión con un certificado. Use en su lugar un webhook de Teams o Slack.</value></data>
+  <data name="Ui_RunControlsHeader" xml:space="preserve"><value>Límite de velocidad y franja horaria (opcional)</value></data>
+  <data name="Ui_RunControlsIntro" xml:space="preserve"><value>Limite la velocidad de lectura del origen (esto regula toda la copia) y/o permita copiar solo en ciertas horas: fuera de la franja la copia espera por sí sola y continúa dentro de ella. Un archivo que ya se está enviando termina. También puede pausar y reanudar una copia en curso. Esta configuración se aplica solo a esta ejecución; un trabajo guardado la conserva.</value></data>
+  <data name="Ui_SpeedLimit" xml:space="preserve"><value>Límite de velocidad (MB por segundo)</value></data>
+  <data name="Ui_NoLimit" xml:space="preserve"><value>ninguno</value></data>
+  <data name="Ui_OnlyBetween" xml:space="preserve"><value>Copiar solo entre las</value></data>
+  <data name="Ui_And" xml:space="preserve"><value>y las</value></data>
+  <data name="Ui_WindowFrom" xml:space="preserve"><value>Inicio de la franja</value></data>
+  <data name="Ui_WindowTo" xml:space="preserve"><value>Fin de la franja</value></data>
+  <data name="Ui_PauseCopy" xml:space="preserve"><value>Pausar</value></data>
+  <data name="Ui_ResumeCopy" xml:space="preserve"><value>Reanudar</value></data>
+  <data name="Run_Paused" xml:space="preserve"><value>En pausa. No se inicia ningún archivo nuevo hasta que haga clic en Reanudar (un archivo que se está enviando termina).</value></data>
+  <data name="Run_WaitingForWindow" xml:space="preserve"><value>Esperando la franja de copia ({0} a {1}). Continúa por sí sola.</value></data>
+  <data name="Run_BadSpeed" xml:space="preserve"><value>&quot;{0}&quot; no es un número de megabytes por segundo, por lo que no se aplica ningún límite.</value></data>
+  <data name="Run_WindowNeedsBoth" xml:space="preserve"><value>Rellene las dos horas de la franja (o ninguna).</value></data>
+  <data name="Run_BadTime" xml:space="preserve"><value>Las horas de la franja deben tener un formato como 20:00 y 06:00.</value></data>
+  <data name="Link_RowNote" xml:space="preserve"><value>Vínculos corregidos: {0:N0} vínculo(s) de este archivo ahora apuntan a la copia (consulte el informe de vínculos).</value></data>
+  <data name="Link_WhereColumn" xml:space="preserve"><value>columna &quot;{0}&quot;</value></data>
+  <data name="Ui_AdvancedRepeatSection" xml:space="preserve"><value>Copias repetidas y desatendidas (todo desactivado de forma predeterminada)</value></data>
+  <data name="VM_StartSummaryExtras" xml:space="preserve"><value>También activado: {0}.</value></data>
+  <data name="Ui_AdvancedFilesSection" xml:space="preserve"><value>Qué archivos y sus nombres</value></data>
+  <data name="Ui_AdvancedOptionsHint" xml:space="preserve"><value>método de copia, qué archivos, versiones, vínculos, ejecuciones repetidas</value></data>
+  <data name="Ui_AdvSecTransfer" xml:space="preserve"><value>Cómo se transfieren los archivos</value></data>
+  <data name="Ui_AdvSecTransferHint" xml:space="preserve"><value>No cambie esto salvo que una copia sea lenta, se limite continuamente o no sea administrador de la colección de sitios en el destino.</value></data>
+  <data name="Ui_AdvSecFiles" xml:space="preserve"><value>Qué archivos se copian</value></data>
+  <data name="Ui_AdvSecFilesHint" xml:space="preserve"><value>Limite la copia a ciertos archivos o repare los nombres de archivos y carpetas que SharePoint rechazaría.</value></data>
+  <data name="Ui_AdvSecDates" xml:space="preserve"><value>Fechas, autores y números de versión</value></data>
+  <data name="Ui_AdvSecDatesHint" xml:space="preserve"><value>Control detallado de lo que la copia conserva del origen.</value></data>
+  <data name="Ui_AdvSecLinks" xml:space="preserve"><value>Vínculos dentro del contenido copiado</value></data>
+  <data name="Ui_AdvSecLinksHint" xml:space="preserve"><value>Un vínculo de un archivo de Word, Excel o PowerPoint copiado, o de un elemento de lista, que apunte a algo que esta copia también copió se cambia para apuntar a la copia. El origen nunca se modifica.</value></data>
+  <data name="Ui_AdvSecRepeat" xml:space="preserve"><value>Copias repetidas y desatendidas</value></data>
+  <data name="Ui_AdvSecRepeatHint" xml:space="preserve"><value>Para una copia que ejecuta de nuevo o durante la noche. Guarde la configuración como trabajo (Guardar como trabajo) para ejecutarla según una programación.</value></data>
+  <data name="Ui_FixLinks" xml:space="preserve"><value>Actualizar los vínculos de los archivos copiados para que apunten a las copias</value></data>
+  <data name="Ui_FixLinksHelp" xml:space="preserve"><value>Desactivado de forma predeterminada.
+Ejemplo: un archivo de Word copiado que vinculaba a Budget.xlsx en el origen ahora vincula a la copia de Budget.xlsx en el destino, de modo que el vínculo sigue funcionando cuando el origen ya no exista.
+Cambia: los vínculos de archivos de Word, Excel y PowerPoint (.docx .xlsx .pptx y sus formas con macros y de plantilla; solo la versión actual) y de las columnas de vínculo y de texto enriquecido de elementos de lista y de archivos de biblioteca copiados. Solo se cambian los vínculos a elementos que esta copia también copió.
+Se dejan como están: vínculos a cualquier cosa no copiada, vínculos para compartir, vínculos relativos, vínculos de archivos .doc/.xls/.ppt antiguos y archivos firmados o protegidos con contraseña.
+Un informe de vínculos enumera cada vínculo examinado, en qué se convirtió y por qué se dejó. Un archivo cuyos vínculos se cambiaron ya no coincide exactamente con el origen, y Verificar lo indica.</value></data>
+  <data name="Ui_ExportLinkReport" xml:space="preserve"><value>Informe de vínculos</value></data>
+  <data name="Link_Summary" xml:space="preserve"><value>Vínculos: {0:N0} corregidos, {1:N0} examinados y dejados como estaban.</value></data>
+  <data name="Dlg_LinkReportMissing" xml:space="preserve"><value>El archivo del informe de vínculos de esta ejecución ya no existe.</value></data>
+  <data name="Svc_Ver_LinksFixedNote" xml:space="preserve"><value>Los vínculos de este archivo se apuntaron a la copia a propósito, por lo que difiere del origen. Consulte el informe de vínculos.</value></data>
+  <data name="Link_SharingLink" xml:space="preserve"><value>Un vínculo para compartir identifica su elemento mediante un token, no una dirección, por lo que no se puede apuntar a la copia. Vuelva a compartir la copia y reemplace el vínculo.</value></data>
+  <data name="Link_RuleItem" xml:space="preserve"><value>este archivo o carpeta exactos se copiaron</value></data>
+  <data name="Link_RuleFolder" xml:space="preserve"><value>está dentro de una carpeta que se copió</value></data>
+  <data name="Link_RuleSite" xml:space="preserve"><value>está dentro de un sitio que se copió completo</value></data>
+  <data name="Link_NotCopied" xml:space="preserve"><value>El vínculo apunta a algo que no forma parte de esta copia, por lo que sigue apuntando al origen.</value></data>
+  <data name="Link_SkipLegacy" xml:space="preserve"><value>Un archivo binario antiguo de Office (.doc .xls .ppt): sus vínculos no se pueden editar con seguridad, por lo que se copió tal cual.</value></data>
+  <data name="Link_SkipTooBig" xml:space="preserve"><value>El archivo supera los 100 MB: se copió tal cual y no se examinaron sus vínculos.</value></data>
+  <data name="Link_SkipSigned" xml:space="preserve"><value>El archivo tiene una firma digital: cambiar un vínculo la invalidaría, por lo que se copió tal cual.</value></data>
+  <data name="Link_SkipNotZip" xml:space="preserve"><value>El archivo está protegido con contraseña o dañado (no es un paquete de Office legible): se copió tal cual.</value></data>
+  <data name="Link_Outcome_Fixed" xml:space="preserve"><value>Corregido</value></data>
+  <data name="Link_Outcome_LeftNotCopied" xml:space="preserve"><value>Dejado: no forma parte de esta copia</value></data>
+  <data name="Link_Outcome_LeftSharingLink" xml:space="preserve"><value>Dejado: vínculo para compartir</value></data>
+  <data name="Link_Outcome_SkippedFile" xml:space="preserve"><value>Archivo sin cambios</value></data>
+  <data name="Link_CsvHeader" xml:space="preserve"><value>Elemento,Ubicación en el elemento,Resultado,Vínculo original,Vínculo nuevo,Motivo</value></data>
+  <data name="Ui_IncrementalChanges" xml:space="preserve"><value>Copiar solo lo que cambió desde la última ejecución</value></data>
+  <data name="Ui_IncrementalChangesHelp" xml:space="preserve"><value>Para una copia que repite (una migración por fases, una sincronización nocturna). La primera ejecución copia todo como de costumbre y guarda un marcador de cambios de la biblioteca de origen. Las ejecuciones posteriores solo preguntan a SharePoint qué cambió después del marcador, por lo que no vuelven a leer todo el origen, y copian solo esos archivos (con Si es más reciente, para que los archivos cambiados se actualicen). El marcador avanza solo cuando una ejecución termina sin errores ni cancelaciones. No se aplica en el destino: los archivos eliminados en el origen y las carpetas renombradas o movidas en el origen (el registro las enumera). Si cambia o elimina elementos en el destino, ejecute una vez sin esta opción para volver a ponerlo al día. Solo para el ámbito Archivos.</value></data>
+  <data name="Delta_Unavailable" xml:space="preserve"><value>No se pudo usar el seguimiento de cambios ({0}): se lee todo.</value></data>
+  <data name="Delta_TargetGone" xml:space="preserve"><value>La carpeta de destino &quot;{0}&quot; ya no existe, por lo que no se usa el marcador de cambios guardado: se copia todo.</value></data>
+  <data name="Delta_Restart" xml:space="preserve"><value>No se pudo usar el marcador de cambios guardado ({0}): se vuelve a leer todo y se guarda un marcador nuevo.</value></data>
+  <data name="Delta_Changes" xml:space="preserve"><value>Cambios desde la última ejecución ({1}): {0:N0} archivo(s) por copiar.</value></data>
+  <data name="Delta_Deleted" xml:space="preserve"><value>Se eliminaron {0:N0} elemento(s) en el origen desde la última ejecución. No se eliminan en el destino.</value></data>
+  <data name="Delta_FolderMoved" xml:space="preserve"><value>Se renombró o movió una carpeta en el origen: {0}. El destino conserva el nombre anterior.</value></data>
+  <data name="Delta_FolderMovedMore" xml:space="preserve"><value>Se renombraron o movieron {0:N0} carpeta(s) más en el origen.</value></data>
+  <data name="Delta_FirstRun" xml:space="preserve"><value>Primera ejecución con seguimiento de cambios: se leyó todo y se guarda un marcador para la próxima ejecución.</value></data>
+  <data name="Delta_NoBookmarkSaved" xml:space="preserve"><value>No se pudo guardar un marcador de cambios para esta selección (el seguimiento de cambios no estaba disponible o la lectura fue incompleta): la próxima ejecución vuelve a leer todo.</value></data>
+  <data name="Delta_BookmarkExpired" xml:space="preserve"><value>el origen lo rechazó (HTTP {0})</value></data>
+  <data name="Delta_NoBookmark" xml:space="preserve"><value>el origen no devolvió un marcador nuevo</value></data>
+  <data name="Delta_Saved" xml:space="preserve"><value>El marcador de cambios avanzó: la próxima ejecución copia solo lo que cambie a partir de ahora.</value></data>
+  <data name="Delta_NotSaved" xml:space="preserve"><value>El marcador de cambios NO avanzó, porque algo falló o se canceló la ejecución: la próxima ejecución vuelve a enumerar esos cambios.</value></data>
+  <data name="Ui_CopySiteGroupMembers" xml:space="preserve"><value>Copiar también los miembros de grupos, los niveles de permisos personalizados y los administradores del sitio</value></data>
+  <data name="Ui_CopySiteGroupMembersHelp" xml:space="preserve"><value>Desactivado de forma predeterminada, porque concede acceso a personas. Con Copiar permisos activado, el destino recibe a las personas que están en los grupos del sitio de origen (Propietarios, Miembros, Visitantes y grupos personalizados), los niveles de permisos personalizados que el destino no tiene y los mismos administradores de la colección de sitios. Las personas se emparejan con la asignación de usuarios. Se omiten y se enumeran en el informe las personas que el destino no encuentra, los grupos de seguridad de otro inquilino y las notificaciones de &quot;todos&quot;.</value></data>
+  <data name="Perm_SetupName" xml:space="preserve"><value>Grupos del sitio, niveles de permisos y administradores</value></data>
+  <data name="Perm_SetupDone" xml:space="preserve"><value>Acceso al sitio copiado: {0:N0} nivel(es) de permisos creados, {1:N0} miembro(s) de grupo agregados, {2:N0} administrador(es) del sitio agregados, {3:N0} omitidos (enumerados en el informe).</value></data>
+  <data name="Perm_SetupFailed" xml:space="preserve"><value>No se pudieron copiar los grupos del sitio, los miembros y los administradores: {0}</value></data>
+  <data name="Perm_LevelsNotRead" xml:space="preserve"><value>No se pudieron leer los niveles de permisos del sitio de origen.</value></data>
+  <data name="Perm_LevelFailed" xml:space="preserve"><value>No se pudo crear el nivel de permisos &quot;{0}&quot; (HTTP {1}: {2})</value></data>
+  <data name="Perm_GroupsNotRead" xml:space="preserve"><value>No se pudieron leer los grupos del sitio de origen.</value></data>
+  <data name="Perm_GroupMissing" xml:space="preserve"><value>No se pudo encontrar ni crear el grupo &quot;{0}&quot; en el destino.</value></data>
+  <data name="Perm_MembersNotRead" xml:space="preserve"><value>No se pudieron leer los miembros de &quot;{0}&quot;.</value></data>
+  <data name="Perm_AdminLabel" xml:space="preserve"><value>Administrador del sitio</value></data>
+  <data name="Perm_NotOnTarget" xml:space="preserve"><value>no se encontró en el destino</value></data>
+  <data name="Perm_AddFailed" xml:space="preserve"><value>no se pudo agregar, HTTP {0}</value></data>
+  <data name="Perm_AdminFailed" xml:space="preserve"><value>No se pudo agregar al administrador del sitio &quot;{0}&quot; (HTTP {1}: {2})</value></data>
+  <data name="Ui_CreateTargetSite" xml:space="preserve"><value>Crear este sitio</value></data>
+  <data name="Ui_CreateTargetSiteHelp" xml:space="preserve"><value>Crea el sitio de destino a partir del origen: su título, descripción, idioma y tipo (conectado a un grupo, de comunicación, de equipo o subsitio). No se copian el logotipo, el tema, la configuración regional ni el vínculo al concentrador. Requiere el derecho de crear sitios (la configuración del inquilino &quot;los usuarios pueden crear sitios&quot; o ser administrador de SharePoint).</value></data>
+  <data name="Prov_SourceNotRead" xml:space="preserve"><value>No se pudieron leer los detalles del sitio de origen.</value></data>
+  <data name="Prov_BadAddress" xml:space="preserve"><value>&quot;{0}&quot; no es una dirección de sitio que se pueda crear.</value></data>
+  <data name="Prov_CreatingSubsite" xml:space="preserve"><value>Creando el subsitio {0}...</value></data>
+  <data name="Prov_CreatingSite" xml:space="preserve"><value>Creando el sitio {0}...</value></data>
+  <data name="Prov_CreatingGroup" xml:space="preserve"><value>Creando el grupo de Microsoft 365 {0} y su sitio...</value></data>
+  <data name="Prov_GroupNotCreated" xml:space="preserve"><value>No se pudo crear el grupo.</value></data>
+  <data name="Prov_Waiting" xml:space="preserve"><value>Esperando a que el sitio esté listo ({0} s)...</value></data>
+  <data name="Prov_TimedOut" xml:space="preserve"><value>El sitio no estaba listo después de 5 minutos. Compruébelo más tarde; es posible que aún termine.</value></data>
+  <data name="Prov_SubsiteFailed" xml:space="preserve"><value>No se pudo crear el subsitio (HTTP {0}): {1}</value></data>
+  <data name="Prov_SiteFailed" xml:space="preserve"><value>No se pudo crear el sitio (HTTP {0}): {1}</value></data>
+  <data name="Prov_SiteStatusError" xml:space="preserve"><value>SharePoint notificó un error al crear el sitio (estado {0}).</value></data>
+  <data name="Prov_CreateFailed" xml:space="preserve"><value>No se pudo crear el sitio: {0}</value></data>
+  <data name="Ui_CopySiteAppearance" xml:space="preserve"><value>Copiar también el logotipo del sitio y la asociación al concentrador</value></data>
+  <data name="Ui_CopySiteAppearanceHelp" xml:space="preserve"><value>Establece el logotipo del destino igual al del origen y une el destino al mismo sitio concentrador (solo dentro de un inquilino; requiere un administrador de SharePoint). El tema del sitio no se copia.</value></data>
+  <data name="Look_Name" xml:space="preserve"><value>Logotipo del sitio y concentrador</value></data>
+  <data name="Look_NoLogo" xml:space="preserve"><value>el origen no tiene un logotipo personalizado</value></data>
+  <data name="Look_LogoFailed" xml:space="preserve"><value>No se pudo copiar el logotipo: {0}</value></data>
+  <data name="Look_LogoNotStored" xml:space="preserve"><value>No se pudo almacenar la imagen del logotipo en el destino.</value></data>
+  <data name="Look_GroupPhotoLeft" xml:space="preserve"><value>No se estableció la imagen del grupo: {0}</value></data>
+  <data name="Look_NoHub" xml:space="preserve"><value>el origen no está unido a un concentrador</value></data>
+  <data name="Look_SourceIsHub" xml:space="preserve"><value>el origen es en sí un sitio concentrador</value></data>
+  <data name="Look_HubOtherTenant" xml:space="preserve"><value>el concentrador pertenece a otro inquilino, por lo que el destino no se unió a él</value></data>
+  <data name="Look_HubFailed" xml:space="preserve"><value>No se pudo unir al concentrador: {0}</value></data>
+  <data name="Ui_ExpandAll" xml:space="preserve"><value>Expandir todo</value></data>
+  <data name="Ui_ExpandAllTip" xml:space="preserve"><value>Abre todas las carpetas, tres niveles por debajo de cada biblioteca. Las carpetas más profundas se abren al hacer clic en ellas.</value></data>
+  <data name="Ui_CollapseAll" xml:space="preserve"><value>Contraer todo</value></data>
+  <data name="Ui_SiteChooseContent" xml:space="preserve"><value>Elija qué copiar</value></data>
+  <data name="Ui_SiteChooseContentHint" xml:space="preserve"><value>Se copia todo salvo que lo limite aquí. Desmarque una biblioteca o lista para excluirla, o abra una biblioteca y desmarque carpetas. Las páginas y la configuración del sitio siguen las opciones como antes. Una lista a la que otras hacen referencia debe permanecer marcada, o esas búsquedas no se resolverán.</value></data>
+  <data name="Sel_Summary" xml:space="preserve"><value> — solo {0} de {1} bibliotecas y {3} de {4} listas; {2} selección(es) de carpeta o archivo</value></data>
+  <data name="Sel_Active" xml:space="preserve"><value>Copiando solo el contenido elegido: {0} biblioteca(s), {1} selección(es) de carpeta o archivo; las listas se copian solo cuando se eligen.</value></data>
+  <data name="VM_MinorVersionsSwitched" xml:space="preserve"><value>Las versiones secundarias se desactivaron brevemente y se volvieron a activar en {0} biblioteca(s) del destino, de modo que los archivos publicados conservaron sus etiquetas de versión.</value></data>
+  <data name="Sel_LoadFailed" xml:space="preserve"><value>No se pudieron leer las bibliotecas de este sitio ({0}): {1}. Es posible que el sitio se haya eliminado (la búsqueda de sitios aún puede mostrarlo durante un tiempo) o que esta cuenta no tenga acceso a él. Desmárquelo o vuelva a agregar el sitio por su dirección.</value></data>
+  <data name="Svc_PublishFailed" xml:space="preserve"><value>El archivo se copió, pero no se pudo publicar: {0}</value></data>
+  <data name="Job_AlreadyRunning" xml:space="preserve"><value>Ya hay una copia en ejecución.</value></data>
+  <data name="Job_CouldNotConnect" xml:space="preserve"><value>No se pudo conectar con {0}: {1}</value></data>
+  <data name="Job_NothingSelected" xml:space="preserve"><value>El trabajo guardado no tiene nada seleccionado.</value></data>
+  <data name="Job_TargetsNotReady" xml:space="preserve"><value>No se pudieron usar uno o más sitios de destino del trabajo guardado (consulte Comprobar destinos).</value></data>
+  <data name="Job_DescSite" xml:space="preserve"><value>{0} sitio(s): {1} a {2}</value></data>
+  <data name="Job_DescFiles" xml:space="preserve"><value>{0} elemento(s) seleccionados: {1} a {2}</value></data>
+  <data name="Ui_AutoFixNames" xml:space="preserve"><value>Corregir automáticamente los nombres no válidos</value></data>
+  <data name="Ui_AutoFixNamesHelp" xml:space="preserve"><value>SharePoint rechaza algunos nombres y rutas: espacios al principio o al final, un nombre que termina en punto, caracteres como * : &lt; &gt; ? | &quot; y \, nombres reservados (CON, PRN, prefijo ~$, _vti_) y nombres o rutas demasiado largos. Si está activado, esos elementos se copian con un nombre reparado (los caracteres no válidos se convierten en _, los nombres largos se acortan y conservan su extensión) en lugar de omitirse, y cada elemento renombrado indica cómo se llamaba. Las carpetas se reparan del mismo modo, para que los archivos queden en la carpeta correcta. Si está desactivado, la comprobación previa a la copia los marca y se omiten.</value></data>
+  <data name="VM_CheckNowPreview" xml:space="preserve"><value>Iniciar copia copiaría {0:N0} archivo(s) nuevos, reemplazaría {1:N0} y dejaría {2:N0} como están.</value></data>
+  <data name="VM_CheckNowKeptBoth" xml:space="preserve"><value>{0:N0} se copiarían con un nombre nuevo (Conservar ambos).</value></data>
+  <data name="VM_CheckNowLeftOut" xml:space="preserve"><value>{0:N0} quedarían excluidos por el filtro.</value></data>
+  <data name="VM_CheckNowFixed" xml:space="preserve"><value>{0:N0} nombre(s) se corregirían.</value></data>
+  <data name="Ui_KeepVersionLabels" xml:space="preserve"><value>No agregar una versión secundaria adicional (bibliotecas con versiones secundarias)</value></data>
+  <data name="Ui_KeepVersionLabelsHelp" xml:space="preserve"><value>Solo importa cuando la biblioteca de destino usa versiones secundarias (1.0, 1.1, 2.0...). Las versiones de archivo siempre se copian con sus propios números. Pero después de la copia, el Modificado por y la Fecha de modificación originales se escriben en el archivo, y en una biblioteca con versiones secundarias SharePoint guarda esa escritura como una versión secundaria más, de modo que una 1.0 publicada termina como 1.1. Active esta opción para evitarlo: las versiones secundarias se desactivan en la biblioteca de destino para esa escritura y se vuelven a activar justo después, de modo que 1.0 sigue siendo 1.0. Requiere el modo Migration API y Conservar metadatos, y permiso para cambiar la configuración de la biblioteca en el destino (sin él, la copia continúa como antes). Mientras una biblioteca está desactivada, cualquier otra persona que guarde en ella crea una versión principal. Activado de forma predeterminada.</value></data>
+  <data name="VM_OutcomeClean" xml:space="preserve"><value> Copia completada: {0:N0} copiados, {1:N0} ya actualizados u omitidos.</value></data>
+  <data name="VM_OutcomeFailures" xml:space="preserve"><value> Copia finalizada con problemas: {0:N0} copiados, {1:N0} con error, {2:N0} omitidos.</value></data>
+  <data name="VM_OutcomeCanceled" xml:space="preserve"><value> Copia cancelada: {0:N0} copiados, {1:N0} sin copiar, {2:N0} omitidos.</value></data>
+  <data name="Ui_ClickViewReportForDetails" xml:space="preserve"><value> Consulte el informe para ver los detalles.</value></data>
+  <data name="VM_VerdictFailures" xml:space="preserve"><value>{0} de {1} elementos fallaron. Reintentar fallidos copia solo esos de nuevo; Exportar CSV enumera el motivo de cada uno.</value></data>
+  <data name="VM_VerdictCanceled" xml:space="preserve"><value>Se canceló la copia: {0} de {1} elementos no se copiaron. Inicie la misma copia de nuevo con Si es más reciente para terminarla.</value></data>
+  <data name="VM_VerdictClean" xml:space="preserve"><value>Todos los {0} elementos se copiaron o ya estaban actualizados.</value></data>
+  <data name="Ui_ReportGroupExport" xml:space="preserve"><value>Exportar y verificar:</value></data>
+  <data name="Ui_ReportGroupReview" xml:space="preserve"><value>Revisar:</value></data>
+  <data name="Forms_ReportsCaption" xml:space="preserve"><value>Exportar e informes:</value></data>
+  <data name="Ui_ConnectSource" xml:space="preserve"><value>Conectar origen</value></data>
+  <data name="Ui_ConnectTarget" xml:space="preserve"><value>Conectar destino</value></data>
+  <data name="Ui_CompareModeSingle" xml:space="preserve"><value>Una biblioteca o carpeta contra otra</value></data>
+  <data name="Ui_CompareModeSingleTip" xml:space="preserve"><value>Elija una biblioteca o carpeta en cada lado. Se compara todo lo que hay dentro de las dos.</value></data>
+  <data name="Ui_CompareModeMany" xml:space="preserve"><value>Varios archivos y carpetas en una carpeta de destino</value></data>
+  <data name="Ui_CompareModeManyTip" xml:space="preserve"><value>Marque los archivos y carpetas del lado de origen y elija la carpeta de destino en la que se copiaron. Cada elemento marcado se compara con el elemento del mismo nombre dentro de esa carpeta.</value></data>
+  <data name="Ui_CompareManyNone" xml:space="preserve"><value>Aún no hay nada marcado. Expanda una biblioteca y marque los archivos y carpetas que desea comparar.</value></data>
+  <data name="Ui_CompareManyTicked" xml:space="preserve"><value>Marcados: {0} elemento(s): {1}</value></data>
+  <data name="Ui_CompareManyNoTarget" xml:space="preserve"><value>Elija la carpeta de destino en la que se copiaron los elementos: haga clic en una biblioteca o carpeta.</value></data>
+  <data name="Ui_CompareManyTarget" xml:space="preserve"><value>Cada elemento marcado se compara con el elemento del mismo nombre dentro de: {0}</value></data>
+  <data name="Ui_CompareNoSelection" xml:space="preserve"><value>Aún no hay nada seleccionado. Haga clic en una biblioteca para compararla completa, o expándala y haga clic en una carpeta para comparar solo esa carpeta.</value></data>
+  <data name="Ui_CompareSelectedLibrary" xml:space="preserve"><value>Biblioteca seleccionada: {0} (toda la biblioteca)</value></data>
+  <data name="Ui_CompareSelectedFolder" xml:space="preserve"><value>Carpeta seleccionada: {0} (esta carpeta y todo lo que contiene)</value></data>
+  <data name="Ui_CompareHowTo" xml:space="preserve"><value>Conecte ambos sitios, elija qué comparar y haga clic en Comparar con informe de Excel.</value></data>
+  <data name="Ui_CompareNeedsBoth" xml:space="preserve"><value>Conecte primero el origen y el destino.</value></data>
+  <data name="Flows_SaveMappingReuse" xml:space="preserve"><value>Guardar asignación para reutilizarla…</value></data>
+  <data name="Flows_SaveMappingReuseTip" xml:space="preserve"><value>Guarda las opciones de sitio, lista y columna que eligió, para poder cargarlas la próxima vez en lugar de volver a elegir.</value></data>
+  <data name="Ui_HistoryIntro" xml:space="preserve"><value>Ejecuciones de copia anteriores. Seleccione una ejecución para ver sus resultados archivo por archivo y luego verifíquela, expórtela o ejecútela de nuevo.</value></data>
+  <data name="Ui_HistoryLegend" xml:space="preserve"><value>Cada ejecución muestra: copiados, con error, omitidos, duración y tamaño.</value></data>
+  <data name="Ui_HistorySelectedRun" xml:space="preserve"><value>Ejecución seleccionada:</value></data>
+  <data name="Ui_HistoryVerifyTip" xml:space="preserve"><value>Vuelve a leer el origen y el destino de la ejecución seleccionada y escribe un informe de Excel con todas las diferencias. Seleccione primero una ejecución.</value></data>
+  <data name="Ui_HistoryExportTip" xml:space="preserve"><value>Guarda los resultados de la ejecución seleccionada como un archivo CSV. Seleccione primero una ejecución.</value></data>
+  <data name="Ui_SkipDefault" xml:space="preserve"><value>Omitir (predeterminado)</value></data>
+  <data name="Ui_OverwriteWarning" xml:space="preserve"><value>Sobrescribir reemplaza los archivos que ya existen en el destino, incluido su historial de versiones allí. Use Omitir o Si es más reciente para conservar lo que ya hay en el destino.</value></data>
+  <data name="VM_StartSummary" xml:space="preserve"><value>Listo para copiar {0} de {1} a {2}. Si un archivo ya existe: {3}.</value></data>
+  <data name="VM_StartSummaryItems" xml:space="preserve"><value>{0} elemento(s) seleccionados{1}</value></data>
+  <data name="VM_StartSummarySites" xml:space="preserve"><value>{0} sitios</value></data>
+  <data name="VM_StartSummaryWholeSite" xml:space="preserve"><value>el sitio completo</value></data>
+  <data name="VM_StartSummaryLibraries" xml:space="preserve"><value>{0} biblioteca(s) y lista(s)</value></data>
+  <data name="VM_StartSummarySkip" xml:space="preserve"><value>omitirlo</value></data>
+  <data name="VM_StartSummaryOverwrite" xml:space="preserve"><value>reemplazarlo</value></data>
+  <data name="VM_StartSummaryIfNewer" xml:space="preserve"><value>reemplazarlo solo si el origen es más reciente</value></data>
+  <data name="Ui_HistoryResultsGrid" xml:space="preserve"><value>Resultados de la ejecución seleccionada</value></data>
+  <data name="Ui_PrecheckIssueGrid" xml:space="preserve"><value>Elementos que rechazó la comprobación previa a la copia</value></data>
+  <data name="Ui_ColumnMappingListPicker" xml:space="preserve"><value>Lista cuyas columnas se asignan</value></data>
+  <data name="Ui_TryAgain" xml:space="preserve"><value>Reintentar</value></data>
+  <data name="Ui_FileChipsTip" xml:space="preserve"><value>Estos filtros cuentan filas de archivos y elementos. Los iconos de arriba también cuentan filas de bibliotecas, listas y permisos, por lo que sus totales pueden ser mayores.</value></data>
+  <data name="Ui_RemoveRegistration" xml:space="preserve"><value>Quitar registro</value></data>
+  <data name="Settings_GeneralHeader" xml:space="preserve"><value>General</value></data>
+  <data name="Settings_AccountSupport" xml:space="preserve"><value>Cuenta y soporte:</value></data>
+  <data name="Settings_LanguageRestartHint" xml:space="preserve"><value>(requiere reiniciar)</value></data>
+  <data name="Settings_ApplyOnSave" xml:space="preserve"><value>Los cambios de esta ventana se aplican al hacer clic en Guardar.</value></data>
+  <data name="Svc_Perm_NothingApplicableKept" xml:space="preserve"><value>Permisos no copiados; el elemento sigue heredando sus permisos porque no se pudo aplicar ninguno: {0}</value></data>
+  <data name="Ui_RunPrecheck" xml:space="preserve"><value>Ejecutar comprobación previa a la copia</value></data>
+  <data name="Ui_RunPrecheckTip" xml:space="preserve"><value>Examina la selección y comprueba cada nombre y ruta en el destino, sin copiar nada. Iniciar copia ejecuta la misma comprobación de nuevo antes de escribir.</value></data>
+  <data name="Ui_PrecheckIntroCheckOnly" xml:space="preserve"><value>{0:N0} elemento(s) tienen un nombre o una ruta que SharePoint rechazaría en el destino. No se copió nada. Renómbrelos en el origen o déjelos: la copia los omite y copia todo lo demás.</value></data>
+  <data name="Ui_CancelCheck" xml:space="preserve"><value>Cancelar comprobación</value></data>
+  <data name="VM_CheckNowCanceled" xml:space="preserve"><value>Comprobación cancelada. No se copió nada.</value></data>
+  <data name="VM_CheckNowRunning" xml:space="preserve"><value>Comprobando…</value></data>
+  <data name="VM_CheckNowPassed" xml:space="preserve"><value>✔ Comprobación superada: {0:N0} nombre(s) y ruta(s) son válidos en el destino.</value></data>
+  <data name="VM_CheckNowFlagged" xml:space="preserve"><value>⚠ {0:N0} de {1:N0} nombre(s) y ruta(s) serían rechazados.</value></data>
+  <data name="VM_CheckNowFailed" xml:space="preserve"><value>No se pudo terminar la comprobación: {0}</value></data>
+  <data name="Pre_RenamedFrom" xml:space="preserve"><value>Renombrado (nombre no válido corregido). Antes: {0}</value></data>
+  <data name="Pre_ItemRenamed" xml:space="preserve"><value>Nombre corregido: {0} → {1}</value></data>
+  <data name="Pre_NamesFixed" xml:space="preserve"><value>{0:N0} nombre(s) o ruta(s) no eran válidos en el destino y se corrigieron automáticamente; cada elemento renombrado indica cómo se llamaba.</value></data>
+  <data name="Svc_TimedOut" xml:space="preserve"><value>Se agotó el tiempo de espera de este archivo (el servicio estaba lento o limitando). Ejecute la copia de nuevo para reintentarlo.</value></data>
+  <data name="Svc_ScanFolderFailed" xml:space="preserve"><value>No se pudo leer esta carpeta, por lo que no se copió su contenido: {0}</value></data>
+  <data name="Svc_ReplayFailedTargetRemoved" xml:space="preserve"><value>La copia del historial de versiones se detuvo a medias, por lo que la copia incompleta se quitó del destino: {0}</value></data>
+  <data name="Svc_ReplayFailedTargetKept" xml:space="preserve"><value>La copia del historial de versiones se detuvo a medias y no se pudo quitar la copia incompleta. Elimínela del destino antes de copiar de nuevo: {0}</value></data>
+  <data name="VM_SiteRunStart" xml:space="preserve"><value>Sitio {0} de {1}: {2}</value></data>
+  <data name="VM_SiteRunCopying" xml:space="preserve"><value>Copiando</value></data>
+  <data name="VM_SiteRunDone" xml:space="preserve"><value>Listo</value></data>
+  <data name="VM_SiteRunFailed" xml:space="preserve"><value>Error</value></data>
+  <data name="VM_SiteRunCancelled" xml:space="preserve"><value>Cancelado</value></data>
+  <data name="VM_SiteRunFailedActivity" xml:space="preserve"><value>El sitio {0} falló: {1}. Se continúa con el siguiente sitio.</value></data>
+  <data name="VM_AllSites" xml:space="preserve"><value>Todos los sitios</value></data>
+  <data name="VM_SitesSearching" xml:space="preserve"><value>Buscando sitios...</value></data>
+  <data name="VM_MinorVersionsNotRestored" xml:space="preserve"><value>Advertencia: no se pudieron volver a activar las versiones secundarias de la biblioteca de destino en {0}. Se reintentará la próxima vez que se inicie una copia; hasta entonces, los guardados en esa biblioteca crean versiones principales. También puede volver a activarlas en la configuración de versiones de la biblioteca.</value></data>
+  <data name="VM_SitesFound" xml:space="preserve"><value>{0} sitio(s) encontrados. Marque los que desea copiar.</value></data>
+  <data name="VM_SitesSearchFailed" xml:space="preserve"><value>No se pudo buscar sitios: {0}</value></data>
+  <data name="VM_SitesWrongHost" xml:space="preserve"><value>Introduzca la dirección completa de un sitio en el mismo host de SharePoint que el sitio de origen conectado.</value></data>
+  <data name="VM_SiteTargetMissing" xml:space="preserve"><value>Introduzca la dirección del sitio de destino.</value></data>
+  <data name="VM_SiteTargetSameAsSource" xml:space="preserve"><value>El destino debe ser un sitio distinto del origen.</value></data>
+  <data name="VM_SiteSummary" xml:space="preserve"><value>{0} copiados, {1} con error, {2} omitidos</value></data>
+  <data name="Ui_SiteSearch" xml:space="preserve"><value>Buscar sitios</value></data>
+  <data name="Ui_SiteFilterHint" xml:space="preserve"><value>Reduce la lista de sitios de abajo mientras escribe. Para encontrar sitios que no aparecen, haga clic en Buscar sitios.</value></data>
+  <data name="Ui_SiteFilterWatermark" xml:space="preserve"><value>Escriba para filtrar los sitios de abajo</value></data>
+  <data name="Ui_SiteAddByUrl" xml:space="preserve"><value>Agregar un sitio por dirección</value></data>
+  <data name="Ui_SiteAdd" xml:space="preserve"><value>Agregar</value></data>
+  <data name="Ui_SiteNotReachable" xml:space="preserve"><value>inaccesible</value></data>
+  <data name="Ui_SiteNotReachableTip" xml:space="preserve"><value>Este sitio apareció en la búsqueda de sitios pero no se puede abrir: puede haberse eliminado (la búsqueda puede mostrar un sitio eliminado durante un tiempo) o es posible que esta cuenta no tenga acceso. No se puede copiar.</value></data>
+  <data name="Ui_SiteSizeUnknown" xml:space="preserve"><value>tamaño desconocido</value></data>
+  <data name="Ui_SiteSizeTip" xml:space="preserve"><value>Almacenamiento usado por toda la colección de sitios (archivos, versiones y papelera de reciclaje), por lo que un subsitio muestra el tamaño de su colección de sitios. Es la cantidad que conviene prever, no lo que transferirá una copia.</value></data>
+  <data name="Ui_SiteSelectedSize" xml:space="preserve"><value> | Almacenamiento total:</value></data>
+  <data name="VM_SitesSizeMore" xml:space="preserve"><value>(+ {0} aún cargando o desconocidos)</value></data>
+  <data name="Ui_SiteSelectedCount" xml:space="preserve"><value>Sitios seleccionados:</value></data>
+  <data name="Ui_SiteMapTitle" xml:space="preserve"><value>Destino de cada sitio</value></data>
+  <data name="Ui_SiteMapHint" xml:space="preserve"><value>Cada sitio de origen se copia en un sitio de destino existente. La dirección de destino se rellenó con la misma ruta en el destino; cámbiela donde los sitios tengan nombres distintos y luego compruebe los destinos.</value></data>
+  <data name="Ui_SiteMapCheck" xml:space="preserve"><value>Comprobar destinos</value></data>
+  <data name="Ui_SiteColumnSource" xml:space="preserve"><value>Sitio de origen</value></data>
+  <data name="Ui_SiteColumnTarget" xml:space="preserve"><value>Sitio de destino</value></data>
+  <data name="Ui_SiteColumn" xml:space="preserve"><value>Sitio</value></data>
+  <data name="Ui_SiteConnectedTag" xml:space="preserve"><value>Este es el sitio al que se conectó, por lo que siempre se copia.</value></data>
+  <data name="VM_SitesListSummary" xml:space="preserve"><value>{0} sitios: {1}</value></data>
+  <data name="VM_CrossSiteLinksTitle" xml:space="preserve"><value>Vínculos entre los sitios copiados</value></data>
+  <data name="VM_CrossSiteLinksNote" xml:space="preserve"><value>Cada sitio se copió por separado. Un vínculo de un sitio copiado a otro se apuntó a la copia en la navegación, en los elementos web de las páginas y en las columnas de búsqueda. Los vínculos dentro de elementos de lista, documentos y flujos de Power Automate no se cambiaron.</value></data>
+  <data name="VM_LookupThreshold" xml:space="preserve"><value>{0} lista(s) de búsqueda tienen más de 5.000 elementos y no se pueden consultar por esta columna (el umbral de vista de lista), por lo que esos valores se dejaron vacíos. Indexe la columna en la lista de destino y copie de nuevo.</value></data>
+  <data name="Svc_Sites_ProblemSearch" xml:space="preserve"><value>búsqueda: {0}</value></data>
+  <data name="Svc_Sites_ProblemFollowed" xml:space="preserve"><value>sitios seguidos: {0}</value></data>
+  <data name="Svc_Sites_ProblemSubsites" xml:space="preserve"><value>subsitios: {0}</value></data>
+  <data name="VM_SitesProblems" xml:space="preserve"><value>Algunos orígenes fallaron: {0}</value></data>
+  <data name="VM_ReportNotesLine" xml:space="preserve"><value>{0} problema(s) después de la copia (fechas de carpetas, personas o permisos): {1}</value></data>
+  <data name="Teams_MicrosoftSaid" xml:space="preserve"><value>Microsoft indicó: {0}</value></data>
+  <data name="Teams_ProtectedApiMessage" xml:space="preserve"><value>Microsoft bloquea la lectura de mensajes y chats con un permiso de aplicación hasta que aprueba el inquilino para sus API protegidas de Teams (el consentimiento de administrador no basta). Solicite acceso con el formulario vinculado desde &quot;Protected APIs in Microsoft Teams&quot; en learn.microsoft.com, espere la aprobación y vuelva a intentarlo. Copiar un equipo sin sus mensajes, y enumerar equipos, canales, miembros y archivos, no lo requiere.</value></data>
+  <data name="Teams_AdminAccessMessage" xml:space="preserve"><value>Microsoft Teams rechazó la lectura de administrador. El registro de aplicación de origen {0} necesita estos permisos de APLICACIÓN de Microsoft Graph (tipo Aplicación, con consentimiento de administrador concedido): Group.Read.All, Team.ReadBasic.All, Channel.ReadBasic.All, TeamMember.Read.All, ChannelMember.Read.All, Files.Read.All y User.Read.All; para copiar mensajes también ChannelMessage.Read.All, Chat.Read.All y ChatMember.Read.All (esos tres también requieren la aprobación de API protegidas de Microsoft). El secreto de cliente guardado en Configuración debe pertenecer a ese mismo registro. Después de conceder el consentimiento, espere un minuto y vuelva a intentarlo.</value></data>
+  <data name="Teams_DefaultAccessMessage" xml:space="preserve"><value>Microsoft Teams rechazó la solicitud. El registro de aplicación necesita los permisos delegados de Microsoft Graph Team.ReadBasic.All, Channel.ReadBasic.All, TeamMember.Read.All y Chat.Read, y para copiar un equipo también Team.Create, Channel.Create, ChannelMember.ReadWrite.All, TeamMember.ReadWrite.All y TeamSettings.ReadWrite.All (con consentimiento de administrador), y la cuenta con la sesión iniciada debe ser miembro del equipo o del canal. Consulte el archivo README para obtener más información.</value></data>
+  <data name="Teams_SecretRejected" xml:space="preserve"><value>Microsoft rechazó el secreto de cliente guardado para el registro {0} (AADSTS7000215). En Configuración, pegue el VALOR del secreto, no su Id. de secreto, en el cuadro de secreto de cliente de ese registro. El Valor solo se muestra al crear el secreto, así que si no lo copió entonces, cree uno nuevo en Certificados y secretos (y compruebe que no haya caducado). El secreto debe pertenecer al mismo registro que está elegido como {0}.</value></data>
+  <data name="Teams_ImportAccessMessage" xml:space="preserve"><value>Microsoft Teams rechazó la importación de mensajes. El registro de aplicación de destino {0} necesita los permisos de APLICACIÓN de Microsoft Graph Teamwork.Migrate.All (y, para los chats, ChatMember.ReadWrite.All), agregados en Permisos de API como tipo Aplicación, con consentimiento de administrador concedido. Son independientes de los permisos delegados. El secreto de cliente guardado en Configuración debe pertenecer a ese mismo registro. Después de conceder el consentimiento, espere un minuto y ejecute la copia de nuevo: continúa en el mismo equipo.</value></data>
+  <data name="Teams_ImportAccessMessageShort" xml:space="preserve"><value>Microsoft Teams rechazó la importación de mensajes. Requiere los permisos de aplicación Teamwork.Migrate.All (y, para los chats, ChatMember.ReadWrite.All) (Microsoft Graph, tipo Aplicación, con consentimiento de administrador) en el registro de aplicación de destino, y el secreto de cliente de ese registro guardado en Configuración. Consulte el archivo README para obtener más información.</value></data>
+  <data name="Teams_NoLinkReturned" xml:space="preserve"><value>(no se devolvió ningún vínculo)</value></data>
+  <data name="Flows_Res_SharePoint" xml:space="preserve"><value>{0} sitios, {1} listas, {2} columnas</value></data>
+  <data name="Flows_Res_Forms" xml:space="preserve"><value>{0} formularios</value></data>
+  <data name="Flows_Res_Office365" xml:space="preserve"><value>{0} direcciones de correo electrónico, {1} buzones compartidos</value></data>
+  <data name="Flows_Res_Office365Users" xml:space="preserve"><value>búsquedas de usuarios (sin id. específicos del inquilino)</value></data>
+  <data name="Flows_Res_Approvals" xml:space="preserve"><value>los aprobadores son direcciones de correo electrónico (consulte Outlook)</value></data>
+  <data name="Flows_Res_OtherFound" xml:space="preserve"><value>{0} id. de recurso encontrados (no reescritos; revíselos después de importar)</value></data>
+  <data name="Flows_Res_OtherNone" xml:space="preserve"><value>no se encontraron id. de recurso</value></data>
+  <data name="Flows_Lookup_SiteContext" xml:space="preserve"><value>{0} (sitio {1}: {2})</value></data>
+  <data name="Flows_Lookup_Source" xml:space="preserve"><value>Origen</value></data>
+  <data name="Flows_Lookup_Target" xml:space="preserve"><value>Destino</value></data>
+  <data name="Flows_Lookup_ListUnreadable" xml:space="preserve"><value>No se pudo leer la lista {0} en {1} (puede que no exista o que esta cuenta no tenga acceso).</value></data>
+  <data name="Flows_Lookup_ListsUnreadable" xml:space="preserve"><value>No se pudieron leer las listas de {0}: {1}</value></data>
+  <data name="Flows_Lookup_ColumnsUnreadable" xml:space="preserve"><value>No se pudieron leer las columnas de la lista {0} en {1}: {2}</value></data>
+  <data name="Flows_Cat_GlobalColumn" xml:space="preserve"><value>Columna (en cualquier lugar)</value></data>
+  <data name="Flows_Cat_Omitted" xml:space="preserve"><value>Columna omitida (no está en la lista de destino)</value></data>
+  <data name="Flows_Cat_OmittedQuery" xml:space="preserve"><value>Columna omitida pero aún usada en una consulta (falla cuando se ejecuta el flujo)</value></data>
+  <data name="Flows_Cat_ValueForm" xml:space="preserve"><value>Cambió la forma del valor de la columna (la columna de destino es de otro tipo)</value></data>
+  <data name="Flows_Cat_Unreadable" xml:space="preserve"><value>No reescrito (no se pudo leer el archivo del flujo)</value></data>
+  <data name="Flows_Cat_Column" xml:space="preserve"><value>Columna</value></data>
+  <data name="Flows_Cat_NotRenamed" xml:space="preserve"><value>Columna (no renombrada: el nombre nuevo ya se usa en este paso)</value></data>
+  <data name="Flows_Cat_Site" xml:space="preserve"><value>Sitio</value></data>
+  <data name="Flows_Cat_List" xml:space="preserve"><value>Lista</value></data>
+  <data name="Flows_Cat_Form" xml:space="preserve"><value>Formulario</value></data>
+  <data name="Flows_Cat_Email" xml:space="preserve"><value>Dirección de correo electrónico</value></data>
+  <data name="Flows_Cat_EmailDomain" xml:space="preserve"><value>Dominio de correo electrónico</value></data>
+  <data name="Flows_Cat_Text" xml:space="preserve"><value>Texto</value></data>
+  <data name="Flows_Cat_Tenant" xml:space="preserve"><value>Inquilino</value></data>
+  <data name="Flows_Cat_TenantNoDashes" xml:space="preserve"><value>Inquilino (sin guiones)</value></data>
+  <data name="Flows_ReportFileName" xml:space="preserve"><value>informe-de-reescritura - {0} - {1}</value></data>
+  <data name="Flows_ReportFileNameMore" xml:space="preserve"><value>informe-de-reescritura - {0} y {1} más - {2}</value></data>
+  <data name="Teams_Progress_Count" xml:space="preserve"><value>{0} de {1} completados</value></data>
+  <data name="Forms_TargetPermissionMissingTip" xml:space="preserve"><value>El registro de aplicación de destino no tiene el permiso delegado de Microsoft Forms Forms.ReadWrite, por lo que no se puede copiar un formulario a ese inquilino. La exportación de respuestas desde el origen sigue funcionando. Agregue Microsoft Forms (en &quot;API usadas en mi organización&quot;) &gt; Delegados &gt; Forms.ReadWrite en Permisos de API en Azure Portal, conceda el consentimiento de administrador y vuelva a conectar.</value></data>
+  <data name="Ui_SiteCsvInfoTip" xml:space="preserve"><value>CSV con dos columnas, Source y Target: la dirección completa de cada sitio, un sitio por línea (Target es opcional). Haga clic para ver el formato completo y un ejemplo.</value></data>
+  <data name="Ui_SiteCsvHelpTitle" xml:space="preserve"><value>Importar sitios desde un CSV</value></data>
+  <data name="Ui_SiteCsvHelpBody" xml:space="preserve"><value>Una línea por sitio, con dos columnas:
+    Source,Target
+    {0}/sites/HR,{1}/sites/HR
+    {0}/sites/Finance,{1}/sites/Finance-New
+Source: la dirección completa de un sitio en el mismo host de SharePoint que el sitio al que se conectó.
+Target: la dirección completa del sitio existente en el que se copia. Déjelo vacío para usar la misma ruta en el destino; puede cambiarla después en la tabla.
+Otros detalles:
+  - La línea de encabezado (Source,Target) es opcional, y las líneas que empiezan por # se ignoran.
+  - Las columnas pueden separarse con comas, punto y coma o tabulaciones. Ponga una dirección entre comillas si contiene una coma.
+  - Todos los sitios del archivo se agregan a la lista y se comprueban. Un sitio de otro host de SharePoint se omite, y la línea de estado indica cuántos.
+Guardar plantilla escribe un archivo con este formato como punto de partida. Exportar CSV, junto a Comprobar destinos, guarda la lista actual para poder importarla de nuevo.</value></data>
+  <data name="Ui_SiteCsvTemplate" xml:space="preserve"><value>Guardar plantilla</value></data>
+  <data name="Ui_SiteCsvTemplateTip" xml:space="preserve"><value>Guarda un CSV de ejemplo (Source,Target) para rellenar con los sitios que se van a copiar; luego use Importar CSV.</value></data>
+  <data name="Ui_SiteExportCsvTip" xml:space="preserve"><value>Guarda esta lista de direcciones de origen y destino como un CSV (Source,Target) que Importar CSV puede volver a leer.</value></data>
+  <data name="Ui_SiteImportCsv" xml:space="preserve"><value>Importar CSV</value></data>
+  <data name="Ui_SiteExportCsv" xml:space="preserve"><value>Exportar CSV</value></data>
+  <data name="VM_SitesImported" xml:space="preserve"><value>CSV leído: {0} sitio(s) agregados a la lista, {1} con dirección de destino, {2} línea(s) omitidas (no son un sitio del host conectado).</value></data>
+  <data name="VM_SitesExported" xml:space="preserve"><value>Guardado en {0}</value></data>
+  <data name="Ui_RetryFailed" xml:space="preserve"><value>Reintentar fallidos</value></data>
+  <data name="Ui_RetryFailedTip" xml:space="preserve"><value>Vuelve a Inicio con &quot;Si es más reciente&quot;: lo que se copió se omite por estar actualizado, y solo se vuelve a copiar lo que falló o falta.</value></data>
+  <data name="VM_ThrottleSummary" xml:space="preserve"><value>El servicio pidió a la copia que redujera la velocidad {0} vez/veces durante esta ejecución, {1} de espera en total.</value></data>
+  <data name="Ui_SiteAssess" xml:space="preserve"><value>Evaluar</value></data>
+  <data name="Ui_SiteAssessTip" xml:space="preserve"><value>Lee los sitios marcados (no se escribe nada) y guarda un CSV de lo que podría dificultar su copia: listas muy grandes, configuraciones que el destino debe igualar, listas con permisos propios, columnas de búsqueda y de metadatos administrados, y columnas que no se pueden recrear.</value></data>
+  <data name="VM_AssessingSite" xml:space="preserve"><value>Evaluando el sitio {0} de {1}: {2}</value></data>
+  <data name="VM_AssessmentDone" xml:space="preserve"><value>Evaluación guardada: {0} lista(s) y biblioteca(s), {1} con más de 5.000 elementos, {2} con columnas que no se pueden recrear. {3}</value></data>
+  <data name="VM_AssessmentFailed" xml:space="preserve"><value>Error en la evaluación: {0}</value></data>
+  <data name="VM_AssessmentHeader" xml:space="preserve"><value>Sitio,Lista,Tipo,Elementos,Más de 5000 elementos,Permisos propios,Control de versiones,Versiones secundarias,Aprobación de contenido,Requiere desproteger,Columnas de búsqueda,Columnas de metadatos administrados,Columnas que no se pueden recrear,Problema de lectura</value></data>
+  <data name="VM_Library" xml:space="preserve"><value>Biblioteca</value></data>
+  <data name="VM_List" xml:space="preserve"><value>Lista</value></data>
+  <data name="Svc_Perm_GroupDescription" xml:space="preserve"><value>Creado por SharePoint Smart Copy para un permiso copiado del sitio de origen. Agregue sus miembros.</value></data>
+  <data name="Svc_Perm_GroupCreated" xml:space="preserve"><value>El grupo &quot;{0}&quot; no existía en el destino, por lo que se creó vacío. Agregue sus miembros allí.</value></data>
+  <data name="Flows_Live_TurnOn" xml:space="preserve"><value>Activar los flujos copiados</value></data>
+  <data name="Flows_Live_TurnOnTip" xml:space="preserve"><value>Los flujos copiados se crean desactivados. Con esta opción activada, cada uno cuyas conexiones se hayan enlazado todas se activa justo después de crearse. Un flujo con una conexión sin enlazar permanece desactivado.</value></data>
+  <data name="Flows_Live_LogTurnedOn" xml:space="preserve"><value>{0}: activado.</value></data>
+  <data name="Flows_Live_LogNotTurnedOn" xml:space="preserve"><value>{0}: creado, pero no se pudo activar: {1}</value></data>
+  <data name="Teams_OptRemoveMe" xml:space="preserve"><value>Quitarme como propietario cuando termine la copia</value></data>
+  <data name="Teams_OptRemoveMeTip" xml:space="preserve"><value>Al crear un equipo, la cuenta que ejecuta la copia pasa a ser propietaria. Con esta opción activada, esa cuenta se quita al final, siempre que los miembros copiados incluyan a otro propietario.</value></data>
+  <data name="Teams_RemoveMeWhat" xml:space="preserve"><value>quitar al usuario que copia como propietario</value></data>
+  <data name="Teams_RemovedMe" xml:space="preserve"><value>Se quitó al usuario que copia del equipo nuevo.</value></data>
+  <data name="Teams_RemoveMeKept" xml:space="preserve"><value>El usuario que copia sigue siendo propietario del equipo nuevo: ninguno de los miembros copiados es otro propietario (o no se copiaron los miembros), y un equipo debe conservar un propietario.</value></data>
+  <data name="Why_CheckSiteTargets" xml:space="preserve"><value>Haga clic en Comprobar destinos para confirmar primero el destino de cada sitio.</value></data>
+  <data name="Svc_Meta_StampBumpedVersion" xml:space="preserve"><value>Se establecieron Creado por / Modificado por, pero al hacerlo cambió la versión del archivo de {0} a {1} (SharePoint agrega una versión secundaria cuando se actualiza un archivo publicado)</value></data>
+  <data name="Svc_Mig_TargetRemovedImportFailed" xml:space="preserve"><value>El archivo existente en el destino se quitó antes de la importación y no se ha restaurado.</value></data>
+  <data name="Ui2_EnterTargetSiteUrlMulti" xml:space="preserve"><value>Introduzca primero el destino del sitio al que se conectó. Cada uno de los demás sitios que eligió tiene su propio destino en la lista de esta página; cámbielo allí si lo necesita.</value></data>
+  <data name="Err_AdminCenterSharePoint" xml:space="preserve"><value>{0} es el centro de administración de SharePoint, no un sitio, por lo que no hay nada que copiar desde allí ni hacia allí. Introduzca en su lugar la dirección de un sitio, por ejemplo {1}.</value></data>
+  <data name="Err_AdminCenterM365" xml:space="preserve"><value>{0} es el centro de administración de Microsoft 365, no un sitio de SharePoint. Introduzca en su lugar la dirección de un sitio, por ejemplo https://yourtenant.sharepoint.com/sites/YourSite.</value></data>
+  <data name="Ui_IdentitySteps" xml:space="preserve"><value>Pasos: 1. Introduzca los dos dominios de correo.  2. Rellene los destinos con el cambio de dominio, importe un CSV o agregue filas.  3. Compruebe en el destino.  4. Guarde.</value></data>
+  <data name="Ui_IdentityImportCsvTip" xml:space="preserve"><value>Un CSV con dos columnas, Source y Target, una persona o grupo por línea, por ejemplo: sarah.chen@contoso.com,sarah.chen@fabrikam.com. La línea de encabezado es opcional y las líneas que empiezan por # se ignoran.</value></data>
+  <data name="Ui_IdentityOnlyAttention" xml:space="preserve"><value>Solo las filas que requieren atención</value></data>
+  <data name="Forms_Cp_QuestionIdsChanged" xml:space="preserve"><value>{0} pregunta(s) recibieron un id. distinto en la copia. La bifurcación se apuntó a los nuevos id., pero un flujo de Power Automate que lee esas preguntas (body/r...) debe volver a apuntarse a ellos.</value></data>
+  <data name="Forms_Cp_NoQuestionsCopied" xml:space="preserve"><value>No se pudo copiar ninguna pregunta, por lo que el formulario nuevo del destino está vacío. Elimínelo allí y vuelva a intentarlo.</value></data>
+  <data name="Forms_Cp_PartialNotMapped" xml:space="preserve"><value>Solo se copiaron {0} de {1} preguntas, por lo que esta copia no se registra para la herramienta Flujos. Copie el formulario de nuevo para obtener una completa.</value></data>
+  <data name="Forms_AddWatermark" xml:space="preserve"><value>Agregar un formulario compartido: pegue su vínculo o id.</value></data>
+  <data name="Forms_AddTip" xml:space="preserve"><value>Un formulario compartido con usted no está en su propia lista. Pegue la dirección de su página de edición o de respuestas (se usa la parte &quot;id=...&quot;), o el id. del formulario. Los vínculos cortos forms.office.com/r/... no contienen el id.</value></data>
+  <data name="Forms_AddButton" xml:space="preserve"><value>Agregar formulario</value></data>
+  <data name="Forms_AddChecking" xml:space="preserve"><value>Comprobando el formulario…</value></data>
+  <data name="Forms_AddBadLink" xml:space="preserve"><value>No se encontró ningún id. de formulario. Pegue la dirección completa del formulario (un vínculo con id=...) o el propio id. del formulario; los vínculos cortos forms.office.com/r/... no se pueden usar.</value></data>
+  <data name="Forms_AddNotFound" xml:space="preserve"><value>No se pudo leer ese formulario con esta cuenta. Compruebe que esté compartido con la cuenta con la sesión iniciada y que el vínculo esté completo.</value></data>
+  <data name="Forms_AddedOne" xml:space="preserve"><value>Se agregó &quot;{0}&quot; y se seleccionó.</value></data>
+  <data name="Forms_AddAlready" xml:space="preserve"><value>&quot;{0}&quot; ya está en la lista; está seleccionado.</value></data>
+  <data name="Flows_CancelledPartial" xml:space="preserve"><value>Cancelado después de {0} de {1} paquete(s). Los paquetes actualizados que ya se habían escrito se conservan en {2}; los demás no se modificaron.</value></data>
+  <data name="Svc_CT_ParentNotKept" xml:space="preserve"><value>El tipo de contenido {0} se creó sin su tipo principal ({1}), porque SharePoint no aceptó el principal; es posible que le falten las columnas integradas de ese tipo</value></data>
+  <data name="Teams_Warn_StillImporting" xml:space="preserve"><value>{0} sigue en modo de importación porque la copia se detuvo antes de terminar, por lo que aún no se puede publicar en él. Copie el equipo o el chat de nuevo para terminarlo.</value></data>
+  <data name="Teams_CloseWhileCopying" xml:space="preserve"><value>Aún hay una copia en ejecución. Si cierra ahora, los canales y chats que se están importando permanecen bloqueados (en modo de importación) hasta que ejecute la copia de nuevo. ¿Cerrar de todos modos?</value></data>
+  <data name="Teams_CancelStillImporting" xml:space="preserve"><value>Los canales y chats cuyos mensajes se estaban importando permanecen en modo de importación (no se puede publicar en ellos) hasta que ejecute la copia de nuevo para terminarlos.</value></data>
+  <data name="Teams_Msg_ImportedName" xml:space="preserve"><value>Importado</value></data>
+  <data name="Teams_Msg_ImageNotCopied" xml:space="preserve"><value>[imagen no copiada]</value></data>
+  <data name="Teams_Chat_HistoryNotShared" xml:space="preserve"><value>{0}: {1} miembro(s) se volvieron a agregar sin el historial del chat (Teams no lo compartiría con ellos), por lo que no pueden ver los mensajes importados.</value></data>
+  <data name="Teams_MapInUse" xml:space="preserve"><value>El archivo de progreso guardado de la copia de Teams está en uso (por otra copia de la aplicación u otro programa). Inténtelo de nuevo en un momento.</value></data>
+  <data name="Teams_StepTeams" xml:space="preserve"><value>Equipos</value></data>
+  <data name="Teams_StepChats" xml:space="preserve"><value>Chats</value></data>
+  <data name="Teams_NoneSelected" xml:space="preserve"><value>Ningún equipo seleccionado</value></data>
+  <data name="Teams_NoChatsSelected" xml:space="preserve"><value>Ningún chat seleccionado</value></data>
+  <data name="Teams_Chats_Header" xml:space="preserve"><value>Chats</value></data>
+  <data name="Teams_Chats_None" xml:space="preserve"><value>No copiar ningún chat</value></data>
+  <data name="Teams_Chats_NoneHint" xml:space="preserve"><value>Solo se copian los equipos que eligió. Es el valor predeterminado.</value></data>
+  <data name="Teams_Chats_Copy" xml:space="preserve"><value>Copiar chats</value></data>
+  <data name="Teams_Chats_CopyHint" xml:space="preserve"><value>Elija los chats que desea copiar. Cada uno se convierte en un chat de grupo nuevo en el destino; copiar chats requiere un secreto de cliente en el registro de destino.</value></data>
+  <data name="Teams_Chats_SelectAll" xml:space="preserve"><value>Seleccionar todos los chats</value></data>
+  <data name="Teams_Chats_Clear" xml:space="preserve"><value>Borrar chats</value></data>
+  <data name="Teams_Chats_NeedOne" xml:space="preserve"><value>Marque al menos un chat, o elija &quot;No copiar ningún chat&quot; y vuelva Atrás para elegir un equipo.</value></data>
+  <data name="Teams_Chats_NothingChosen" xml:space="preserve"><value>No se ha elegido nada para copiar: vuelva Atrás y marque un equipo, o elija Copiar chats.</value></data>
+  <data name="Teams_Choose_TeamsHeader" xml:space="preserve"><value>Equipos que copiar</value></data>
+  <data name="Teams_Choose_Reload" xml:space="preserve"><value>Recargar</value></data>
+  <data name="Teams_Choose_ReloadTip" xml:space="preserve"><value>Vuelve a leer sus equipos y chats.</value></data>
+  <data name="Teams_Choose_ChatsHeader" xml:space="preserve"><value>Buscar los chats de otras personas</value></data>
+  <data name="Teams_Choose_ChatsIntro" xml:space="preserve"><value>Un chat se encuentra a través de las personas que participan en él. Elija las personas cuyos chats desea y luego agregue sus chats a la lista de abajo.</value></data>
+  <data name="Teams_Choose_Step1" xml:space="preserve"><value>1.  Elija las personas</value></data>
+  <data name="Teams_Choose_Step2" xml:space="preserve"><value>2.  Agregue sus chats a la lista</value></data>
+  <data name="Teams_Choose_FindTip" xml:space="preserve"><value>Escriba el inicio de un nombre o una dirección de correo electrónico y haga clic en Buscar personas.</value></data>
+  <data name="Teams_Choose_Or" xml:space="preserve"><value>o</value></data>
+  <data name="Teams_Choose_PeopleList" xml:space="preserve"><value>Personas encontradas</value></data>
+  <data name="Teams_Choose_PeopleSelectAll" xml:space="preserve"><value>Seleccionar todas las personas</value></data>
+  <data name="Teams_Choose_PeopleClear" xml:space="preserve"><value>Borrar personas</value></data>
 </root>

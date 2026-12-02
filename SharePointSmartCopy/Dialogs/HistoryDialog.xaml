@@ -186,6 +186,7 @@
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
             <Grid Grid.Row="0">
@@ -208,27 +209,34 @@
                         Visibility="Collapsed" Margin="16,0,0,0" HorizontalAlignment="Left"
                         Click="VerifyCancelButton_Click"/>
 
-                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock Text="{loc:Loc Ui_HistorySelectedRun}" VerticalAlignment="Center" Margin="0,0,10,0" FontSize="12"
+                <Button Grid.Column="2" Content="{loc:Loc Ui_Close}" Style="{StaticResource SecondaryBtn}" IsCancel="True" Click="Close_Click" VerticalAlignment="Center"/>
+            </Grid>
+
+            <!-- The actions for the selected run: a wrapping row of its own, so none of them can run off the edge of the dialog. -->
+            <WrapPanel Grid.Row="1" HorizontalAlignment="Right" Margin="0,12,0,0">
+                    <TextBlock Text="{loc:Loc Ui_HistorySelectedRun}" VerticalAlignment="Center" Margin="0,0,10,6" FontSize="12"
                                Foreground="{DynamicResource TextSecondaryBrush}"/>
                     <Button x:Name="ExportButton" Content="{loc:Loc Ui_ExportCsv}"
                             Style="{StaticResource SecondaryBtn}"
                             ToolTip="{loc:Loc Ui_HistoryExportTip}" ToolTipService.ShowOnDisabled="True"
-                            IsEnabled="False" Margin="0,0,10,0" Click="ExportButton_Click"/>
+                            IsEnabled="False" Margin="0,0,10,6" Click="ExportButton_Click"/>
+                    <Button x:Name="LinkReportButton" Content="{loc:Loc Ui_ExportLinkReport}"
+                            Style="{StaticResource SecondaryBtn}" Visibility="Collapsed"
+                            IsEnabled="False" Margin="0,0,10,6" Click="LinkReportButton_Click"/>
                     <Button x:Name="MapUsersButton" Content="{loc:Loc Ui_MapUnresolvedUsers}"
                             ToolTip="{loc:Loc Ui_MapUnresolvedUsersHint}"
                             Style="{StaticResource SecondaryBtn}" Visibility="Collapsed"
-                            IsEnabled="False" Margin="0,0,10,0" Click="MapUsersButton_Click"/>
+                            IsEnabled="False" Margin="0,0,10,6" Click="MapUsersButton_Click"/>
                     <Button x:Name="ResumeButton" Content="{loc:Loc Ui_ResumeRun}"
                             ToolTip="{loc:Loc Ui_ResumeRunHint}" ToolTipService.ShowOnDisabled="True"
                             Style="{StaticResource SecondaryBtn}"
-                            IsEnabled="False" Margin="0,0,10,0" Click="ResumeButton_Click"/>
+                            IsEnabled="False" Margin="0,0,10,6" Click="ResumeButton_Click"/>
                     <Button x:Name="VerifyButton" Content="{loc:Loc Ui_VerifyWithExcelReport}"
                             Style="{StaticResource PrimaryBtn}"
                             ToolTip="{loc:Loc Ui_HistoryVerifyTip}" ToolTipService.ShowOnDisabled="True"
-                            IsEnabled="False" Margin="0,0,10,0" Click="VerifyButton_Click"/>
+                            IsEnabled="False" Margin="0,0,10,6" Click="VerifyButton_Click"/>
                     <CheckBox x:Name="DeepVerifyCheckBox" VerticalAlignment="Center" FontSize="12"
-                              Margin="0,0,24,0" Checked="DeepVerifyCheckBox_Changed" Unchecked="DeepVerifyCheckBox_Changed"
+                              Margin="0,0,14,6" Checked="DeepVerifyCheckBox_Changed" Unchecked="DeepVerifyCheckBox_Changed"
                               AutomationProperties.Name="{loc:Loc Ui2_AutoDeepVerifyOffice}">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <TextBlock Text="{loc:Loc Ui_DeepVerifyOfficeFiles}" VerticalAlignment="Center"/>
@@ -243,14 +251,12 @@
                         </StackPanel>
                     </CheckBox>
 
-                    <Button Content="{loc:Loc Ui_Close}" Style="{StaticResource SecondaryBtn}" IsCancel="True" Click="Close_Click"/>
-                </StackPanel>
-            </Grid>
+            </WrapPanel>
 
             <!-- Full-width row, own line below the buttons — wraps rather than truncates, so a long
                  status message (file counts, deep-verify progress, throttle notices) is always fully
                  visible instead of being clipped by a narrow shared column. -->
-            <TextBlock Grid.Row="1" x:Name="VerifyStatus" FontSize="12" Visibility="Collapsed"
+            <TextBlock Grid.Row="2" x:Name="VerifyStatus" FontSize="12" Visibility="Collapsed"
                        Margin="0,6,0,0" TextWrapping="Wrap"
                        Foreground="{DynamicResource TextTertiaryBrush}"/>
         </Grid>

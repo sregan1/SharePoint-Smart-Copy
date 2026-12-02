@@ -1858,4 +1858,493 @@
   <data name="Svc_Meta_EditorUnresolved" xml:space="preserve"><value>&quot;שונה על ידי&quot; ({0}) לא נמצא ביעד: הוא עוקב אחר &quot;נוצר על ידי&quot; במקום להפוך לחשבון הייבוא</value></data>
   <data name="Svc_Meta_AuthorUnresolved" xml:space="preserve"><value>&quot;נוצר על ידי&quot; ({0}) לא נמצא ביעד: הוא סומן כחשבון המערכת במקום חשבון הייבוא</value></data>
   <data name="Svc_Mig_FolderPeopleMissing" xml:space="preserve"><value>ℹ ל-{0:N0} תיקיות (כולל Document Sets) לא היה דוא&quot;ל ב&quot;נוצר על ידי&quot; או ב&quot;שונה על ידי&quot; (חשבון מערכת, אפליקציית SharePoint או חשבון שנמחק): אותו אדם מסומן כחשבון המערכת, כמו בקבצים, במקום חשבון הייבוא</value></data>
+  <data name="Svc_Meta_DraftStampSkipped" xml:space="preserve"><value>שם המשתמש שעדכן / תאריך העדכון לא נקבעו: לא ניתן היה להפעיל מחדש גרסאות משנה בספרייה זו, וכתיבתם בטיוטה כשהן כבויות הייתה מפרסמת אותה.</value></data>
+  <data name="Ui_FilterHeader" xml:space="preserve"><value>העתק רק קבצים תואמים (אופציונלי)</value></data>
+  <data name="Ui_FilterIntro" xml:space="preserve"><value>כל כלל שתמלא חייב להתאים. קבצים שאינם תואמים אינם נכללים בהעתקה (היומן מציין כמה); תיקיות שאף קובץ תואם אינו נכנס אליהן לא ייווצרו. כללים אלה אינם נשמרים: הם חלים על הרצה זו בלבד.</value></data>
+  <data name="Ui_FilterAfter" xml:space="preserve"><value>שונה בתאריך זה או אחריו</value></data>
+  <data name="Ui_FilterBefore" xml:space="preserve"><value>שונה בתאריך זה או לפניו</value></data>
+  <data name="Ui_FilterDateHint" xml:space="preserve"><value>לדוגמה 1/31/2024</value></data>
+  <data name="Ui_FilterInclude" xml:space="preserve"><value>רק סוגים אלה</value></data>
+  <data name="Ui_FilterExclude" xml:space="preserve"><value>השמט סוגים</value></data>
+  <data name="Ui_FilterMin" xml:space="preserve"><value>לפחות (MB)</value></data>
+  <data name="Ui_FilterMax" xml:space="preserve"><value>לכל היותר (MB)</value></data>
+  <data name="Ui_FilterAuthor" xml:space="preserve"><value>נוצר על ידי מכיל</value></data>
+  <data name="Flt_Summary" xml:space="preserve"><value>רק קבצים תואמים: {0}.</value></data>
+  <data name="Flt_BadDate" xml:space="preserve"><value>&quot;{0}&quot; אינו תאריך שהמחשב הזה מבין, ולכן הכלל אינו מוחל.</value></data>
+  <data name="Flt_BadSize" xml:space="preserve"><value>&quot;{0}&quot; אינו מספר של מגה-בייטים, ולכן הכלל אינו מוחל.</value></data>
+  <data name="Flt_NotIncluded" xml:space="preserve"><value>הושמט: {0} אינו אחד הסוגים להעתקה.</value></data>
+  <data name="Flt_NoExtension" xml:space="preserve"><value>ללא סיומת</value></data>
+  <data name="Flt_Excluded" xml:space="preserve"><value>הושמט: קובצי {0} אינם מועתקים.</value></data>
+  <data name="Flt_TooOld" xml:space="preserve"><value>הושמט: שונה {0}, לפני {1}.</value></data>
+  <data name="Flt_TooNew" xml:space="preserve"><value>הושמט: שונה {0}, אחרי {1}.</value></data>
+  <data name="Flt_TooSmall" xml:space="preserve"><value>הושמט: {0} קטן מ-{1}.</value></data>
+  <data name="Flt_TooBig" xml:space="preserve"><value>הושמט: {0} גדול מ-{1}.</value></data>
+  <data name="Flt_WrongAuthor" xml:space="preserve"><value>הושמט: נוצר על ידי {0}, לא {1}.</value></data>
+  <data name="Flt_DescAfter" xml:space="preserve"><value>שונה בתאריך {0} או אחריו</value></data>
+  <data name="Flt_DescBefore" xml:space="preserve"><value>שונה בתאריך {0} או לפניו</value></data>
+  <data name="Flt_DescInclude" xml:space="preserve"><value>רק {0}</value></data>
+  <data name="Flt_DescExclude" xml:space="preserve"><value>לא {0}</value></data>
+  <data name="Flt_DescMin" xml:space="preserve"><value>לפחות {0}</value></data>
+  <data name="Flt_DescMax" xml:space="preserve"><value>לכל היותר {0}</value></data>
+  <data name="Flt_DescAuthor" xml:space="preserve"><value>נוצר על ידי {0}</value></data>
+  <data name="Flt_LeftOut" xml:space="preserve"><value>{0:N0} קבצים לא התאימו למסנן והושמטו ({1}).</value></data>
+  <data name="Ui_KeepBoth" xml:space="preserve"><value>שמור את שניהם</value></data>
+  <data name="Ui_KeepBothHelp" xml:space="preserve"><value>כשקובץ באותו שם כבר קיים ביעד, הקובץ הנכנס מועתק בשם &quot;name (1).ext&quot; (אחר כך (2) וכן הלאה) והקובץ הקיים נשאר ללא שינוי. ערכות מסמכים ומכולות אחרות שכבר קיימות נסרקות כמו תיקיות, ולכן גם הקבצים שבהן נשמרים בשתי הגרסאות. פריטי רשימה שכבר קיימים נשארים ללא שינוי.</value></data>
+  <data name="VM_StartSummaryKeepBoth" xml:space="preserve"><value>שמור את שניהם (הקובץ החדש מקבל מספר בשמו)</value></data>
+  <data name="VM_OverwriteKeepBoth" xml:space="preserve"><value>שמור את שניהם</value></data>
+  <data name="Res_KeptBoth" xml:space="preserve"><value>נשמרו שניהם: היעד כבר הכיל את &quot;{0}&quot;, ולכן הקובץ הועתק בשם &quot;{1}&quot;.</value></data>
+  <data name="Res_KeptBothCount" xml:space="preserve"><value>{0:N0} קבצים כבר היו קיימים ביעד והועתקו בשם חדש (שמור את שניהם).</value></data>
+  <data name="Job_CliUsage" xml:space="preserve"><value>SharePointSmartCopy.exe --run-job &quot;job name&quot; [--no-notify]   runs a saved job without a window&apos;
+SharePointSmartCopy.exe --list-jobs                          lists the saved jobs&apos;
+קודי יציאה: 0 הסתיים, דבר לא נכשל; 1 הסתיים, חלק מהפריטים נכשלו או בוטלו; 2 לא ניתן היה להריץ; 3 שורת הפקודה לא הובנה.</value></data>
+  <data name="Job_CliNone" xml:space="preserve"><value>אין משימות שמורות. שמור משימה משלב האפשרויות באמצעות &quot;שמור כמשימה&quot;.</value></data>
+  <data name="Job_CliNotFound" xml:space="preserve"><value>אין משימה שמורה בשם &quot;{0}&quot;. הרץ עם --list-jobs כדי לראות את השמות.</value></data>
+  <data name="Job_CliStart" xml:space="preserve"><value>מריץ את המשימה השמורה &quot;{0}&quot;: {1}</value></data>
+  <data name="Job_CliDone" xml:space="preserve"><value>הסתיים: {0:N0} הועתקו, {1:N0} נכשלו, {2:N0} דולגו, {3:N0} בוטלו, תוך {4} דקות.</value></data>
+  <data name="Job_CliNotRun" xml:space="preserve"><value>לא ניתן היה להריץ את המשימה: {0}</value></data>
+  <data name="Job_CliNotifyProblem" xml:space="preserve"><value>לא ניתן היה לשלוח את ההתראה: {0}</value></data>
+  <data name="Job_LastResult" xml:space="preserve"><value>{0:N0} הועתקו, {1:N0} נכשלו, {2:N0} דולגו</value></data>
+  <data name="Job_LastNotRun" xml:space="preserve"><value>לא ניתן היה להריץ: {0}</value></data>
+  <data name="Job_NotifyClean" xml:space="preserve"><value>משימת ההעתקה &quot;{0}&quot; הסתיימה</value></data>
+  <data name="Job_NotifyProblems" xml:space="preserve"><value>משימת ההעתקה &quot;{0}&quot; הסתיימה עם בעיות</value></data>
+  <data name="Job_NotifyCouldNotRun" xml:space="preserve"><value>משימת ההעתקה &quot;{0}&quot; לא הצליחה לרוץ</value></data>
+  <data name="Job_NotifyBody" xml:space="preserve"><value>{0}. הועתקו {1:N0}, נכשלו {2:N0}, דולגו {3:N0}, בוטלו {4:N0}, תוך {5} דקות. הדוח המלא נמצא באפליקציה תחת היסטוריה.</value></data>
+  <data name="Job_NotifyBodyNotRun" xml:space="preserve"><value>{0}. לא ניתן היה להריץ: {1}</value></data>
+  <data name="Job_NotifyWebhookFailed" xml:space="preserve"><value>ה-webhook לא קיבל את ההודעה: {0}.</value></data>
+  <data name="Job_NotifyMailFailed" xml:space="preserve"><value>לא ניתן היה לשלוח את הדוא&quot;ל (נדרשת הרשאת Mail.Send מואצלת של Microsoft Graph): {0}.</value></data>
+  <data name="Job_ScheduleNoExe" xml:space="preserve"><value>לא ניתן היה לקרוא את הנתיב של התוכנה, ולכן לא ניתן ליצור משימה.</value></data>
+  <data name="Job_ScheduleNoStart" xml:space="preserve"><value>לא ניתן היה להפעיל את מתזמן המשימות של Windows (schtasks.exe).</value></data>
+  <data name="Ui_SavedJobs" xml:space="preserve"><value>משימות שמורות</value></data>
+  <data name="Ui_SavedJobsIntro" xml:space="preserve"><value>משימה שמורה זוכרת מאיפה ולאן מעתיקים, מה נבחר ואת האפשרויות, כך שאפשר לפתוח אותה כאן, להריץ ברקע, או להריץ בתזמון בלי שאף אחד יהיה ליד המקלדת.</value></data>
+  <data name="Ui_SavedJobsNone" xml:space="preserve"><value>אין עדיין משימות שמורות. הגדר העתקה, ובשלב האפשרויות לחץ על &quot;שמור כמשימה&quot;.</value></data>
+  <data name="Ui_SaveJob" xml:space="preserve"><value>שמור כמשימה...</value></data>
+  <data name="Ui_SaveJobTip" xml:space="preserve"><value>שומר הגדרה זו כדי שאפשר יהיה להריץ אותה שוב, ברקע או בתזמון.</value></data>
+  <data name="Ui_SaveJobTitle" xml:space="preserve"><value>שמור כמשימה</value></data>
+  <data name="Ui_SaveJobSummary" xml:space="preserve"><value>שומר: {0}, עם האפשרויות שנבחרו בשלב זה.</value></data>
+  <data name="Ui_SaveJobName" xml:space="preserve"><value>שם המשימה</value></data>
+  <data name="Ui_SaveJobNeedName" xml:space="preserve"><value>תן שם למשימה.</value></data>
+  <data name="Ui_SaveJobReplace" xml:space="preserve"><value>כבר קיימת משימה בשם &quot;{0}&quot;. להחליף אותה?</value></data>
+  <data name="Ui_SaveJobNotify" xml:space="preserve"><value>הודע לי כשהרצה ללא השגחה מסתיימת (אופציונלי)</value></data>
+  <data name="Ui_SaveJobNotifyHelp" xml:space="preserve"><value>כתובת webhook נכנס של Microsoft Teams או Slack אינה דורשת רישום כלשהו. דוא&quot;ל נשלח מהחשבון המחובר באמצעות Microsoft Graph ודורש את ההרשאה המואצלת האופציונלית Mail.Send.</value></data>
+  <data name="Ui_SaveJobWebhook" xml:space="preserve"><value>כתובת webhook של Teams או Slack</value></data>
+  <data name="Ui_SaveJobEmail" xml:space="preserve"><value>כתובת דוא&quot;ל</value></data>
+  <data name="Ui_SaveJobOnlyProblems" xml:space="preserve"><value>הודע לי רק כשמשהו נכשל או לא הצליח לרוץ</value></data>
+  <data name="Ui_SaveJobBadWebhook" xml:space="preserve"><value>כתובת ה-webhook חייבת להתחיל ב-https://.</value></data>
+  <data name="Ui_SaveJobSaved" xml:space="preserve"><value>המשימה &quot;{0}&quot; נשמרה.</value></data>
+  <data name="Ui_JobOpen" xml:space="preserve"><value>פתח באשף</value></data>
+  <data name="Ui_JobOpenTip" xml:space="preserve"><value>מתחבר לשני האתרים וטוען את הבחירה והאפשרויות כדי שתוכל לבדוק אותן וללחוץ על התחל העתקה.</value></data>
+  <data name="Ui_JobRunNow" xml:space="preserve"><value>הרץ ברקע עכשיו</value></data>
+  <data name="Ui_JobRunNowTip" xml:space="preserve"><value>מפעיל את המשימה בלי חלון (כמו בשורת הפקודה). התוצאה נמצאת בהיסטוריה.</value></data>
+  <data name="Ui_JobSchedule" xml:space="preserve"><value>תזמון...</value></data>
+  <data name="Ui_JobUnschedule" xml:space="preserve"><value>הסר תזמון</value></data>
+  <data name="Ui_JobDelete" xml:space="preserve"><value>מחק</value></data>
+  <data name="Ui_JobDeleteConfirm" xml:space="preserve"><value>למחוק את המשימה השמורה &quot;{0}&quot; (ואת התזמון שלה)?</value></data>
+  <data name="Ui_JobLastRun" xml:space="preserve"><value>הרצה אחרונה {0}: {1}</value></data>
+  <data name="Ui_JobNeverRun" xml:space="preserve"><value>טרם הורצה</value></data>
+  <data name="Ui_JobScheduled" xml:space="preserve"><value>מתוזמן</value></data>
+  <data name="Ui_JobNextRun" xml:space="preserve"><value>מתוזמן. ההרצה הבאה: {0}</value></data>
+  <data name="Ui_JobStarted" xml:space="preserve"><value>&quot;{0}&quot; הופעלה ברקע. התוצאה תופיע בהיסטוריה.</value></data>
+  <data name="Ui_JobScheduleCreated" xml:space="preserve"><value>&quot;{0}&quot; תוזמנה באמצעות מתזמן המשימות של Windows.</value></data>
+  <data name="Ui_JobScheduleRemoved" xml:space="preserve"><value>התזמון של &quot;{0}&quot; הוסר.</value></data>
+  <data name="Ui_JobScheduleTitle" xml:space="preserve"><value>תזמון &quot;{0}&quot;</value></data>
+  <data name="Ui_JobScheduleHelp" xml:space="preserve"><value>מתזמן המשימות של Windows מפעיל את המשימה בשמך, בזמן שאתה מחובר ל-Windows. נדרשת כניסה שאינה מבקשת דפדפן: ראה &quot;זכור כניסה למשימות מתוזמנות&quot; בהגדרות.</value></data>
+  <data name="Ui_JobOnce" xml:space="preserve"><value>פעם אחת</value></data>
+  <data name="Ui_JobDaily" xml:space="preserve"><value>כל יום</value></data>
+  <data name="Ui_JobWeekly" xml:space="preserve"><value>כל שבוע</value></data>
+  <data name="Ui_JobAtTime" xml:space="preserve"><value>בשעה</value></data>
+  <data name="Ui_JobOnDay" xml:space="preserve"><value>ביום</value></data>
+  <data name="Ui_JobOnDate" xml:space="preserve"><value>בתאריך</value></data>
+  <data name="Ui_JobScheduleCreate" xml:space="preserve"><value>צור תזמון</value></data>
+  <data name="Ui_JobBadTime" xml:space="preserve"><value>&quot;{0}&quot; אינה שעה ביום (לדוגמה 02:00).</value></data>
+  <data name="Ui_JobBadDate" xml:space="preserve"><value>&quot;{0}&quot; אינו תאריך.</value></data>
+  <data name="Ui_RememberSignIn" xml:space="preserve"><value>זכור כניסה למשימות מתוזמנות</value></data>
+  <data name="Ui_RememberSignInHelp" xml:space="preserve"><value>שומר את הכניסה שלך ל-Microsoft בין הרצות, מוצפנת עבור חשבון ה-Windows שלך, כך שמשימה שמופעלת על ידי מתזמן המשימות אינה צריכה דפדפן. התנתק, או כבה אפשרות זו, כדי למחוק אותה. כל מי שיכול להריץ תוכניות בשמך יכול להשתמש בה, כמו בהפעלה שמורה של דפדפן.</value></data>
+  <data name="Ui_CertificateThumbprint" xml:space="preserve"><value>טביעת אצבע של אישור (כניסה כאפליקציה, ללא משתמש)</value></data>
+  <data name="Ui_CertificateThumbprintHint" xml:space="preserve"><value>אופציונלי, להרצות ללא השגחה. האישור חייב להיות במאגר האישורים של Windows במחשב זה (אישי), המפתח הציבורי שלו הועלה לרישום האפליקציה הזה, והרישום זקוק להרשאות APPLICATION עם הסכמת מנהל: Microsoft Graph Sites.FullControl.All ו-SharePoint Sites.FullControl.All. השאר ריק כדי להיכנס כאדם. Forms, Flows וייבוא Teams דורשים אדם ואינם זמינים במצב זה; מזהה הדייר חייב להיות דייר אמיתי (לא &quot;common&quot;).</value></data>
+  <data name="Svc_Auth_AppOnlyNotSupported" xml:space="preserve"><value>פעולה זו דורשת אדם מחובר, ולכן היא אינה זמינה כשהאפליקציה נכנסת עם אישור. נקה את טביעת האצבע של האישור בהגדרות כדי להיכנס כאדם.</value></data>
+  <data name="Svc_Auth_AppOnlyNeedsTenant" xml:space="preserve"><value>כניסה עם אישור דורשת את מזהה הדייר של הספרייה (לא &quot;common&quot;). הזן אותו בהגדרות.</value></data>
+  <data name="Svc_Auth_CertNotFound" xml:space="preserve"><value>לא נמצא אישור עם טביעת אצבע {0} במאגר האישורים של מחשב זה (אישי, משתמש נוכחי או מחשב מקומי).</value></data>
+  <data name="Svc_Auth_AppOnlyName" xml:space="preserve"><value>האפליקציה ({0})</value></data>
+  <data name="Job_NotifyMailNeedsPerson" xml:space="preserve"><value>דוא&quot;ל נשלח מאדם מחובר, ולכן הוא אינו זמין כשהאפליקציה נכנסת עם אישור. השתמש במקום זאת ב-webhook של Teams או Slack.</value></data>
+  <data name="Ui_RunControlsHeader" xml:space="preserve"><value>מגבלת מהירות וחלון זמן (אופציונלי)</value></data>
+  <data name="Ui_RunControlsIntro" xml:space="preserve"><value>הגבל את מהירות הקריאה של ההעתקה מהמקור (זה מווסת את ההעתקה כולה), ו/או אפשר העתקה רק בשעות מסוימות: מחוץ לחלון ההעתקה ממתינה מעצמה וממשיכה בתוכו. קובץ שכבר נשלח מסיים. אפשר גם להשהות ולחדש העתקה פעילה. הגדרות אלה חלות על הרצה זו בלבד; משימה שמורה שומרת אותן.</value></data>
+  <data name="Ui_SpeedLimit" xml:space="preserve"><value>מגבלת מהירות (MB בשנייה)</value></data>
+  <data name="Ui_NoLimit" xml:space="preserve"><value>ללא</value></data>
+  <data name="Ui_OnlyBetween" xml:space="preserve"><value>העתק רק בין</value></data>
+  <data name="Ui_And" xml:space="preserve"><value>ל-</value></data>
+  <data name="Ui_WindowFrom" xml:space="preserve"><value>תחילת החלון</value></data>
+  <data name="Ui_WindowTo" xml:space="preserve"><value>סוף החלון</value></data>
+  <data name="Ui_PauseCopy" xml:space="preserve"><value>השהה</value></data>
+  <data name="Ui_ResumeCopy" xml:space="preserve"><value>המשך</value></data>
+  <data name="Run_Paused" xml:space="preserve"><value>מושהה. לא יתחיל קובץ חדש עד שתלחץ על המשך (קובץ שנשלח מסיים).</value></data>
+  <data name="Run_WaitingForWindow" xml:space="preserve"><value>ממתין לחלון ההעתקה ({0} עד {1}). ההעתקה תמשיך מעצמה.</value></data>
+  <data name="Run_BadSpeed" xml:space="preserve"><value>&quot;{0}&quot; אינו מספר של מגה-בייטים בשנייה, ולכן לא מוחלת מגבלה.</value></data>
+  <data name="Run_WindowNeedsBoth" xml:space="preserve"><value>מלא את שתי השעות של החלון (או אף אחת).</value></data>
+  <data name="Run_BadTime" xml:space="preserve"><value>שעות החלון חייבות להיראות כמו 20:00 ו-06:00.</value></data>
+  <data name="Link_RowNote" xml:space="preserve"><value>קישורים שתוקנו: {0:N0} קישורים בקובץ זה מצביעים כעת על ההעתק (ראה את דוח הקישורים).</value></data>
+  <data name="Link_WhereColumn" xml:space="preserve"><value>עמודה &quot;{0}&quot;</value></data>
+  <data name="Ui_AdvancedRepeatSection" xml:space="preserve"><value>העתקות חוזרות וללא השגחה (הכול כבוי כברירת מחדל)</value></data>
+  <data name="VM_StartSummaryExtras" xml:space="preserve"><value>פעיל גם: {0}.</value></data>
+  <data name="Ui_AdvancedFilesSection" xml:space="preserve"><value>אילו קבצים, ושמותיהם</value></data>
+  <data name="Ui_AdvancedOptionsHint" xml:space="preserve"><value>שיטת העתקה, אילו קבצים, גרסאות, קישורים, הרצות חוזרות</value></data>
+  <data name="Ui_AdvSecTransfer" xml:space="preserve"><value>כיצד הקבצים מועברים</value></data>
+  <data name="Ui_AdvSecTransferHint" xml:space="preserve"><value>אל תיגע בהגדרות אלה אלא אם ההעתקה איטית, ממשיכה להיות מוגבלת, או שאינך מנהל אוסף אתרים ביעד.</value></data>
+  <data name="Ui_AdvSecFiles" xml:space="preserve"><value>אילו קבצים מועתקים</value></data>
+  <data name="Ui_AdvSecFilesHint" xml:space="preserve"><value>צמצם את ההעתקה לקבצים מסוימים, או תקן שמות קבצים ותיקיות ש-SharePoint היה דוחה.</value></data>
+  <data name="Ui_AdvSecDates" xml:space="preserve"><value>תאריכים, מחברים ומספרי גרסאות</value></data>
+  <data name="Ui_AdvSecDatesHint" xml:space="preserve"><value>שליטה מדויקת במה שההעתקה שומרת מהמקור.</value></data>
+  <data name="Ui_AdvSecLinks" xml:space="preserve"><value>קישורים בתוך תוכן שהועתק</value></data>
+  <data name="Ui_AdvSecLinksHint" xml:space="preserve"><value>קישור בקובץ Word, Excel או PowerPoint שהועתק, או בפריט רשימה, שמצביע על משהו שגם הועתק בהעתקה זו משתנה כך שיצביע על ההעתק. המקור אינו משתנה לעולם.</value></data>
+  <data name="Ui_AdvSecRepeat" xml:space="preserve"><value>העתקות חוזרות וללא השגחה</value></data>
+  <data name="Ui_AdvSecRepeatHint" xml:space="preserve"><value>להעתקה שאתה מריץ שוב, או במהלך הלילה. שמור את ההגדרה כמשימה (שמור כמשימה) כדי להריץ אותה בתזמון.</value></data>
+  <data name="Ui_FixLinks" xml:space="preserve"><value>עדכן קישורים בקבצים שהועתקו כך שיצביעו על ההעתקים</value></data>
+  <data name="Ui_FixLinksHelp" xml:space="preserve"><value>כבוי כברירת מחדל.
+דוגמה: קובץ Word שהועתק וקושר ל-Budget.xlsx במקור יקושר כעת להעתק של Budget.xlsx ביעד, כך שהקישור ימשיך לעבוד גם אחרי שהמקור ייעלם.
+משתנים: קישורים בקובצי Word, Excel ו-PowerPoint (.docx .xlsx .pptx וצורות המאקרו והתבנית שלהם; הגרסה הנוכחית בלבד) ובעמודות קישור וטקסט עשיר של פריטי רשימה ושל קבצי ספרייה שהועתקו. רק קישורים לדברים שגם הועתקו בהעתקה זו משתנים.
+נשארים כפי שהם: קישורים לכל דבר שלא הועתק, קישורי שיתוף, קישורים יחסיים, קישורים בקובצי .doc/.xls/.ppt ישנים, וקבצים חתומים או מוגנים בסיסמה.
+דוח קישורים מפרט כל קישור שנבדק, למה הפך, ומדוע קישור נותר ללא שינוי. קובץ שקישוריו שונו אינו תואם עוד בדיוק למקור, והאימות מציין זאת.</value></data>
+  <data name="Ui_ExportLinkReport" xml:space="preserve"><value>דוח קישורים</value></data>
+  <data name="Link_Summary" xml:space="preserve"><value>קישורים: {0:N0} תוקנו, {1:N0} נבדקו ונותרו כפי שהם.</value></data>
+  <data name="Dlg_LinkReportMissing" xml:space="preserve"><value>קובץ דוח הקישורים של הרצה זו כבר אינו קיים.</value></data>
+  <data name="Svc_Ver_LinksFixedNote" xml:space="preserve"><value>הקישורים בקובץ זה כוונו להעתק בכוונה, ולכן הוא שונה מהמקור. ראה את דוח הקישורים.</value></data>
+  <data name="Link_SharingLink" xml:space="preserve"><value>קישור שיתוף מציין את הפריט באמצעות אסימון ולא כתובת, ולכן לא ניתן לכוון אותו להעתק. שתף את ההעתק מחדש והחלף את הקישור.</value></data>
+  <data name="Link_RuleItem" xml:space="preserve"><value>הקובץ או התיקייה המדויקים האלה הועתקו</value></data>
+  <data name="Link_RuleFolder" xml:space="preserve"><value>הוא נמצא בתוך תיקייה שהועתקה</value></data>
+  <data name="Link_RuleSite" xml:space="preserve"><value>הוא נמצא בתוך אתר שהועתק כולו</value></data>
+  <data name="Link_NotCopied" xml:space="preserve"><value>הקישור מצביע על משהו שאינו חלק מהעתקה זו, ולכן הוא עדיין מצביע על המקור.</value></data>
+  <data name="Link_SkipLegacy" xml:space="preserve"><value>קובץ Office בינארי ישן (.doc .xls .ppt): לא ניתן לערוך את הקישורים שלו בבטחה, ולכן הוא הועתק כפי שהוא.</value></data>
+  <data name="Link_SkipTooBig" xml:space="preserve"><value>הקובץ גדול מ-100 MB: הוא הועתק כפי שהוא, הקישורים שלו לא נבדקו.</value></data>
+  <data name="Link_SkipSigned" xml:space="preserve"><value>הקובץ נושא חתימה דיגיטלית: שינוי קישור היה שובר אותה, ולכן הוא הועתק כפי שהוא.</value></data>
+  <data name="Link_SkipNotZip" xml:space="preserve"><value>הקובץ מוגן בסיסמה או פגום (אינו חבילת Office קריאה): הוא הועתק כפי שהוא.</value></data>
+  <data name="Link_Outcome_Fixed" xml:space="preserve"><value>תוקן</value></data>
+  <data name="Link_Outcome_LeftNotCopied" xml:space="preserve"><value>נשאר: אינו חלק מהעתקה זו</value></data>
+  <data name="Link_Outcome_LeftSharingLink" xml:space="preserve"><value>נשאר: קישור שיתוף</value></data>
+  <data name="Link_Outcome_SkippedFile" xml:space="preserve"><value>הקובץ לא שונה</value></data>
+  <data name="Link_CsvHeader" xml:space="preserve"><value>פריט,מיקום בפריט,תוצאה,קישור מקורי,קישור חדש,סיבה</value></data>
+  <data name="Ui_IncrementalChanges" xml:space="preserve"><value>העתק רק מה ששונה מאז ההרצה האחרונה</value></data>
+  <data name="Ui_IncrementalChangesHelp" xml:space="preserve"><value>להעתקה שאתה חוזר עליה (מעבר בשלבים, סנכרון לילי). ההרצה הראשונה מעתיקה הכול כרגיל ושומרת סימנייה של שינויים בספריית המקור. הרצות מאוחרות יותר שואלות את SharePoint רק מה השתנה אחרי הסימנייה, ולכן אינן קוראות שוב את כל המקור, ומעתיקות רק את הקבצים האלה (עם אם חדש יותר, כך שקבצים ששונו מתעדכנים). הסימנייה מתקדמת רק כשהרצה מסתיימת בלי שמשהו נכשל או בוטל. לא מוחל ביעד: קבצים שנמחקו במקור, ותיקיות ששמן שונה או שהועברו במקור (היומן מפרט אותם). אם שינית או מחקת דברים ביעד, הרץ פעם אחת בלי אפשרות זו כדי להחזיר אותו להתאמה. להיקף קבצים בלבד.</value></data>
+  <data name="Delta_Unavailable" xml:space="preserve"><value>לא ניתן היה להשתמש במעקב שינויים ({0}): הכול נקרא.</value></data>
+  <data name="Delta_TargetGone" xml:space="preserve"><value>תיקיית היעד &quot;{0}&quot; אינה קיימת עוד, ולכן סימניית השינויים השמורה אינה בשימוש: הכול מועתק.</value></data>
+  <data name="Delta_Restart" xml:space="preserve"><value>לא ניתן היה להשתמש בסימניית השינויים השמורה ({0}): הכול נקרא שוב ונשמרת סימנייה חדשה.</value></data>
+  <data name="Delta_Changes" xml:space="preserve"><value>שינויים מאז ההרצה האחרונה ({1}): {0:N0} קבצים להעתקה.</value></data>
+  <data name="Delta_Deleted" xml:space="preserve"><value>{0:N0} פריטים נמחקו במקור מאז ההרצה האחרונה. הם אינם נמחקים ביעד.</value></data>
+  <data name="Delta_FolderMoved" xml:space="preserve"><value>שם תיקייה שונה או שהיא הועברה במקור: {0}. היעד שומר את השם הישן.</value></data>
+  <data name="Delta_FolderMovedMore" xml:space="preserve"><value>עוד {0:N0} תיקיות שונה שמן או הועברו במקור.</value></data>
+  <data name="Delta_FirstRun" xml:space="preserve"><value>הרצה ראשונה עם מעקב שינויים: הכול נקרא, וסימנייה נשמרת להרצה הבאה.</value></data>
+  <data name="Delta_NoBookmarkSaved" xml:space="preserve"><value>לא ניתן היה לשמור סימניית שינויים לבחירה זו (מעקב השינויים לא היה זמין או שהקריאה לא הושלמה): ההרצה הבאה קוראת הכול שוב.</value></data>
+  <data name="Delta_BookmarkExpired" xml:space="preserve"><value>המקור דחה אותה (HTTP {0})</value></data>
+  <data name="Delta_NoBookmark" xml:space="preserve"><value>המקור לא החזיר סימנייה חדשה</value></data>
+  <data name="Delta_Saved" xml:space="preserve"><value>סימניית השינויים התקדמה: ההרצה הבאה מעתיקה רק מה שישתנה מכאן.</value></data>
+  <data name="Delta_NotSaved" xml:space="preserve"><value>סימניית השינויים לא התקדמה, כי משהו נכשל או שההרצה בוטלה: ההרצה הבאה תציג שוב את השינויים האלה.</value></data>
+  <data name="Ui_CopySiteGroupMembers" xml:space="preserve"><value>העתק גם חברי קבוצות, רמות הרשאה מותאמות ומנהלי אתר</value></data>
+  <data name="Ui_CopySiteGroupMembersHelp" xml:space="preserve"><value>כבוי כברירת מחדל, כי הוא נותן לאנשים גישה. כשהעתקת הרשאות פעילה, היעד מקבל את האנשים שנמצאים בקבוצות של אתר המקור (בעלים, חברים, מבקרים וקבוצות מותאמות), את רמות ההרשאה המותאמות שאינן ביעד, ואת אותם מנהלי אוסף אתרים. אנשים מותאמים באמצעות מיפוי המשתמשים. אדם שהיעד לא מוצא, קבוצת אבטחה מדייר אחר ותביעות &quot;כולם&quot; מדולגים ומפורטים בדוח.</value></data>
+  <data name="Perm_SetupName" xml:space="preserve"><value>קבוצות אתר, רמות הרשאה ומנהלים</value></data>
+  <data name="Perm_SetupDone" xml:space="preserve"><value>הגישה לאתר הועתקה: {0:N0} רמות הרשאה נוצרו, {1:N0} חברי קבוצות נוספו, {2:N0} מנהלי אתר נוספו, {3:N0} הושמטו (מפורטים בדוח).</value></data>
+  <data name="Perm_SetupFailed" xml:space="preserve"><value>לא ניתן היה להעתיק קבוצות אתר, חברים ומנהלים: {0}</value></data>
+  <data name="Perm_LevelsNotRead" xml:space="preserve"><value>לא ניתן היה לקרוא את רמות ההרשאה של אתר המקור.</value></data>
+  <data name="Perm_LevelFailed" xml:space="preserve"><value>לא ניתן היה ליצור את רמת ההרשאה &quot;{0}&quot; (HTTP {1}: {2})</value></data>
+  <data name="Perm_GroupsNotRead" xml:space="preserve"><value>לא ניתן היה לקרוא את הקבוצות של אתר המקור.</value></data>
+  <data name="Perm_GroupMissing" xml:space="preserve"><value>לא ניתן היה למצוא או ליצור את הקבוצה &quot;{0}&quot; ביעד.</value></data>
+  <data name="Perm_MembersNotRead" xml:space="preserve"><value>לא ניתן היה לקרוא את החברים של &quot;{0}&quot;.</value></data>
+  <data name="Perm_AdminLabel" xml:space="preserve"><value>מנהל אתר</value></data>
+  <data name="Perm_NotOnTarget" xml:space="preserve"><value>לא נמצא ביעד</value></data>
+  <data name="Perm_AddFailed" xml:space="preserve"><value>לא ניתן היה להוסיף, HTTP {0}</value></data>
+  <data name="Perm_AdminFailed" xml:space="preserve"><value>לא ניתן היה להוסיף את מנהל האתר &quot;{0}&quot; (HTTP {1}: {2})</value></data>
+  <data name="Ui_CreateTargetSite" xml:space="preserve"><value>צור אתר זה</value></data>
+  <data name="Ui_CreateTargetSiteHelp" xml:space="preserve"><value>יוצר את אתר היעד מהמקור: הכותרת, התיאור, השפה והסוג שלו (מחובר לקבוצה, תקשורת, אתר צוות או תת-אתר). הלוגו, ערכת הנושא, ההגדרות האזוריות והקישור לרכז אינם מועתקים. נדרשת הרשאה ליצור אתרים (הגדרת הדייר &quot;משתמשים יכולים ליצור אתרים&quot;, או מנהל SharePoint).</value></data>
+  <data name="Prov_SourceNotRead" xml:space="preserve"><value>לא ניתן היה לקרוא את פרטי אתר המקור.</value></data>
+  <data name="Prov_BadAddress" xml:space="preserve"><value>&quot;{0}&quot; אינה כתובת אתר שניתן ליצור.</value></data>
+  <data name="Prov_CreatingSubsite" xml:space="preserve"><value>יוצר את תת-האתר {0}...</value></data>
+  <data name="Prov_CreatingSite" xml:space="preserve"><value>יוצר את האתר {0}...</value></data>
+  <data name="Prov_CreatingGroup" xml:space="preserve"><value>יוצר את קבוצת Microsoft 365 {0} ואת האתר שלה...</value></data>
+  <data name="Prov_GroupNotCreated" xml:space="preserve"><value>לא ניתן היה ליצור את הקבוצה.</value></data>
+  <data name="Prov_Waiting" xml:space="preserve"><value>ממתין שהאתר יהיה מוכן ({0} שנ׳)...</value></data>
+  <data name="Prov_TimedOut" xml:space="preserve"><value>האתר לא היה מוכן לאחר 5 דקות. בדוק שוב מאוחר יותר; ייתכן שהוא עדיין יסתיים.</value></data>
+  <data name="Prov_SubsiteFailed" xml:space="preserve"><value>לא ניתן היה ליצור את תת-האתר (HTTP {0}): {1}</value></data>
+  <data name="Prov_SiteFailed" xml:space="preserve"><value>לא ניתן היה ליצור את האתר (HTTP {0}): {1}</value></data>
+  <data name="Prov_SiteStatusError" xml:space="preserve"><value>SharePoint דיווח על שגיאה ביצירת האתר (סטטוס {0}).</value></data>
+  <data name="Prov_CreateFailed" xml:space="preserve"><value>לא ניתן היה ליצור את האתר: {0}</value></data>
+  <data name="Ui_CopySiteAppearance" xml:space="preserve"><value>העתק גם את לוגו האתר ואת השיוך לרכז</value></data>
+  <data name="Ui_CopySiteAppearanceHelp" xml:space="preserve"><value>מגדיר את לוגו היעד כלוגו המקור, ומצרף את היעד לאותו אתר רכז (בתוך דייר אחד בלבד; נדרש מנהל SharePoint). ערכת הנושא של האתר אינה מועתקת.</value></data>
+  <data name="Look_Name" xml:space="preserve"><value>לוגו האתר והרכז</value></data>
+  <data name="Look_NoLogo" xml:space="preserve"><value>למקור אין לוגו מותאם</value></data>
+  <data name="Look_LogoFailed" xml:space="preserve"><value>לא ניתן היה להעתיק את הלוגו: {0}</value></data>
+  <data name="Look_LogoNotStored" xml:space="preserve"><value>לא ניתן היה לאחסן את תמונת הלוגו ביעד.</value></data>
+  <data name="Look_GroupPhotoLeft" xml:space="preserve"><value>תמונת הקבוצה לא הוגדרה: {0}</value></data>
+  <data name="Look_NoHub" xml:space="preserve"><value>המקור אינו מצורף לרכז</value></data>
+  <data name="Look_SourceIsHub" xml:space="preserve"><value>המקור הוא בעצמו אתר רכז</value></data>
+  <data name="Look_HubOtherTenant" xml:space="preserve"><value>הרכז שייך לדייר אחר, ולכן היעד לא צורף אליו</value></data>
+  <data name="Look_HubFailed" xml:space="preserve"><value>לא ניתן היה להצטרף לרכז: {0}</value></data>
+  <data name="Ui_ExpandAll" xml:space="preserve"><value>הרחב הכול</value></data>
+  <data name="Ui_ExpandAllTip" xml:space="preserve"><value>פותח כל תיקייה, שלוש רמות מתחת לכל ספרייה. תיקיות עמוקות יותר נפתחות כשלוחצים עליהן.</value></data>
+  <data name="Ui_CollapseAll" xml:space="preserve"><value>כווץ הכול</value></data>
+  <data name="Ui_SiteChooseContent" xml:space="preserve"><value>בחר מה להעתיק</value></data>
+  <data name="Ui_SiteChooseContentHint" xml:space="preserve"><value>הכול מועתק אלא אם תצמצם כאן. בטל סימון של ספרייה או רשימה כדי להשמיט אותה, או פתח ספרייה ובטל סימון של תיקיות. דפים והגדרות אתר ממשיכים לפעול לפי האפשרויות כמקודם. רשימה שאחרים מבצעים בה חיפוש צריכה להישאר מסומנת, אחרת החיפושים האלה לא ייפתרו.</value></data>
+  <data name="Sel_Summary" xml:space="preserve"><value> — רק {0} מתוך {1} ספריות ו-{3} מתוך {4} רשימות; {2} בחירות של תיקיות או קבצים</value></data>
+  <data name="Sel_Active" xml:space="preserve"><value>מעתיק רק את התוכן שנבחר: {0} ספריות, {1} בחירות של תיקיות או קבצים; רשימות מועתקות רק כשנבחרו.</value></data>
+  <data name="VM_MinorVersionsSwitched" xml:space="preserve"><value>גרסאות משנה כובו לזמן קצר והופעלו מחדש ב-{0} ספריות ביעד, כך שקבצים שפורסמו שמרו על תוויות הגרסה שלהם.</value></data>
+  <data name="Sel_LoadFailed" xml:space="preserve"><value>לא ניתן היה לקרוא את ספריות האתר הזה ({0}): {1}. ייתכן שהאתר נמחק (חיפוש האתרים עשוי עדיין להציג אותו זמן מה) או שלחשבון זה אין גישה אליו. בטל את הסימון שלו או הוסף את האתר שוב לפי הכתובת שלו.</value></data>
+  <data name="Svc_PublishFailed" xml:space="preserve"><value>הקובץ הועתק אך לא ניתן היה לפרסם אותו: {0}</value></data>
+  <data name="Job_AlreadyRunning" xml:space="preserve"><value>העתקה כבר רצה.</value></data>
+  <data name="Job_CouldNotConnect" xml:space="preserve"><value>לא ניתן היה להתחבר אל {0}: {1}</value></data>
+  <data name="Job_NothingSelected" xml:space="preserve"><value>במשימה השמורה לא נבחר דבר.</value></data>
+  <data name="Job_TargetsNotReady" xml:space="preserve"><value>לא ניתן היה להשתמש באתר יעד אחד או יותר של המשימה השמורה (ראה בדיקת יעדים).</value></data>
+  <data name="Job_DescSite" xml:space="preserve"><value>{0} אתרים: {1} אל {2}</value></data>
+  <data name="Job_DescFiles" xml:space="preserve"><value>{0} פריטים שנבחרו: {1} אל {2}</value></data>
+  <data name="Ui_AutoFixNames" xml:space="preserve"><value>תקן שמות לא תקינים אוטומטית</value></data>
+  <data name="Ui_AutoFixNamesHelp" xml:space="preserve"><value>SharePoint דוחה שמות ונתיבים מסוימים: רווחים בתחילה או בסוף, שם שמסתיים בנקודה, תווים כגון * : &lt; &gt; ? | &quot; ו-\, שמות שמורים (CON, PRN, קידומת ~$, _vti_), ושמות או נתיבים ארוכים מדי. כשהאפשרות פעילה, פריטים אלה מועתקים בשם מתוקן (תווים אסורים הופכים ל-_, שמות ארוכים מקוצרים ושומרים על הסיומת) במקום לדלג עליהם, וכל פריט ששמו שונה מציין מה היה שמו. תיקיות מתוקנות באותו אופן, כך שהקבצים נשארים בתיקייה הנכונה. כשהאפשרות כבויה, הם מסומנים בבדיקה שלפני ההעתקה ומדולגים.</value></data>
+  <data name="VM_CheckNowPreview" xml:space="preserve"><value>התחל העתקה תעתיק {0:N0} קבצים חדשים, תחליף {1:N0} ותשאיר {2:N0} כפי שהם.</value></data>
+  <data name="VM_CheckNowKeptBoth" xml:space="preserve"><value>{0:N0} יועתקו בשם חדש (שמור את שניהם).</value></data>
+  <data name="VM_CheckNowLeftOut" xml:space="preserve"><value>{0:N0} יושמטו על ידי המסנן.</value></data>
+  <data name="VM_CheckNowFixed" xml:space="preserve"><value>{0:N0} שמות יתוקנו.</value></data>
+  <data name="Ui_KeepVersionLabels" xml:space="preserve"><value>אל תוסיף גרסת משנה נוספת (ספריות עם גרסאות משנה)</value></data>
+  <data name="Ui_KeepVersionLabelsHelp" xml:space="preserve"><value>משנה רק כשספריית היעד משתמשת בגרסאות משנה (1.0, 1.1, 2.0...). גרסאות קובץ תמיד מועתקות עם המספרים שלהן. אבל אחרי ההעתקה, שם המשתמש המקורי שעדכן והתאריך המקורי נכתבים על הקובץ, ובספרייה עם גרסאות משנה SharePoint שומר כתיבה זו כגרסת משנה נוספת, כך ש-1.0 שפורסמה הופכת ל-1.1. הפעל אפשרות זו כדי למנוע זאת: גרסאות משנה כבויות בספריית היעד לצורך הכתיבה ומופעלות מיד אחריה, כך ש-1.0 נשארת 1.0. דורש מצב Migration API ושמירת מטא-נתונים, והרשאה לשנות הגדרות ספרייה ביעד (בלעדיה ההעתקה ממשיכה כמקודם). בזמן שספרייה כבויה, כל מי ששומר בה יוצר גרסה ראשית. פעיל כברירת מחדל.</value></data>
+  <data name="VM_OutcomeClean" xml:space="preserve"><value> ההעתקה הושלמה: {0:N0} הועתקו, {1:N0} כבר היו מעודכנים או דולגו.</value></data>
+  <data name="VM_OutcomeFailures" xml:space="preserve"><value> ההעתקה הסתיימה עם בעיות: {0:N0} הועתקו, {1:N0} נכשלו, {2:N0} דולגו.</value></data>
+  <data name="VM_OutcomeCanceled" xml:space="preserve"><value> ההעתקה בוטלה: {0:N0} הועתקו, {1:N0} לא הועתקו, {2:N0} דולגו.</value></data>
+  <data name="Ui_ClickViewReportForDetails" xml:space="preserve"><value> צפה בדוח לפרטים.</value></data>
+  <data name="VM_VerdictFailures" xml:space="preserve"><value>{0} מתוך {1} פריטים נכשלו. נסה שוב את הנכשלים מעתיק רק אותם שוב; ייצוא CSV מפרט את הסיבה לכל אחד.</value></data>
+  <data name="VM_VerdictCanceled" xml:space="preserve"><value>ההעתקה בוטלה: {0} מתוך {1} פריטים לא הועתקו. התחל שוב את אותה העתקה עם העתקה אם חדש יותר כדי להשלים אותה.</value></data>
+  <data name="VM_VerdictClean" xml:space="preserve"><value>כל {0} הפריטים הועתקו או שכבר היו מעודכנים.</value></data>
+  <data name="Ui_ReportGroupExport" xml:space="preserve"><value>ייצוא ואימות:</value></data>
+  <data name="Ui_ReportGroupReview" xml:space="preserve"><value>סקירה:</value></data>
+  <data name="Forms_ReportsCaption" xml:space="preserve"><value>ייצוא ודוחות:</value></data>
+  <data name="Ui_ConnectSource" xml:space="preserve"><value>חבר מקור</value></data>
+  <data name="Ui_ConnectTarget" xml:space="preserve"><value>חבר יעד</value></data>
+  <data name="Ui_CompareModeSingle" xml:space="preserve"><value>ספרייה או תיקייה אחת מול אחרת</value></data>
+  <data name="Ui_CompareModeSingleTip" xml:space="preserve"><value>בחר ספרייה או תיקייה אחת בכל צד. כל מה שבתוך השתיים מושווה.</value></data>
+  <data name="Ui_CompareModeMany" xml:space="preserve"><value>כמה קבצים ותיקיות אל תיקיית יעד אחת</value></data>
+  <data name="Ui_CompareModeManyTip" xml:space="preserve"><value>סמן את הקבצים והתיקיות בצד המקור, ואז בחר את תיקיית היעד האחת שאליה הועתקו. כל פריט מסומן מושווה לפריט באותו שם בתוך אותה תיקייה.</value></data>
+  <data name="Ui_CompareManyNone" xml:space="preserve"><value>עדיין לא סומן דבר. הרחב ספרייה וסמן את הקבצים והתיקיות להשוואה.</value></data>
+  <data name="Ui_CompareManyTicked" xml:space="preserve"><value>סומנו: {0} פריטים: {1}</value></data>
+  <data name="Ui_CompareManyNoTarget" xml:space="preserve"><value>בחר את תיקיית היעד שאליה הועתקו הפריטים: לחץ על ספרייה או על תיקייה.</value></data>
+  <data name="Ui_CompareManyTarget" xml:space="preserve"><value>כל פריט מסומן מושווה לפריט באותו שם בתוך: {0}</value></data>
+  <data name="Ui_CompareNoSelection" xml:space="preserve"><value>עדיין לא נבחר דבר. לחץ על ספרייה כדי להשוות את כולה, או הרחב אותה ולחץ על תיקייה כדי להשוות רק אותה.</value></data>
+  <data name="Ui_CompareSelectedLibrary" xml:space="preserve"><value>ספרייה שנבחרה: {0} (הספרייה כולה)</value></data>
+  <data name="Ui_CompareSelectedFolder" xml:space="preserve"><value>תיקייה שנבחרה: {0} (תיקייה זו וכל מה שבתוכה)</value></data>
+  <data name="Ui_CompareHowTo" xml:space="preserve"><value>חבר את שני האתרים, בחר מה להשוות, ואז לחץ על השוואה עם דוח Excel.</value></data>
+  <data name="Ui_CompareNeedsBoth" xml:space="preserve"><value>חבר קודם את המקור ואת היעד.</value></data>
+  <data name="Flows_SaveMappingReuse" xml:space="preserve"><value>שמור מיפוי לשימוש חוזר…</value></data>
+  <data name="Flows_SaveMappingReuseTip" xml:space="preserve"><value>שומר את בחירות האתר, הרשימה והעמודות שעשית, כדי שתוכל לטעון אותן בפעם הבאה במקום לבחור שוב.</value></data>
+  <data name="Ui_HistoryIntro" xml:space="preserve"><value>הרצות העתקה קודמות. בחר הרצה כדי לראות את תוצאותיה קובץ אחר קובץ, ואז אמת אותה, ייצא אותה או הרץ אותה שוב.</value></data>
+  <data name="Ui_HistoryLegend" xml:space="preserve"><value>כל הרצה מציגה: הועתקו, נכשלו, דולגו, משך וגודל.</value></data>
+  <data name="Ui_HistorySelectedRun" xml:space="preserve"><value>ההרצה שנבחרה:</value></data>
+  <data name="Ui_HistoryVerifyTip" xml:space="preserve"><value>קורא שוב את המקור והיעד של ההרצה שנבחרה וכותב דוח Excel של כל הבדל. בחר הרצה קודם.</value></data>
+  <data name="Ui_HistoryExportTip" xml:space="preserve"><value>שומר את תוצאות ההרצה שנבחרה כקובץ CSV. בחר הרצה קודם.</value></data>
+  <data name="Ui_SkipDefault" xml:space="preserve"><value>דלג (ברירת מחדל)</value></data>
+  <data name="Ui_OverwriteWarning" xml:space="preserve"><value>החלף מחליף קבצים שכבר קיימים ביעד, כולל היסטוריית הגרסאות שלהם שם. השתמש בדלג או באם חדש יותר כדי לשמור את מה שכבר קיים ביעד.</value></data>
+  <data name="VM_StartSummary" xml:space="preserve"><value>מוכן להעתיק {0} מ-{1} אל {2}. אם קובץ כבר קיים: {3}.</value></data>
+  <data name="VM_StartSummaryItems" xml:space="preserve"><value>{0} פריטים שנבחרו{1}</value></data>
+  <data name="VM_StartSummarySites" xml:space="preserve"><value>{0} אתרים</value></data>
+  <data name="VM_StartSummaryWholeSite" xml:space="preserve"><value>האתר כולו</value></data>
+  <data name="VM_StartSummaryLibraries" xml:space="preserve"><value>{0} ספריות ורשימות</value></data>
+  <data name="VM_StartSummarySkip" xml:space="preserve"><value>דלג עליו</value></data>
+  <data name="VM_StartSummaryOverwrite" xml:space="preserve"><value>החלף אותו</value></data>
+  <data name="VM_StartSummaryIfNewer" xml:space="preserve"><value>החלף אותו רק אם המקור חדש יותר</value></data>
+  <data name="Ui_HistoryResultsGrid" xml:space="preserve"><value>תוצאות ההרצה שנבחרה</value></data>
+  <data name="Ui_PrecheckIssueGrid" xml:space="preserve"><value>פריטים שהבדיקה שלפני ההעתקה דחתה</value></data>
+  <data name="Ui_ColumnMappingListPicker" xml:space="preserve"><value>רשימה למיפוי עמודות</value></data>
+  <data name="Ui_TryAgain" xml:space="preserve"><value>נסה שוב</value></data>
+  <data name="Ui_FileChipsTip" xml:space="preserve"><value>מסננים אלה סופרים שורות של קבצים ופריטים. האריחים שלמעלה סופרים גם שורות של ספריות, רשימות והרשאות, ולכן הסכומים שלהם עשויים להיות גבוהים יותר.</value></data>
+  <data name="Ui_RemoveRegistration" xml:space="preserve"><value>הסר רישום</value></data>
+  <data name="Settings_GeneralHeader" xml:space="preserve"><value>כללי</value></data>
+  <data name="Settings_AccountSupport" xml:space="preserve"><value>חשבון ותמיכה:</value></data>
+  <data name="Settings_LanguageRestartHint" xml:space="preserve"><value>(נדרשת הפעלה מחדש)</value></data>
+  <data name="Settings_ApplyOnSave" xml:space="preserve"><value>שינויים בחלון זה חלים כשתלחץ על שמור.</value></data>
+  <data name="Svc_Perm_NothingApplicableKept" xml:space="preserve"><value>ההרשאות לא הועתקו; הפריט ממשיך לרשת את ההרשאות שלו כי לא ניתן היה להחיל אף אחת: {0}</value></data>
+  <data name="Ui_RunPrecheck" xml:space="preserve"><value>הרץ בדיקה לפני העתקה</value></data>
+  <data name="Ui_RunPrecheckTip" xml:space="preserve"><value>סורק את הבחירה ובודק כל שם ונתיב ביעד, בלי להעתיק דבר. התחל העתקה מריצה שוב את אותה בדיקה לפני הכתיבה.</value></data>
+  <data name="Ui_PrecheckIntroCheckOnly" xml:space="preserve"><value>ל-{0:N0} פריטים יש שם או נתיב ש-SharePoint היה דוחה ביעד. דבר לא הועתק. שנה את שמם במקור, או השאר אותם: העתקה מדלגת עליהם ומעתיקה את כל השאר.</value></data>
+  <data name="Ui_CancelCheck" xml:space="preserve"><value>בטל בדיקה</value></data>
+  <data name="VM_CheckNowCanceled" xml:space="preserve"><value>הבדיקה בוטלה. דבר לא הועתק.</value></data>
+  <data name="VM_CheckNowRunning" xml:space="preserve"><value>בודק…</value></data>
+  <data name="VM_CheckNowPassed" xml:space="preserve"><value>✔ הבדיקה עברה: {0:N0} שמות ונתיבים תקינים ביעד.</value></data>
+  <data name="VM_CheckNowFlagged" xml:space="preserve"><value>⚠ {0:N0} מתוך {1:N0} שמות ונתיבים יידחו.</value></data>
+  <data name="VM_CheckNowFailed" xml:space="preserve"><value>לא ניתן היה להשלים את הבדיקה: {0}</value></data>
+  <data name="Pre_RenamedFrom" xml:space="preserve"><value>שמו שונה (שם לא תקין תוקן). היה: {0}</value></data>
+  <data name="Pre_ItemRenamed" xml:space="preserve"><value>שם תוקן: {0} → {1}</value></data>
+  <data name="Pre_NamesFixed" xml:space="preserve"><value>{0:N0} שמות או נתיבים לא היו תקינים ביעד ותוקנו אוטומטית; כל פריט ששמו שונה מציין מה היה שמו.</value></data>
+  <data name="Svc_TimedOut" xml:space="preserve"><value>הקובץ הזה חרג מהזמן (השירות היה איטי או הגביל). הרץ את ההעתקה שוב כדי לנסות אותו מחדש.</value></data>
+  <data name="Svc_ScanFolderFailed" xml:space="preserve"><value>לא ניתן היה לקרוא תיקייה זו, ולכן תוכנה לא הועתק: {0}</value></data>
+  <data name="Svc_ReplayFailedTargetRemoved" xml:space="preserve"><value>העתקת היסטוריית הגרסאות נעצרה באמצע, ולכן ההעתק החלקי הוסר מהיעד: {0}</value></data>
+  <data name="Svc_ReplayFailedTargetKept" xml:space="preserve"><value>העתקת היסטוריית הגרסאות נעצרה באמצע ולא ניתן היה להסיר את ההעתק החלקי. מחק אותו מהיעד לפני שתעתיק שוב: {0}</value></data>
+  <data name="VM_SiteRunStart" xml:space="preserve"><value>אתר {0} מתוך {1}: {2}</value></data>
+  <data name="VM_SiteRunCopying" xml:space="preserve"><value>מעתיק</value></data>
+  <data name="VM_SiteRunDone" xml:space="preserve"><value>הסתיים</value></data>
+  <data name="VM_SiteRunFailed" xml:space="preserve"><value>נכשל</value></data>
+  <data name="VM_SiteRunCancelled" xml:space="preserve"><value>בוטל</value></data>
+  <data name="VM_SiteRunFailedActivity" xml:space="preserve"><value>האתר {0} נכשל: {1}. ממשיך באתר הבא.</value></data>
+  <data name="VM_AllSites" xml:space="preserve"><value>כל האתרים</value></data>
+  <data name="VM_SitesSearching" xml:space="preserve"><value>מחפש אתרים...</value></data>
+  <data name="VM_MinorVersionsNotRestored" xml:space="preserve"><value>אזהרה: לא ניתן היה להפעיל מחדש גרסאות משנה בספריית היעד ב-{0}. הניסיון יישנה בפעם הבאה שהעתקה תתחיל; עד אז, שמירות בספרייה זו יוצרות גרסאות ראשיות. אפשר גם להפעיל אותן מחדש בהגדרות הגרסאות של הספרייה.</value></data>
+  <data name="VM_SitesFound" xml:space="preserve"><value>נמצאו {0} אתרים. סמן את אלה להעתקה.</value></data>
+  <data name="VM_SitesSearchFailed" xml:space="preserve"><value>לא ניתן היה לחפש אתרים: {0}</value></data>
+  <data name="VM_SitesWrongHost" xml:space="preserve"><value>הזן את הכתובת המלאה של אתר באותו מארח SharePoint כמו אתר המקור המחובר.</value></data>
+  <data name="VM_SiteTargetMissing" xml:space="preserve"><value>הזן את כתובת אתר היעד.</value></data>
+  <data name="VM_SiteTargetSameAsSource" xml:space="preserve"><value>היעד חייב להיות אתר שונה מהמקור.</value></data>
+  <data name="VM_SiteSummary" xml:space="preserve"><value>{0} הועתקו, {1} נכשלו, {2} דולגו</value></data>
+  <data name="Ui_SiteSearch" xml:space="preserve"><value>חיפוש אתרים</value></data>
+  <data name="Ui_SiteFilterHint" xml:space="preserve"><value>מצמצם את רשימת האתרים שלמטה בזמן ההקלדה. כדי למצוא אתרים שאינם ברשימה, לחץ על חיפוש אתרים.</value></data>
+  <data name="Ui_SiteFilterWatermark" xml:space="preserve"><value>הקלד כדי לסנן את האתרים שלמטה</value></data>
+  <data name="Ui_SiteAddByUrl" xml:space="preserve"><value>הוסף אתר לפי כתובת</value></data>
+  <data name="Ui_SiteAdd" xml:space="preserve"><value>הוסף</value></data>
+  <data name="Ui_SiteNotReachable" xml:space="preserve"><value>לא נגיש</value></data>
+  <data name="Ui_SiteNotReachableTip" xml:space="preserve"><value>האתר הזה הופיע בחיפוש האתרים אך לא ניתן לפתוח אותו: ייתכן שנמחק (החיפוש עשוי להציג אתר שנמחק זמן מה) או שלחשבון זה אין גישה אליו. לא ניתן להעתיק אותו.</value></data>
+  <data name="Ui_SiteSizeUnknown" xml:space="preserve"><value>גודל לא ידוע</value></data>
+  <data name="Ui_SiteSizeTip" xml:space="preserve"><value>האחסון שבו משתמש אוסף האתרים כולו (קבצים, גרסאות וסל המיחזור), ולכן תת-אתר מציג את הגודל של אוסף האתרים שלו. זו הכמות שיש לתכנן, לא מה שהעתקה תעביר.</value></data>
+  <data name="Ui_SiteSelectedSize" xml:space="preserve"><value> | סך האחסון:</value></data>
+  <data name="VM_SitesSizeMore" xml:space="preserve"><value>(+ {0} עדיין נטענים או לא ידועים)</value></data>
+  <data name="Ui_SiteSelectedCount" xml:space="preserve"><value>אתרים שנבחרו:</value></data>
+  <data name="Ui_SiteMapTitle" xml:space="preserve"><value>יעד לכל אתר</value></data>
+  <data name="Ui_SiteMapHint" xml:space="preserve"><value>כל אתר מקור מועתק אל אתר יעד קיים. כתובת היעד מולאה מאותו נתיב ביעד; שנה אותה היכן שהאתרים נקראים בשמות שונים, ואז בדוק את היעדים.</value></data>
+  <data name="Ui_SiteMapCheck" xml:space="preserve"><value>בדיקת יעדים</value></data>
+  <data name="Ui_SiteColumnSource" xml:space="preserve"><value>אתר מקור</value></data>
+  <data name="Ui_SiteColumnTarget" xml:space="preserve"><value>אתר יעד</value></data>
+  <data name="Ui_SiteColumn" xml:space="preserve"><value>אתר</value></data>
+  <data name="Ui_SiteConnectedTag" xml:space="preserve"><value>זה האתר שחיברת, ולכן הוא תמיד מועתק.</value></data>
+  <data name="VM_SitesListSummary" xml:space="preserve"><value>{0} אתרים: {1}</value></data>
+  <data name="VM_CrossSiteLinksTitle" xml:space="preserve"><value>קישורים בין האתרים שהועתקו</value></data>
+  <data name="VM_CrossSiteLinksNote" xml:space="preserve"><value>כל אתר הועתק בנפרד. קישור מאתר מועתק אחד לאחר כוון להעתק בניווט, ברכיבי אינטרנט של דפים ובעמודות חיפוש. קישורים בתוך פריטי רשימה, מסמכים ותהליכי Power Automate לא שונו.</value></data>
+  <data name="VM_LookupThreshold" xml:space="preserve"><value>ל-{0} רשימות חיפוש יש יותר מ-5,000 פריטים ולא ניתן לחפש בהן לפי העמודה הזו (סף תצוגת הרשימה), ולכן הערכים האלה נשארו ריקים. צור אינדקס לעמודה ברשימת היעד והעתק שוב.</value></data>
+  <data name="Svc_Sites_ProblemSearch" xml:space="preserve"><value>חיפוש: {0}</value></data>
+  <data name="Svc_Sites_ProblemFollowed" xml:space="preserve"><value>אתרים במעקב: {0}</value></data>
+  <data name="Svc_Sites_ProblemSubsites" xml:space="preserve"><value>תת-אתרים: {0}</value></data>
+  <data name="VM_SitesProblems" xml:space="preserve"><value>חלק מהמקורות נכשלו: {0}</value></data>
+  <data name="VM_ReportNotesLine" xml:space="preserve"><value>{0} בעיות לאחר ההעתקה (תאריכי תיקיות, אנשים או הרשאות): {1}</value></data>
+  <data name="Teams_MicrosoftSaid" xml:space="preserve"><value>Microsoft אמרה: {0}</value></data>
+  <data name="Teams_ProtectedApiMessage" xml:space="preserve"><value>Microsoft חוסמת קריאת הודעות וצ׳אטים עם הרשאת אפליקציה עד שהיא מאשרת את הדייר עבור ממשקי ה-API המוגנים של Teams (הסכמת מנהל אינה מספיקה). בקש גישה באמצעות הטופס המקושר מ-&quot;Protected APIs in Microsoft Teams&quot; ב-learn.microsoft.com, המתן לאישור, ונסה שוב. העתקת צוות בלי הודעותיו, ורישום צוותים, ערוצים, חברים וקבצים, אינם דורשים זאת.</value></data>
+  <data name="Teams_AdminAccessMessage" xml:space="preserve"><value>Microsoft Teams סירבה לקריאת המנהל. רישום אפליקציית המקור {0} זקוק להרשאות APPLICATION הבאות של Microsoft Graph (סוג Application, הסכמת מנהל ניתנה): Group.Read.All, Team.ReadBasic.All, Channel.ReadBasic.All, TeamMember.Read.All, ChannelMember.Read.All, Files.Read.All ו-User.Read.All; להעתקת הודעות גם ChannelMessage.Read.All, Chat.Read.All ו-ChatMember.Read.All (שלוש אלה דורשות גם אישור ממשק API מוגן של Microsoft). סוד הלקוח השמור בהגדרות חייב להשתייך לאותו רישום. לאחר מתן ההסכמה, המתן דקה ונסה שוב.</value></data>
+  <data name="Teams_DefaultAccessMessage" xml:space="preserve"><value>Microsoft Teams סירבה לבקשה. רישום האפליקציה זקוק להרשאות המואצלות של Microsoft Graph‏ Team.ReadBasic.All, Channel.ReadBasic.All, TeamMember.Read.All ו-Chat.Read, ולהעתקת צוות גם Team.Create, Channel.Create, ChannelMember.ReadWrite.All, TeamMember.ReadWrite.All ו-TeamSettings.ReadWrite.All (עם הסכמת מנהל), והחשבון המחובר חייב להיות חבר בצוות או בערוץ. לפרטים ראה את README.</value></data>
+  <data name="Teams_SecretRejected" xml:space="preserve"><value>Microsoft דחתה את סוד הלקוח השמור עבור הרישום {0} (AADSTS7000215). בהגדרות, הדבק את הערך (VALUE) של הסוד, לא את מזהה הסוד (Secret ID), בתיבת סוד הלקוח של אותו רישום. הערך מוצג רק בעת יצירת הסוד, ולכן אם לא העתקת אותו אז, צור סוד חדש תחת Certificates &amp; secrets (ובדוק שלא פג תוקפו). הסוד חייב להשתייך לאותו רישום שנבחר בתור {0}.</value></data>
+  <data name="Teams_ImportAccessMessage" xml:space="preserve"><value>Microsoft Teams סירבה לייבוא ההודעות. רישום אפליקציית היעד {0} זקוק להרשאות APPLICATION של Microsoft Graph‏ Teamwork.Migrate.All (ולצ׳אטים גם ChatMember.ReadWrite.All), שנוספו תחת API permissions מסוג Application, עם הסכמת מנהל. הן נפרדות מההרשאות המואצלות. סוד הלקוח השמור בהגדרות חייב להשתייך לאותו רישום. לאחר מתן ההסכמה, המתן דקה והרץ שוב את ההעתקה: היא ממשיכה לאותו צוות.</value></data>
+  <data name="Teams_ImportAccessMessageShort" xml:space="preserve"><value>Microsoft Teams סירבה לייבוא ההודעות. נדרשות הרשאות האפליקציה Teamwork.Migrate.All (ולצ׳אטים גם ChatMember.ReadWrite.All) (Microsoft Graph, סוג Application, עם הסכמת מנהל) ברישום אפליקציית היעד, וסוד הלקוח של אותו רישום שמור בהגדרות. לפרטים ראה את README.</value></data>
+  <data name="Teams_NoLinkReturned" xml:space="preserve"><value>(לא הוחזר קישור)</value></data>
+  <data name="Flows_Res_SharePoint" xml:space="preserve"><value>{0} אתרים, {1} רשימות, {2} עמודות</value></data>
+  <data name="Flows_Res_Forms" xml:space="preserve"><value>{0} טפסים</value></data>
+  <data name="Flows_Res_Office365" xml:space="preserve"><value>{0} כתובות דוא&quot;ל, {1} תיבות דואר משותפות</value></data>
+  <data name="Flows_Res_Office365Users" xml:space="preserve"><value>חיפושי משתמשים (ללא מזהים ספציפיים לדייר)</value></data>
+  <data name="Flows_Res_Approvals" xml:space="preserve"><value>המאשרים הם כתובות דוא&quot;ל (ראה Outlook)</value></data>
+  <data name="Flows_Res_OtherFound" xml:space="preserve"><value>נמצאו {0} מזהי משאבים (לא נכתבו מחדש; בדוק לאחר הייבוא)</value></data>
+  <data name="Flows_Res_OtherNone" xml:space="preserve"><value>לא נמצאו מזהי משאבים</value></data>
+  <data name="Flows_Lookup_SiteContext" xml:space="preserve"><value>{0} (אתר {1}: {2})</value></data>
+  <data name="Flows_Lookup_Source" xml:space="preserve"><value>מקור</value></data>
+  <data name="Flows_Lookup_Target" xml:space="preserve"><value>יעד</value></data>
+  <data name="Flows_Lookup_ListUnreadable" xml:space="preserve"><value>לא ניתן היה לקרוא את הרשימה {0} ב-{1} (ייתכן שאינה קיימת, או שלחשבון זה אין גישה).</value></data>
+  <data name="Flows_Lookup_ListsUnreadable" xml:space="preserve"><value>לא ניתן היה לקרוא את הרשימות ב-{0}: {1}</value></data>
+  <data name="Flows_Lookup_ColumnsUnreadable" xml:space="preserve"><value>לא ניתן היה לקרוא את העמודות של הרשימה {0} ב-{1}: {2}</value></data>
+  <data name="Flows_Cat_GlobalColumn" xml:space="preserve"><value>עמודה (בכל מקום)</value></data>
+  <data name="Flows_Cat_Omitted" xml:space="preserve"><value>עמודה הושמטה (אינה ברשימת היעד)</value></data>
+  <data name="Flows_Cat_OmittedQuery" xml:space="preserve"><value>עמודה הושמטה אך עדיין בשימוש בשאילתה (נכשל כשהתהליך רץ)</value></data>
+  <data name="Flows_Cat_ValueForm" xml:space="preserve"><value>צורת ערך העמודה השתנתה (עמודת היעד היא מסוג אחר)</value></data>
+  <data name="Flows_Cat_Unreadable" xml:space="preserve"><value>לא נכתב מחדש (לא ניתן היה לקרוא את קובץ התהליך)</value></data>
+  <data name="Flows_Cat_Column" xml:space="preserve"><value>עמודה</value></data>
+  <data name="Flows_Cat_NotRenamed" xml:space="preserve"><value>עמודה (שמה לא שונה: השם החדש כבר בשימוש בשלב זה)</value></data>
+  <data name="Flows_Cat_Site" xml:space="preserve"><value>אתר</value></data>
+  <data name="Flows_Cat_List" xml:space="preserve"><value>רשימה</value></data>
+  <data name="Flows_Cat_Form" xml:space="preserve"><value>טופס</value></data>
+  <data name="Flows_Cat_Email" xml:space="preserve"><value>כתובת דוא&quot;ל</value></data>
+  <data name="Flows_Cat_EmailDomain" xml:space="preserve"><value>דומיין דוא&quot;ל</value></data>
+  <data name="Flows_Cat_Text" xml:space="preserve"><value>טקסט</value></data>
+  <data name="Flows_Cat_Tenant" xml:space="preserve"><value>דייר</value></data>
+  <data name="Flows_Cat_TenantNoDashes" xml:space="preserve"><value>דייר (ללא מקפים)</value></data>
+  <data name="Flows_ReportFileName" xml:space="preserve"><value>rewrite-report - {0} - {1}</value></data>
+  <data name="Flows_ReportFileNameMore" xml:space="preserve"><value>rewrite-report - {0} ועוד {1} - {2}</value></data>
+  <data name="Teams_Progress_Count" xml:space="preserve"><value>{0} מתוך {1} הושלמו</value></data>
+  <data name="Forms_TargetPermissionMissingTip" xml:space="preserve"><value>לרישום אפליקציית היעד אין את הרשאת Microsoft Forms המואצלת Forms.ReadWrite, ולכן לא ניתן להעתיק טופס אל הדייר הזה. ייצוא תגובות מהמקור עדיין פועל. הוסף Microsoft Forms (תחת &quot;APIs my organization uses&quot;) &gt; Delegated &gt; Forms.ReadWrite תחת API permissions בפורטל Azure, תן הסכמת מנהל, והתחבר שוב.</value></data>
+  <data name="Ui_SiteCsvInfoTip" xml:space="preserve"><value>CSV עם שתי עמודות, Source ו-Target: הכתובת המלאה של כל אתר, אתר אחד בכל שורה (Target הוא אופציונלי). לחץ לפורמט המלא ולדוגמה.</value></data>
+  <data name="Ui_SiteCsvHelpTitle" xml:space="preserve"><value>ייבוא אתרים מ-CSV</value></data>
+  <data name="Ui_SiteCsvHelpBody" xml:space="preserve"><value>שורה אחת לכל אתר, עם שתי עמודות:
+    Source,Target
+    {0}/sites/HR,{1}/sites/HR
+    {0}/sites/Finance,{1}/sites/Finance-New
+Source: הכתובת המלאה של אתר באותו מארח SharePoint כמו האתר שחיברת.
+Target: הכתובת המלאה של האתר הקיים שאליו מעתיקים. השאר ריק כדי להשתמש באותו נתיב ביעד; אפשר לשנות אותו בטבלה לאחר מכן.
+פרטים נוספים:
+  - שורת הכותרת (Source,Target) אופציונלית, ושורות שמתחילות ב-# מתעלמים מהן.
+  - אפשר להפריד עמודות בפסיקים, בנקודה-פסיק או בטאבים. שים כתובת במירכאות אם היא מכילה פסיק.
+  - כל אתר בקובץ מתווסף לרשימה ונבדק. אתר במארח SharePoint אחר מדולג, ושורת המצב מציינת כמה.
+שמור תבנית כותב קובץ בפריסה זו להתחלה. ייצוא CSV, ליד בדיקת יעדים, שומר את הרשימה הנוכחית כדי שאפשר יהיה לייבא אותה שוב.</value></data>
+  <data name="Ui_SiteCsvTemplate" xml:space="preserve"><value>שמור תבנית</value></data>
+  <data name="Ui_SiteCsvTemplateTip" xml:space="preserve"><value>שומר CSV לדוגמה (Source,Target) למילוי באתרים להעתקה, ואז השתמש בייבוא CSV.</value></data>
+  <data name="Ui_SiteExportCsvTip" xml:space="preserve"><value>שומר את רשימת כתובות המקור והיעד הזו כ-CSV‏ (Source,Target) שייבוא CSV יכול לקרוא שוב.</value></data>
+  <data name="Ui_SiteImportCsv" xml:space="preserve"><value>ייבוא CSV</value></data>
+  <data name="Ui_SiteExportCsv" xml:space="preserve"><value>ייצוא CSV</value></data>
+  <data name="VM_SitesImported" xml:space="preserve"><value>ה-CSV נקרא: {0} אתרים נוספו לרשימה, ל-{1} יש כתובת יעד, {2} שורות דולגו (אינן אתר במארח המחובר).</value></data>
+  <data name="VM_SitesExported" xml:space="preserve"><value>נשמר אל {0}</value></data>
+  <data name="Ui_RetryFailed" xml:space="preserve"><value>נסה שוב את הנכשלים</value></data>
+  <data name="Ui_RetryFailedTip" xml:space="preserve"><value>חוזר להתחלה עם &quot;העתקה אם חדש יותר&quot;: מה שהועתק מדולג כמעודכן, ורק מה שנכשל או חסר מועתק שוב.</value></data>
+  <data name="VM_ThrottleSummary" xml:space="preserve"><value>השירות ביקש מההעתקה להאט {0} פעמים במהלך הרצה זו, {1} של המתנה בסך הכול.</value></data>
+  <data name="Ui_SiteAssess" xml:space="preserve"><value>הערכה</value></data>
+  <data name="Ui_SiteAssessTip" xml:space="preserve"><value>קורא את האתרים המסומנים (דבר אינו נכתב) ושומר CSV של מה שעלול להפריע להעתקתם: רשימות גדולות מאוד, הגדרות שהיעד חייב להתאים להן, רשימות עם הרשאות משלהן, עמודות חיפוש ומטא-נתונים מנוהלים, ועמודות שלא ניתן ליצור מחדש.</value></data>
+  <data name="VM_AssessingSite" xml:space="preserve"><value>מעריך אתר {0} מתוך {1}: {2}</value></data>
+  <data name="VM_AssessmentDone" xml:space="preserve"><value>ההערכה נשמרה: {0} רשימות וספריות, {1} מעל 5,000 פריטים, {2} עם עמודות שלא ניתן ליצור מחדש. {3}</value></data>
+  <data name="VM_AssessmentFailed" xml:space="preserve"><value>ההערכה נכשלה: {0}</value></data>
+  <data name="VM_AssessmentHeader" xml:space="preserve"><value>Site,List,Type,Items,Over 5000 items,Own permissions,Versioning,Minor versions,Content approval,Require check-out,Lookup columns,Managed metadata columns,Columns that cannot be recreated,Problem reading</value></data>
+  <data name="VM_Library" xml:space="preserve"><value>ספרייה</value></data>
+  <data name="VM_List" xml:space="preserve"><value>רשימה</value></data>
+  <data name="Svc_Perm_GroupDescription" xml:space="preserve"><value>נוצר על ידי SharePoint Smart Copy עבור הרשאה שהועתקה מאתר המקור. הוסף את חבריו.</value></data>
+  <data name="Svc_Perm_GroupCreated" xml:space="preserve"><value>הקבוצה &quot;{0}&quot; לא הייתה קיימת ביעד, ולכן נוצרה ריקה. הוסף שם את חבריה.</value></data>
+  <data name="Flows_Live_TurnOn" xml:space="preserve"><value>הפעל את התהליכים שהועתקו</value></data>
+  <data name="Flows_Live_TurnOnTip" xml:space="preserve"><value>תהליכים שהועתקו נוצרים כבויים. כשהאפשרות פעילה, כל תהליך שכל החיבורים שלו קושרו מופעל מיד לאחר יצירתו. תהליך עם חיבור שלא קושר נשאר כבוי.</value></data>
+  <data name="Flows_Live_LogTurnedOn" xml:space="preserve"><value>{0}: הופעל.</value></data>
+  <data name="Flows_Live_LogNotTurnedOn" xml:space="preserve"><value>{0}: נוצר, אך לא ניתן היה להפעיל אותו: {1}</value></data>
+  <data name="Teams_OptRemoveMe" xml:space="preserve"><value>הסר אותי כבעלים בסיום ההעתקה</value></data>
+  <data name="Teams_OptRemoveMeTip" xml:space="preserve"><value>יצירת צוות הופכת את החשבון שמריץ את ההעתקה לבעלים. כשהאפשרות פעילה, החשבון הזה מוסר בסוף, בתנאי שהחברים שהועתקו כוללים בעלים נוסף.</value></data>
+  <data name="Teams_RemoveMeWhat" xml:space="preserve"><value>הסרת המשתמש המעתיק כבעלים</value></data>
+  <data name="Teams_RemovedMe" xml:space="preserve"><value>המשתמש המעתיק הוסר מהצוות החדש.</value></data>
+  <data name="Teams_RemoveMeKept" xml:space="preserve"><value>המשתמש המעתיק עדיין בעלים של הצוות החדש: אף אחד מהחברים שהועתקו אינו בעלים נוסף (או שחברים לא הועתקו), וצוות חייב לשמור בעלים.</value></data>
+  <data name="Why_CheckSiteTargets" xml:space="preserve"><value>לחץ על בדיקת יעדים כדי לאשר קודם את היעד של כל אתר.</value></data>
+  <data name="Svc_Meta_StampBumpedVersion" xml:space="preserve"><value>נקבעו יוצר / שם המשתמש שעדכן, אך בכך גרסת הקובץ השתנתה מ-{0} ל-{1} (SharePoint מוסיף גרסת משנה כשקובץ שפורסם מתעדכן)</value></data>
+  <data name="Svc_Mig_TargetRemovedImportFailed" xml:space="preserve"><value>הקובץ הקיים ביעד הוסר לפני הייבוא ולא שוחזר.</value></data>
+  <data name="Ui2_EnterTargetSiteUrlMulti" xml:space="preserve"><value>הזן את היעד עבור האתר שחיברת קודם. כל אחד מהאתרים האחרים שבחרת מקבל יעד משלו ברשימה בדף זה; שנה כל אחד מהם שם.</value></data>
+  <data name="Err_AdminCenterSharePoint" xml:space="preserve"><value>{0} הוא מרכז הניהול של SharePoint, לא אתר, ולכן אין שם מה להעתיק ממנו או אליו. הזן במקום זאת את הכתובת של אתר, לדוגמה {1}.</value></data>
+  <data name="Err_AdminCenterM365" xml:space="preserve"><value>{0} הוא מרכז הניהול של Microsoft 365, לא אתר SharePoint. הזן במקום זאת את הכתובת של אתר, לדוגמה https://yourtenant.sharepoint.com/sites/YourSite.</value></data>
+  <data name="Ui_IdentitySteps" xml:space="preserve"><value>שלבים: 1. הזן את שני דומייני הדוא&quot;ל.  2. מלא יעדים לפי החלפת הדומיין, ייבא CSV, או הוסף שורות.  3. בדוק ביעד.  4. שמור.</value></data>
+  <data name="Ui_IdentityImportCsvTip" xml:space="preserve"><value>CSV עם שתי עמודות, Source ו-Target, אדם או קבוצה אחד בכל שורה, לדוגמה: sarah.chen@contoso.com,sarah.chen@fabrikam.com. שורת הכותרת אופציונלית ומתעלמים משורות שמתחילות ב-#.</value></data>
+  <data name="Ui_IdentityOnlyAttention" xml:space="preserve"><value>רק שורות הדורשות תשומת לב</value></data>
+  <data name="Forms_Cp_QuestionIdsChanged" xml:space="preserve"><value>{0} שאלות קיבלו מזהה שונה בהעתק. ההסתעפות כוונה למזהים החדשים, אך תהליך Power Automate שקורא את השאלות האלה (body/r...) חייב לכוון אליהם מחדש.</value></data>
+  <data name="Forms_Cp_NoQuestionsCopied" xml:space="preserve"><value>לא ניתן היה להעתיק אף שאלה, ולכן הטופס החדש ביעד ריק. מחק אותו שם ונסה שוב.</value></data>
+  <data name="Forms_Cp_PartialNotMapped" xml:space="preserve"><value>רק {0} מתוך {1} שאלות הועתקו, ולכן העתק זה אינו נרשם עבור כלי Flows. העתק את הטופס שוב כדי לקבל העתק שלם.</value></data>
+  <data name="Forms_AddWatermark" xml:space="preserve"><value>הוסף טופס משותף: הדבק את הקישור או המזהה שלו</value></data>
+  <data name="Forms_AddTip" xml:space="preserve"><value>טופס ששותף איתך אינו ברשימה שלך. הדבק את כתובת דף העריכה או התגובות שלו (החלק &quot;id=...&quot; משמש), או את מזהה הטופס. קישורים קצרים של forms.office.com/r/... אינם מכילים את המזהה.</value></data>
+  <data name="Forms_AddButton" xml:space="preserve"><value>הוסף טופס</value></data>
+  <data name="Forms_AddChecking" xml:space="preserve"><value>בודק את הטופס…</value></data>
+  <data name="Forms_AddBadLink" xml:space="preserve"><value>לא נמצא מזהה טופס. הדבק את הכתובת המלאה של הטופס (קישור עם id=...) או את מזהה הטופס עצמו; לא ניתן להשתמש בקישורים קצרים של forms.office.com/r/....</value></data>
+  <data name="Forms_AddNotFound" xml:space="preserve"><value>לא ניתן היה לקרוא את הטופס הזה עם חשבון זה. ודא שהוא משותף עם החשבון המחובר ושהקישור שלם.</value></data>
+  <data name="Forms_AddedOne" xml:space="preserve"><value>&quot;{0}&quot; נוסף ונבחר.</value></data>
+  <data name="Forms_AddAlready" xml:space="preserve"><value>&quot;{0}&quot; כבר ברשימה; הוא נבחר.</value></data>
+  <data name="Flows_CancelledPartial" xml:space="preserve"><value>בוטל לאחר {0} מתוך {1} חבילות. החבילות המעודכנות שכבר נכתבו נשמרות ב-{2}; האחרות לא שונו.</value></data>
+  <data name="Svc_CT_ParentNotKept" xml:space="preserve"><value>סוג התוכן {0} נוצר בלי סוג האב שלו ({1}), כי SharePoint לא קיבל את סוג האב; ייתכן שחסרות בו העמודות המובנות של אותו סוג</value></data>
+  <data name="Teams_Warn_StillImporting" xml:space="preserve"><value>{0} עדיין במצב ייבוא כי ההעתקה נעצרה לפני שהסתיימה, ולכן אנשים עדיין לא יכולים לפרסם בו. העתק את הצוות או הצ׳אט שוב כדי להשלים אותו.</value></data>
+  <data name="Teams_CloseWhileCopying" xml:space="preserve"><value>העתקה עדיין רצה. אם תסגור עכשיו, הערוצים והצ׳אטים שמיובאים יישארו נעולים (במצב ייבוא) עד שתריץ את ההעתקה שוב. לסגור בכל זאת?</value></data>
+  <data name="Teams_CancelStillImporting" xml:space="preserve"><value>ערוצים וצ׳אטים שהודעותיהם יובאו נשארים במצב ייבוא (אנשים לא יכולים לפרסם בהם) עד שתריץ את ההעתקה שוב כדי להשלים אותם.</value></data>
+  <data name="Teams_Msg_ImportedName" xml:space="preserve"><value>יובא</value></data>
+  <data name="Teams_Msg_ImageNotCopied" xml:space="preserve"><value>[התמונה לא הועתקה]</value></data>
+  <data name="Teams_Chat_HistoryNotShared" xml:space="preserve"><value>{0}: {1} חברים נוספו בחזרה בלי היסטוריית הצ׳אט (Teams לא שיתפה אותה איתם), ולכן הם אינם יכולים לראות את ההודעות שיובאו.</value></data>
+  <data name="Teams_MapInUse" xml:space="preserve"><value>קובץ ההתקדמות השמור של העתקת Teams בשימוש (על ידי עותק אחר של האפליקציה או תוכנה אחרת). נסה שוב בעוד רגע.</value></data>
+  <data name="Teams_StepTeams" xml:space="preserve"><value>Teams</value></data>
+  <data name="Teams_StepChats" xml:space="preserve"><value>צ׳אטים</value></data>
+  <data name="Teams_NoneSelected" xml:space="preserve"><value>לא נבחר צוות</value></data>
+  <data name="Teams_NoChatsSelected" xml:space="preserve"><value>לא נבחר צ׳אט</value></data>
+  <data name="Teams_Chats_Header" xml:space="preserve"><value>צ׳אטים</value></data>
+  <data name="Teams_Chats_None" xml:space="preserve"><value>אל תעתיק צ׳אטים</value></data>
+  <data name="Teams_Chats_NoneHint" xml:space="preserve"><value>רק הצוותים שבחרת מועתקים. זו ברירת המחדל.</value></data>
+  <data name="Teams_Chats_Copy" xml:space="preserve"><value>העתק צ׳אטים</value></data>
+  <data name="Teams_Chats_CopyHint" xml:space="preserve"><value>בחר את הצ׳אטים להעתקה. כל אחד הופך לצ׳אט קבוצתי חדש ביעד; העתקת צ׳אטים דורשת סוד לקוח ברישום היעד.</value></data>
+  <data name="Teams_Chats_SelectAll" xml:space="preserve"><value>בחר את כל הצ׳אטים</value></data>
+  <data name="Teams_Chats_Clear" xml:space="preserve"><value>נקה צ׳אטים</value></data>
+  <data name="Teams_Chats_NeedOne" xml:space="preserve"><value>סמן לפחות צ׳אט אחד, או בחר &quot;אל תעתיק צ׳אטים&quot; וחזור כדי לבחור צוות.</value></data>
+  <data name="Teams_Chats_NothingChosen" xml:space="preserve"><value>לא נבחר דבר להעתקה: חזור וסמן צוות, או בחר העתק צ׳אטים.</value></data>
+  <data name="Teams_Choose_TeamsHeader" xml:space="preserve"><value>צוותים להעתקה</value></data>
+  <data name="Teams_Choose_Reload" xml:space="preserve"><value>טען מחדש</value></data>
+  <data name="Teams_Choose_ReloadTip" xml:space="preserve"><value>קורא שוב את הצוותים והצ׳אטים שלך.</value></data>
+  <data name="Teams_Choose_ChatsHeader" xml:space="preserve"><value>מצא את הצ׳אטים של אנשים אחרים</value></data>
+  <data name="Teams_Choose_ChatsIntro" xml:space="preserve"><value>צ׳אט נמצא דרך האנשים שבו. בחר את האנשים שאת הצ׳אטים שלהם אתה רוצה, ואז הוסף את הצ׳אטים שלהם לרשימה שלמטה.</value></data>
+  <data name="Teams_Choose_Step1" xml:space="preserve"><value>1.  בחר את האנשים</value></data>
+  <data name="Teams_Choose_Step2" xml:space="preserve"><value>2.  הוסף את הצ׳אטים שלהם לרשימה</value></data>
+  <data name="Teams_Choose_FindTip" xml:space="preserve"><value>הקלד את תחילת השם או כתובת דוא&quot;ל, ואז לחץ על חפש אנשים.</value></data>
+  <data name="Teams_Choose_Or" xml:space="preserve"><value>או</value></data>
+  <data name="Teams_Choose_PeopleList" xml:space="preserve"><value>אנשים שנמצאו</value></data>
+  <data name="Teams_Choose_PeopleSelectAll" xml:space="preserve"><value>בחר את כל האנשים</value></data>
+  <data name="Teams_Choose_PeopleClear" xml:space="preserve"><value>נקה אנשים</value></data>
 </root>

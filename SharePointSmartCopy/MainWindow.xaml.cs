@@ -280,6 +280,37 @@ public partial class MainWindow : Window
     private void CloseWindow_Click(object sender, RoutedEventArgs e)
         => Close();
 
+    // Names the wizard's current setup and keeps it as a saved job (run again from here, or unattended with --run-job, or scheduled).
+    private void SaveJob_Click(object sender, RoutedEventArgs e)
+    {
+        var suggested = $"{SitePair.ShortUrl(VM.SourceUrl)} to {SitePair.ShortUrl(VM.TargetUrl)}";
+        var dlg = new Dialogs.SaveJobDialog(VM.BuildSavedJob(suggested)) { Owner = this };
+        if (dlg.ShowDialog() != true) return;
+        try
+        {
+            Services.SavedJobStore.Save(dlg.Job);
+            ShowToast(Loc.T("Ui_SaveJobSaved", dlg.Job.Name));
+        }
+        catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException) { ShowToast(ex.Message); }
+    }
+
+    private async void SavedJobsButton_Click(object sender, RoutedEventArgs e)
+    {
+        var dlg = new Dialogs.SavedJobsDialog { Owner = this };
+        dlg.ShowDialog();
+        if (dlg.OpenJob is not { } job) return;
+        // async void: nothing may escape here or it would crash the app.
+        try
+        {
+            if (VM.IsCopying) { ShowToast(Loc.T("Dlg_ResumeBusy")); return; }
+            var problem = await VM.ApplySavedJobAsync(job);
+            if (problem != null) { ShowToast(problem); return; }
+            VM.CurrentStep = 3;
+            VM.NextCommand.NotifyCanExecuteChanged();
+        }
+        catch (Exception ex) { ShowToast(Loc.T("Dlg_ResumeFailed", ex.Message)); }
+    }
+
     private async void HistoryButton_Click(object sender, RoutedEventArgs e)
     {
         var dlg = new HistoryDialog(VM.SpService,
@@ -344,6 +375,19 @@ public partial class MainWindow : Window
         _toastTimer.Start();
     }
 
+    private void SiteContentSelectAll_Click(object sender, RoutedEventArgs e)
+    { if ((sender as FrameworkElement)?.DataContext is SiteChoice c) VM.SetSiteContentChecked(c, true); }
+
+    private void SiteContentDeselectAll_Click(object sender, RoutedEventArgs e)
+    { if ((sender as FrameworkElement)?.DataContext is SiteChoice c) VM.SetSiteContentChecked(c, false); }
+
+    // Opening a site's "Choose what to copy": its libraries are read now (a closed row costs nothing).
+    private async void SiteContent_Expanded(object sender, RoutedEventArgs e)
+    {
+        if (e.OriginalSource is Expander && sender is Expander ex && ex.DataContext is SiteChoice choice)
+            await VM.LoadSiteContentAsync(choice);
+    }
+
     private async void SourceTreeItem_Expanded(object sender, RoutedEventArgs e)
     {
         if (sender is TreeViewItem tvi && tvi.DataContext is SharePointNode node)
@@ -380,7 +424,7 @@ public partial class MainWindow : Window
     private void CycleSourceCheck(SharePointNode node)
     {
         bool isFolder = node.Type is NodeType.Folder or NodeType.Library;
-        node.IsChecked = (node.IsCustomList || isFolder)
+        node.IsChecked = ((node.IsCustomList && node.HasChildren) || isFolder)
             ? node.IsChecked switch
               {
                   false => true,   // unchecked → all selected
@@ -390,6 +434,15 @@ public partial class MainWindow : Window
             : node.IsChecked != true;
         VM.NotifySelectionChanged();
     }
+
+    private async void ExpandAll_Click(object sender, RoutedEventArgs e)
+    {
+        VM.IsBusy = true;
+        try { await VM.ExpandAllSourceAsync(); }
+        finally { VM.IsBusy = false; }
+    }
+
+    private void CollapseAll_Click(object sender, RoutedEventArgs e) => VM.CollapseAllSource();
 
     private void SelectAll_Click(object sender, RoutedEventArgs e)
     { VM.SelectAllSource(true); VM.NotifySelectionChanged(); }

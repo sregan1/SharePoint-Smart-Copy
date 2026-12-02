@@ -373,7 +373,7 @@
             <RowDefinition Height="52"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
-            <RowDefinition Height="64"/>
+            <RowDefinition Height="Auto" MinHeight="64"/>
         </Grid.RowDefinitions>
 
         <!-- ══ App Bar (doubles as the window title bar) ════════════════════════ -->
@@ -406,6 +406,13 @@
                          and trims there, instead of running under the app name on a narrow window. -->
                     <DockPanel Grid.Column="1" LastChildFill="True" VerticalAlignment="Center" Margin="12,0,0,0">
                       <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <Button Style="{StaticResource AppBarBtn}" Margin="0,0,8,0" Click="SavedJobsButton_Click"
+                                WindowChrome.IsHitTestVisibleInChrome="True">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE8FD;" Style="{StaticResource GlyphIcon}" FontSize="13" Margin="0,0,6,0"/>
+                                <TextBlock Text="{loc:Loc Ui_SavedJobs}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
                         <Button Style="{StaticResource AppBarBtn}" Margin="0,0,8,0" Click="HistoryButton_Click"
                                 WindowChrome.IsHitTestVisibleInChrome="True">
                             <StackPanel Orientation="Horizontal">
@@ -491,8 +498,9 @@
         <Grid Grid.Row="2" Margin="32,24">
 
             <!-- ── Step 0: Source URL ─────────────────────────────────────── -->
+            <!-- Stretch with a MaxWidth: the column is always as wide as the window allows up to 560, not as wide as the address typed in it. -->
             <StackPanel Visibility="{Binding CurrentStep, Converter={StaticResource EqToVis}, ConverterParameter=0}"
-                        MaxWidth="560" HorizontalAlignment="Center" Margin="0,32,0,0">
+                        MaxWidth="560" HorizontalAlignment="Stretch" Margin="0,32,0,0">
 
                 <!-- First run: nothing can connect until an app registration exists. -->
                 <Border Style="{StaticResource InfoBanner}" Padding="14,10" Margin="0,0,0,16"
@@ -838,6 +846,10 @@
                     <Button Content="{loc:Loc Ui_SelectAll}" Style="{StaticResource LinkBtn}" Click="SelectAll_Click"/>
                     <TextBlock Text=" | " Foreground="{DynamicResource BorderLightBrush}" VerticalAlignment="Center"/>
                     <Button Content="{loc:Loc Ui_DeselectAll}" Style="{StaticResource LinkBtn}" Click="DeselectAll_Click"/>
+                    <TextBlock Text=" | " Foreground="{DynamicResource BorderLightBrush}" VerticalAlignment="Center"/>
+                    <Button Content="{loc:Loc Ui_ExpandAll}" Style="{StaticResource LinkBtn}" Click="ExpandAll_Click" ToolTip="{loc:Loc Ui_ExpandAllTip}"/>
+                    <TextBlock Text=" | " Foreground="{DynamicResource BorderLightBrush}" VerticalAlignment="Center"/>
+                    <Button Content="{loc:Loc Ui_CollapseAll}" Style="{StaticResource LinkBtn}" Click="CollapseAll_Click"/>
                     <ProgressBar IsIndeterminate="True" Width="80" Height="4" Margin="16,0,0,0" VerticalAlignment="Center"
                                  Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}"/>
                     <TextBlock Text="{Binding StatusMessage}" Foreground="{DynamicResource TextTertiaryBrush}" FontSize="12"
@@ -907,6 +919,7 @@
                                  ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                             <ListBox.ItemTemplate>
                                 <DataTemplate>
+                                  <StackPanel>
                                     <CheckBox Margin="4,3" IsChecked="{Binding IsChecked, Mode=TwoWay}">
                                         <CheckBox.Style>
                                             <Style TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}">
@@ -914,6 +927,10 @@
                                                     <DataTrigger Binding="{Binding IsConnectedSource}" Value="True">
                                                         <Setter Property="IsEnabled" Value="False"/>
                                                         <Setter Property="ToolTip" Value="{loc:Loc Ui_SiteConnectedTag}"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding IsUnreachable}" Value="True">
+                                                        <Setter Property="IsEnabled" Value="False"/>
+                                                        <Setter Property="ToolTip" Value="{loc:Loc Ui_SiteNotReachableTip}"/>
                                                     </DataTrigger>
                                                 </Style.Triggers>
                                             </Style>
@@ -924,6 +941,39 @@
                                             <Run Text="{Binding Url, Mode=OneWay}" Foreground="{DynamicResource TextTertiaryBrush}"/>
                                         </TextBlock>
                                     </CheckBox>
+                                    <Expander Margin="22,0,0,2" FontSize="12" Expanded="SiteContent_Expanded"
+                                              Visibility="{Binding IsChecked, Converter={StaticResource BoolToVis}}">
+                                        <Expander.Header>
+                                            <TextBlock FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}">
+                                                <Run Text="{loc:Loc Ui_SiteChooseContent}"/>
+                                                <Run Text="{Binding ContentSummary, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource AccentTextBrush}"/>
+                                            </TextBlock>
+                                        </Expander.Header>
+                                        <StackPanel>
+                                            <TextBlock Text="{loc:Loc Ui_SiteChooseContentHint}" FontSize="11" TextWrapping="Wrap" Margin="0,2,0,4"
+                                                       Foreground="{DynamicResource TextTertiaryBrush}"/>
+                                            <StackPanel Orientation="Horizontal" Margin="0,0,0,4"
+                                                        Visibility="{Binding ContentLoaded, Converter={StaticResource BoolToVis}}">
+                                                <Button Content="{loc:Loc Ui_SelectAll}" Style="{StaticResource LinkBtn}" FontSize="12" Click="SiteContentSelectAll_Click"/>
+                                                <TextBlock Text=" | " Foreground="{DynamicResource BorderLightBrush}" VerticalAlignment="Center"/>
+                                                <Button Content="{loc:Loc Ui_DeselectAll}" Style="{StaticResource LinkBtn}" FontSize="12" Click="SiteContentDeselectAll_Click"/>
+                                            </StackPanel>
+                                            <ProgressBar IsIndeterminate="True" Height="3" Margin="0,2,0,4" Visibility="{Binding IsLoadingContent, Converter={StaticResource BoolToVis}}"/>
+                                            <TextBlock Text="{Binding ContentError}" FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource DangerBrush}"/>
+                                            <TreeView ItemsSource="{Binding Libraries}" ItemTemplate="{StaticResource SourceNodeTemplate}"
+                                                      MaxHeight="260" BorderThickness="0" Background="Transparent"
+                                                      VirtualizingPanel.IsVirtualizing="False" ScrollViewer.CanContentScroll="False"
+                                                      ScrollViewer.VerticalScrollBarVisibility="Auto">
+                                                <TreeView.ItemContainerStyle>
+                                                    <Style TargetType="TreeViewItem">
+                                                        <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}"/>
+                                                        <EventSetter Event="Expanded" Handler="SourceTreeItem_Expanded"/>
+                                                    </Style>
+                                                </TreeView.ItemContainerStyle>
+                                            </TreeView>
+                                        </StackPanel>
+                                    </Expander>
+                                  </StackPanel>
                                 </DataTemplate>
                             </ListBox.ItemTemplate>
                         </ListBox>
@@ -963,7 +1013,11 @@
 
                 <StackPanel Grid.Column="0">
                     <TextBlock Text="{loc:Loc Ui_ConnectToTargetSite}" Style="{StaticResource SectionHeader}"/>
-                    <TextBlock Style="{StaticResource SubHeader}" Text="{loc:Loc Ui2_EnterTargetSiteUrl}"/>
+                    <TextBlock Style="{StaticResource SubHeader}" Text="{loc:Loc Ui2_EnterTargetSiteUrl}"
+                               Visibility="{Binding HasMultipleSites, Converter={StaticResource InvBoolToVis}}"/>
+                    <!-- Several sites picked: this box is the destination of the site connected on the first step; the others are below. -->
+                    <TextBlock Style="{StaticResource SubHeader}" Text="{loc:Loc Ui2_EnterTargetSiteUrlMulti}"
+                               Visibility="{Binding HasMultipleSites, Converter={StaticResource BoolToVis}}"/>
 
                     <!-- Multi-tenant: say which app registration the second sign-in will use. -->
                     <WrapPanel Margin="0,16,0,0" Visibility="{Binding IsMultiTenant, Converter={StaticResource BoolToVis}}">
@@ -1031,6 +1085,9 @@
                                     <Button Content="{loc:Loc Ui_OpenSettings}" Style="{StaticResource LinkBtn}"
                                             Click="OpenSettings_Click" Padding="0" FontSize="12"
                                             Visibility="{Binding TargetNeedsSettings, Converter={StaticResource BoolToVis}}"/>
+                                    <Button Content="{loc:Loc Ui_CreateTargetSite}" Style="{StaticResource LinkBtn}" ToolTip="{loc:Loc Ui_CreateTargetSiteHelp}"
+                                            Command="{Binding CreateTargetSiteCommand}" Padding="0" FontSize="12"
+                                            Visibility="{Binding TargetCanCreate, Converter={StaticResource BoolToVis}}"/>
                                 </WrapPanel>
                             </StackPanel>
                         </Border>
@@ -1135,11 +1192,16 @@
                                                            Visibility="{Binding TargetResolved, Converter={StaticResource BoolToVis}}"/>
                                                 <TextBox VerticalContentAlignment="Center" Text="{Binding TargetUrl, UpdateSourceTrigger=PropertyChanged}"
                                                          AutomationProperties.Name="{loc:Loc Ui_SiteColumnTarget}"
-                                                         IsReadOnly="{Binding IsConnectedPair}"
                                                          IsEnabled="{Binding DataContext.IsCheckingSitePairs, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource InvBool}}"/>
                                             </DockPanel>
                                             <TextBlock FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource DangerBrush}"
                                                        Text="{Binding TargetProblem}"/>
+                                            <Button Margin="0,4,0,0" HorizontalAlignment="Left" Padding="10,3" FontSize="12"
+                                                    Content="{loc:Loc Ui_CreateTargetSite}" ToolTip="{loc:Loc Ui_CreateTargetSiteHelp}"
+                                                    Command="{Binding DataContext.CreateSitePairTargetCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                    CommandParameter="{Binding}"
+                                                    IsEnabled="{Binding IsCreatingTarget, Converter={StaticResource InvBool}}"
+                                                    Visibility="{Binding CanCreateTarget, Converter={StaticResource BoolToVis}}"/>
                                         </StackPanel>
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
@@ -1292,6 +1354,19 @@
                                             </TextBlock>
                                         </WrapPanel>
                                     </RadioButton>
+                                    <RadioButton GroupName="OverwriteMode" FontSize="12" Margin="10,0,0,0" VerticalAlignment="Center"
+                                                 IsChecked="{Binding OverwriteMode, Converter={StaticResource EqToBool}, ConverterParameter=KeepBoth}">
+                                        <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <TextBlock TextWrapping="Wrap" Text="{loc:Loc Ui_KeepBoth}" FontSize="12" VerticalAlignment="Center"/>
+                                            <TextBlock Style="{StaticResource ToolTipIcon}">
+                                                <TextBlock.ToolTip>
+                                                    <ToolTip MaxWidth="280">
+                                                        <TextBlock TextWrapping="Wrap" FontSize="12" Text="{loc:Loc Ui_KeepBothHelp}"/>
+                                                    </ToolTip>
+                                                </TextBlock.ToolTip>
+                                            </TextBlock>
+                                        </WrapPanel>
+                                    </RadioButton>
                                 </WrapPanel>
                                 <!-- Overwrite replaces what is at the target: say so where the choice is made, not in a tooltip. -->
                                 <Border Style="{StaticResource WarningBanner}" Margin="0,-2,0,8" Padding="10,6">
@@ -1336,6 +1411,17 @@
                             </StackPanel>
 
                             <!-- ── Permissions: also applies to a structure-only copy (the list or library itself), so it is not tied to the content switch ── -->
+                            <!-- Site scope, with Copy permissions: also who is in the groups, custom permission levels and site administrators. -->
+                            <CheckBox IsChecked="{Binding CopySiteAppearance}" Margin="0,0,0,6" FontSize="12"
+                                      Visibility="{Binding IsSiteScope, Converter={StaticResource BoolToVis}}"
+                                      AutomationProperties.Name="{loc:Loc Ui_CopySiteAppearance}" ToolTip="{loc:Loc Ui_CopySiteAppearanceHelp}">
+                                <TextBlock TextWrapping="Wrap" Text="{loc:Loc Ui_CopySiteAppearance}" VerticalAlignment="Center"/>
+                            </CheckBox>
+                            <CheckBox IsChecked="{Binding CopySiteGroupMembers}" IsEnabled="{Binding CopyPermissions}" Margin="22,0,0,6" FontSize="12"
+                                      Visibility="{Binding IsSiteScope, Converter={StaticResource BoolToVis}}"
+                                      AutomationProperties.Name="{loc:Loc Ui_CopySiteGroupMembers}" ToolTip="{loc:Loc Ui_CopySiteGroupMembersHelp}">
+                                <TextBlock TextWrapping="Wrap" Text="{loc:Loc Ui_CopySiteGroupMembers}" VerticalAlignment="Center"/>
+                            </CheckBox>
                             <CheckBox IsChecked="{Binding CopyPermissions, Mode=TwoWay}" Margin="0,0,0,0" FontSize="13"
                                       AutomationProperties.Name="{loc:Loc Ui2_AutoCopyPermissions}">
                                 <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
@@ -1409,55 +1495,26 @@
                                     </TextBlock>
                                 </WrapPanel>
                             </CheckBox>
-                            <CheckBox IsChecked="{Binding KeepVersionLabels}" IsEnabled="{Binding CanKeepVersionLabels}" Margin="0,0,0,10" FontSize="12"
-                                      AutomationProperties.Name="{loc:Loc Ui_KeepVersionLabels}">
-                                <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                    <TextBlock TextWrapping="Wrap" Text="{loc:Loc Ui_KeepVersionLabels}" VerticalAlignment="Center"/>
-                                    <TextBlock Style="{StaticResource ToolTipIcon}">
-                                        <TextBlock.ToolTip>
-                                            <ToolTip MaxWidth="320">
-                                                <TextBlock TextWrapping="Wrap" FontSize="12" Text="{loc:Loc Ui_KeepVersionLabelsHelp}"/>
-                                            </ToolTip>
-                                        </TextBlock.ToolTip>
-                                    </TextBlock>
-                                </WrapPanel>
-                            </CheckBox>
-                            <StackPanel Visibility="{Binding IsPagesScope, Converter={StaticResource InvBoolToVis}}">
-                                <TextBlock Text="{loc:Loc Ui_CopyMode}" FontSize="12" FontWeight="SemiBold"
-                                           Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
-                                <RadioButton GroupName="CopyMode" FontSize="12" Margin="0,0,0,6"
-                                             IsChecked="{Binding CopyMode, Converter={StaticResource EqToBool}, ConverterParameter=MigrationApi}">
+                            <!-- Files scope: custom column values (off by default; Library, Site and Pages scopes always copy them). Next to Preserve metadata: it is the same kind of choice. -->
+                            <StackPanel Visibility="{Binding IsFilesScope, Converter={StaticResource BoolToVis}}" Margin="0,0,0,10">
+                                <CheckBox IsChecked="{Binding CopyCustomColumns}" Margin="0,0,0,4" FontSize="12"
+                                          AutomationProperties.Name="{loc:Loc Ui2_AutoCopyCustomColumns}"
+                                          x:Name="CopyCustomColumnsCheckBox" Checked="CopyCustomColumns_Changed" Unchecked="CopyCustomColumns_Changed">
                                     <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                        <TextBlock TextWrapping="Wrap" Text="{loc:Loc Ui_MigrationApi}" VerticalAlignment="Center"/>
-                                        <Border Background="{DynamicResource AccentBrush}" CornerRadius="3" Padding="4,1" Margin="6,0,0,0" VerticalAlignment="Center">
-                                            <TextBlock Text="{loc:Loc Ui_Recommended}" Foreground="White" FontSize="10" FontWeight="SemiBold"/>
-                                        </Border>
-                                        <TextBlock Style="{StaticResource ToolTipIcon}" MouseLeftButtonDown="InfoIcon_Click">
+                                        <TextBlock TextWrapping="Wrap" Text="{loc:Loc Ui_CopyCustomColumnValues}" VerticalAlignment="Center"/>
+                                        <TextBlock Style="{StaticResource ToolTipIcon}">
                                             <TextBlock.ToolTip>
-                                                <ToolTip>
-                                                    <TextBlock Text="{loc:Loc Ui_ExactVersionNumbersDatesAnd}" TextWrapping="Wrap" MaxWidth="260"/>
+                                                <ToolTip MaxWidth="280">
+                                                    <TextBlock TextWrapping="Wrap" FontSize="12"
+                                                               Text="{loc:Loc Ui_CopiesTextNumberChoiceDate}"/>
                                                 </ToolTip>
                                             </TextBlock.ToolTip>
                                         </TextBlock>
                                     </WrapPanel>
-                                </RadioButton>
-                                <TextBlock Margin="22,-2,0,8" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}"
-                                           Text="{loc:Loc Ui_ExactVersionNumbersDatesAnd}"/>
-                                <RadioButton GroupName="CopyMode" FontSize="12" Margin="0,0,0,0"
-                                             IsChecked="{Binding CopyMode, Converter={StaticResource EqToBool}, ConverterParameter=EnhancedRest}">
-                                    <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                        <TextBlock TextWrapping="Wrap" Text="{loc:Loc Ui_EnhancedRest}" VerticalAlignment="Center"/>
-                                        <TextBlock Style="{StaticResource ToolTipIcon}" MouseLeftButtonDown="InfoIcon_Click">
-                                            <TextBlock.ToolTip>
-                                                <ToolTip>
-                                                    <TextBlock Text="{loc:Loc Ui_CorrectDatesAndEditorsPer}" TextWrapping="Wrap" MaxWidth="260"/>
-                                                </ToolTip>
-                                            </TextBlock.ToolTip>
-                                        </TextBlock>
-                                    </WrapPanel>
-                                </RadioButton>
-                                <TextBlock Margin="22,2,0,0" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}"
-                                           Text="{loc:Loc Ui_CorrectDatesAndEditorsPer}"/>
+                                </CheckBox>
+                                <TextBlock Text="{loc:Loc Ui_EnableCopyCustomColumnValues}"
+                                           Style="{StaticResource OptionCaption}" Margin="20,4,0,0"
+                                           Visibility="{Binding CopyCustomColumns, Converter={StaticResource InvBoolToVis}}"/>
                             </StackPanel>
                         </StackPanel>
                     </Border>
@@ -1602,17 +1659,132 @@
                     <!-- ── Advanced options (metadata, custom columns, copy mode, performance) ── -->
                     <Expander Style="{StaticResource OptionsExpander}" Margin="0,8,0,0">
                         <Expander.Header>
-                            <TextBlock Text="{loc:Loc Ui_AdvancedOptions}" FontSize="12" FontWeight="SemiBold"
-                                       Foreground="{DynamicResource TextTertiaryBrush}"/>
+                            <!-- A WrapPanel: the hint moves under the title when the column is narrow instead of running into the expander arrow -->
+                            <WrapPanel Orientation="Horizontal">
+                                <TextBlock Text="{loc:Loc Ui_AdvancedOptions}" FontSize="12" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextTertiaryBrush}"/>
+                                <TextBlock Text="{loc:Loc Ui_AdvancedOptionsHint}" FontSize="11" Margin="8,1,0,0" TextWrapping="Wrap"
+                                           Foreground="{DynamicResource TextTertiaryBrush}"/>
+                            </WrapPanel>
                         </Expander.Header>
                         <StackPanel>
-                            <!-- Metadata: preserved author/dates grouped with custom column values -->
-                            <TextBlock Text="{loc:Loc Ui_Metadata}" FontSize="12" FontWeight="SemiBold"
-                                       Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
-
-
-                            <!-- Only meaningful while Preserve metadata is on; disabled otherwise so its
-                                 effect is never ambiguous. Off = big speed win on repeated mostly-skipped runs. -->
+                            <TextBlock Visibility="{Binding IsPagesScope, Converter={StaticResource InvBoolToVis}}" Text="{loc:Loc Ui_AdvSecTransfer}" FontSize="13" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,2"/>
+                            <TextBlock Visibility="{Binding IsPagesScope, Converter={StaticResource InvBoolToVis}}" Text="{loc:Loc Ui_AdvSecTransferHint}" Style="{StaticResource OptionCaption}" TextWrapping="Wrap" Margin="0,0,0,10"/>
+                            <StackPanel Visibility="{Binding IsPagesScope, Converter={StaticResource InvBoolToVis}}">
+                                <TextBlock Text="{loc:Loc Ui_CopyMode}" FontSize="12" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                                <RadioButton GroupName="CopyMode" FontSize="12" Margin="0,0,0,6"
+                                             IsChecked="{Binding CopyMode, Converter={StaticResource EqToBool}, ConverterParameter=MigrationApi}">
+                                    <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock TextWrapping="Wrap" Text="{loc:Loc Ui_MigrationApi}" VerticalAlignment="Center"/>
+                                        <Border Background="{DynamicResource AccentBrush}" CornerRadius="3" Padding="4,1" Margin="6,0,0,0" VerticalAlignment="Center">
+                                            <TextBlock Text="{loc:Loc Ui_Recommended}" Foreground="White" FontSize="10" FontWeight="SemiBold"/>
+                                        </Border>
+                                        <TextBlock Style="{StaticResource ToolTipIcon}" MouseLeftButtonDown="InfoIcon_Click">
+                                            <TextBlock.ToolTip>
+                                                <ToolTip>
+                                                    <TextBlock Text="{loc:Loc Ui_ExactVersionNumbersDatesAnd}" TextWrapping="Wrap" MaxWidth="260"/>
+                                                </ToolTip>
+                                            </TextBlock.ToolTip>
+                                        </TextBlock>
+                                    </WrapPanel>
+                                </RadioButton>
+                                <TextBlock Margin="22,-2,0,8" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}"
+                                           Text="{loc:Loc Ui_ExactVersionNumbersDatesAnd}"/>
+                                <RadioButton GroupName="CopyMode" FontSize="12" Margin="0,0,0,0"
+                                             IsChecked="{Binding CopyMode, Converter={StaticResource EqToBool}, ConverterParameter=EnhancedRest}">
+                                    <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock TextWrapping="Wrap" Text="{loc:Loc Ui_EnhancedRest}" VerticalAlignment="Center"/>
+                                        <TextBlock Style="{StaticResource ToolTipIcon}" MouseLeftButtonDown="InfoIcon_Click">
+                                            <TextBlock.ToolTip>
+                                                <ToolTip>
+                                                    <TextBlock Text="{loc:Loc Ui_CorrectDatesAndEditorsPer}" TextWrapping="Wrap" MaxWidth="260"/>
+                                                </ToolTip>
+                                            </TextBlock.ToolTip>
+                                        </TextBlock>
+                                    </WrapPanel>
+                                </RadioButton>
+                                <TextBlock Margin="22,2,0,0" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}"
+                                           Text="{loc:Loc Ui_CorrectDatesAndEditorsPer}"/>
+                            </StackPanel>
+                            <!-- Parallel copies (not applicable to Pages scope) -->
+                            <StackPanel Visibility="{Binding IsPagesScope, Converter={StaticResource InvBoolToVis}}" Margin="0,4,0,0">
+                                <TextBlock Text="{loc:Loc Ui_ParallelCopies}" FontSize="12" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,2">
+                                    <Slider Minimum="1" Maximum="16" Value="{Binding MaxParallelCopies}"
+                                            Width="120" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{Binding MaxParallelCopies}" FontSize="14" FontWeight="SemiBold"
+                                               Margin="8,0,0,0" VerticalAlignment="Center"/>
+                                </StackPanel>
+                                <TextBlock Text="{loc:Loc Ui_HigherValuesCopyFasterBut}"
+                                           Style="{StaticResource OptionCaption}" Margin="0"/>
+                            </StackPanel>
+                            <Separator Margin="0,8,0,12"/>
+                            <TextBlock Text="{loc:Loc Ui_AdvSecFiles}" FontSize="13" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,2"/>
+                            <TextBlock Text="{loc:Loc Ui_AdvSecFilesHint}" Style="{StaticResource OptionCaption}" TextWrapping="Wrap" Margin="0,0,0,10"/>
+                            <!-- Only copy files that match (optional; not saved between sessions). -->
+                            <Expander Header="{loc:Loc Ui_FilterHeader}" Margin="0,0,0,10" FontSize="12"
+                                      Visibility="{Binding ShowFileCopyOptions, Converter={StaticResource BoolToVis}}">
+                                <StackPanel Margin="0,8,0,0">
+                                    <TextBlock Text="{loc:Loc Ui_FilterIntro}" TextWrapping="Wrap" FontSize="12" Margin="0,0,0,8"
+                                               Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*" MinWidth="120"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*" MinWidth="120"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
+                                        <TextBlock Grid.Row="0" Grid.Column="0" Text="{loc:Loc Ui_FilterAfter}" VerticalAlignment="Center" Margin="0,0,8,6"/>
+                                        <TextBox Padding="4,1" MinHeight="0" FontSize="12" Grid.Row="0" Grid.Column="1" Margin="0,0,16,6" Text="{Binding FilterModifiedAfterText, UpdateSourceTrigger=PropertyChanged}"
+                                                 Style="{StaticResource WatermarkTextBox}" Tag="{loc:Loc Ui_FilterDateHint}" AutomationProperties.Name="{loc:Loc Ui_FilterAfter}"/>
+                                        <TextBlock Grid.Row="0" Grid.Column="2" Text="{loc:Loc Ui_FilterBefore}" VerticalAlignment="Center" Margin="0,0,8,6"/>
+                                        <TextBox Padding="4,1" MinHeight="0" FontSize="12" Grid.Row="0" Grid.Column="3" Margin="0,0,0,6" Text="{Binding FilterModifiedBeforeText, UpdateSourceTrigger=PropertyChanged}"
+                                                 Style="{StaticResource WatermarkTextBox}" Tag="{loc:Loc Ui_FilterDateHint}" AutomationProperties.Name="{loc:Loc Ui_FilterBefore}"/>
+                                        <TextBlock Grid.Row="1" Grid.Column="0" Text="{loc:Loc Ui_FilterInclude}" VerticalAlignment="Center" Margin="0,0,8,6"/>
+                                        <TextBox Padding="4,1" MinHeight="0" FontSize="12" Grid.Row="1" Grid.Column="1" Margin="0,0,16,6" Text="{Binding FilterIncludeExtensions, UpdateSourceTrigger=PropertyChanged}"
+                                                 Style="{StaticResource WatermarkTextBox}" Tag="docx, xlsx, pdf" AutomationProperties.Name="{loc:Loc Ui_FilterInclude}"/>
+                                        <TextBlock Grid.Row="1" Grid.Column="2" Text="{loc:Loc Ui_FilterExclude}" VerticalAlignment="Center" Margin="0,0,8,6"/>
+                                        <TextBox Padding="4,1" MinHeight="0" FontSize="12" Grid.Row="1" Grid.Column="3" Margin="0,0,0,6" Text="{Binding FilterExcludeExtensions, UpdateSourceTrigger=PropertyChanged}"
+                                                 Style="{StaticResource WatermarkTextBox}" Tag="tmp, bak" AutomationProperties.Name="{loc:Loc Ui_FilterExclude}"/>
+                                        <TextBlock Grid.Row="2" Grid.Column="0" Text="{loc:Loc Ui_FilterMin}" VerticalAlignment="Center" Margin="0,0,8,6"/>
+                                        <TextBox Padding="4,1" MinHeight="0" FontSize="12" Grid.Row="2" Grid.Column="1" Margin="0,0,16,6" Text="{Binding FilterMinSizeMb, UpdateSourceTrigger=PropertyChanged}"
+                                                 Style="{StaticResource WatermarkTextBox}" Tag="0" AutomationProperties.Name="{loc:Loc Ui_FilterMin}"/>
+                                        <TextBlock Grid.Row="2" Grid.Column="2" Text="{loc:Loc Ui_FilterMax}" VerticalAlignment="Center" Margin="0,0,8,6"/>
+                                        <TextBox Padding="4,1" MinHeight="0" FontSize="12" Grid.Row="2" Grid.Column="3" Margin="0,0,0,6" Text="{Binding FilterMaxSizeMb, UpdateSourceTrigger=PropertyChanged}"
+                                                 Style="{StaticResource WatermarkTextBox}" Tag="500" AutomationProperties.Name="{loc:Loc Ui_FilterMax}"/>
+                                        <TextBlock Grid.Row="3" Grid.Column="0" Text="{loc:Loc Ui_FilterAuthor}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                        <TextBox Padding="4,1" MinHeight="0" FontSize="12" Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="3" Text="{Binding FilterCreatedBy, UpdateSourceTrigger=PropertyChanged}"
+                                                 Style="{StaticResource WatermarkTextBox}" Tag="name@contoso.com" AutomationProperties.Name="{loc:Loc Ui_FilterAuthor}"/>
+                                    </Grid>
+                                    <TextBlock Text="{Binding FilterProblem}" Margin="0,6,0,0" TextWrapping="Wrap" FontSize="12"
+                                               Foreground="{DynamicResource WarningTextBrush}"
+                                               Visibility="{Binding FilterProblem, Converter={StaticResource NotNullToVis}}"/>
+                                </StackPanel>
+                            </Expander>
+                            <CheckBox IsChecked="{Binding AutoFixNames}" Margin="0,0,0,10" FontSize="12"
+                                      AutomationProperties.Name="{loc:Loc Ui_AutoFixNames}">
+                                <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock TextWrapping="Wrap" Text="{loc:Loc Ui_AutoFixNames}" VerticalAlignment="Center"/>
+                                    <TextBlock Style="{StaticResource ToolTipIcon}">
+                                        <TextBlock.ToolTip>
+                                            <ToolTip MaxWidth="320">
+                                                <TextBlock TextWrapping="Wrap" FontSize="12" Text="{loc:Loc Ui_AutoFixNamesHelp}"/>
+                                            </ToolTip>
+                                        </TextBlock.ToolTip>
+                                    </TextBlock>
+                                </WrapPanel>
+                            </CheckBox>
+                            <Separator Margin="0,8,0,12"/>
+                            <TextBlock Text="{loc:Loc Ui_AdvSecDates}" FontSize="13" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,2"/>
+                            <TextBlock Text="{loc:Loc Ui_AdvSecDatesHint}" Style="{StaticResource OptionCaption}" TextWrapping="Wrap" Margin="0,0,0,10"/>
                             <CheckBox IsChecked="{Binding ReapplyFolderMetadataEveryRun}" Margin="0,0,0,8" FontSize="12"
                                       IsEnabled="{Binding PreserveMetadata}"
                                       AutomationProperties.Name="{loc:Loc Ui2_AutoReapplyFolderMetadata}">
@@ -1628,29 +1800,19 @@
                                     </TextBlock>
                                 </WrapPanel>
                             </CheckBox>
-
-                            <!-- Files scope: opt-in checkbox + mapping button -->
-                            <StackPanel Visibility="{Binding IsFilesScope, Converter={StaticResource BoolToVis}}">
-                                <CheckBox IsChecked="{Binding CopyCustomColumns}" Margin="0,0,0,4" FontSize="12"
-                                          AutomationProperties.Name="{loc:Loc Ui2_AutoCopyCustomColumns}"
-                                          x:Name="CopyCustomColumnsCheckBox" Checked="CopyCustomColumns_Changed" Unchecked="CopyCustomColumns_Changed">
-                                    <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                        <TextBlock TextWrapping="Wrap" Text="{loc:Loc Ui_CopyCustomColumnValues}" VerticalAlignment="Center"/>
-                                        <TextBlock Style="{StaticResource ToolTipIcon}">
-                                            <TextBlock.ToolTip>
-                                                <ToolTip MaxWidth="280">
-                                                    <TextBlock TextWrapping="Wrap" FontSize="12"
-                                                               Text="{loc:Loc Ui_CopiesTextNumberChoiceDate}"/>
-                                                </ToolTip>
-                                            </TextBlock.ToolTip>
-                                        </TextBlock>
-                                    </WrapPanel>
-                                </CheckBox>
-                                <TextBlock Text="{loc:Loc Ui_EnableCopyCustomColumnValues}"
-                                           Style="{StaticResource OptionCaption}" Margin="20,4,0,0"
-                                           Visibility="{Binding CopyCustomColumns, Converter={StaticResource InvBoolToVis}}"/>
-                            </StackPanel>
-
+                            <CheckBox IsChecked="{Binding KeepVersionLabels}" IsEnabled="{Binding CanKeepVersionLabels}" Margin="0,0,0,10" FontSize="12"
+                                      AutomationProperties.Name="{loc:Loc Ui_KeepVersionLabels}">
+                                <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock TextWrapping="Wrap" Text="{loc:Loc Ui_KeepVersionLabels}" VerticalAlignment="Center"/>
+                                    <TextBlock Style="{StaticResource ToolTipIcon}">
+                                        <TextBlock.ToolTip>
+                                            <ToolTip MaxWidth="320">
+                                                <TextBlock TextWrapping="Wrap" FontSize="12" Text="{loc:Loc Ui_KeepVersionLabelsHelp}"/>
+                                            </ToolTip>
+                                        </TextBlock.ToolTip>
+                                    </TextBlock>
+                                </WrapPanel>
+                            </CheckBox>
                             <!-- Site scope (full copy): all column values are always transferred -->
                             <TextBlock Visibility="{Binding ShowLibrarySummaryLine, Converter={StaticResource BoolToVis}}"
                                        TextWrapping="Wrap" FontSize="12"
@@ -1677,20 +1839,63 @@
                                            Style="{StaticResource OptionCaption}" Margin="0,0,0,8"/>
                             </StackPanel>
 
-                            <!-- Copy mode + performance (not applicable to Pages scope) -->
-                            <StackPanel Visibility="{Binding IsPagesScope, Converter={StaticResource InvBoolToVis}}">
-                                <Separator Margin="0,10,0,10" Background="{DynamicResource BorderLightBrush}"/>
-                                <TextBlock Text="{loc:Loc Ui_ParallelCopies}" FontSize="12" FontWeight="SemiBold"
-                                           Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4"/>
-                                <StackPanel Orientation="Horizontal" Margin="0,0,0,2">
-                                    <Slider Minimum="1" Maximum="16" Value="{Binding MaxParallelCopies}"
-                                            Width="120" VerticalAlignment="Center"/>
-                                    <TextBlock Text="{Binding MaxParallelCopies}" FontSize="14" FontWeight="SemiBold"
-                                               Margin="8,0,0,0" VerticalAlignment="Center"/>
+                            <Separator Margin="0,8,0,12"/>
+                            <TextBlock Text="{loc:Loc Ui_AdvSecLinks}" FontSize="13" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,2"/>
+                            <TextBlock Text="{loc:Loc Ui_AdvSecLinksHint}" Style="{StaticResource OptionCaption}" TextWrapping="Wrap" Margin="0,0,0,10"/>
+                            <CheckBox IsChecked="{Binding FixLinks}" Margin="0,0,0,10" FontSize="12"
+                                      AutomationProperties.Name="{loc:Loc Ui_FixLinks}">
+                                <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock TextWrapping="Wrap" Text="{loc:Loc Ui_FixLinks}" VerticalAlignment="Center"/>
+                                    <TextBlock Style="{StaticResource ToolTipIcon}">
+                                        <TextBlock.ToolTip>
+                                            <ToolTip MaxWidth="340">
+                                                <TextBlock TextWrapping="Wrap" FontSize="12" Text="{loc:Loc Ui_FixLinksHelp}"/>
+                                            </ToolTip>
+                                        </TextBlock.ToolTip>
+                                    </TextBlock>
+                                </WrapPanel>
+                            </CheckBox>
+                            <Separator Margin="0,8,0,12"/>
+                            <TextBlock Text="{loc:Loc Ui_AdvSecRepeat}" FontSize="13" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,2"/>
+                            <TextBlock Text="{loc:Loc Ui_AdvSecRepeatHint}" Style="{StaticResource OptionCaption}" TextWrapping="Wrap" Margin="0,0,0,10"/>
+                            <CheckBox IsChecked="{Binding IncrementalChanges}" Margin="0,0,0,10" FontSize="12"
+                                      Visibility="{Binding IsFilesScope, Converter={StaticResource BoolToVis}}"
+                                      AutomationProperties.Name="{loc:Loc Ui_IncrementalChanges}">
+                                <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock TextWrapping="Wrap" Text="{loc:Loc Ui_IncrementalChanges}" VerticalAlignment="Center"/>
+                                    <TextBlock Style="{StaticResource ToolTipIcon}">
+                                        <TextBlock.ToolTip>
+                                            <ToolTip MaxWidth="340">
+                                                <TextBlock TextWrapping="Wrap" FontSize="12" Text="{loc:Loc Ui_IncrementalChangesHelp}"/>
+                                            </ToolTip>
+                                        </TextBlock.ToolTip>
+                                    </TextBlock>
+                                </WrapPanel>
+                            </CheckBox>
+                            <Expander Header="{loc:Loc Ui_RunControlsHeader}" Margin="0,0,0,10" FontSize="12">
+                                <StackPanel Margin="0,8,0,0">
+                                    <TextBlock Text="{loc:Loc Ui_RunControlsIntro}" TextWrapping="Wrap" FontSize="12" Margin="0,0,0,8"
+                                               Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                        <TextBlock Text="{loc:Loc Ui_SpeedLimit}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                        <TextBox Padding="4,1" MinHeight="0" FontSize="12" Width="80" Text="{Binding SpeedLimitMbText, UpdateSourceTrigger=PropertyChanged}"
+                                                 Style="{StaticResource WatermarkTextBox}" Tag="{loc:Loc Ui_NoLimit}" AutomationProperties.Name="{loc:Loc Ui_SpeedLimit}"/>
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{loc:Loc Ui_OnlyBetween}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                        <TextBox Padding="4,1" MinHeight="0" FontSize="12" Width="70" Text="{Binding RunWindowFromText, UpdateSourceTrigger=PropertyChanged}"
+                                                 Style="{StaticResource WatermarkTextBox}" Tag="20:00" AutomationProperties.Name="{loc:Loc Ui_WindowFrom}"/>
+                                        <TextBlock Text="{loc:Loc Ui_And}" VerticalAlignment="Center" Margin="8,0"/>
+                                        <TextBox Padding="4,1" MinHeight="0" FontSize="12" Width="70" Text="{Binding RunWindowToText, UpdateSourceTrigger=PropertyChanged}"
+                                                 Style="{StaticResource WatermarkTextBox}" Tag="06:00" AutomationProperties.Name="{loc:Loc Ui_WindowTo}"/>
+                                    </StackPanel>
+                                    <TextBlock Text="{Binding RunControlsProblem}" Margin="0,6,0,0" TextWrapping="Wrap" FontSize="12"
+                                               Foreground="{DynamicResource WarningTextBrush}"
+                                               Visibility="{Binding RunControlsProblem, Converter={StaticResource NotNullToVis}}"/>
                                 </StackPanel>
-                                <TextBlock Text="{loc:Loc Ui_HigherValuesCopyFasterBut}"
-                                           Style="{StaticResource OptionCaption}" Margin="0"/>
-                            </StackPanel>
+                            </Expander>
                         </StackPanel>
                     </Expander>
                   </StackPanel>
@@ -1752,6 +1957,14 @@
                                    Style="{StaticResource GhostText}"
                                    Visibility="{Binding LibrarySummaryCount, Converter={StaticResource EqToVis}, ConverterParameter=0}"/>
                         <ListView ItemsSource="{Binding LibraryPreviewItems}" Padding="4" Background="Transparent">
+                            <!-- tighter rows: the default item padding and the rename box's own padding made each library line tall -->
+                            <ListView.ItemContainerStyle>
+                                <Style TargetType="ListViewItem">
+                                    <Setter Property="Padding" Value="4,0"/>
+                                    <Setter Property="Margin" Value="0"/>
+                                    <Setter Property="MinHeight" Value="0"/>
+                                </Style>
+                            </ListView.ItemContainerStyle>
                             <ListView.View>
                                 <GridView>
                                     <GridViewColumn Header="{loc:Loc Ui_LibraryList}" Width="220">
@@ -1779,6 +1992,8 @@
                                                         <Style TargetType="TextBox" BasedOn="{StaticResource WatermarkTextBox}">
                                                             <Setter Property="BorderThickness" Value="0,0,0,1"/>
                                                             <Setter Property="BorderBrush" Value="{DynamicResource BorderInputBrush}"/>
+                                                            <Setter Property="Padding" Value="2,1"/>
+                                                            <Setter Property="MinHeight" Value="0"/>
                                                             <Style.Triggers>
                                                                 <DataTrigger Binding="{Binding DataContext.IsItemSelectionActive, RelativeSource={RelativeSource AncestorType=Window}}" Value="True">
                                                                     <Setter Property="IsReadOnly" Value="True"/>
@@ -1910,10 +2125,26 @@
                         </Grid>
                         <ProgressBar Value="{Binding TotalProgress}" Maximum="100" Height="12"
                                      Background="{DynamicResource BorderLightBrush}" Foreground="{DynamicResource AccentBrush}"/>
-                        <Button Content="{loc:Loc Ui_Cancel}" Style="{StaticResource DangerBtn}"
-                                HorizontalAlignment="Left" Margin="0,12,0,0"
-                                Command="{Binding CancelCopyCommand}"
-                                Visibility="{Binding IsCancelable, Converter={StaticResource BoolToVis}}"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,12,0,0"
+                                    Visibility="{Binding IsCancelable, Converter={StaticResource BoolToVis}}">
+                            <Button Style="{StaticResource DangerBtn}" Content="{loc:Loc Ui_Cancel}" Command="{Binding CancelCopyCommand}"/>
+                            <Button Command="{Binding PauseResumeCommand}" Margin="10,0,0,0">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource SecondaryBtn}">
+                                        <Setter Property="Content" Value="{loc:Loc Ui_PauseCopy}"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsRunPaused}" Value="True">
+                                                <Setter Property="Content" Value="{loc:Loc Ui_ResumeCopy}"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+                            <TextBlock Text="{Binding RunControlStatus}" FontSize="12" VerticalAlignment="Center" Margin="12,0,0,0"
+                                       TextWrapping="Wrap" MaxWidth="520" Foreground="{DynamicResource WarningTextBrush}"
+                                       AutomationProperties.LiveSetting="Polite"
+                                       Visibility="{Binding RunControlStatus, Converter={StaticResource NotNullToVis}}"/>
+                        </StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,6,0,0"
                                     Visibility="{Binding IsPreflightInProgress, Converter={StaticResource BoolToVis}}">
                             <ProgressBar IsIndeterminate="True" Width="80" Height="4"
@@ -2006,10 +2237,24 @@
                             </TextBlock.Style>
                         </TextBlock>
                         <WrapPanel Margin="0,8,0,0" Visibility="{Binding IsReadyForReport, Converter={StaticResource BoolToVis}}">
-                            <TextBlock FontSize="13" Foreground="{DynamicResource SuccessBrush}" VerticalAlignment="Center"
-                                       TextWrapping="Wrap">
-                                <Run FontFamily="{StaticResource GlyphFont}" Text="&#xE73E;"/>
-                                <Run Text="{loc:Loc Ui_CopyCompleteClickNextTo}"/>
+                            <!-- The outcome in numbers, colored by result: green when nothing failed, red when something did, amber when canceled. -->
+                            <TextBlock FontSize="13" VerticalAlignment="Center" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding ReportWasCanceled}" Value="True">
+                                                <Setter Property="Foreground" Value="{DynamicResource WarningTextBrush}"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding ReportHasFailures}" Value="True">
+                                                <Setter Property="Foreground" Value="{DynamicResource DangerBrush}"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                                <Run FontFamily="{StaticResource GlyphFont}" Text="{Binding CopyOutcomeGlyph, Mode=OneWay}"/>
+                                <Run Text="{Binding CopyOutcomeText, Mode=OneWay}" FontWeight="SemiBold"/>
+                                <Run Text="{loc:Loc Ui_ClickViewReportForDetails}" Foreground="{DynamicResource TextSecondaryBrush}"/>
                             </TextBlock>
                             <Button Content="{loc:Loc Ui_ViewReport}" Style="{StaticResource PrimaryBtn}"
                                     Command="{Binding NextCommand}" Margin="12,0,0,0"/>
@@ -2312,6 +2557,15 @@
                             </Button>
                             <TextBlock Text="{loc:Loc Ui_ReportGroupExport}" VerticalAlignment="Center" Margin="0,0,8,6" FontSize="12"
                                        Foreground="{DynamicResource TextSecondaryBrush}"/>
+                            <!-- Fix links: every link looked at, what it became, and why a link was left (only when the option found links). -->
+                            <Button Style="{StaticResource SecondaryBtn}" Margin="0,0,8,6" Command="{Binding ExportLinkReportCommand}"
+                                    Visibility="{Binding HasLinkReport, Converter={StaticResource BoolToVis}}"
+                                    ToolTip="{Binding LinkReportSummary}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE71B;" Style="{StaticResource GlyphIcon}" FontSize="13" Margin="0,0,6,0"/>
+                                    <TextBlock Text="{loc:Loc Ui_ExportLinkReport}" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
                             <Button Style="{StaticResource SecondaryBtn}" Margin="0,0,8,6" Command="{Binding ExportFilesReportCommand}">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="&#xE896;" Style="{StaticResource GlyphIcon}" FontSize="13" Margin="0,0,6,0"/>
@@ -2488,7 +2742,11 @@
         <!-- ══ Navigation Bar ═══════════════════════════════════════════════════ -->
         <Border Grid.Row="3" Background="{DynamicResource FooterBgBrush}" BorderBrush="{DynamicResource BorderLightBrush}" BorderThickness="0,1,0,0">
             <Grid Margin="32,0">
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>   <!-- messages: what Start Copy will do, why Next is off, the pre-copy check result -->
+                    <RowDefinition Height="Auto" MinHeight="56"/>   <!-- the buttons -->
+                </Grid.RowDefinitions>
+                <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
                     <Button Content="{loc:Loc Ui_Back}" Style="{StaticResource SecondaryBtn}"
                             Command="{Binding BackCommand}"
                             AutomationProperties.AutomationId="BackBtn"
@@ -2515,28 +2773,50 @@
                     </Button>
                 </StackPanel>
 
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"
+                <!-- Messages above the buttons, right-aligned and wrapping, so they can never run over the Back button. -->
+                <StackPanel Grid.Row="0" Orientation="Vertical" HorizontalAlignment="Right" Margin="0,8,0,0"
                             Visibility="{Binding CurrentStep, Converter={StaticResource NeqToVis}, ConverterParameter=5}">
                     <!-- What Start Copy is about to do (options step only, and only when nothing blocks it). -->
-                    <TextBlock Text="{Binding StartCopySummary}" FontSize="12" VerticalAlignment="Center" Margin="0,0,14,0"
-                               TextWrapping="Wrap" MaxWidth="460" Foreground="{DynamicResource TextSecondaryBrush}"
+                    <TextBlock Text="{Binding StartCopySummary}" FontSize="12" VerticalAlignment="Center" Margin="0,0,0,2"
+                               TextWrapping="Wrap" HorizontalAlignment="Right" TextAlignment="Right" Foreground="{DynamicResource TextSecondaryBrush}"
                                Visibility="{Binding StartCopySummary, Converter={StaticResource NotNullToVis}}"/>
                     <!-- Why Next is greyed out (empty, and therefore hidden, when it is enabled). -->
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,14,0"
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,0,2"
                                 Visibility="{Binding NextBlockedReason, Converter={StaticResource NotNullToVis}}">
                         <TextBlock Text="&#xE7BA;" Style="{StaticResource GlyphIcon}" FontSize="14" VerticalAlignment="Center" Margin="0,0,6,0"
                                    Foreground="{DynamicResource WarningTextBrush}"/>
                         <TextBlock Text="{Binding NextBlockedReason}" FontSize="13" VerticalAlignment="Center"
-                                   TextWrapping="Wrap" MaxWidth="480" AutomationProperties.LiveSetting="Polite"
+                                   TextWrapping="Wrap" MaxWidth="900" AutomationProperties.LiveSetting="Polite"
                                    Foreground="{DynamicResource TextSecondaryBrush}"/>
                     </StackPanel>
-                    <!-- Options step, Files scope: run the pre-copy check on its own, before Start Copy. -->
-                    <TextBlock Text="{Binding CheckNowStatus}" FontSize="12" VerticalAlignment="Center" Margin="0,0,10,0"
-                               TextWrapping="Wrap" MaxWidth="320" Foreground="{DynamicResource TextSecondaryBrush}"
+                    <TextBlock Text="{Binding CheckNowStatus}" FontSize="12" VerticalAlignment="Center" Margin="0,0,0,2"
+                               TextWrapping="Wrap" HorizontalAlignment="Right" TextAlignment="Right" MaxWidth="900" Foreground="{DynamicResource TextSecondaryBrush}"
                                Visibility="{Binding CheckNowStatus, Converter={StaticResource NotNullToVis}}"/>
+                </StackPanel>
+
+                <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"
+                            Visibility="{Binding CurrentStep, Converter={StaticResource NeqToVis}, ConverterParameter=5}">
                     <Button Content="{loc:Loc Ui_CancelCheck}" Command="{Binding CancelPrecheckCommand}" Margin="0,0,10,0"
                             Style="{StaticResource SecondaryBtn}"
                             Visibility="{Binding IsCheckingNow, Converter={StaticResource BoolToVis}}"/>
+                    <Button Content="{loc:Loc Ui_SaveJob}" Click="SaveJob_Click" Margin="0,0,10,0" ToolTip="{loc:Loc Ui_SaveJobTip}">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource SecondaryBtn}">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <MultiDataTrigger>
+                                        <MultiDataTrigger.Conditions>
+                                            <Condition Binding="{Binding CurrentStep}" Value="3"/>
+                                            <Condition Binding="{Binding IsLibraryScope}" Value="False"/>
+                                            <Condition Binding="{Binding IsPagesScope}" Value="False"/>
+                                            <Condition Binding="{Binding IsCopyComplete}" Value="False"/>
+                                        </MultiDataTrigger.Conditions>
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </MultiDataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
                     <Button Content="{loc:Loc Ui_RunPrecheck}" Command="{Binding RunPrecheckCommand}" Margin="0,0,10,0"
                             ToolTip="{loc:Loc Ui_RunPrecheckTip}">
                         <Button.Style>

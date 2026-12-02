@@ -58,6 +58,8 @@ public partial class CopyResult : ObservableObject
 
     [ObservableProperty] private string _fileName = string.Empty;
     [ObservableProperty] private string _sourcePath = string.Empty;
+    // Set when "Fix invalid names automatically" renamed the item or a folder above it: where it landed and what it was called at the source.
+    [ObservableProperty] private string _renameNote = string.Empty;
     [ObservableProperty] private string _targetPath = string.Empty;
     // Which site pair of a multi-site run this row belongs to (empty for a single-site or non-Site run).
     public string SiteLabel { get; set; } = string.Empty;

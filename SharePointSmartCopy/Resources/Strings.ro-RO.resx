@@ -1858,4 +1858,493 @@ Anulare: înapoi</value></data>
   <data name="Svc_Meta_EditorUnresolved" xml:space="preserve"><value>Modificat de ({0}) nu a fost găsit la destinație: urmează Creat de, în loc să devină contul care importă</value></data>
   <data name="Svc_Meta_AuthorUnresolved" xml:space="preserve"><value>Creat de ({0}) nu a fost găsit la destinație: a fost marcat ca Cont de sistem, în loc de contul care importă</value></data>
   <data name="Svc_Mig_FolderPeopleMissing" xml:space="preserve"><value>ℹ {0:N0} foldere (inclusiv seturi de documente) nu aveau e-mail pentru Creat de și/sau Modificat de (un cont de sistem, aplicația SharePoint sau un cont șters): fiecare astfel de persoană este marcată ca Cont de sistem, ca la fișiere, în loc de contul care importă</value></data>
+  <data name="Svc_Meta_DraftStampSkipped" xml:space="preserve"><value>Modificat de / Data modificării nu au fost setate: versiunile secundare nu au putut fi reactivate pentru această bibliotecă, iar scrierea lor pe o ciornă cât timp sunt dezactivate ar fi publicat-o.</value></data>
+  <data name="Ui_FilterHeader" xml:space="preserve"><value>Copiază doar fișierele care se potrivesc (opțional)</value></data>
+  <data name="Ui_FilterIntro" xml:space="preserve"><value>Fiecare regulă completată trebuie să se potrivească. Fișierele care nu se potrivesc sunt omise din copiere (jurnalul indică câte); folderele în care nu intră niciun fișier potrivit nu sunt create. Aceste reguli nu se salvează: se aplică doar acestei rulări.</value></data>
+  <data name="Ui_FilterAfter" xml:space="preserve"><value>Modificat la sau după</value></data>
+  <data name="Ui_FilterBefore" xml:space="preserve"><value>Modificat la sau înainte de</value></data>
+  <data name="Ui_FilterDateHint" xml:space="preserve"><value>de ex. 31.01.2024</value></data>
+  <data name="Ui_FilterInclude" xml:space="preserve"><value>Doar aceste tipuri</value></data>
+  <data name="Ui_FilterExclude" xml:space="preserve"><value>Omite tipurile</value></data>
+  <data name="Ui_FilterMin" xml:space="preserve"><value>Cel puțin (MB)</value></data>
+  <data name="Ui_FilterMax" xml:space="preserve"><value>Cel mult (MB)</value></data>
+  <data name="Ui_FilterAuthor" xml:space="preserve"><value>Creat de conține</value></data>
+  <data name="Flt_Summary" xml:space="preserve"><value>Doar fișierele care se potrivesc: {0}.</value></data>
+  <data name="Flt_BadDate" xml:space="preserve"><value>„{0}” nu este o dată pe care o înțelege acest computer, deci regula nu se aplică.</value></data>
+  <data name="Flt_BadSize" xml:space="preserve"><value>„{0}” nu este un număr de megabyți, deci regula nu se aplică.</value></data>
+  <data name="Flt_NotIncluded" xml:space="preserve"><value>Omis: {0} nu este unul dintre tipurile de copiat.</value></data>
+  <data name="Flt_NoExtension" xml:space="preserve"><value>fără extensie</value></data>
+  <data name="Flt_Excluded" xml:space="preserve"><value>Omis: fișierele {0} nu se copiază.</value></data>
+  <data name="Flt_TooOld" xml:space="preserve"><value>Omis: modificat {0}, înainte de {1}.</value></data>
+  <data name="Flt_TooNew" xml:space="preserve"><value>Omis: modificat {0}, după {1}.</value></data>
+  <data name="Flt_TooSmall" xml:space="preserve"><value>Omis: {0} este mai mic decât {1}.</value></data>
+  <data name="Flt_TooBig" xml:space="preserve"><value>Omis: {0} este mai mare decât {1}.</value></data>
+  <data name="Flt_WrongAuthor" xml:space="preserve"><value>Omis: creat de {0}, nu de {1}.</value></data>
+  <data name="Flt_DescAfter" xml:space="preserve"><value>modificat la sau după {0}</value></data>
+  <data name="Flt_DescBefore" xml:space="preserve"><value>modificat la sau înainte de {0}</value></data>
+  <data name="Flt_DescInclude" xml:space="preserve"><value>doar {0}</value></data>
+  <data name="Flt_DescExclude" xml:space="preserve"><value>nu {0}</value></data>
+  <data name="Flt_DescMin" xml:space="preserve"><value>cel puțin {0}</value></data>
+  <data name="Flt_DescMax" xml:space="preserve"><value>cel mult {0}</value></data>
+  <data name="Flt_DescAuthor" xml:space="preserve"><value>creat de {0}</value></data>
+  <data name="Flt_LeftOut" xml:space="preserve"><value>{0:N0} fișier(e) nu s-au potrivit cu filtrul și au fost omise ({1}).</value></data>
+  <data name="Ui_KeepBoth" xml:space="preserve"><value>Păstrează ambele</value></data>
+  <data name="Ui_KeepBothHelp" xml:space="preserve"><value>Când un fișier cu același nume există deja la destinație, fișierul primit este copiat ca „nume (1).ext” (apoi (2) și așa mai departe), iar cel existent rămâne neschimbat. Seturile de documente și alte containere care există deja sunt parcurse ca niște foldere, deci fișierele lor sunt păstrate în ambele variante. Elementele de listă care există deja rămân neschimbate.</value></data>
+  <data name="VM_StartSummaryKeepBoth" xml:space="preserve"><value>păstrează ambele (fișierul nou primește un număr în nume)</value></data>
+  <data name="VM_OverwriteKeepBoth" xml:space="preserve"><value>Păstrează ambele</value></data>
+  <data name="Res_KeptBoth" xml:space="preserve"><value>Păstrate ambele: destinația avea deja „{0}”, deci acest fișier a fost copiat ca „{1}”.</value></data>
+  <data name="Res_KeptBothCount" xml:space="preserve"><value>{0:N0} fișier(e) existau deja la destinație și au fost copiate sub un nume nou (Păstrează ambele).</value></data>
+  <data name="Job_CliUsage" xml:space="preserve"><value>SharePointSmartCopy.exe --run-job &quot;nume job&quot; [--no-notify]   rulează un job salvat fără fereastră&apos;
+SharePointSmartCopy.exe --list-jobs                          listează joburile salvate&apos;
+Coduri de ieșire: 0 terminat, nimic eșuat; 1 terminat, unele elemente au eșuat sau au fost anulate; 2 nu a putut rula; 3 linia de comandă nu a fost înțeleasă.</value></data>
+  <data name="Job_CliNone" xml:space="preserve"><value>Nu există joburi salvate. Salvați unul din pasul Opțiuni cu „Salvează ca job”.</value></data>
+  <data name="Job_CliNotFound" xml:space="preserve"><value>Nu există niciun job salvat cu numele „{0}”. Rulați cu --list-jobs pentru a vedea numele.</value></data>
+  <data name="Job_CliStart" xml:space="preserve"><value>Se rulează jobul salvat „{0}”: {1}</value></data>
+  <data name="Job_CliDone" xml:space="preserve"><value>Terminat: {0:N0} copiate, {1:N0} eșuate, {2:N0} omise, {3:N0} anulate, în {4} minut(e).</value></data>
+  <data name="Job_CliNotRun" xml:space="preserve"><value>Jobul nu a putut rula: {0}</value></data>
+  <data name="Job_CliNotifyProblem" xml:space="preserve"><value>Notificarea nu a putut fi trimisă: {0}</value></data>
+  <data name="Job_LastResult" xml:space="preserve"><value>{0:N0} copiate, {1:N0} eșuate, {2:N0} omise</value></data>
+  <data name="Job_LastNotRun" xml:space="preserve"><value>nu a putut rula: {0}</value></data>
+  <data name="Job_NotifyClean" xml:space="preserve"><value>Jobul de copiere „{0}” s-a terminat</value></data>
+  <data name="Job_NotifyProblems" xml:space="preserve"><value>Jobul de copiere „{0}” s-a terminat cu probleme</value></data>
+  <data name="Job_NotifyCouldNotRun" xml:space="preserve"><value>Jobul de copiere „{0}” nu a putut rula</value></data>
+  <data name="Job_NotifyBody" xml:space="preserve"><value>{0}. Copiate {1:N0}, eșuate {2:N0}, omise {3:N0}, anulate {4:N0}, în {5} minut(e). Raportul complet este în aplicație, la Istoric.</value></data>
+  <data name="Job_NotifyBodyNotRun" xml:space="preserve"><value>{0}. Nu a putut rula: {1}</value></data>
+  <data name="Job_NotifyWebhookFailed" xml:space="preserve"><value>Webhook-ul nu a acceptat mesajul: {0}.</value></data>
+  <data name="Job_NotifyMailFailed" xml:space="preserve"><value>E-mailul nu a putut fi trimis (necesită permisiunea delegată Microsoft Graph Mail.Send): {0}.</value></data>
+  <data name="Job_ScheduleNoExe" xml:space="preserve"><value>Calea acestui program nu a putut fi citită, deci nu se poate crea o activitate.</value></data>
+  <data name="Job_ScheduleNoStart" xml:space="preserve"><value>Windows Task Scheduler (schtasks.exe) nu a putut fi pornit.</value></data>
+  <data name="Ui_SavedJobs" xml:space="preserve"><value>Joburi salvate</value></data>
+  <data name="Ui_SavedJobsIntro" xml:space="preserve"><value>Un job salvat păstrează sursa și destinația copierii, ce este selectat și opțiunile, astfel încât poate fi deschis aici, rulat în fundal sau rulat după un program, fără ca cineva să fie la tastatură.</value></data>
+  <data name="Ui_SavedJobsNone" xml:space="preserve"><value>Niciun job salvat încă. Configurați o copiere și, la pasul Opțiuni, faceți clic pe „Salvează ca job”.</value></data>
+  <data name="Ui_SaveJob" xml:space="preserve"><value>Salvează ca job...</value></data>
+  <data name="Ui_SaveJobTip" xml:space="preserve"><value>Păstrează această configurație pentru a fi rulată din nou, în fundal sau după un program.</value></data>
+  <data name="Ui_SaveJobTitle" xml:space="preserve"><value>Salvează ca job</value></data>
+  <data name="Ui_SaveJobSummary" xml:space="preserve"><value>Salvează: {0}, cu opțiunile alese la acest pas.</value></data>
+  <data name="Ui_SaveJobName" xml:space="preserve"><value>Nume job</value></data>
+  <data name="Ui_SaveJobNeedName" xml:space="preserve"><value>Dați un nume jobului.</value></data>
+  <data name="Ui_SaveJobReplace" xml:space="preserve"><value>Există deja un job numit „{0}”. Îl înlocuiți?</value></data>
+  <data name="Ui_SaveJobNotify" xml:space="preserve"><value>Anunță-mă când se termină o rulare nesupravegheată (opțional)</value></data>
+  <data name="Ui_SaveJobNotifyHelp" xml:space="preserve"><value>O adresă webhook de intrare Microsoft Teams sau Slack nu necesită nicio înregistrare. Un e-mail este trimis din contul conectat prin Microsoft Graph și necesită permisiunea delegată opțională Mail.Send.</value></data>
+  <data name="Ui_SaveJobWebhook" xml:space="preserve"><value>Adresă webhook Teams sau Slack</value></data>
+  <data name="Ui_SaveJobEmail" xml:space="preserve"><value>Adresă de e-mail</value></data>
+  <data name="Ui_SaveJobOnlyProblems" xml:space="preserve"><value>Anunță-mă doar când ceva a eșuat sau nu a putut rula</value></data>
+  <data name="Ui_SaveJobBadWebhook" xml:space="preserve"><value>Adresa webhook trebuie să înceapă cu https://.</value></data>
+  <data name="Ui_SaveJobSaved" xml:space="preserve"><value>Jobul „{0}” a fost salvat.</value></data>
+  <data name="Ui_JobOpen" xml:space="preserve"><value>Deschide în expert</value></data>
+  <data name="Ui_JobOpenTip" xml:space="preserve"><value>Conectează ambele site-uri și încarcă selecția și opțiunile, ca să le puteți verifica și apăsa Începeți copierea.</value></data>
+  <data name="Ui_JobRunNow" xml:space="preserve"><value>Rulează acum în fundal</value></data>
+  <data name="Ui_JobRunNowTip" xml:space="preserve"><value>Pornește jobul fără fereastră (la fel ca linia de comandă). Rezultatul este în Istoric.</value></data>
+  <data name="Ui_JobSchedule" xml:space="preserve"><value>Programează...</value></data>
+  <data name="Ui_JobUnschedule" xml:space="preserve"><value>Elimină programul</value></data>
+  <data name="Ui_JobDelete" xml:space="preserve"><value>Șterge</value></data>
+  <data name="Ui_JobDeleteConfirm" xml:space="preserve"><value>Ștergeți jobul salvat „{0}” (și programul lui)?</value></data>
+  <data name="Ui_JobLastRun" xml:space="preserve"><value>Ultima rulare {0}: {1}</value></data>
+  <data name="Ui_JobNeverRun" xml:space="preserve"><value>Încă nerulat</value></data>
+  <data name="Ui_JobScheduled" xml:space="preserve"><value>Programat</value></data>
+  <data name="Ui_JobNextRun" xml:space="preserve"><value>Programat. Următoarea rulare: {0}</value></data>
+  <data name="Ui_JobStarted" xml:space="preserve"><value>„{0}” a fost pornit în fundal. Rezultatul va fi în Istoric.</value></data>
+  <data name="Ui_JobScheduleCreated" xml:space="preserve"><value>„{0}” a fost programat cu Windows Task Scheduler.</value></data>
+  <data name="Ui_JobScheduleRemoved" xml:space="preserve"><value>Programul pentru „{0}” a fost eliminat.</value></data>
+  <data name="Ui_JobScheduleTitle" xml:space="preserve"><value>Programează „{0}”</value></data>
+  <data name="Ui_JobScheduleHelp" xml:space="preserve"><value>Windows Task Scheduler pornește jobul ca dumneavoastră, cât timp sunteți conectat la Windows. Necesită o autentificare care nu cere un browser: vedeți „Ține minte autentificarea pentru joburile programate” în Setări.</value></data>
+  <data name="Ui_JobOnce" xml:space="preserve"><value>O singură dată</value></data>
+  <data name="Ui_JobDaily" xml:space="preserve"><value>În fiecare zi</value></data>
+  <data name="Ui_JobWeekly" xml:space="preserve"><value>În fiecare săptămână</value></data>
+  <data name="Ui_JobAtTime" xml:space="preserve"><value>La</value></data>
+  <data name="Ui_JobOnDay" xml:space="preserve"><value>În</value></data>
+  <data name="Ui_JobOnDate" xml:space="preserve"><value>Pe</value></data>
+  <data name="Ui_JobScheduleCreate" xml:space="preserve"><value>Creează programul</value></data>
+  <data name="Ui_JobBadTime" xml:space="preserve"><value>„{0}” nu este o oră din zi (de exemplu 02:00).</value></data>
+  <data name="Ui_JobBadDate" xml:space="preserve"><value>„{0}” nu este o dată.</value></data>
+  <data name="Ui_RememberSignIn" xml:space="preserve"><value>Ține minte autentificarea pentru joburile programate</value></data>
+  <data name="Ui_RememberSignInHelp" xml:space="preserve"><value>Păstrează autentificarea Microsoft între rulări, criptată pentru contul dumneavoastră Windows, astfel încât un job pornit de Task Scheduler nu necesită un browser. Deconectați-vă sau dezactivați această opțiune pentru a o șterge. Oricine poate rula programe ca dumneavoastră o poate folosi, ca o sesiune salvată într-un browser.</value></data>
+  <data name="Ui_CertificateThumbprint" xml:space="preserve"><value>Amprenta certificatului (autentificare ca aplicație, fără utilizator)</value></data>
+  <data name="Ui_CertificateThumbprintHint" xml:space="preserve"><value>Opțional, pentru rulări nesupravegheate. Certificatul trebuie să fie în magazinul de certificate Windows al acestui PC (Personal), cheia lui publică încărcată în această înregistrare de aplicație, iar înregistrarea are nevoie de permisiuni de tip APLICAȚIE cu consimțământ de administrator: Microsoft Graph Sites.FullControl.All și SharePoint Sites.FullControl.All. Lăsați gol pentru a vă autentifica ca persoană. Forms, Flows și importul Teams necesită o persoană și nu sunt disponibile în acest mod; ID-ul tenantului trebuie să fie un tenant real (nu „common”).</value></data>
+  <data name="Svc_Auth_AppOnlyNotSupported" xml:space="preserve"><value>Aceasta necesită o persoană autentificată, deci nu este disponibilă când aplicația se autentifică cu un certificat. Ștergeți amprenta certificatului din Setări pentru a vă autentifica ca persoană.</value></data>
+  <data name="Svc_Auth_AppOnlyNeedsTenant" xml:space="preserve"><value>Autentificarea cu un certificat necesită ID-ul tenantului directorului (nu „common”). Introduceți-l în Setări.</value></data>
+  <data name="Svc_Auth_CertNotFound" xml:space="preserve"><value>Niciun certificat cu amprenta {0} nu a fost găsit în magazinul de certificate al acestui PC (Personal, Utilizator curent sau Computer local).</value></data>
+  <data name="Svc_Auth_AppOnlyName" xml:space="preserve"><value>aplicația ({0})</value></data>
+  <data name="Job_NotifyMailNeedsPerson" xml:space="preserve"><value>E-mailul este trimis de o persoană autentificată, deci nu este disponibil când aplicația se autentifică cu un certificat. Folosiți în schimb un webhook Teams sau Slack.</value></data>
+  <data name="Ui_RunControlsHeader" xml:space="preserve"><value>Limită de viteză și interval orar (opțional)</value></data>
+  <data name="Ui_RunControlsIntro" xml:space="preserve"><value>Limitați cât de repede citește copierea din sursă (aceasta reglează întreaga copiere) și/sau permiteți copierea doar în anumite ore: în afara intervalului copierea așteaptă singură și continuă în interval. Un fișier deja în curs de trimitere se termină. Puteți și să întrerupeți și să reluați o copiere în desfășurare. Aceste setări se aplică doar acestei rulări; un job salvat le păstrează.</value></data>
+  <data name="Ui_SpeedLimit" xml:space="preserve"><value>Limită de viteză (MB pe secundă)</value></data>
+  <data name="Ui_NoLimit" xml:space="preserve"><value>fără</value></data>
+  <data name="Ui_OnlyBetween" xml:space="preserve"><value>Copiază doar între</value></data>
+  <data name="Ui_And" xml:space="preserve"><value>și</value></data>
+  <data name="Ui_WindowFrom" xml:space="preserve"><value>Începutul intervalului</value></data>
+  <data name="Ui_WindowTo" xml:space="preserve"><value>Sfârșitul intervalului</value></data>
+  <data name="Ui_PauseCopy" xml:space="preserve"><value>Pauză</value></data>
+  <data name="Ui_ResumeCopy" xml:space="preserve"><value>Reluare</value></data>
+  <data name="Run_Paused" xml:space="preserve"><value>Întrerupt. Niciun fișier nou nu pornește până nu faceți clic pe Reluare (un fișier în curs de trimitere se termină).</value></data>
+  <data name="Run_WaitingForWindow" xml:space="preserve"><value>Se așteaptă intervalul de copiere ({0} – {1}). Continuă singură.</value></data>
+  <data name="Run_BadSpeed" xml:space="preserve"><value>„{0}” nu este un număr de megabyți pe secundă, deci nu se aplică nicio limită.</value></data>
+  <data name="Run_WindowNeedsBoth" xml:space="preserve"><value>Completați ambele ore ale intervalului (sau niciuna).</value></data>
+  <data name="Run_BadTime" xml:space="preserve"><value>Orele intervalului trebuie să arate ca 20:00 și 06:00.</value></data>
+  <data name="Link_RowNote" xml:space="preserve"><value>Linkuri reparate: {0:N0} link(uri) din acest fișier indică acum copia (vedeți raportul de linkuri).</value></data>
+  <data name="Link_WhereColumn" xml:space="preserve"><value>coloana „{0}”</value></data>
+  <data name="Ui_AdvancedRepeatSection" xml:space="preserve"><value>Copieri repetate și nesupravegheate (toate dezactivate implicit)</value></data>
+  <data name="VM_StartSummaryExtras" xml:space="preserve"><value>Active și: {0}.</value></data>
+  <data name="Ui_AdvancedFilesSection" xml:space="preserve"><value>Ce fișiere și numele lor</value></data>
+  <data name="Ui_AdvancedOptionsHint" xml:space="preserve"><value>metodă de copiere, ce fișiere, versiuni, linkuri, rulări repetate</value></data>
+  <data name="Ui_AdvSecTransfer" xml:space="preserve"><value>Cum se transferă fișierele</value></data>
+  <data name="Ui_AdvSecTransferHint" xml:space="preserve"><value>Lăsați acestea neschimbate, cu excepția cazului în care o copiere este lentă, este limitată în mod repetat sau nu sunteți administrator de colecție de site-uri la destinație.</value></data>
+  <data name="Ui_AdvSecFiles" xml:space="preserve"><value>Ce fișiere se copiază</value></data>
+  <data name="Ui_AdvSecFilesHint" xml:space="preserve"><value>Restrângeți copierea la anumite fișiere sau reparați numele de fișiere și foldere pe care SharePoint le-ar refuza.</value></data>
+  <data name="Ui_AdvSecDates" xml:space="preserve"><value>Date, autori și numere de versiune</value></data>
+  <data name="Ui_AdvSecDatesHint" xml:space="preserve"><value>Control fin asupra a ceea ce păstrează copierea din sursă.</value></data>
+  <data name="Ui_AdvSecLinks" xml:space="preserve"><value>Linkuri în conținutul copiat</value></data>
+  <data name="Ui_AdvSecLinksHint" xml:space="preserve"><value>Un link dintr-un fișier Word, Excel sau PowerPoint copiat, sau dintr-un element de listă, care indică ceva copiat și de această copiere, este schimbat să indice copia. Sursa nu este niciodată modificată.</value></data>
+  <data name="Ui_AdvSecRepeat" xml:space="preserve"><value>Copieri repetate și nesupravegheate</value></data>
+  <data name="Ui_AdvSecRepeatHint" xml:space="preserve"><value>Pentru o copiere pe care o rulați din nou sau peste noapte. Salvați configurația ca job (Salvează ca job) pentru a o rula după un program.</value></data>
+  <data name="Ui_FixLinks" xml:space="preserve"><value>Actualizează linkurile din fișierele copiate să indice copiile</value></data>
+  <data name="Ui_FixLinksHelp" xml:space="preserve"><value>Dezactivat implicit.
+Exemplu: un fișier Word copiat care avea link către Budget.xlsx din sursă are acum link către copia lui Budget.xlsx din destinație, deci linkul funcționează și după ce sursa dispare.
+Se modifică: linkurile din fișierele Word, Excel și PowerPoint (.docx .xlsx .pptx și formele lor cu macrocomenzi și șablon; doar versiunea curentă) și din coloanele de tip link și text formatat ale elementelor de listă și ale fișierelor de bibliotecă copiate. Se modifică doar linkurile către lucruri copiate și de această copiere.
+Rămân neschimbate: linkurile către orice nu a fost copiat, linkurile de partajare, linkurile relative, linkurile din fișierele vechi .doc/.xls/.ppt și fișierele semnate sau protejate cu parolă.
+Un raport de linkuri listează fiecare link examinat, în ce s-a transformat și de ce a fost lăsat un link. Un fișier ale cărui linkuri au fost schimbate nu mai corespunde exact sursei, iar Verificarea o indică.</value></data>
+  <data name="Ui_ExportLinkReport" xml:space="preserve"><value>Raport linkuri</value></data>
+  <data name="Link_Summary" xml:space="preserve"><value>Linkuri: {0:N0} reparate, {1:N0} examinate și lăsate neschimbate.</value></data>
+  <data name="Dlg_LinkReportMissing" xml:space="preserve"><value>Fișierul raportului de linkuri al acestei rulări nu mai există.</value></data>
+  <data name="Svc_Ver_LinksFixedNote" xml:space="preserve"><value>Linkurile din acest fișier au fost orientate intenționat către copie, deci diferă de sursă. Vedeți raportul de linkuri.</value></data>
+  <data name="Link_SharingLink" xml:space="preserve"><value>Un link de partajare identifică elementul printr-un token, nu printr-o adresă, deci nu poate fi orientat către copie. Partajați din nou copia și înlocuiți linkul.</value></data>
+  <data name="Link_RuleItem" xml:space="preserve"><value>acest fișier sau folder exact a fost copiat</value></data>
+  <data name="Link_RuleFolder" xml:space="preserve"><value>se află într-un folder care a fost copiat</value></data>
+  <data name="Link_RuleSite" xml:space="preserve"><value>se află într-un site care a fost copiat integral</value></data>
+  <data name="Link_NotCopied" xml:space="preserve"><value>Linkul indică ceva care nu face parte din această copiere, deci indică în continuare sursa.</value></data>
+  <data name="Link_SkipLegacy" xml:space="preserve"><value>Un fișier Office binar vechi (.doc .xls .ppt): linkurile lui nu pot fi editate în siguranță, deci a fost copiat ca atare.</value></data>
+  <data name="Link_SkipTooBig" xml:space="preserve"><value>Fișierul depășește 100 MB: a fost copiat ca atare, linkurile lui nu au fost examinate.</value></data>
+  <data name="Link_SkipSigned" xml:space="preserve"><value>Fișierul are o semnătură digitală: schimbarea unui link ar invalida-o, deci a fost copiat ca atare.</value></data>
+  <data name="Link_SkipNotZip" xml:space="preserve"><value>Fișierul este protejat cu parolă sau deteriorat (nu este un pachet Office care poate fi citit): a fost copiat ca atare.</value></data>
+  <data name="Link_Outcome_Fixed" xml:space="preserve"><value>Reparat</value></data>
+  <data name="Link_Outcome_LeftNotCopied" xml:space="preserve"><value>Lăsat: nu face parte din această copiere</value></data>
+  <data name="Link_Outcome_LeftSharingLink" xml:space="preserve"><value>Lăsat: link de partajare</value></data>
+  <data name="Link_Outcome_SkippedFile" xml:space="preserve"><value>Fișier nemodificat</value></data>
+  <data name="Link_CsvHeader" xml:space="preserve"><value>Element,Locul în element,Rezultat,Linkul original,Linkul nou,Motiv</value></data>
+  <data name="Ui_IncrementalChanges" xml:space="preserve"><value>Copiază doar ce s-a schimbat de la ultima rulare</value></data>
+  <data name="Ui_IncrementalChangesHelp" xml:space="preserve"><value>Pentru o copiere pe care o repetați (o migrare în etape, o sincronizare nocturnă). Prima rulare copiază totul ca de obicei și păstrează un marcaj de modificări al bibliotecii sursă. Rulările următoare întreabă SharePoint doar ce s-a schimbat după marcaj, deci nu citesc din nou toată sursa, și copiază doar acele fișiere (cu Dacă e mai nou, astfel încât fișierele schimbate se actualizează). Marcajul avansează doar când o rulare se termină fără eșecuri sau anulări. Nu se aplică la destinație: fișierele șterse din sursă și folderele redenumite sau mutate în sursă (jurnalul le listează). Dacă modificați sau ștergeți ceva la destinație, rulați o dată fără această opțiune pentru a o readuce la zi. Doar pentru domeniul Fișiere.</value></data>
+  <data name="Delta_Unavailable" xml:space="preserve"><value>Urmărirea modificărilor nu a putut fi folosită ({0}): se citește totul.</value></data>
+  <data name="Delta_TargetGone" xml:space="preserve"><value>Folderul destinație „{0}” nu mai există, deci marcajul de modificări salvat nu este folosit: se copiază totul.</value></data>
+  <data name="Delta_Restart" xml:space="preserve"><value>Marcajul de modificări salvat nu a putut fi folosit ({0}): se citește din nou totul și se păstrează un marcaj nou.</value></data>
+  <data name="Delta_Changes" xml:space="preserve"><value>Modificări de la ultima rulare ({1}): {0:N0} fișier(e) de copiat.</value></data>
+  <data name="Delta_Deleted" xml:space="preserve"><value>{0:N0} element(e) au fost șterse din sursă de la ultima rulare. Nu sunt șterse la destinație.</value></data>
+  <data name="Delta_FolderMoved" xml:space="preserve"><value>Un folder a fost redenumit sau mutat în sursă: {0}. Destinația păstrează numele vechi.</value></data>
+  <data name="Delta_FolderMovedMore" xml:space="preserve"><value>Încă {0:N0} folder(e) au fost redenumite sau mutate în sursă.</value></data>
+  <data name="Delta_FirstRun" xml:space="preserve"><value>Prima rulare cu urmărirea modificărilor: s-a citit totul și se păstrează un marcaj pentru rularea următoare.</value></data>
+  <data name="Delta_NoBookmarkSaved" xml:space="preserve"><value>Niciun marcaj de modificări nu a putut fi păstrat pentru această selecție (urmărirea modificărilor nu a fost disponibilă sau citirea a fost incompletă): rularea următoare citește din nou totul.</value></data>
+  <data name="Delta_BookmarkExpired" xml:space="preserve"><value>sursa l-a refuzat (HTTP {0})</value></data>
+  <data name="Delta_NoBookmark" xml:space="preserve"><value>sursa nu a returnat un marcaj nou</value></data>
+  <data name="Delta_Saved" xml:space="preserve"><value>Marcajul de modificări a avansat: rularea următoare copiază doar ce se schimbă de acum încolo.</value></data>
+  <data name="Delta_NotSaved" xml:space="preserve"><value>Marcajul de modificări NU a avansat, deoarece ceva a eșuat sau rularea a fost anulată: rularea următoare listează din nou acele modificări.</value></data>
+  <data name="Ui_CopySiteGroupMembers" xml:space="preserve"><value>Copiază și membrii grupurilor, nivelurile de permisiuni personalizate și administratorii site-ului</value></data>
+  <data name="Ui_CopySiteGroupMembersHelp" xml:space="preserve"><value>Dezactivat implicit, deoarece oferă acces persoanelor. Cu Copiază permisiunile activat, destinația primește persoanele din grupurile site-ului sursă (Proprietari, Membri, Vizitatori și grupuri personalizate), nivelurile de permisiuni personalizate pe care destinația nu le are și aceiași administratori de colecție de site-uri. Persoanele sunt potrivite cu maparea utilizatorilor. O persoană pe care destinația nu o găsește, un grup de securitate din alt tenant și revendicările „toată lumea” sunt omise și listate în raport.</value></data>
+  <data name="Perm_SetupName" xml:space="preserve"><value>Grupuri de site, niveluri de permisiuni și administratori</value></data>
+  <data name="Perm_SetupDone" xml:space="preserve"><value>Accesul la site a fost copiat: {0:N0} nivel(uri) de permisiuni create, {1:N0} membru(i) de grup adăugați, {2:N0} administrator(i) de site adăugați, {3:N0} omiși (listați în raport).</value></data>
+  <data name="Perm_SetupFailed" xml:space="preserve"><value>Grupurile de site, membrii și administratorii nu au putut fi copiați: {0}</value></data>
+  <data name="Perm_LevelsNotRead" xml:space="preserve"><value>Nivelurile de permisiuni ale site-ului sursă nu au putut fi citite.</value></data>
+  <data name="Perm_LevelFailed" xml:space="preserve"><value>Nivelul de permisiuni „{0}” nu a putut fi creat (HTTP {1}: {2})</value></data>
+  <data name="Perm_GroupsNotRead" xml:space="preserve"><value>Grupurile site-ului sursă nu au putut fi citite.</value></data>
+  <data name="Perm_GroupMissing" xml:space="preserve"><value>Grupul „{0}” nu a putut fi găsit sau creat la destinație.</value></data>
+  <data name="Perm_MembersNotRead" xml:space="preserve"><value>Membrii grupului „{0}” nu au putut fi citiți.</value></data>
+  <data name="Perm_AdminLabel" xml:space="preserve"><value>Administrator de site</value></data>
+  <data name="Perm_NotOnTarget" xml:space="preserve"><value>negăsit la destinație</value></data>
+  <data name="Perm_AddFailed" xml:space="preserve"><value>nu a putut fi adăugat, HTTP {0}</value></data>
+  <data name="Perm_AdminFailed" xml:space="preserve"><value>Administratorul de site „{0}” nu a putut fi adăugat (HTTP {1}: {2})</value></data>
+  <data name="Ui_CreateTargetSite" xml:space="preserve"><value>Creează acest site</value></data>
+  <data name="Ui_CreateTargetSiteHelp" xml:space="preserve"><value>Creează site-ul destinație pe baza sursei: titlul, descrierea, limba și tipul (conectat la grup, de comunicare, site de echipă sau subsite). Sigla, tema, setările regionale și legătura cu hubul nu sunt copiate. Necesită dreptul de a crea site-uri (setarea tenantului „utilizatorii pot crea site-uri” sau un administrator SharePoint).</value></data>
+  <data name="Prov_SourceNotRead" xml:space="preserve"><value>Detaliile site-ului sursă nu au putut fi citite.</value></data>
+  <data name="Prov_BadAddress" xml:space="preserve"><value>„{0}” nu este o adresă de site care poate fi creată.</value></data>
+  <data name="Prov_CreatingSubsite" xml:space="preserve"><value>Se creează subsite-ul {0}...</value></data>
+  <data name="Prov_CreatingSite" xml:space="preserve"><value>Se creează site-ul {0}...</value></data>
+  <data name="Prov_CreatingGroup" xml:space="preserve"><value>Se creează grupul Microsoft 365 {0} și site-ul lui...</value></data>
+  <data name="Prov_GroupNotCreated" xml:space="preserve"><value>Grupul nu a putut fi creat.</value></data>
+  <data name="Prov_Waiting" xml:space="preserve"><value>Se așteaptă ca site-ul să fie gata ({0} s)...</value></data>
+  <data name="Prov_TimedOut" xml:space="preserve"><value>Site-ul nu a fost gata după 5 minute. Verificați din nou mai târziu; se poate să se termine totuși.</value></data>
+  <data name="Prov_SubsiteFailed" xml:space="preserve"><value>Subsite-ul nu a putut fi creat (HTTP {0}): {1}</value></data>
+  <data name="Prov_SiteFailed" xml:space="preserve"><value>Site-ul nu a putut fi creat (HTTP {0}): {1}</value></data>
+  <data name="Prov_SiteStatusError" xml:space="preserve"><value>SharePoint a raportat o eroare la crearea site-ului (stare {0}).</value></data>
+  <data name="Prov_CreateFailed" xml:space="preserve"><value>Site-ul nu a putut fi creat: {0}</value></data>
+  <data name="Ui_CopySiteAppearance" xml:space="preserve"><value>Copiază și sigla site-ului și asocierea cu hubul</value></data>
+  <data name="Ui_CopySiteAppearanceHelp" xml:space="preserve"><value>Setează sigla destinației la cea a sursei și atașează destinația la același site hub (doar în același tenant; necesită un administrator SharePoint). Tema site-ului nu este copiată.</value></data>
+  <data name="Look_Name" xml:space="preserve"><value>Sigla site-ului și hubul</value></data>
+  <data name="Look_NoLogo" xml:space="preserve"><value>sursa nu are o siglă personalizată</value></data>
+  <data name="Look_LogoFailed" xml:space="preserve"><value>Sigla nu a putut fi copiată: {0}</value></data>
+  <data name="Look_LogoNotStored" xml:space="preserve"><value>Imaginea siglei nu a putut fi stocată la destinație.</value></data>
+  <data name="Look_GroupPhotoLeft" xml:space="preserve"><value>Imaginea grupului nu a fost setată: {0}</value></data>
+  <data name="Look_NoHub" xml:space="preserve"><value>sursa nu este atașată la un hub</value></data>
+  <data name="Look_SourceIsHub" xml:space="preserve"><value>sursa este ea însăși un site hub</value></data>
+  <data name="Look_HubOtherTenant" xml:space="preserve"><value>hubul aparține altui tenant, deci destinația nu a fost atașată la el</value></data>
+  <data name="Look_HubFailed" xml:space="preserve"><value>Hubul nu a putut fi atașat: {0}</value></data>
+  <data name="Ui_ExpandAll" xml:space="preserve"><value>Extinde tot</value></data>
+  <data name="Ui_ExpandAllTip" xml:space="preserve"><value>Deschide fiecare folder, trei niveluri sub fiecare bibliotecă. Folderele mai adânci se deschid când faceți clic pe ele.</value></data>
+  <data name="Ui_CollapseAll" xml:space="preserve"><value>Restrânge tot</value></data>
+  <data name="Ui_SiteChooseContent" xml:space="preserve"><value>Alegeți ce se copiază</value></data>
+  <data name="Ui_SiteChooseContentHint" xml:space="preserve"><value>Totul este copiat, dacă nu restrângeți aici. Debifați o bibliotecă sau o listă pentru a o omite sau deschideți o bibliotecă și debifați foldere. Paginile și setările site-ului urmează opțiunile ca până acum. O listă la care se referă alte liste trebuie să rămână bifată, altfel acele referințe nu se vor rezolva.</value></data>
+  <data name="Sel_Summary" xml:space="preserve"><value> — doar {0} din {1} biblioteci și {3} din {4} liste; {2} alegere(ri) de folder sau fișier</value></data>
+  <data name="Sel_Active" xml:space="preserve"><value>Se copiază doar conținutul ales: {0} bibliotec(i), {1} alegere(ri) de folder sau fișier; listele se copiază doar când sunt alese.</value></data>
+  <data name="VM_MinorVersionsSwitched" xml:space="preserve"><value>Versiunile secundare au fost dezactivate scurt și reactivate în {0} bibliotec(i) de la destinație, astfel încât fișierele publicate și-au păstrat etichetele de versiune.</value></data>
+  <data name="Sel_LoadFailed" xml:space="preserve"><value>Bibliotecile acestui site nu au putut fi citite ({0}): {1}. Site-ul poate fi șters (căutarea de site-uri îl mai poate lista o vreme) sau acest cont poate să nu aibă acces la el. Debifați-l sau adăugați din nou site-ul după adresa lui.</value></data>
+  <data name="Svc_PublishFailed" xml:space="preserve"><value>Fișierul a fost copiat, dar nu a putut fi publicat: {0}</value></data>
+  <data name="Job_AlreadyRunning" xml:space="preserve"><value>O copiere rulează deja.</value></data>
+  <data name="Job_CouldNotConnect" xml:space="preserve"><value>Nu s-a putut conecta la {0}: {1}</value></data>
+  <data name="Job_NothingSelected" xml:space="preserve"><value>Jobul salvat nu are nimic selectat.</value></data>
+  <data name="Job_TargetsNotReady" xml:space="preserve"><value>Unul sau mai multe site-uri destinație ale jobului salvat nu au putut fi folosite (vedeți Verifică destinațiile).</value></data>
+  <data name="Job_DescSite" xml:space="preserve"><value>{0} site(uri): {1} către {2}</value></data>
+  <data name="Job_DescFiles" xml:space="preserve"><value>{0} element(e) selectate: {1} către {2}</value></data>
+  <data name="Ui_AutoFixNames" xml:space="preserve"><value>Repară automat numele nevalide</value></data>
+  <data name="Ui_AutoFixNamesHelp" xml:space="preserve"><value>SharePoint refuză unele nume și căi: spații la început sau la sfârșit, un nume care se termină cu punct, caractere precum * : &lt; &gt; ? | &quot; și \, nume rezervate (CON, PRN, prefix ~$, _vti_) și nume sau căi prea lungi. Când este activat, aceste elemente sunt copiate sub un nume reparat (caracterele ilegale devin _, numele lungi sunt scurtate și își păstrează extensia) în loc să fie omise, iar fiecare element redenumit indică cum se numea. Folderele sunt reparate la fel, deci fișierele rămân în folderul corect. Dezactivat, ele sunt semnalate de verificarea dinainte de copiere și omise.</value></data>
+  <data name="VM_CheckNowPreview" xml:space="preserve"><value>Începeți copierea ar copia {0:N0} fișier(e) noi, ar înlocui {1:N0} și ar lăsa {2:N0} neschimbate.</value></data>
+  <data name="VM_CheckNowKeptBoth" xml:space="preserve"><value>{0:N0} ar fi copiate sub un nume nou (Păstrează ambele).</value></data>
+  <data name="VM_CheckNowLeftOut" xml:space="preserve"><value>{0:N0} ar fi omise de filtru.</value></data>
+  <data name="VM_CheckNowFixed" xml:space="preserve"><value>{0:N0} nume ar fi reparate.</value></data>
+  <data name="Ui_KeepVersionLabels" xml:space="preserve"><value>Nu adăuga o versiune secundară suplimentară (biblioteci cu versiuni secundare)</value></data>
+  <data name="Ui_KeepVersionLabelsHelp" xml:space="preserve"><value>Contează doar când biblioteca destinație folosește versiuni secundare (1.0, 1.1, 2.0...). Versiunile fișierelor se copiază întotdeauna cu numerele lor. Dar după copiere, Modificat de și Data modificării originale sunt scrise pe fișier, iar într-o bibliotecă cu versiuni secundare SharePoint salvează acea scriere ca încă o versiune secundară, astfel încât un 1.0 publicat ajunge 1.1. Activați aceasta pentru a preveni asta: versiunile secundare sunt dezactivate în biblioteca destinație pentru acea scriere și reactivate imediat după, deci 1.0 rămâne 1.0. Necesită modul Migration API și Păstrează metadatele, precum și permisiunea de a schimba setările bibliotecii la destinație (fără ea copierea continuă ca înainte). Cât timp o bibliotecă este dezactivată, oricine altcineva salvează în ea creează o versiune majoră. Activat implicit.</value></data>
+  <data name="VM_OutcomeClean" xml:space="preserve"><value> Copiere terminată: {0:N0} copiate, {1:N0} deja la zi sau omise.</value></data>
+  <data name="VM_OutcomeFailures" xml:space="preserve"><value> Copiere terminată cu probleme: {0:N0} copiate, {1:N0} eșuate, {2:N0} omise.</value></data>
+  <data name="VM_OutcomeCanceled" xml:space="preserve"><value> Copiere anulată: {0:N0} copiate, {1:N0} necopiate, {2:N0} omise.</value></data>
+  <data name="Ui_ClickViewReportForDetails" xml:space="preserve"><value> Vedeți raportul pentru detalii.</value></data>
+  <data name="VM_VerdictFailures" xml:space="preserve"><value>{0} din {1} elemente au eșuat. Reîncearcă cele eșuate copiază din nou doar acelea; Exportă CSV listează motivul pentru fiecare.</value></data>
+  <data name="VM_VerdictCanceled" xml:space="preserve"><value>Copierea a fost anulată: {0} din {1} elemente nu au fost copiate. Porniți aceeași copiere din nou cu Copiază dacă e mai nou pentru a o termina.</value></data>
+  <data name="VM_VerdictClean" xml:space="preserve"><value>Toate cele {0} elemente au fost copiate sau erau deja la zi.</value></data>
+  <data name="Ui_ReportGroupExport" xml:space="preserve"><value>Exportă și verifică:</value></data>
+  <data name="Ui_ReportGroupReview" xml:space="preserve"><value>Revizuire:</value></data>
+  <data name="Forms_ReportsCaption" xml:space="preserve"><value>Exportă și rapoarte:</value></data>
+  <data name="Ui_ConnectSource" xml:space="preserve"><value>Conectează sursa</value></data>
+  <data name="Ui_ConnectTarget" xml:space="preserve"><value>Conectează destinația</value></data>
+  <data name="Ui_CompareModeSingle" xml:space="preserve"><value>O bibliotecă sau un folder față de altul</value></data>
+  <data name="Ui_CompareModeSingleTip" xml:space="preserve"><value>Alegeți o bibliotecă sau un folder pe fiecare parte. Tot ce se află în cele două este comparat.</value></data>
+  <data name="Ui_CompareModeMany" xml:space="preserve"><value>Mai multe fișiere și foldere într-un singur folder destinație</value></data>
+  <data name="Ui_CompareModeManyTip" xml:space="preserve"><value>Bifați fișierele și folderele din partea sursă, apoi alegeți folderul destinație în care au fost copiate. Fiecare element bifat este comparat cu elementul cu același nume din acel folder.</value></data>
+  <data name="Ui_CompareManyNone" xml:space="preserve"><value>Nimic bifat încă. Extindeți o bibliotecă și bifați fișierele și folderele de comparat.</value></data>
+  <data name="Ui_CompareManyTicked" xml:space="preserve"><value>Bifate: {0} element(e): {1}</value></data>
+  <data name="Ui_CompareManyNoTarget" xml:space="preserve"><value>Alegeți folderul destinație în care au fost copiate elementele: faceți clic pe o bibliotecă sau pe un folder.</value></data>
+  <data name="Ui_CompareManyTarget" xml:space="preserve"><value>Fiecare element bifat este comparat cu elementul cu același nume din: {0}</value></data>
+  <data name="Ui_CompareNoSelection" xml:space="preserve"><value>Nimic selectat încă. Faceți clic pe o bibliotecă pentru a o compara integral sau extindeți-o și faceți clic pe un folder pentru a compara doar acel folder.</value></data>
+  <data name="Ui_CompareSelectedLibrary" xml:space="preserve"><value>Bibliotecă selectată: {0} (întreaga bibliotecă)</value></data>
+  <data name="Ui_CompareSelectedFolder" xml:space="preserve"><value>Folder selectat: {0} (acest folder și tot ce conține)</value></data>
+  <data name="Ui_CompareHowTo" xml:space="preserve"><value>Conectați ambele site-uri, alegeți ce se compară, apoi faceți clic pe Compară cu raport Excel.</value></data>
+  <data name="Ui_CompareNeedsBoth" xml:space="preserve"><value>Conectați mai întâi atât sursa, cât și destinația.</value></data>
+  <data name="Flows_SaveMappingReuse" xml:space="preserve"><value>Salvează maparea pentru reutilizare…</value></data>
+  <data name="Flows_SaveMappingReuseTip" xml:space="preserve"><value>Salvează alegerile de site, listă și coloane pe care le-ați făcut, ca să le puteți încărca data viitoare în loc să alegeți din nou.</value></data>
+  <data name="Ui_HistoryIntro" xml:space="preserve"><value>Rulări de copiere anterioare. Selectați o rulare pentru a vedea rezultatele fișier cu fișier, apoi verificați-o, exportați-o sau rulați-o din nou.</value></data>
+  <data name="Ui_HistoryLegend" xml:space="preserve"><value>Fiecare rulare arată: copiate, eșuate, omise, durată și dimensiune.</value></data>
+  <data name="Ui_HistorySelectedRun" xml:space="preserve"><value>Rulare selectată:</value></data>
+  <data name="Ui_HistoryVerifyTip" xml:space="preserve"><value>Citește din nou sursa și destinația rulării selectate și scrie un raport Excel cu fiecare diferență. Selectați mai întâi o rulare.</value></data>
+  <data name="Ui_HistoryExportTip" xml:space="preserve"><value>Salvează rezultatele rulării selectate ca fișier CSV. Selectați mai întâi o rulare.</value></data>
+  <data name="Ui_SkipDefault" xml:space="preserve"><value>Omitere (implicit)</value></data>
+  <data name="Ui_OverwriteWarning" xml:space="preserve"><value>Suprascrierea înlocuiește fișierele care există deja la destinație, inclusiv istoricul lor de versiuni de acolo. Folosiți Omitere sau Dacă e mai nou pentru a păstra ce există deja la destinație.</value></data>
+  <data name="VM_StartSummary" xml:space="preserve"><value>Gata de copiat {0} din {1} în {2}. Dacă un fișier există deja: {3}.</value></data>
+  <data name="VM_StartSummaryItems" xml:space="preserve"><value>{0} element(e) selectate{1}</value></data>
+  <data name="VM_StartSummarySites" xml:space="preserve"><value>{0} site-uri</value></data>
+  <data name="VM_StartSummaryWholeSite" xml:space="preserve"><value>întregul site</value></data>
+  <data name="VM_StartSummaryLibraries" xml:space="preserve"><value>{0} bibliotec(i) și listă(e)</value></data>
+  <data name="VM_StartSummarySkip" xml:space="preserve"><value>se omite</value></data>
+  <data name="VM_StartSummaryOverwrite" xml:space="preserve"><value>se înlocuiește</value></data>
+  <data name="VM_StartSummaryIfNewer" xml:space="preserve"><value>se înlocuiește doar dacă sursa este mai nouă</value></data>
+  <data name="Ui_HistoryResultsGrid" xml:space="preserve"><value>Rezultatele rulării selectate</value></data>
+  <data name="Ui_PrecheckIssueGrid" xml:space="preserve"><value>Elemente refuzate de verificarea dinainte de copiere</value></data>
+  <data name="Ui_ColumnMappingListPicker" xml:space="preserve"><value>Lista pentru care se mapează coloanele</value></data>
+  <data name="Ui_TryAgain" xml:space="preserve"><value>Încercați din nou</value></data>
+  <data name="Ui_FileChipsTip" xml:space="preserve"><value>Aceste filtre numără rânduri de fișiere și elemente. Casetele de mai sus numără și rânduri de biblioteci, liste și permisiuni, deci totalurile lor pot fi mai mari.</value></data>
+  <data name="Ui_RemoveRegistration" xml:space="preserve"><value>Elimină înregistrarea</value></data>
+  <data name="Settings_GeneralHeader" xml:space="preserve"><value>General</value></data>
+  <data name="Settings_AccountSupport" xml:space="preserve"><value>Cont și asistență:</value></data>
+  <data name="Settings_LanguageRestartHint" xml:space="preserve"><value>(necesită repornire)</value></data>
+  <data name="Settings_ApplyOnSave" xml:space="preserve"><value>Modificările din această fereastră se aplică atunci când faceți clic pe Salvare.</value></data>
+  <data name="Svc_Perm_NothingApplicableKept" xml:space="preserve"><value>Permisiuni necopiate; elementul continuă să moștenească permisiunile deoarece niciuna nu a putut fi aplicată: {0}</value></data>
+  <data name="Ui_RunPrecheck" xml:space="preserve"><value>Rulează verificarea dinainte de copiere</value></data>
+  <data name="Ui_RunPrecheckTip" xml:space="preserve"><value>Scanează selecția și verifică fiecare nume și cale la destinație, fără a copia nimic. Începeți copierea rulează din nou aceeași verificare înainte de a scrie.</value></data>
+  <data name="Ui_PrecheckIntroCheckOnly" xml:space="preserve"><value>{0:N0} element(e) au un nume sau o cale pe care SharePoint le-ar respinge la destinație. Nimic nu a fost copiat. Redenumiți-le în sursă sau lăsați-le: o copiere le omite și copiază tot restul.</value></data>
+  <data name="Ui_CancelCheck" xml:space="preserve"><value>Anulează verificarea</value></data>
+  <data name="VM_CheckNowCanceled" xml:space="preserve"><value>Verificare anulată. Nimic nu a fost copiat.</value></data>
+  <data name="VM_CheckNowRunning" xml:space="preserve"><value>Se verifică…</value></data>
+  <data name="VM_CheckNowPassed" xml:space="preserve"><value>✔ Verificare reușită: {0:N0} nume și cale(i) sunt valide la destinație.</value></data>
+  <data name="VM_CheckNowFlagged" xml:space="preserve"><value>⚠ {0:N0} din {1:N0} nume și cale(i) ar fi respinse.</value></data>
+  <data name="VM_CheckNowFailed" xml:space="preserve"><value>Verificarea nu s-a putut termina: {0}</value></data>
+  <data name="Pre_RenamedFrom" xml:space="preserve"><value>Redenumit (nume nevalid reparat). Era: {0}</value></data>
+  <data name="Pre_ItemRenamed" xml:space="preserve"><value>Nume reparat: {0} → {1}</value></data>
+  <data name="Pre_NamesFixed" xml:space="preserve"><value>{0:N0} nume sau cale(i) erau nevalide la destinație și au fost reparate automat; fiecare element redenumit indică cum se numea.</value></data>
+  <data name="Svc_TimedOut" xml:space="preserve"><value>Acest fișier a depășit timpul de așteptare (serviciul a fost lent sau limita cererile). Rulați din nou copierea pentru a-l reîncerca.</value></data>
+  <data name="Svc_ScanFolderFailed" xml:space="preserve"><value>Acest folder nu a putut fi citit, deci conținutul lui nu a fost copiat: {0}</value></data>
+  <data name="Svc_ReplayFailedTargetRemoved" xml:space="preserve"><value>Copierea istoricului de versiuni s-a oprit pe jumătate, deci copia incompletă a fost eliminată de la destinație: {0}</value></data>
+  <data name="Svc_ReplayFailedTargetKept" xml:space="preserve"><value>Copierea istoricului de versiuni s-a oprit pe jumătate, iar copia incompletă nu a putut fi eliminată. Ștergeți-o de la destinație înainte de a copia din nou: {0}</value></data>
+  <data name="VM_SiteRunStart" xml:space="preserve"><value>Site-ul {0} din {1}: {2}</value></data>
+  <data name="VM_SiteRunCopying" xml:space="preserve"><value>Se copiază</value></data>
+  <data name="VM_SiteRunDone" xml:space="preserve"><value>Terminat</value></data>
+  <data name="VM_SiteRunFailed" xml:space="preserve"><value>Eșuat</value></data>
+  <data name="VM_SiteRunCancelled" xml:space="preserve"><value>Anulat</value></data>
+  <data name="VM_SiteRunFailedActivity" xml:space="preserve"><value>Site-ul {0} a eșuat: {1}. Se continuă cu următorul site.</value></data>
+  <data name="VM_AllSites" xml:space="preserve"><value>Toate site-urile</value></data>
+  <data name="VM_SitesSearching" xml:space="preserve"><value>Se caută site-uri...</value></data>
+  <data name="VM_MinorVersionsNotRestored" xml:space="preserve"><value>Avertisment: versiunile secundare nu au putut fi reactivate pentru biblioteca destinație de pe {0}. Se va reîncerca la următoarea pornire a unei copieri; până atunci, salvările din acea bibliotecă creează versiuni majore. Le puteți reactiva și din setările de versionare ale bibliotecii.</value></data>
+  <data name="VM_SitesFound" xml:space="preserve"><value>{0} site(uri) găsite. Bifați-le pe cele de copiat.</value></data>
+  <data name="VM_SitesSearchFailed" xml:space="preserve"><value>Căutarea site-urilor nu a reușit: {0}</value></data>
+  <data name="VM_SitesWrongHost" xml:space="preserve"><value>Introduceți adresa completă a unui site de pe aceeași gazdă SharePoint ca site-ul sursă conectat.</value></data>
+  <data name="VM_SiteTargetMissing" xml:space="preserve"><value>Introduceți adresa site-ului destinație.</value></data>
+  <data name="VM_SiteTargetSameAsSource" xml:space="preserve"><value>Destinația trebuie să fie un alt site decât sursa.</value></data>
+  <data name="VM_SiteSummary" xml:space="preserve"><value>{0} copiate, {1} eșuate, {2} omise</value></data>
+  <data name="Ui_SiteSearch" xml:space="preserve"><value>Caută site-uri</value></data>
+  <data name="Ui_SiteFilterHint" xml:space="preserve"><value>Restrânge lista de site-uri de mai jos pe măsură ce tastați. Pentru a găsi site-uri care nu sunt listate, faceți clic pe Caută site-uri.</value></data>
+  <data name="Ui_SiteFilterWatermark" xml:space="preserve"><value>Tastați pentru a filtra site-urile de mai jos</value></data>
+  <data name="Ui_SiteAddByUrl" xml:space="preserve"><value>Adaugă un site după adresă</value></data>
+  <data name="Ui_SiteAdd" xml:space="preserve"><value>Adaugă</value></data>
+  <data name="Ui_SiteNotReachable" xml:space="preserve"><value>inaccesibil</value></data>
+  <data name="Ui_SiteNotReachableTip" xml:space="preserve"><value>Acest site a fost listat de căutarea de site-uri, dar nu poate fi deschis: poate fi șters (căutarea poate lista un site șters o vreme) sau acest cont poate să nu aibă acces la el. Nu poate fi copiat.</value></data>
+  <data name="Ui_SiteSizeUnknown" xml:space="preserve"><value>dimensiune necunoscută</value></data>
+  <data name="Ui_SiteSizeTip" xml:space="preserve"><value>Spațiul de stocare folosit de întreaga colecție de site-uri (fișiere, versiuni și coșul de reciclare), deci un subsite arată dimensiunea colecției sale de site-uri. Este cantitatea de planificat, nu ceea ce va transfera o copiere.</value></data>
+  <data name="Ui_SiteSelectedSize" xml:space="preserve"><value> | Stocare totală:</value></data>
+  <data name="VM_SitesSizeMore" xml:space="preserve"><value>(+ {0} încă se încarcă sau necunoscute)</value></data>
+  <data name="Ui_SiteSelectedCount" xml:space="preserve"><value>Site-uri selectate:</value></data>
+  <data name="Ui_SiteMapTitle" xml:space="preserve"><value>Destinația pentru fiecare site</value></data>
+  <data name="Ui_SiteMapHint" xml:space="preserve"><value>Fiecare site sursă este copiat într-un site destinație existent. Adresa destinației a fost completată din aceeași cale de la destinație; schimbați-o acolo unde site-urile au nume diferite, apoi verificați destinațiile.</value></data>
+  <data name="Ui_SiteMapCheck" xml:space="preserve"><value>Verifică destinațiile</value></data>
+  <data name="Ui_SiteColumnSource" xml:space="preserve"><value>Site sursă</value></data>
+  <data name="Ui_SiteColumnTarget" xml:space="preserve"><value>Site destinație</value></data>
+  <data name="Ui_SiteColumn" xml:space="preserve"><value>Site</value></data>
+  <data name="Ui_SiteConnectedTag" xml:space="preserve"><value>Acesta este site-ul pe care l-ați conectat, deci este întotdeauna copiat.</value></data>
+  <data name="VM_SitesListSummary" xml:space="preserve"><value>{0} site-uri: {1}</value></data>
+  <data name="VM_CrossSiteLinksTitle" xml:space="preserve"><value>Linkuri între site-urile copiate</value></data>
+  <data name="VM_CrossSiteLinksNote" xml:space="preserve"><value>Fiecare site a fost copiat separat. Un link de la un site copiat către altul a fost orientat către copie în navigare, în componentele web ale paginilor și în coloanele de căutare. Linkurile din elementele de listă, din documente și din fluxurile Power Automate nu au fost modificate.</value></data>
+  <data name="VM_LookupThreshold" xml:space="preserve"><value>{0} listă(e) de căutare au mai mult de 5.000 de elemente și nu pot fi căutate după această coloană (pragul de vizualizare a listei), deci acele valori au fost lăsate goale. Indexați coloana în lista destinație și copiați din nou.</value></data>
+  <data name="Svc_Sites_ProblemSearch" xml:space="preserve"><value>căutare: {0}</value></data>
+  <data name="Svc_Sites_ProblemFollowed" xml:space="preserve"><value>site-uri urmărite: {0}</value></data>
+  <data name="Svc_Sites_ProblemSubsites" xml:space="preserve"><value>subsite-uri: {0}</value></data>
+  <data name="VM_SitesProblems" xml:space="preserve"><value>Unele surse au eșuat: {0}</value></data>
+  <data name="VM_ReportNotesLine" xml:space="preserve"><value>{0} problemă(e) după copiere (date folder, persoane sau permisiuni): {1}</value></data>
+  <data name="Teams_MicrosoftSaid" xml:space="preserve"><value>Microsoft a spus: {0}</value></data>
+  <data name="Teams_ProtectedApiMessage" xml:space="preserve"><value>Microsoft blochează citirea mesajelor și a chaturilor cu o permisiune de aplicație până când aprobă tenantul pentru API-urile protejate Teams (consimțământul administratorului singur nu este suficient). Solicitați acces cu formularul din linkul „Protected APIs in Microsoft Teams” de pe learn.microsoft.com, așteptați aprobarea, apoi încercați din nou. Copierea unei echipe fără mesajele ei și listarea echipelor, canalelor, membrilor și fișierelor nu au nevoie de aceasta.</value></data>
+  <data name="Teams_AdminAccessMessage" xml:space="preserve"><value>Microsoft Teams a refuzat citirea ca administrator. Înregistrarea de aplicație sursă {0} necesită aceste permisiuni de APLICAȚIE Microsoft Graph (tip Application, cu consimțământ de administrator acordat): Group.Read.All, Team.ReadBasic.All, Channel.ReadBasic.All, TeamMember.Read.All, ChannelMember.Read.All, Files.Read.All și User.Read.All; pentru copierea mesajelor și ChannelMessage.Read.All, Chat.Read.All și ChatMember.Read.All (acestea trei necesită și aprobarea Microsoft pentru API-uri protejate). Secretul de client salvat în Setări trebuie să aparțină aceleiași înregistrări. După acordarea consimțământului, așteptați un minut și încercați din nou.</value></data>
+  <data name="Teams_DefaultAccessMessage" xml:space="preserve"><value>Microsoft Teams a refuzat cererea. Înregistrarea de aplicație necesită permisiunile delegate Microsoft Graph Team.ReadBasic.All, Channel.ReadBasic.All, TeamMember.Read.All și Chat.Read, iar pentru copierea unei echipe și Team.Create, Channel.Create, ChannelMember.ReadWrite.All, TeamMember.ReadWrite.All și TeamSettings.ReadWrite.All (cu consimțământ de administrator), iar contul conectat trebuie să fie membru al echipei sau canalului. Vedeți README pentru detalii.</value></data>
+  <data name="Teams_SecretRejected" xml:space="preserve"><value>Microsoft a respins secretul de client salvat pentru înregistrarea {0} (AADSTS7000215). În Setări, lipiți VALOAREA secretului, nu ID-ul secretului, în caseta secretului de client al acelei înregistrări. Valoarea este afișată doar la crearea secretului, deci dacă nu ați copiat-o atunci, creați un secret nou la Certificates &amp; secrets (și verificați că nu a expirat). Secretul trebuie să aparțină aceleiași înregistrări alese ca {0}.</value></data>
+  <data name="Teams_ImportAccessMessage" xml:space="preserve"><value>Microsoft Teams a refuzat importul mesajelor. Înregistrarea de aplicație destinație {0} necesită permisiunile de APLICAȚIE Microsoft Graph Teamwork.Migrate.All (și, pentru chaturi, ChatMember.ReadWrite.All), adăugate la API permissions ca tip Application, cu consimțământ de administrator acordat. Acestea sunt separate de permisiunile delegate. Secretul de client salvat în Setări trebuie să aparțină aceleiași înregistrări. După acordarea consimțământului, așteptați un minut și rulați din nou copierea: continuă în aceeași echipă.</value></data>
+  <data name="Teams_ImportAccessMessageShort" xml:space="preserve"><value>Microsoft Teams a refuzat importul mesajelor. Necesită permisiunile de aplicație Teamwork.Migrate.All (și, pentru chaturi, ChatMember.ReadWrite.All) (Microsoft Graph, tip Application, cu consimțământ de administrator) pe înregistrarea de aplicație destinație și secretul de client al acelei înregistrări salvat în Setări. Vedeți README pentru detalii.</value></data>
+  <data name="Teams_NoLinkReturned" xml:space="preserve"><value>(niciun link returnat)</value></data>
+  <data name="Flows_Res_SharePoint" xml:space="preserve"><value>{0} site-uri, {1} liste, {2} coloane</value></data>
+  <data name="Flows_Res_Forms" xml:space="preserve"><value>{0} formulare</value></data>
+  <data name="Flows_Res_Office365" xml:space="preserve"><value>{0} adrese de e-mail, {1} cutii poștale partajate</value></data>
+  <data name="Flows_Res_Office365Users" xml:space="preserve"><value>căutări de utilizatori (fără ID-uri specifice tenantului)</value></data>
+  <data name="Flows_Res_Approvals" xml:space="preserve"><value>aprobatorii sunt adrese de e-mail (vedeți Outlook)</value></data>
+  <data name="Flows_Res_OtherFound" xml:space="preserve"><value>{0} ID-uri de resurse găsite (nerescrise; verificați după import)</value></data>
+  <data name="Flows_Res_OtherNone" xml:space="preserve"><value>niciun ID de resursă găsit</value></data>
+  <data name="Flows_Lookup_SiteContext" xml:space="preserve"><value>{0} (site {1}: {2})</value></data>
+  <data name="Flows_Lookup_Source" xml:space="preserve"><value>Sursă</value></data>
+  <data name="Flows_Lookup_Target" xml:space="preserve"><value>Destinație</value></data>
+  <data name="Flows_Lookup_ListUnreadable" xml:space="preserve"><value>Lista {0} de pe {1} nu a putut fi citită (poate nu există sau acest cont poate să nu aibă acces).</value></data>
+  <data name="Flows_Lookup_ListsUnreadable" xml:space="preserve"><value>Listele de pe {0} nu au putut fi citite: {1}</value></data>
+  <data name="Flows_Lookup_ColumnsUnreadable" xml:space="preserve"><value>Coloanele listei {0} de pe {1} nu au putut fi citite: {2}</value></data>
+  <data name="Flows_Cat_GlobalColumn" xml:space="preserve"><value>Coloană (oriunde)</value></data>
+  <data name="Flows_Cat_Omitted" xml:space="preserve"><value>Coloană omisă (nu există în lista destinație)</value></data>
+  <data name="Flows_Cat_OmittedQuery" xml:space="preserve"><value>Coloană omisă, dar încă folosită într-o interogare (eșuează când rulează fluxul)</value></data>
+  <data name="Flows_Cat_ValueForm" xml:space="preserve"><value>Forma valorii coloanei schimbată (coloana destinație este de alt tip)</value></data>
+  <data name="Flows_Cat_Unreadable" xml:space="preserve"><value>Nerescris (fișierul fluxului nu a putut fi citit)</value></data>
+  <data name="Flows_Cat_Column" xml:space="preserve"><value>Coloană</value></data>
+  <data name="Flows_Cat_NotRenamed" xml:space="preserve"><value>Coloană (neredenumită: noul nume este deja folosit în acest pas)</value></data>
+  <data name="Flows_Cat_Site" xml:space="preserve"><value>Site</value></data>
+  <data name="Flows_Cat_List" xml:space="preserve"><value>Listă</value></data>
+  <data name="Flows_Cat_Form" xml:space="preserve"><value>Formular</value></data>
+  <data name="Flows_Cat_Email" xml:space="preserve"><value>Adresă de e-mail</value></data>
+  <data name="Flows_Cat_EmailDomain" xml:space="preserve"><value>Domeniu de e-mail</value></data>
+  <data name="Flows_Cat_Text" xml:space="preserve"><value>Text</value></data>
+  <data name="Flows_Cat_Tenant" xml:space="preserve"><value>Tenant</value></data>
+  <data name="Flows_Cat_TenantNoDashes" xml:space="preserve"><value>Tenant (fără cratime)</value></data>
+  <data name="Flows_ReportFileName" xml:space="preserve"><value>raport-rescriere - {0} - {1}</value></data>
+  <data name="Flows_ReportFileNameMore" xml:space="preserve"><value>raport-rescriere - {0} și încă {1} - {2}</value></data>
+  <data name="Teams_Progress_Count" xml:space="preserve"><value>{0} din {1} terminate</value></data>
+  <data name="Forms_TargetPermissionMissingTip" xml:space="preserve"><value>Înregistrarea de aplicație destinație nu are permisiunea delegată Microsoft Forms Forms.ReadWrite, deci un formular nu poate fi copiat în acel tenant. Exportul răspunsurilor din sursă funcționează în continuare. Adăugați Microsoft Forms (la „APIs my organization uses”) &gt; Delegated &gt; Forms.ReadWrite la API permissions în portalul Azure, acordați consimțământul de administrator și conectați-vă din nou.</value></data>
+  <data name="Ui_SiteCsvInfoTip" xml:space="preserve"><value>CSV cu două coloane, Source și Target: adresa completă a fiecărui site, un site pe linie (Target este opțional). Faceți clic pentru formatul complet și un exemplu.</value></data>
+  <data name="Ui_SiteCsvHelpTitle" xml:space="preserve"><value>Importul site-urilor dintr-un CSV</value></data>
+  <data name="Ui_SiteCsvHelpBody" xml:space="preserve"><value>O linie pe site, cu două coloane:
+    Source,Target
+    {0}/sites/HR,{1}/sites/HR
+    {0}/sites/Finance,{1}/sites/Finance-New
+Source: adresa completă a unui site de pe aceeași gazdă SharePoint ca site-ul conectat.
+Target: adresa completă a site-ului existent în care se copiază. Lăsați-o goală pentru a folosi aceeași cale la destinație; o puteți schimba ulterior în tabel.
+Alte detalii:
+  - Linia de antet (Source,Target) este opțională, iar liniile care încep cu # sunt ignorate.
+  - Coloanele pot fi separate prin virgule, punct și virgulă sau tabulatoare. Puneți o adresă între ghilimele dacă conține o virgulă.
+  - Fiecare site din fișier este adăugat în listă și verificat. Un site de pe altă gazdă SharePoint este omis, iar linia de stare indică câte.
+Salvează șablonul scrie un fișier cu acest aspect, ca punct de pornire. Exportă CSV, lângă Verifică destinațiile, salvează lista curentă pentru a putea fi importată din nou.</value></data>
+  <data name="Ui_SiteCsvTemplate" xml:space="preserve"><value>Salvează șablonul</value></data>
+  <data name="Ui_SiteCsvTemplateTip" xml:space="preserve"><value>Salvează un CSV de exemplu (Source,Target) de completat cu site-urile de copiat, apoi folosiți Importă CSV.</value></data>
+  <data name="Ui_SiteExportCsvTip" xml:space="preserve"><value>Salvează această listă de adrese sursă și destinație ca CSV (Source,Target) pe care Importă CSV îl poate citi din nou.</value></data>
+  <data name="Ui_SiteImportCsv" xml:space="preserve"><value>Importă CSV</value></data>
+  <data name="Ui_SiteExportCsv" xml:space="preserve"><value>Exportă CSV</value></data>
+  <data name="VM_SitesImported" xml:space="preserve"><value>CSV citit: {0} site(uri) adăugate în listă, {1} cu adresă destinație, {2} linie(i) omise (nu sunt un site de pe gazda conectată).</value></data>
+  <data name="VM_SitesExported" xml:space="preserve"><value>Salvat în {0}</value></data>
+  <data name="Ui_RetryFailed" xml:space="preserve"><value>Reîncearcă cele eșuate</value></data>
+  <data name="Ui_RetryFailedTip" xml:space="preserve"><value>Revine la Start cu „Copiază dacă e mai nou”: ce a fost copiat este omis ca fiind la zi, iar doar ce a eșuat sau lipsește este copiat din nou.</value></data>
+  <data name="VM_ThrottleSummary" xml:space="preserve"><value>Serviciul a cerut copierii să încetinească de {0} ori în timpul acestei rulări, cu {1} de așteptare în total.</value></data>
+  <data name="Ui_SiteAssess" xml:space="preserve"><value>Evaluează</value></data>
+  <data name="Ui_SiteAssessTip" xml:space="preserve"><value>Citește site-urile bifate (nu se scrie nimic) și salvează un CSV cu ceea ce ar putea încurca copierea lor: liste foarte mari, setări pe care destinația trebuie să le respecte, liste cu permisiuni proprii, coloane de căutare și de metadate gestionate și coloane care nu pot fi recreate.</value></data>
+  <data name="VM_AssessingSite" xml:space="preserve"><value>Se evaluează site-ul {0} din {1}: {2}</value></data>
+  <data name="VM_AssessmentDone" xml:space="preserve"><value>Evaluare salvată: {0} listă(e) și bibliotec(i), {1} peste 5.000 de elemente, {2} cu coloane care nu pot fi recreate. {3}</value></data>
+  <data name="VM_AssessmentFailed" xml:space="preserve"><value>Evaluarea a eșuat: {0}</value></data>
+  <data name="VM_AssessmentHeader" xml:space="preserve"><value>Site,Listă,Tip,Elemente,Peste 5000 de elemente,Permisiuni proprii,Versionare,Versiuni secundare,Aprobarea conținutului,Necesită extragere,Coloane de căutare,Coloane de metadate gestionate,Coloane care nu pot fi recreate,Problemă la citire</value></data>
+  <data name="VM_Library" xml:space="preserve"><value>Bibliotecă</value></data>
+  <data name="VM_List" xml:space="preserve"><value>Listă</value></data>
+  <data name="Svc_Perm_GroupDescription" xml:space="preserve"><value>Creat de SharePoint Smart Copy pentru o permisiune copiată din site-ul sursă. Adăugați membrii lui.</value></data>
+  <data name="Svc_Perm_GroupCreated" xml:space="preserve"><value>Grupul „{0}” nu exista la destinație, deci a fost creat gol. Adăugați-i membrii acolo.</value></data>
+  <data name="Flows_Live_TurnOn" xml:space="preserve"><value>Activează fluxurile copiate</value></data>
+  <data name="Flows_Live_TurnOnTip" xml:space="preserve"><value>Fluxurile copiate sunt create dezactivate. Cu aceasta activată, fiecare flux ale cărui conexiuni au fost toate asociate este activat imediat după creare. Un flux cu o conexiune neasociată rămâne dezactivat.</value></data>
+  <data name="Flows_Live_LogTurnedOn" xml:space="preserve"><value>{0}: activat.</value></data>
+  <data name="Flows_Live_LogNotTurnedOn" xml:space="preserve"><value>{0}: creat, dar nu a putut fi activat: {1}</value></data>
+  <data name="Teams_OptRemoveMe" xml:space="preserve"><value>Elimină-mă ca proprietar când copierea se termină</value></data>
+  <data name="Teams_OptRemoveMeTip" xml:space="preserve"><value>Crearea unei echipe face din contul care rulează copierea un proprietar. Cu aceasta activată, acel cont este eliminat la final, cu condiția ca membrii copiați să includă un alt proprietar.</value></data>
+  <data name="Teams_RemoveMeWhat" xml:space="preserve"><value>eliminarea utilizatorului care copiază ca proprietar</value></data>
+  <data name="Teams_RemovedMe" xml:space="preserve"><value>Utilizatorul care copiază a fost eliminat din echipa nouă.</value></data>
+  <data name="Teams_RemoveMeKept" xml:space="preserve"><value>Utilizatorul care copiază este în continuare proprietar al echipei noi: niciunul dintre membrii copiați nu este alt proprietar (sau membrii nu au fost copiați), iar o echipă trebuie să păstreze un proprietar.</value></data>
+  <data name="Why_CheckSiteTargets" xml:space="preserve"><value>Faceți clic pe Verifică destinațiile pentru a confirma mai întâi destinația fiecărui site.</value></data>
+  <data name="Svc_Meta_StampBumpedVersion" xml:space="preserve"><value>Creat de / Modificat de au fost setate, dar aceasta a schimbat versiunea fișierului de la {0} la {1} (SharePoint adaugă o versiune secundară când un fișier publicat este actualizat)</value></data>
+  <data name="Svc_Mig_TargetRemovedImportFailed" xml:space="preserve"><value>Fișierul existent de la destinație a fost eliminat înainte de import și nu a fost restaurat.</value></data>
+  <data name="Ui2_EnterTargetSiteUrlMulti" xml:space="preserve"><value>Introduceți mai întâi destinația pentru site-ul pe care l-ați conectat. Celelalte site-uri alese primesc fiecare propria destinație în lista de pe această pagină; schimbați oricare dintre ele acolo.</value></data>
+  <data name="Err_AdminCenterSharePoint" xml:space="preserve"><value>{0} este centrul de administrare SharePoint, nu un site, deci nu există nimic de copiat de acolo sau acolo. Introduceți în schimb adresa unui site, de exemplu {1}.</value></data>
+  <data name="Err_AdminCenterM365" xml:space="preserve"><value>{0} este centrul de administrare Microsoft 365, nu un site SharePoint. Introduceți în schimb adresa unui site, de exemplu https://yourtenant.sharepoint.com/sites/YourSite.</value></data>
+  <data name="Ui_IdentitySteps" xml:space="preserve"><value>Pași: 1. Introduceți cele două domenii de e-mail.  2. Completați destinațiile din schimbul de domenii, importați un CSV sau adăugați rânduri.  3. Verificați în destinație.  4. Salvați.</value></data>
+  <data name="Ui_IdentityImportCsvTip" xml:space="preserve"><value>Un CSV cu două coloane, Source și Target, o persoană sau un grup pe linie, de exemplu: sarah.chen@contoso.com,sarah.chen@fabrikam.com. Linia de antet este opțională, iar liniile care încep cu # sunt ignorate.</value></data>
+  <data name="Ui_IdentityOnlyAttention" xml:space="preserve"><value>Doar rândurile care necesită atenție</value></data>
+  <data name="Forms_Cp_QuestionIdsChanged" xml:space="preserve"><value>{0} întrebare(i) au primit un ID diferit în copie. Ramificarea a fost orientată către noile ID-uri, dar un flux Power Automate care citește acele întrebări (body/r...) trebuie orientat din nou către ele.</value></data>
+  <data name="Forms_Cp_NoQuestionsCopied" xml:space="preserve"><value>Nicio întrebare nu a putut fi copiată, deci formularul nou de la destinație este gol. Ștergeți-l acolo și încercați din nou.</value></data>
+  <data name="Forms_Cp_PartialNotMapped" xml:space="preserve"><value>Doar {0} din {1} întrebări au fost copiate, deci această copie nu este înregistrată pentru instrumentul Flows. Copiați formularul din nou pentru a obține unul complet.</value></data>
+  <data name="Forms_AddWatermark" xml:space="preserve"><value>Adăugați un formular partajat: lipiți linkul sau ID-ul lui</value></data>
+  <data name="Forms_AddTip" xml:space="preserve"><value>Un formular partajat cu dumneavoastră nu apare în lista proprie. Lipiți adresa paginii lui de editare sau de răspunsuri (se folosește partea „id=...”) sau ID-ul formularului. Linkurile scurte forms.office.com/r/... nu conțin ID-ul.</value></data>
+  <data name="Forms_AddButton" xml:space="preserve"><value>Adaugă formular</value></data>
+  <data name="Forms_AddChecking" xml:space="preserve"><value>Se verifică formularul…</value></data>
+  <data name="Forms_AddBadLink" xml:space="preserve"><value>Niciun ID de formular găsit. Lipiți adresa completă a formularului (un link cu id=...) sau chiar ID-ul formularului; linkurile scurte forms.office.com/r/... nu pot fi folosite.</value></data>
+  <data name="Forms_AddNotFound" xml:space="preserve"><value>Formularul nu a putut fi citit cu acest cont. Verificați că este partajat cu contul conectat și că linkul este complet.</value></data>
+  <data name="Forms_AddedOne" xml:space="preserve"><value>„{0}” a fost adăugat și selectat.</value></data>
+  <data name="Forms_AddAlready" xml:space="preserve"><value>„{0}” este deja în listă; este selectat.</value></data>
+  <data name="Flows_CancelledPartial" xml:space="preserve"><value>Anulat după {0} din {1} pachet(e). Pachetele actualizate care fuseseră deja scrise sunt păstrate în {2}; celelalte nu au fost modificate.</value></data>
+  <data name="Svc_CT_ParentNotKept" xml:space="preserve"><value>Tipul de conținut {0} a fost creat fără tipul lui părinte ({1}), deoarece SharePoint nu a acceptat părintele; poate lipsi coloanele încorporate ale acelui tip</value></data>
+  <data name="Teams_Warn_StillImporting" xml:space="preserve"><value>{0} este încă în modul de import, deoarece copierea s-a oprit înainte de final, deci oamenii nu pot posta încă în ea. Copiați echipa sau chatul din nou pentru a-l termina.</value></data>
+  <data name="Teams_CloseWhileCopying" xml:space="preserve"><value>O copiere încă rulează. Dacă închideți acum, canalele și chaturile care se importă rămân blocate (în modul de import) până când rulați din nou copierea. Închideți oricum?</value></data>
+  <data name="Teams_CancelStillImporting" xml:space="preserve"><value>Canalele și chaturile ale căror mesaje erau importate rămân în modul de import (oamenii nu pot posta în ele) până când rulați din nou copierea pentru a le termina.</value></data>
+  <data name="Teams_Msg_ImportedName" xml:space="preserve"><value>Importat</value></data>
+  <data name="Teams_Msg_ImageNotCopied" xml:space="preserve"><value>[imagine necopiată]</value></data>
+  <data name="Teams_Chat_HistoryNotShared" xml:space="preserve"><value>{0}: {1} membru(i) au fost adăugați la loc fără istoricul chatului (Teams nu l-ar partaja cu ei), deci nu pot vedea mesajele importate.</value></data>
+  <data name="Teams_MapInUse" xml:space="preserve"><value>Fișierul salvat cu progresul copierii Teams este în uz (de altă copie a aplicației sau de alt program). Încercați din nou într-un moment.</value></data>
+  <data name="Teams_StepTeams" xml:space="preserve"><value>Echipe</value></data>
+  <data name="Teams_StepChats" xml:space="preserve"><value>Chaturi</value></data>
+  <data name="Teams_NoneSelected" xml:space="preserve"><value>Nicio echipă selectată</value></data>
+  <data name="Teams_NoChatsSelected" xml:space="preserve"><value>Niciun chat selectat</value></data>
+  <data name="Teams_Chats_Header" xml:space="preserve"><value>Chaturi</value></data>
+  <data name="Teams_Chats_None" xml:space="preserve"><value>Nu copia niciun chat</value></data>
+  <data name="Teams_Chats_NoneHint" xml:space="preserve"><value>Se copiază doar echipele alese. Aceasta este opțiunea implicită.</value></data>
+  <data name="Teams_Chats_Copy" xml:space="preserve"><value>Copiază chaturile</value></data>
+  <data name="Teams_Chats_CopyHint" xml:space="preserve"><value>Alegeți chaturile de copiat. Fiecare devine un chat de grup nou la destinație; copierea chaturilor necesită un secret de client pe înregistrarea destinație.</value></data>
+  <data name="Teams_Chats_SelectAll" xml:space="preserve"><value>Selectează toate chaturile</value></data>
+  <data name="Teams_Chats_Clear" xml:space="preserve"><value>Șterge selecția chaturilor</value></data>
+  <data name="Teams_Chats_NeedOne" xml:space="preserve"><value>Bifați cel puțin un chat sau alegeți „Nu copia niciun chat” și mergeți Înapoi pentru a alege o echipă.</value></data>
+  <data name="Teams_Chats_NothingChosen" xml:space="preserve"><value>Nimic nu este ales pentru copiere: mergeți Înapoi și bifați o echipă sau alegeți Copiază chaturile.</value></data>
+  <data name="Teams_Choose_TeamsHeader" xml:space="preserve"><value>Echipe de copiat</value></data>
+  <data name="Teams_Choose_Reload" xml:space="preserve"><value>Reîncarcă</value></data>
+  <data name="Teams_Choose_ReloadTip" xml:space="preserve"><value>Citește din nou echipele și chaturile dumneavoastră.</value></data>
+  <data name="Teams_Choose_ChatsHeader" xml:space="preserve"><value>Găsiți chaturile altor persoane</value></data>
+  <data name="Teams_Choose_ChatsIntro" xml:space="preserve"><value>Un chat se găsește prin persoanele din el. Alegeți persoanele ale căror chaturi le doriți, apoi adăugați chaturile lor în lista de mai jos.</value></data>
+  <data name="Teams_Choose_Step1" xml:space="preserve"><value>1.  Alegeți persoanele</value></data>
+  <data name="Teams_Choose_Step2" xml:space="preserve"><value>2.  Adăugați chaturile lor în listă</value></data>
+  <data name="Teams_Choose_FindTip" xml:space="preserve"><value>Tastați începutul unui nume sau o adresă de e-mail, apoi faceți clic pe Găsește persoane.</value></data>
+  <data name="Teams_Choose_Or" xml:space="preserve"><value>sau</value></data>
+  <data name="Teams_Choose_PeopleList" xml:space="preserve"><value>Persoane găsite</value></data>
+  <data name="Teams_Choose_PeopleSelectAll" xml:space="preserve"><value>Selectează toate persoanele</value></data>
+  <data name="Teams_Choose_PeopleClear" xml:space="preserve"><value>Șterge selecția persoanelor</value></data>
 </root>

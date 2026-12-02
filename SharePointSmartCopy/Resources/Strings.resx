@@ -91,7 +91,6 @@
   <data name="Svc_Sp_ColumnsRejectedOnCreate" xml:space="preserve"><value>SharePoint rejected these columns, so they were left out of the new item: {0}.</value></data>
   <data name="Dlg_NoUserMappingTitle" xml:space="preserve"><value>No user mapping set</value></data>
   <data name="Dlg_NoUserMappingBody" xml:space="preserve"><value>This is a multi-tenant copy and no user mapping is set. People (authors, editors, person columns, permissions) are looked up in the target tenant by the same email address, and anyone who does not exist there is left out or replaced.
-
 Yes: copy anyway
 No: open the user mapping first
 Cancel: go back</value></data>
@@ -128,14 +127,252 @@ Cancel: go back</value></data>
   <data name="Ui_AdvancedOptions" xml:space="preserve"><value>Advanced options</value></data>
   <data name="Ui_Metadata" xml:space="preserve"><value>Metadata</value></data>
   <data name="Svc_Meta_DraftStampSkipped" xml:space="preserve"><value>Modified By / Modified Date were not set: minor versions could not be turned back on for this library, and writing them on a draft while they are off would have published it.</value></data>
-  <data name="Ui_KeepVersionLabels" xml:space="preserve"><value>Keep version labels (1.0 stays 1.0)</value></data>
-  <data name="Ui_KeepVersionLabelsHelp" xml:space="preserve"><value>Writing the original Modified By and Modified Date on a published file makes SharePoint save a new minor version (1.0 becomes 1.1). When on, minor versions are turned off on the target library for that one write and back on right after, so the file keeps its label. Migration API mode only. Needs permission to change library settings on the target; without it the copy continues as before. While a library is switched off, anyone else saving in it creates a major version.</value></data>
+  <data name="Ui_FilterHeader" xml:space="preserve"><value>Only copy files that match (optional)</value></data>
+  <data name="Ui_FilterIntro" xml:space="preserve"><value>Every rule you fill in must match. Files that do not match are left out of the copy (the log says how many); folders that no matching file goes into are not created. These rules are not saved: they apply to this run only.</value></data>
+  <data name="Ui_FilterAfter" xml:space="preserve"><value>Modified on or after</value></data>
+  <data name="Ui_FilterBefore" xml:space="preserve"><value>Modified on or before</value></data>
+  <data name="Ui_FilterDateHint" xml:space="preserve"><value>e.g. 1/31/2024</value></data>
+  <data name="Ui_FilterInclude" xml:space="preserve"><value>Only these types</value></data>
+  <data name="Ui_FilterExclude" xml:space="preserve"><value>Leave out types</value></data>
+  <data name="Ui_FilterMin" xml:space="preserve"><value>At least (MB)</value></data>
+  <data name="Ui_FilterMax" xml:space="preserve"><value>At most (MB)</value></data>
+  <data name="Ui_FilterAuthor" xml:space="preserve"><value>Created by contains</value></data>
+  <data name="Flt_Summary" xml:space="preserve"><value>Only files that match: {0}.</value></data>
+  <data name="Flt_BadDate" xml:space="preserve"><value>"{0}" is not a date this computer understands, so that rule is not applied.</value></data>
+  <data name="Flt_BadSize" xml:space="preserve"><value>"{0}" is not a number of megabytes, so that rule is not applied.</value></data>
+  <data name="Flt_NotIncluded" xml:space="preserve"><value>Left out: {0} is not one of the types to copy.</value></data>
+  <data name="Flt_NoExtension" xml:space="preserve"><value>no extension</value></data>
+  <data name="Flt_Excluded" xml:space="preserve"><value>Left out: {0} files are not copied.</value></data>
+  <data name="Flt_TooOld" xml:space="preserve"><value>Left out: modified {0}, before {1}.</value></data>
+  <data name="Flt_TooNew" xml:space="preserve"><value>Left out: modified {0}, after {1}.</value></data>
+  <data name="Flt_TooSmall" xml:space="preserve"><value>Left out: {0} is smaller than {1}.</value></data>
+  <data name="Flt_TooBig" xml:space="preserve"><value>Left out: {0} is larger than {1}.</value></data>
+  <data name="Flt_WrongAuthor" xml:space="preserve"><value>Left out: created by {0}, not {1}.</value></data>
+  <data name="Flt_DescAfter" xml:space="preserve"><value>modified on or after {0}</value></data>
+  <data name="Flt_DescBefore" xml:space="preserve"><value>modified on or before {0}</value></data>
+  <data name="Flt_DescInclude" xml:space="preserve"><value>only {0}</value></data>
+  <data name="Flt_DescExclude" xml:space="preserve"><value>not {0}</value></data>
+  <data name="Flt_DescMin" xml:space="preserve"><value>at least {0}</value></data>
+  <data name="Flt_DescMax" xml:space="preserve"><value>at most {0}</value></data>
+  <data name="Flt_DescAuthor" xml:space="preserve"><value>created by {0}</value></data>
+  <data name="Flt_LeftOut" xml:space="preserve"><value>{0:N0} file(s) did not match the filter and were left out ({1}).</value></data>
+  <data name="Ui_KeepBoth" xml:space="preserve"><value>Keep both</value></data>
+  <data name="Ui_KeepBothHelp" xml:space="preserve"><value>When a file with the same name is already at the target, the incoming file is copied as "name (1).ext" (then (2) and so on) and the existing one is left alone. Document Sets and other containers that already exist are walked like folders, so their files are kept both ways too. List items that already exist are left alone.</value></data>
+  <data name="VM_StartSummaryKeepBoth" xml:space="preserve"><value>keep both (the new file gets a number in its name)</value></data>
+  <data name="VM_OverwriteKeepBoth" xml:space="preserve"><value>Keep both</value></data>
+  <data name="Res_KeptBoth" xml:space="preserve"><value>Kept both: the target already had "{0}", so this file was copied as "{1}".</value></data>
+  <data name="Res_KeptBothCount" xml:space="preserve"><value>{0:N0} file(s) already existed at the target and were copied under a new name (Keep both).</value></data>
+  <data name="Job_CliUsage" xml:space="preserve"><value>SharePointSmartCopy.exe --run-job "job name" [--no-notify]   runs a saved job without a window'
+SharePointSmartCopy.exe --list-jobs                          lists the saved jobs'
+Exit codes: 0 done, nothing failed; 1 done, some items failed or were canceled; 2 could not run; 3 command line not understood.</value></data>
+  <data name="Job_CliNone" xml:space="preserve"><value>There are no saved jobs. Save one from the Options step with "Save as job".</value></data>
+  <data name="Job_CliNotFound" xml:space="preserve"><value>There is no saved job named "{0}". Run with --list-jobs to see the names.</value></data>
+  <data name="Job_CliStart" xml:space="preserve"><value>Running saved job "{0}": {1}</value></data>
+  <data name="Job_CliDone" xml:space="preserve"><value>Done: {0:N0} copied, {1:N0} failed, {2:N0} skipped, {3:N0} canceled, in {4} minute(s).</value></data>
+  <data name="Job_CliNotRun" xml:space="preserve"><value>The job could not run: {0}</value></data>
+  <data name="Job_CliNotifyProblem" xml:space="preserve"><value>The notification could not be sent: {0}</value></data>
+  <data name="Job_LastResult" xml:space="preserve"><value>{0:N0} copied, {1:N0} failed, {2:N0} skipped</value></data>
+  <data name="Job_LastNotRun" xml:space="preserve"><value>could not run: {0}</value></data>
+  <data name="Job_NotifyClean" xml:space="preserve"><value>Copy job "{0}" finished</value></data>
+  <data name="Job_NotifyProblems" xml:space="preserve"><value>Copy job "{0}" finished with problems</value></data>
+  <data name="Job_NotifyCouldNotRun" xml:space="preserve"><value>Copy job "{0}" could not run</value></data>
+  <data name="Job_NotifyBody" xml:space="preserve"><value>{0}. Copied {1:N0}, failed {2:N0}, skipped {3:N0}, canceled {4:N0}, in {5} minute(s). The full report is in the app under History.</value></data>
+  <data name="Job_NotifyBodyNotRun" xml:space="preserve"><value>{0}. It could not run: {1}</value></data>
+  <data name="Job_NotifyWebhookFailed" xml:space="preserve"><value>The webhook did not accept the message: {0}.</value></data>
+  <data name="Job_NotifyMailFailed" xml:space="preserve"><value>The email could not be sent (it needs the Microsoft Graph delegated permission Mail.Send): {0}.</value></data>
+  <data name="Job_ScheduleNoExe" xml:space="preserve"><value>The path of this program could not be read, so a task cannot be created.</value></data>
+  <data name="Job_ScheduleNoStart" xml:space="preserve"><value>The Windows Task Scheduler (schtasks.exe) could not be started.</value></data>
+  <data name="Ui_SavedJobs" xml:space="preserve"><value>Saved jobs</value></data>
+  <data name="Ui_SavedJobsIntro" xml:space="preserve"><value>A saved job keeps where you copy from and to, what is selected and the options, so it can be opened here, run in the background, or run on a schedule without anyone at the keyboard.</value></data>
+  <data name="Ui_SavedJobsNone" xml:space="preserve"><value>No saved jobs yet. Set up a copy, and on the Options step click "Save as job".</value></data>
+  <data name="Ui_SaveJob" xml:space="preserve"><value>Save as job...</value></data>
+  <data name="Ui_SaveJobTip" xml:space="preserve"><value>Keeps this setup so it can be run again, in the background, or on a schedule.</value></data>
+  <data name="Ui_SaveJobTitle" xml:space="preserve"><value>Save as job</value></data>
+  <data name="Ui_SaveJobSummary" xml:space="preserve"><value>Saves: {0}, with the options chosen on this step.</value></data>
+  <data name="Ui_SaveJobName" xml:space="preserve"><value>Job name</value></data>
+  <data name="Ui_SaveJobNeedName" xml:space="preserve"><value>Give the job a name.</value></data>
+  <data name="Ui_SaveJobReplace" xml:space="preserve"><value>A job named "{0}" already exists. Replace it?</value></data>
+  <data name="Ui_SaveJobNotify" xml:space="preserve"><value>Tell me when an unattended run ends (optional)</value></data>
+  <data name="Ui_SaveJobNotifyHelp" xml:space="preserve"><value>A Microsoft Teams or Slack incoming-webhook address needs nothing to be registered. An email is sent from the signed-in account with Microsoft Graph and needs the optional delegated permission Mail.Send.</value></data>
+  <data name="Ui_SaveJobWebhook" xml:space="preserve"><value>Teams or Slack webhook address</value></data>
+  <data name="Ui_SaveJobEmail" xml:space="preserve"><value>Email address</value></data>
+  <data name="Ui_SaveJobOnlyProblems" xml:space="preserve"><value>Only tell me when something failed or could not run</value></data>
+  <data name="Ui_SaveJobBadWebhook" xml:space="preserve"><value>The webhook address must start with https://.</value></data>
+  <data name="Ui_SaveJobSaved" xml:space="preserve"><value>Saved job "{0}".</value></data>
+  <data name="Ui_JobOpen" xml:space="preserve"><value>Open in wizard</value></data>
+  <data name="Ui_JobOpenTip" xml:space="preserve"><value>Connects both sites and loads the selection and options so you can review them and press Start Copy.</value></data>
+  <data name="Ui_JobRunNow" xml:space="preserve"><value>Run in background now</value></data>
+  <data name="Ui_JobRunNowTip" xml:space="preserve"><value>Starts the job without a window (the same as the command line). The result is in History.</value></data>
+  <data name="Ui_JobSchedule" xml:space="preserve"><value>Schedule...</value></data>
+  <data name="Ui_JobUnschedule" xml:space="preserve"><value>Remove schedule</value></data>
+  <data name="Ui_JobDelete" xml:space="preserve"><value>Delete</value></data>
+  <data name="Ui_JobDeleteConfirm" xml:space="preserve"><value>Delete the saved job "{0}" (and its schedule)?</value></data>
+  <data name="Ui_JobLastRun" xml:space="preserve"><value>Last run {0}: {1}</value></data>
+  <data name="Ui_JobNeverRun" xml:space="preserve"><value>Not run yet</value></data>
+  <data name="Ui_JobScheduled" xml:space="preserve"><value>Scheduled</value></data>
+  <data name="Ui_JobNextRun" xml:space="preserve"><value>Scheduled. Next run: {0}</value></data>
+  <data name="Ui_JobStarted" xml:space="preserve"><value>Started "{0}" in the background. The result will be in History.</value></data>
+  <data name="Ui_JobScheduleCreated" xml:space="preserve"><value>Scheduled "{0}" with the Windows Task Scheduler.</value></data>
+  <data name="Ui_JobScheduleRemoved" xml:space="preserve"><value>Removed the schedule of "{0}".</value></data>
+  <data name="Ui_JobScheduleTitle" xml:space="preserve"><value>Schedule "{0}"</value></data>
+  <data name="Ui_JobScheduleHelp" xml:space="preserve"><value>The Windows Task Scheduler starts the job as you, while you are signed in to Windows. It needs a sign-in that does not ask for a browser: see "Remember sign-in for scheduled jobs" in Settings.</value></data>
+  <data name="Ui_JobOnce" xml:space="preserve"><value>Once</value></data>
+  <data name="Ui_JobDaily" xml:space="preserve"><value>Every day</value></data>
+  <data name="Ui_JobWeekly" xml:space="preserve"><value>Every week</value></data>
+  <data name="Ui_JobAtTime" xml:space="preserve"><value>At</value></data>
+  <data name="Ui_JobOnDay" xml:space="preserve"><value>On</value></data>
+  <data name="Ui_JobOnDate" xml:space="preserve"><value>On</value></data>
+  <data name="Ui_JobScheduleCreate" xml:space="preserve"><value>Create schedule</value></data>
+  <data name="Ui_JobBadTime" xml:space="preserve"><value>"{0}" is not a time of day (for example 02:00).</value></data>
+  <data name="Ui_JobBadDate" xml:space="preserve"><value>"{0}" is not a date.</value></data>
+  <data name="Ui_RememberSignIn" xml:space="preserve"><value>Remember sign-in for scheduled jobs</value></data>
+  <data name="Ui_RememberSignInHelp" xml:space="preserve"><value>Keeps your Microsoft sign-in between runs, encrypted for your Windows account, so a job started by the Task Scheduler does not need a browser. Sign out, or turn this off, to delete it. Anyone who can run programs as you can use it, like a browser's saved session.</value></data>
+  <data name="Ui_CertificateThumbprint" xml:space="preserve"><value>Certificate thumbprint (sign in as the app, no user)</value></data>
+  <data name="Ui_CertificateThumbprintHint" xml:space="preserve"><value>Optional, for unattended runs. The certificate must be in this PC's Windows certificate store (Personal), its public key uploaded to this app registration, and the registration needs APPLICATION permissions with admin consent: Microsoft Graph Sites.FullControl.All and SharePoint Sites.FullControl.All. Leave empty to sign in as a person. Forms, Flows and the Teams import need a person and are not available in this mode; the tenant ID must be a real tenant (not "common").</value></data>
+  <data name="Svc_Auth_AppOnlyNotSupported" xml:space="preserve"><value>This needs a signed-in person, so it is not available when the app signs in with a certificate. Clear the certificate thumbprint in Settings to sign in as a person.</value></data>
+  <data name="Svc_Auth_AppOnlyNeedsTenant" xml:space="preserve"><value>Signing in with a certificate needs the tenant ID of the directory (not "common"). Enter it in Settings.</value></data>
+  <data name="Svc_Auth_CertNotFound" xml:space="preserve"><value>No certificate with thumbprint {0} was found in this PC's certificate store (Personal, Current User or Local Machine).</value></data>
+  <data name="Svc_Auth_AppOnlyName" xml:space="preserve"><value>the app ({0})</value></data>
+  <data name="Job_NotifyMailNeedsPerson" xml:space="preserve"><value>Email is sent from a signed-in person, so it is not available when the app signs in with a certificate. Use a Teams or Slack webhook instead.</value></data>
+  <data name="Ui_RunControlsHeader" xml:space="preserve"><value>Speed limit and time window (optional)</value></data>
+  <data name="Ui_RunControlsIntro" xml:space="preserve"><value>Limit how fast the copy reads from the source (this paces the whole copy), and/or let it copy only at certain hours: outside the window the copy waits by itself and carries on inside it. A file already being sent finishes. You can also pause and resume a running copy. These settings apply to this run only; a saved job keeps them.</value></data>
+  <data name="Ui_SpeedLimit" xml:space="preserve"><value>Speed limit (MB per second)</value></data>
+  <data name="Ui_NoLimit" xml:space="preserve"><value>none</value></data>
+  <data name="Ui_OnlyBetween" xml:space="preserve"><value>Only copy between</value></data>
+  <data name="Ui_And" xml:space="preserve"><value>and</value></data>
+  <data name="Ui_WindowFrom" xml:space="preserve"><value>Window start</value></data>
+  <data name="Ui_WindowTo" xml:space="preserve"><value>Window end</value></data>
+  <data name="Ui_PauseCopy" xml:space="preserve"><value>Pause</value></data>
+  <data name="Ui_ResumeCopy" xml:space="preserve"><value>Resume</value></data>
+  <data name="Run_Paused" xml:space="preserve"><value>Paused. No new file is started until you click Resume (a file being sent finishes).</value></data>
+  <data name="Run_WaitingForWindow" xml:space="preserve"><value>Waiting for the copy window ({0} to {1}). It carries on by itself.</value></data>
+  <data name="Run_BadSpeed" xml:space="preserve"><value>"{0}" is not a number of megabytes per second, so no limit is applied.</value></data>
+  <data name="Run_WindowNeedsBoth" xml:space="preserve"><value>Fill in both times of the window (or neither).</value></data>
+  <data name="Run_BadTime" xml:space="preserve"><value>The window times must look like 20:00 and 06:00.</value></data>
+  <data name="Link_RowNote" xml:space="preserve"><value>Links fixed: {0:N0} link(s) in this file now point at the copy (see the link report).</value></data>
+  <data name="Link_WhereColumn" xml:space="preserve"><value>column "{0}"</value></data>
+  <data name="Ui_AdvancedRepeatSection" xml:space="preserve"><value>Repeated and unattended copies (all off by default)</value></data>
+  <data name="VM_StartSummaryExtras" xml:space="preserve"><value>Also on: {0}.</value></data>
+  <data name="Ui_AdvancedFilesSection" xml:space="preserve"><value>Which files, and their names</value></data>
+  <data name="Ui_AdvancedOptionsHint" xml:space="preserve"><value>copy method, which files, versions, links, repeat runs</value></data>
+  <data name="Ui_AdvSecTransfer" xml:space="preserve"><value>How files are transferred</value></data>
+  <data name="Ui_AdvSecTransferHint" xml:space="preserve"><value>Leave these alone unless a copy is slow, keeps being throttled, or you are not a Site Collection Admin on the target.</value></data>
+  <data name="Ui_AdvSecFiles" xml:space="preserve"><value>Which files are copied</value></data>
+  <data name="Ui_AdvSecFilesHint" xml:space="preserve"><value>Narrow the copy to certain files, or repair file and folder names that SharePoint would refuse.</value></data>
+  <data name="Ui_AdvSecDates" xml:space="preserve"><value>Dates, authors and version numbers</value></data>
+  <data name="Ui_AdvSecDatesHint" xml:space="preserve"><value>Fine control over what the copy keeps from the source.</value></data>
+  <data name="Ui_AdvSecLinks" xml:space="preserve"><value>Links inside copied content</value></data>
+  <data name="Ui_AdvSecLinksHint" xml:space="preserve"><value>A link in a copied Word, Excel or PowerPoint file, or list item, that points at something this copy also copied is changed to point at the copy. The source is never changed.</value></data>
+  <data name="Ui_AdvSecRepeat" xml:space="preserve"><value>Repeated and unattended copies</value></data>
+  <data name="Ui_AdvSecRepeatHint" xml:space="preserve"><value>For a copy you run again, or overnight. Save the setup as a job (Save as job) to run it on a schedule.</value></data>
+  <data name="Ui_FixLinks" xml:space="preserve"><value>Update links in copied files to point at the copies</value></data>
+  <data name="Ui_FixLinksHelp" xml:space="preserve"><value>Off by default.
+Example: a copied Word file linked to Budget.xlsx on the source now links to the copy of Budget.xlsx on the target, so the link still works after the source is gone.
+Changes: links in Word, Excel and PowerPoint files (.docx .xlsx .pptx and their macro and template forms; current version only) and in link and rich-text columns of list items and of copied library files. Only links to things this copy also copied are changed.
+Left as they are: links to anything not copied, sharing links, relative links, links in older .doc/.xls/.ppt files, and signed or password-protected files.
+A link report lists every link it looked at, what it became, and why a link was left. A file whose links were changed no longer matches the source exactly, and Verify says so.</value></data>
+  <data name="Ui_ExportLinkReport" xml:space="preserve"><value>Link report</value></data>
+  <data name="Link_Summary" xml:space="preserve"><value>Links: {0:N0} fixed, {1:N0} looked at and left as they were.</value></data>
+  <data name="Dlg_LinkReportMissing" xml:space="preserve"><value>The link report file of this run is no longer there.</value></data>
+  <data name="Svc_Ver_LinksFixedNote" xml:space="preserve"><value>Links in this file were pointed at the copy on purpose, so it differs from the source. See the link report.</value></data>
+  <data name="Link_SharingLink" xml:space="preserve"><value>A sharing link names its item by a token, not an address, so it cannot be pointed at the copy. Share the copy again and replace the link.</value></data>
+  <data name="Link_RuleItem" xml:space="preserve"><value>this exact file or folder was copied</value></data>
+  <data name="Link_RuleFolder" xml:space="preserve"><value>it is inside a folder that was copied</value></data>
+  <data name="Link_RuleSite" xml:space="preserve"><value>it is inside a site that was copied as a whole</value></data>
+  <data name="Link_NotCopied" xml:space="preserve"><value>The link points at something that is not part of this copy, so it still points at the source.</value></data>
+  <data name="Link_SkipLegacy" xml:space="preserve"><value>An old binary Office file (.doc .xls .ppt): its links cannot be edited safely, so it was copied as it is.</value></data>
+  <data name="Link_SkipTooBig" xml:space="preserve"><value>The file is over 100 MB: it was copied as it is, its links were not looked at.</value></data>
+  <data name="Link_SkipSigned" xml:space="preserve"><value>The file carries a digital signature: changing a link would break it, so it was copied as it is.</value></data>
+  <data name="Link_SkipNotZip" xml:space="preserve"><value>The file is password-protected or damaged (it is not a readable Office package): it was copied as it is.</value></data>
+  <data name="Link_Outcome_Fixed" xml:space="preserve"><value>Fixed</value></data>
+  <data name="Link_Outcome_LeftNotCopied" xml:space="preserve"><value>Left: not part of this copy</value></data>
+  <data name="Link_Outcome_LeftSharingLink" xml:space="preserve"><value>Left: sharing link</value></data>
+  <data name="Link_Outcome_SkippedFile" xml:space="preserve"><value>File not changed</value></data>
+  <data name="Link_CsvHeader" xml:space="preserve"><value>Item,Where in the item,Result,Original link,New link,Reason</value></data>
+  <data name="Ui_IncrementalChanges" xml:space="preserve"><value>Copy only what changed since the last run</value></data>
+  <data name="Ui_IncrementalChangesHelp" xml:space="preserve"><value>For a copy you repeat (a staged cutover, a nightly sync). The first run copies everything as usual and keeps a change bookmark of the source library. Later runs ask SharePoint only what changed after the bookmark, so they do not read the whole source again, and copy just those files (with If newer, so changed files update). The bookmark moves forward only when a run finishes with nothing failed or canceled. Not applied at the target: files deleted at the source, and folders renamed or moved at the source (the log lists them). If you change or delete things at the target, run once without this option to bring it back in line. Files scope only.</value></data>
+  <data name="Delta_Unavailable" xml:space="preserve"><value>Change tracking could not be used ({0}): everything is read.</value></data>
+  <data name="Delta_TargetGone" xml:space="preserve"><value>The target folder "{0}" is not there any more, so the saved change bookmark is not used: everything is copied.</value></data>
+  <data name="Delta_Restart" xml:space="preserve"><value>The saved change bookmark could not be used ({0}): everything is read again and a new bookmark is kept.</value></data>
+  <data name="Delta_Changes" xml:space="preserve"><value>Changes since the last run ({1}): {0:N0} file(s) to copy.</value></data>
+  <data name="Delta_Deleted" xml:space="preserve"><value>{0:N0} item(s) were deleted at the source since the last run. They are not deleted at the target.</value></data>
+  <data name="Delta_FolderMoved" xml:space="preserve"><value>A folder was renamed or moved at the source: {0}. The target keeps the old name.</value></data>
+  <data name="Delta_FolderMovedMore" xml:space="preserve"><value>{0:N0} more folder(s) were renamed or moved at the source.</value></data>
+  <data name="Delta_FirstRun" xml:space="preserve"><value>First run with change tracking: everything was read, and a bookmark is kept for the next run.</value></data>
+  <data name="Delta_NoBookmarkSaved" xml:space="preserve"><value>No change bookmark could be kept for this selection (change tracking was not available or the read was incomplete): the next run reads everything again.</value></data>
+  <data name="Delta_BookmarkExpired" xml:space="preserve"><value>the source refused it (HTTP {0})</value></data>
+  <data name="Delta_NoBookmark" xml:space="preserve"><value>the source did not return a new bookmark</value></data>
+  <data name="Delta_Saved" xml:space="preserve"><value>The change bookmark moved forward: the next run copies only what changes from here.</value></data>
+  <data name="Delta_NotSaved" xml:space="preserve"><value>The change bookmark was NOT moved forward, because something failed or the run was canceled: the next run lists those changes again.</value></data>
+  <data name="Ui_CopySiteGroupMembers" xml:space="preserve"><value>Also copy group members, custom permission levels and site administrators</value></data>
+  <data name="Ui_CopySiteGroupMembersHelp" xml:space="preserve"><value>Off by default, because it gives people access. With Copy permissions on, the target gets the people who are in the source site's groups (Owners, Members, Visitors and custom groups), the custom permission levels the target does not have, and the same site collection administrators. People are matched with the user mapping. A person the target cannot find, a security group from another tenant and "everyone" claims are skipped and listed on the report.</value></data>
+  <data name="Perm_SetupName" xml:space="preserve"><value>Site groups, permission levels and administrators</value></data>
+  <data name="Perm_SetupDone" xml:space="preserve"><value>Site access copied: {0:N0} permission level(s) created, {1:N0} group member(s) added, {2:N0} site administrator(s) added, {3:N0} left out (listed on the report).</value></data>
+  <data name="Perm_SetupFailed" xml:space="preserve"><value>Site groups, members and administrators could not be copied: {0}</value></data>
+  <data name="Perm_LevelsNotRead" xml:space="preserve"><value>The source site's permission levels could not be read.</value></data>
+  <data name="Perm_LevelFailed" xml:space="preserve"><value>Permission level "{0}" could not be created (HTTP {1}: {2})</value></data>
+  <data name="Perm_GroupsNotRead" xml:space="preserve"><value>The source site's groups could not be read.</value></data>
+  <data name="Perm_GroupMissing" xml:space="preserve"><value>The group "{0}" could not be found or created at the target.</value></data>
+  <data name="Perm_MembersNotRead" xml:space="preserve"><value>The members of "{0}" could not be read.</value></data>
+  <data name="Perm_AdminLabel" xml:space="preserve"><value>Site administrator</value></data>
+  <data name="Perm_NotOnTarget" xml:space="preserve"><value>not found at the target</value></data>
+  <data name="Perm_AddFailed" xml:space="preserve"><value>could not be added, HTTP {0}</value></data>
+  <data name="Perm_AdminFailed" xml:space="preserve"><value>Site administrator "{0}" could not be added (HTTP {1}: {2})</value></data>
+  <data name="Ui_CreateTargetSite" xml:space="preserve"><value>Create this site</value></data>
+  <data name="Ui_CreateTargetSiteHelp" xml:space="preserve"><value>Creates the target site from the source: its title, description, language and kind (group-connected, communication, team site or subsite). The logo, theme, regional settings and hub link are not copied. Needs the right to create sites (the tenant setting "users can create sites", or a SharePoint administrator).</value></data>
+  <data name="Prov_SourceNotRead" xml:space="preserve"><value>The source site's details could not be read.</value></data>
+  <data name="Prov_BadAddress" xml:space="preserve"><value>"{0}" is not a site address that can be created.</value></data>
+  <data name="Prov_CreatingSubsite" xml:space="preserve"><value>Creating the subsite {0}...</value></data>
+  <data name="Prov_CreatingSite" xml:space="preserve"><value>Creating the site {0}...</value></data>
+  <data name="Prov_CreatingGroup" xml:space="preserve"><value>Creating the Microsoft 365 group {0} and its site...</value></data>
+  <data name="Prov_GroupNotCreated" xml:space="preserve"><value>The group could not be created.</value></data>
+  <data name="Prov_Waiting" xml:space="preserve"><value>Waiting for the site to be ready ({0} s)...</value></data>
+  <data name="Prov_TimedOut" xml:space="preserve"><value>The site was not ready after 5 minutes. Check again later; it may still finish.</value></data>
+  <data name="Prov_SubsiteFailed" xml:space="preserve"><value>The subsite could not be created (HTTP {0}): {1}</value></data>
+  <data name="Prov_SiteFailed" xml:space="preserve"><value>The site could not be created (HTTP {0}): {1}</value></data>
+  <data name="Prov_SiteStatusError" xml:space="preserve"><value>SharePoint reported an error creating the site (status {0}).</value></data>
+  <data name="Prov_CreateFailed" xml:space="preserve"><value>Could not create the site: {0}</value></data>
+  <data name="Ui_CopySiteAppearance" xml:space="preserve"><value>Also copy the site logo and hub association</value></data>
+  <data name="Ui_CopySiteAppearanceHelp" xml:space="preserve"><value>Sets the target's logo to the source's, and joins the target to the same hub site (within one tenant only; needs a SharePoint administrator). The site theme is not copied.</value></data>
+  <data name="Look_Name" xml:space="preserve"><value>Site logo and hub</value></data>
+  <data name="Look_NoLogo" xml:space="preserve"><value>the source has no custom logo</value></data>
+  <data name="Look_LogoFailed" xml:space="preserve"><value>The logo could not be copied: {0}</value></data>
+  <data name="Look_LogoNotStored" xml:space="preserve"><value>The logo image could not be stored on the target.</value></data>
+  <data name="Look_GroupPhotoLeft" xml:space="preserve"><value>The group picture was not set: {0}</value></data>
+  <data name="Look_NoHub" xml:space="preserve"><value>the source is not joined to a hub</value></data>
+  <data name="Look_SourceIsHub" xml:space="preserve"><value>the source is itself a hub site</value></data>
+  <data name="Look_HubOtherTenant" xml:space="preserve"><value>the hub belongs to another tenant, so the target was not joined to it</value></data>
+  <data name="Look_HubFailed" xml:space="preserve"><value>The hub could not be joined: {0}</value></data>
+  <data name="Ui_ExpandAll" xml:space="preserve"><value>Expand all</value></data>
+  <data name="Ui_ExpandAllTip" xml:space="preserve"><value>Opens every folder, three levels below each library. Deeper folders open when you click them.</value></data>
+  <data name="Ui_CollapseAll" xml:space="preserve"><value>Collapse all</value></data>
+  <data name="Ui_SiteChooseContent" xml:space="preserve"><value>Choose what to copy</value></data>
+  <data name="Ui_SiteChooseContentHint" xml:space="preserve"><value>Everything is copied unless you narrow it here. Untick a library or list to leave it out, or open a library and untick folders. Pages and site settings follow the options as before. A list that others look up should stay ticked, or those lookups will not resolve.</value></data>
+  <data name="Sel_Summary" xml:space="preserve"><value> — only {0} of {1} libraries and {3} of {4} lists; {2} folder or file choice(s)</value></data>
+  <data name="Sel_Active" xml:space="preserve"><value>Copying only the chosen content: {0} librar(ies), {1} folder or file choice(s); lists are copied only when chosen.</value></data>
+  <data name="VM_MinorVersionsSwitched" xml:space="preserve"><value>Minor versions were switched off briefly and back on in {0} librar(ies) on the target, so published files kept their version labels.</value></data>
+  <data name="Sel_LoadFailed" xml:space="preserve"><value>This site's libraries could not be read ({0}): {1}. The site may have been deleted (the site search can still list it for a while) or this account may not have access to it. Untick it or add the site again by its address.</value></data>
+  <data name="Svc_PublishFailed" xml:space="preserve"><value>The file was copied but could not be published: {0}</value></data>
+  <data name="Job_AlreadyRunning" xml:space="preserve"><value>A copy is already running.</value></data>
+  <data name="Job_CouldNotConnect" xml:space="preserve"><value>Could not connect to {0}: {1}</value></data>
+  <data name="Job_NothingSelected" xml:space="preserve"><value>The saved job has nothing selected.</value></data>
+  <data name="Job_TargetsNotReady" xml:space="preserve"><value>One or more target sites of the saved job could not be used (see Check targets).</value></data>
+  <data name="Job_DescSite" xml:space="preserve"><value>{0} site(s): {1} to {2}</value></data>
+  <data name="Job_DescFiles" xml:space="preserve"><value>{0} selected item(s): {1} to {2}</value></data>
+  <data name="Ui_AutoFixNames" xml:space="preserve"><value>Fix invalid names automatically</value></data>
+  <data name="Ui_AutoFixNamesHelp" xml:space="preserve"><value>SharePoint refuses some names and paths: spaces at the start or end, a name ending in a period, characters such as * : &lt; &gt; ? | " and \, reserved names (CON, PRN, ~$ prefix, _vti_), and names or paths that are too long. When on, those items are copied under a repaired name (illegal characters become _, long names are shortened and keep their extension) instead of being skipped, and each renamed item says what it was called. Folders are repaired the same way, so files stay in the right folder. Off, they are flagged by the pre-copy check and skipped.</value></data>
+  <data name="VM_CheckNowPreview" xml:space="preserve"><value>Start Copy would copy {0:N0} new file(s), replace {1:N0} and leave {2:N0} as they are.</value></data>
+  <data name="VM_CheckNowKeptBoth" xml:space="preserve"><value>{0:N0} would be copied under a new name (Keep both).</value></data>
+  <data name="VM_CheckNowLeftOut" xml:space="preserve"><value>{0:N0} would be left out by the filter.</value></data>
+  <data name="VM_CheckNowFixed" xml:space="preserve"><value>{0:N0} name(s) would be fixed.</value></data>
+  <data name="Ui_KeepVersionLabels" xml:space="preserve"><value>Don't add an extra minor version (libraries with minor versions)</value></data>
+  <data name="Ui_KeepVersionLabelsHelp" xml:space="preserve"><value>Only matters when the target library uses minor versions (1.0, 1.1, 2.0...). File versions always copy with their own numbers. But after the copy, the original Modified By and Modified Date are written onto the file, and in a library with minor versions SharePoint saves that write as one more minor version, so a published 1.0 ends up as 1.1. Turn this on to prevent that: minor versions are switched off on the target library for that write and back on right after, so 1.0 stays 1.0. Needs Migration API mode and Preserve metadata, and permission to change library settings on the target (without it the copy continues as before). While a library is switched off, anyone else saving in it creates a major version. On by default.</value></data>
   <data name="Ui_PreserveMetadata" xml:space="preserve"><value>Preserve metadata</value></data>
   <data name="Ui_PreservesCreatedByCreatedDate" xml:space="preserve"><value>Preserves Created By, Created Date, Modified By, and Modified Date on every copied item, and the folder color (if any) on copied folders. When off, items appear as created by you today.</value></data>
   <data name="Ui_ReApplyFolderMetadataEvery" xml:space="preserve"><value>Re-apply folder metadata every run</value></data>
   <data name="Ui_OnRepairsFolderCreatedModified" xml:space="preserve"><value>On: repairs folder Created/Modified dates, authors, and color for every folder in the selection on each run — needed to fix folder metadata on an already-copied target, but adds a per-folder scan that runs even when every file is skipped. Off: only folders that receive new files this run are corrected, making repeated 'mostly skipped' runs much faster. Applies only when Preserve metadata is on.</value></data>
   <data name="Ui_CopyCustomColumnValues" xml:space="preserve"><value>Copy custom column values</value></data>
-  <data name="Ui_CopiesTextNumberChoiceDate" xml:space="preserve"><value>Copies Text, Number, Choice, Date, Boolean, Multi-choice, Person, and Managed Metadata column values. Lookup columns are not supported.</value></data>
+  <data name="Ui_CopiesTextNumberChoiceDate" xml:space="preserve"><value>Copies Text, Number, Choice, Date, Boolean, Multi-choice, Person, and Managed Metadata column values. Lookup columns are not supported. On by default so columns come along with the files; it adds a read and a write per file, so a very large copy runs faster with it off.</value></data>
   <data name="Ui_EnableCopyCustomColumnValues" xml:space="preserve"><value>Enable 'Copy custom column values' to configure mappings.</value></data>
   <data name="Ui_AllCustomColumnValuesAre" xml:space="preserve"><value>All custom column values are copied. Use Column mapping (above) to control which columns are created at the destination.</value></data>
   <data name="Ui_CustomColumnValuesAreAlways" xml:space="preserve"><value>Custom column values are always copied for list items.</value></data>
@@ -168,6 +405,10 @@ Cancel: go back</value></data>
   <data name="Ui_FilesPackagedForImport" xml:space="preserve"><value> files packaged for import</value></data>
   <data name="Ui_Activity" xml:space="preserve"><value>Activity</value></data>
   <data name="Ui_FullActivityLogForThis" xml:space="preserve"><value>Full activity log for this run — select and copy this path to open it after the migration</value></data>
+  <data name="VM_OutcomeClean" xml:space="preserve"><value> Copy complete: {0:N0} copied, {1:N0} already up to date or skipped.</value></data>
+  <data name="VM_OutcomeFailures" xml:space="preserve"><value> Copy finished with problems: {0:N0} copied, {1:N0} failed, {2:N0} skipped.</value></data>
+  <data name="VM_OutcomeCanceled" xml:space="preserve"><value> Copy canceled: {0:N0} copied, {1:N0} not copied, {2:N0} skipped.</value></data>
+  <data name="Ui_ClickViewReportForDetails" xml:space="preserve"><value> View the report for the details.</value></data>
   <data name="Ui_CopyCompleteClickNextTo" xml:space="preserve"><value> Copy complete! Click Next to see the full report.</value></data>
   <data name="Ui_UpdatingFolderMetadata" xml:space="preserve"><value>Updating folder metadata…</value></data>
   <data name="Ui_MetadataUpdatedTook" xml:space="preserve"><value> Metadata updated · took </value></data>
@@ -443,7 +684,6 @@ Cancel: go back</value></data>
   <data name="Dlg_SettingsSaved" xml:space="preserve"><value>Settings saved. Connect again if you were already signed in.</value></data>
   <data name="Dlg_InnerError" xml:space="preserve"><value>Inner: {0}</value></data>
   <data name="Dlg_UnexpectedError" xml:space="preserve"><value>Unexpected error:
-
 {0}</value></data>
   <data name="Dlg_ErrorTitle" xml:space="preserve"><value>Error</value></data>
   <data name="Dlg_ConnectFailed" xml:space="preserve"><value>❌ {0}</value></data>
@@ -579,6 +819,9 @@ Cancel: go back</value></data>
   <data name="Ui_PrecheckBanner" xml:space="preserve"><value>{0:N0} item(s) were not copied because their names or paths would be rejected by SharePoint. They are listed as Failed below.</value></data>
   <data name="Ui_PrecheckCsvHeader" xml:space="preserve"><value>Source path,Destination path,Problem</value></data>
   <data name="Pre_ItemFlagged" xml:space="preserve"><value>⚠ Pre-copy check: {0} — {1}</value></data>
+  <data name="Pre_RenamedFrom" xml:space="preserve"><value>Renamed (invalid name fixed). Was: {0}</value></data>
+  <data name="Pre_ItemRenamed" xml:space="preserve"><value>Name fixed: {0} → {1}</value></data>
+  <data name="Pre_NamesFixed" xml:space="preserve"><value>{0:N0} name(s) or path(s) were invalid at the destination and were fixed automatically; each renamed item says what it was called.</value></data>
   <data name="Pre_Passed" xml:space="preserve"><value>Pre-copy check passed: every name and path is valid at the destination.</value></data>
   <data name="Pre_Flagged" xml:space="preserve"><value>Pre-copy check: {0:N0} item(s) cannot be copied as named and were not copied. See the Failed rows for each reason. Everything else is copying normally.</value></data>
   <data name="Svc_ScanComplete" xml:space="preserve"><value>Source scan complete: {0:N0} file(s) found in {1:0}s</value></data>
@@ -650,6 +893,8 @@ Cancel: go back</value></data>
   <data name="Ui_SiteFilterWatermark" xml:space="preserve"><value>Type to filter the sites below</value></data>
   <data name="Ui_SiteAddByUrl" xml:space="preserve"><value>Add a site by address</value></data>
   <data name="Ui_SiteAdd" xml:space="preserve"><value>Add</value></data>
+  <data name="Ui_SiteNotReachable" xml:space="preserve"><value>not reachable</value></data>
+  <data name="Ui_SiteNotReachableTip" xml:space="preserve"><value>This site was listed by the site search but cannot be opened: it may have been deleted (the search can list a deleted site for a while) or this account may not have access to it. It cannot be copied.</value></data>
   <data name="Ui_SiteSizeUnknown" xml:space="preserve"><value>size unknown</value></data>
   <data name="Ui_SiteSizeTip" xml:space="preserve"><value>Storage used by the whole site collection (files, versions and the recycle bin), so a subsite shows the size of its site collection. It is the amount to plan for, not what a copy will transfer.</value></data>
   <data name="Ui_SiteSelectedSize" xml:space="preserve"><value> | Total storage:</value></data>
@@ -714,20 +959,15 @@ Cancel: go back</value></data>
   <data name="Ui_SiteCsvInfoTip" xml:space="preserve"><value>CSV with two columns, Source and Target: the full address of each site, one site per line (the Target is optional). Click for the full format and an example.</value></data>
   <data name="Ui_SiteCsvHelpTitle" xml:space="preserve"><value>Importing sites from a CSV</value></data>
   <data name="Ui_SiteCsvHelpBody" xml:space="preserve"><value>One line per site, with two columns:
-
     Source,Target
     {0}/sites/HR,{1}/sites/HR
     {0}/sites/Finance,{1}/sites/Finance-New
-
 Source: the full address of a site on the same SharePoint host as the site you connected.
-
 Target: the full address of the existing site it is copied into. Leave it empty to use the same path on the target; you can change it in the table afterwards.
-
 Other details:
   - The header line (Source,Target) is optional, and lines that start with # are ignored.
   - Columns can be separated by commas, semicolons or tabs. Put an address in quotes if it contains a comma.
   - Every site in the file is added to the list and checked. A site on another SharePoint host is skipped, and the status line says how many.
-
 Save template writes a file with this layout to start from. Export CSV, next to Check targets, saves the current list so it can be imported again.</value></data>
   <data name="Ui_SiteCsvTemplate" xml:space="preserve"><value>Save template</value></data>
   <data name="Ui_SiteCsvTemplateTip" xml:space="preserve"><value>Saves an example CSV (Source,Target) to fill in with the sites to copy, then use Import CSV.</value></data>
@@ -832,10 +1072,8 @@ Save template writes a file with this layout to start from. Export CSV, next to 
   <data name="Svc_Sp_ColumnMissingOnTarget" xml:space="preserve"><value>{0} (column does not exist on target)</value></data>
   <data name="Svc_Sp_CouldNotParseValidateUpdateListItem" xml:space="preserve"><value>Could not parse ValidateUpdateListItem response ({0}) —</value></data>
   <data name="Svc_Sp_TheMigrationAPIRequires" xml:space="preserve"><value>The Migration API requires explicit Site Collection Administrator membership on {0}.
-
 </value></data>
   <data name="Svc_Sp_SPSeesYouAs" xml:space="preserve"><value>SP sees you as: {0} ({1}), IsSiteAdmin={2}
-
 </value></data>
   <data name="Svc_Sp_NoteGlobalAdminSharePoint" xml:space="preserve"><value>Note: Global Admin / SharePoint Admin does not automatically populate this list.
 </value></data>
@@ -926,6 +1164,7 @@ Save template writes a file with this layout to start from. Export CSV, next to 
   <data name="Ui2_SourceHintLibraries" xml:space="preserve"><value>Check the libraries and lists you want to recreate at the target site.</value></data>
   <data name="Ui2_SourceHintPages" xml:space="preserve"><value>Check the pages you want to copy. Use Select All to copy the entire Site Pages library.</value></data>
   <data name="Ui2_SourceHintSite" xml:space="preserve"><value>All libraries from the source site will be copied. Connect the target to continue.</value></data>
+  <data name="Ui2_EnterTargetSiteUrlMulti" xml:space="preserve"><value>Enter the destination for the site you connected first. The other sites you picked each get their own destination in the list on this page; change any of them there.</value></data>
   <data name="Ui2_EnterTargetSiteUrl" xml:space="preserve"><value>Enter the URL of the destination site collection.</value></data>
   <data name="Ui2_TargetHintSelectFolder" xml:space="preserve"><value>Select the destination folder in the tree on the right. Files will be copied into that folder.</value></data>
   <data name="Ui2_TargetHintClickLibrary" xml:space="preserve"><value>Click a library or folder to select it as the copy destination.</value></data>
@@ -1205,9 +1444,7 @@ Save template writes a file with this layout to start from. Export CSV, next to 
   <data name="Flows_SaveAsDuplicate" xml:space="preserve"><value>You already chose that file name for another package. Pick a different name.</value></data>
   <data name="Flows_OutputSameAsSource" xml:space="preserve"><value>A package would be saved on top of an original (same folder, same name). Choose a different output folder, or change its name in "Save as", so the originals stay untouched.</value></data>
   <data name="Flows_ReportHeader" xml:space="preserve"><value># Flow rewrite report
-
 Original packages are untouched. Connections are NOT migrated; recreate and re-select them on import.
-
 </value></data>
   <data name="Flows_LogReport" xml:space="preserve"><value>Report written to {0}</value></data>
   <data name="Flows_RewriteDone" xml:space="preserve"><value>{0} packages written, {1} replacements. {2} values still point at the source (see the report).</value></data>
@@ -1375,9 +1612,7 @@ Original packages are untouched. Connections are NOT migrated; recreate and re-s
   <data name="Forms_AndMore" xml:space="preserve"><value>  …and {0} more</value></data>
   <data name="Forms_DuplicateTitle" xml:space="preserve"><value>Copy again?</value></data>
   <data name="Forms_DuplicatePrompt" xml:space="preserve"><value>{0} of the selected forms were already copied to this account:
-
 {1}
-
 Copying again creates a second copy of each. Continue?</value></data>
   <data name="Forms_ClosePrompt" xml:space="preserve"><value>A copy is still running. If you close now, the form being copied may be left half-built in the target. Stop and close?</value></data>
   <data name="Forms_CloseTitle" xml:space="preserve"><value>Copy in progress</value></data>

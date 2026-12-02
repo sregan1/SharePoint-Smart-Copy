@@ -1858,4 +1858,493 @@
   <data name="Svc_Meta_EditorUnresolved" xml:space="preserve"><value>Поле «Изменил» ({0}) не найдено в месте назначения: оно совпадает с полем «Создал», а не становится импортирующей учетной записью</value></data>
   <data name="Svc_Meta_AuthorUnresolved" xml:space="preserve"><value>Поле «Создал» ({0}) не найдено в месте назначения: оно помечено как системная учетная запись, а не как импортирующая учетная запись</value></data>
   <data name="Svc_Mig_FolderPeopleMissing" xml:space="preserve"><value>ℹ У папок: {0:N0} (включая наборы документов) не было адреса электронной почты в полях «Создал» и/или «Изменил» (системная учетная запись, SharePoint App или удаленная учетная запись): каждый такой пользователь помечается как системная учетная запись, как и у файлов, а не как импортирующая учетная запись</value></data>
+  <data name="Svc_Meta_DraftStampSkipped" xml:space="preserve"><value>Поля «Изменил» и «Дата изменения» не заданы: для этой библиотеки не удалось снова включить дополнительные версии, а запись их в черновик при выключенных версиях опубликовала бы его.</value></data>
+  <data name="Ui_FilterHeader" xml:space="preserve"><value>Копировать только подходящие файлы (необязательно)</value></data>
+  <data name="Ui_FilterIntro" xml:space="preserve"><value>Должны выполняться все заполненные правила. Файлы, которые не подходят, не копируются (в журнале указано сколько); папки, в которые не попадает ни один подходящий файл, не создаются. Эти правила не сохраняются: они действуют только в этом запуске.</value></data>
+  <data name="Ui_FilterAfter" xml:space="preserve"><value>Изменено не раньше</value></data>
+  <data name="Ui_FilterBefore" xml:space="preserve"><value>Изменено не позже</value></data>
+  <data name="Ui_FilterDateHint" xml:space="preserve"><value>напр., 1/31/2024</value></data>
+  <data name="Ui_FilterInclude" xml:space="preserve"><value>Только эти типы</value></data>
+  <data name="Ui_FilterExclude" xml:space="preserve"><value>Исключить типы</value></data>
+  <data name="Ui_FilterMin" xml:space="preserve"><value>Не менее (МБ)</value></data>
+  <data name="Ui_FilterMax" xml:space="preserve"><value>Не более (МБ)</value></data>
+  <data name="Ui_FilterAuthor" xml:space="preserve"><value>Автор содержит</value></data>
+  <data name="Flt_Summary" xml:space="preserve"><value>Только подходящие файлы: {0}.</value></data>
+  <data name="Flt_BadDate" xml:space="preserve"><value>«{0}» не является датой, понятной этому компьютеру, поэтому правило не применяется.</value></data>
+  <data name="Flt_BadSize" xml:space="preserve"><value>«{0}» не является числом мегабайт, поэтому правило не применяется.</value></data>
+  <data name="Flt_NotIncluded" xml:space="preserve"><value>Исключено: {0} не входит в типы для копирования.</value></data>
+  <data name="Flt_NoExtension" xml:space="preserve"><value>без расширения</value></data>
+  <data name="Flt_Excluded" xml:space="preserve"><value>Исключено: файлы {0} не копируются.</value></data>
+  <data name="Flt_TooOld" xml:space="preserve"><value>Исключено: изменено {0}, раньше {1}.</value></data>
+  <data name="Flt_TooNew" xml:space="preserve"><value>Исключено: изменено {0}, позже {1}.</value></data>
+  <data name="Flt_TooSmall" xml:space="preserve"><value>Исключено: {0} меньше, чем {1}.</value></data>
+  <data name="Flt_TooBig" xml:space="preserve"><value>Исключено: {0} больше, чем {1}.</value></data>
+  <data name="Flt_WrongAuthor" xml:space="preserve"><value>Исключено: создал {0}, а не {1}.</value></data>
+  <data name="Flt_DescAfter" xml:space="preserve"><value>изменено не раньше {0}</value></data>
+  <data name="Flt_DescBefore" xml:space="preserve"><value>изменено не позже {0}</value></data>
+  <data name="Flt_DescInclude" xml:space="preserve"><value>только {0}</value></data>
+  <data name="Flt_DescExclude" xml:space="preserve"><value>кроме {0}</value></data>
+  <data name="Flt_DescMin" xml:space="preserve"><value>не менее {0}</value></data>
+  <data name="Flt_DescMax" xml:space="preserve"><value>не более {0}</value></data>
+  <data name="Flt_DescAuthor" xml:space="preserve"><value>создал {0}</value></data>
+  <data name="Flt_LeftOut" xml:space="preserve"><value>Файлов, не подошедших под фильтр и исключенных: {0:N0} ({1}).</value></data>
+  <data name="Ui_KeepBoth" xml:space="preserve"><value>Сохранить оба</value></data>
+  <data name="Ui_KeepBothHelp" xml:space="preserve"><value>Если файл с таким именем уже есть в назначении, входящий файл копируется как «имя (1).расширение» (затем (2) и так далее), а существующий остается нетронутым. Наборы документов и другие уже существующие контейнеры обходятся как папки, поэтому их файлы также сохраняются в обоих вариантах. Существующие элементы списков не изменяются.</value></data>
+  <data name="VM_StartSummaryKeepBoth" xml:space="preserve"><value>сохранить оба (новый файл получит номер в имени)</value></data>
+  <data name="VM_OverwriteKeepBoth" xml:space="preserve"><value>Сохранить оба</value></data>
+  <data name="Res_KeptBoth" xml:space="preserve"><value>Сохранены оба: в назначении уже был «{0}», поэтому этот файл скопирован как «{1}».</value></data>
+  <data name="Res_KeptBothCount" xml:space="preserve"><value>Файлов, которые уже существовали в назначении и были скопированы под новым именем (Сохранить оба): {0:N0}.</value></data>
+  <data name="Job_CliUsage" xml:space="preserve"><value>SharePointSmartCopy.exe --run-job &quot;имя задания&quot; [--no-notify]   запускает сохраненное задание без окна&apos;
+SharePointSmartCopy.exe --list-jobs                          показывает сохраненные задания&apos;
+Коды выхода: 0 выполнено, без сбоев; 1 выполнено, часть элементов не скопирована или отменена; 2 не удалось запустить; 3 командная строка не распознана.</value></data>
+  <data name="Job_CliNone" xml:space="preserve"><value>Сохраненных заданий нет. Сохраните задание на шаге «Параметры» кнопкой «Сохранить как задание».</value></data>
+  <data name="Job_CliNotFound" xml:space="preserve"><value>Сохраненного задания с именем «{0}» нет. Запустите с --list-jobs, чтобы увидеть имена.</value></data>
+  <data name="Job_CliStart" xml:space="preserve"><value>Выполняется сохраненное задание «{0}»: {1}</value></data>
+  <data name="Job_CliDone" xml:space="preserve"><value>Готово: скопировано {0:N0}, сбоев {1:N0}, пропущено {2:N0}, отменено {3:N0}, за {4} мин.</value></data>
+  <data name="Job_CliNotRun" xml:space="preserve"><value>Не удалось запустить задание: {0}</value></data>
+  <data name="Job_CliNotifyProblem" xml:space="preserve"><value>Не удалось отправить уведомление: {0}</value></data>
+  <data name="Job_LastResult" xml:space="preserve"><value>скопировано {0:N0}, сбоев {1:N0}, пропущено {2:N0}</value></data>
+  <data name="Job_LastNotRun" xml:space="preserve"><value>не удалось запустить: {0}</value></data>
+  <data name="Job_NotifyClean" xml:space="preserve"><value>Задание копирования «{0}» завершено</value></data>
+  <data name="Job_NotifyProblems" xml:space="preserve"><value>Задание копирования «{0}» завершено с проблемами</value></data>
+  <data name="Job_NotifyCouldNotRun" xml:space="preserve"><value>Задание копирования «{0}» не удалось запустить</value></data>
+  <data name="Job_NotifyBody" xml:space="preserve"><value>{0}. Скопировано {1:N0}, сбоев {2:N0}, пропущено {3:N0}, отменено {4:N0}, за {5} мин. Полный отчет находится в приложении, в разделе «История».</value></data>
+  <data name="Job_NotifyBodyNotRun" xml:space="preserve"><value>{0}. Не удалось запустить: {1}</value></data>
+  <data name="Job_NotifyWebhookFailed" xml:space="preserve"><value>Webhook не принял сообщение: {0}.</value></data>
+  <data name="Job_NotifyMailFailed" xml:space="preserve"><value>Не удалось отправить письмо (требуется делегированное разрешение Microsoft Graph Mail.Send): {0}.</value></data>
+  <data name="Job_ScheduleNoExe" xml:space="preserve"><value>Не удалось получить путь к этой программе, поэтому задачу создать нельзя.</value></data>
+  <data name="Job_ScheduleNoStart" xml:space="preserve"><value>Не удалось запустить Планировщик заданий Windows (schtasks.exe).</value></data>
+  <data name="Ui_SavedJobs" xml:space="preserve"><value>Сохраненные задания</value></data>
+  <data name="Ui_SavedJobsIntro" xml:space="preserve"><value>Сохраненное задание хранит, откуда и куда вы копируете, что выбрано и параметры, чтобы его можно было открыть здесь, запустить в фоновом режиме или по расписанию без участия пользователя.</value></data>
+  <data name="Ui_SavedJobsNone" xml:space="preserve"><value>Сохраненных заданий пока нет. Настройте копирование и на шаге «Параметры» нажмите «Сохранить как задание».</value></data>
+  <data name="Ui_SaveJob" xml:space="preserve"><value>Сохранить как задание...</value></data>
+  <data name="Ui_SaveJobTip" xml:space="preserve"><value>Сохраняет эту настройку, чтобы ее можно было запустить снова, в фоновом режиме или по расписанию.</value></data>
+  <data name="Ui_SaveJobTitle" xml:space="preserve"><value>Сохранить как задание</value></data>
+  <data name="Ui_SaveJobSummary" xml:space="preserve"><value>Сохраняется: {0}, с параметрами, выбранными на этом шаге.</value></data>
+  <data name="Ui_SaveJobName" xml:space="preserve"><value>Имя задания</value></data>
+  <data name="Ui_SaveJobNeedName" xml:space="preserve"><value>Укажите имя задания.</value></data>
+  <data name="Ui_SaveJobReplace" xml:space="preserve"><value>Задание с именем «{0}» уже существует. Заменить его?</value></data>
+  <data name="Ui_SaveJobNotify" xml:space="preserve"><value>Сообщать о завершении запуска без участия пользователя (необязательно)</value></data>
+  <data name="Ui_SaveJobNotifyHelp" xml:space="preserve"><value>Для адреса входящего webhook Microsoft Teams или Slack ничего регистрировать не нужно. Письмо отправляется из вошедшей учетной записи через Microsoft Graph и требует необязательного делегированного разрешения Mail.Send.</value></data>
+  <data name="Ui_SaveJobWebhook" xml:space="preserve"><value>Адрес webhook Teams или Slack</value></data>
+  <data name="Ui_SaveJobEmail" xml:space="preserve"><value>Адрес электронной почты</value></data>
+  <data name="Ui_SaveJobOnlyProblems" xml:space="preserve"><value>Сообщать только при сбоях или невозможности запуска</value></data>
+  <data name="Ui_SaveJobBadWebhook" xml:space="preserve"><value>Адрес webhook должен начинаться с https://.</value></data>
+  <data name="Ui_SaveJobSaved" xml:space="preserve"><value>Задание «{0}» сохранено.</value></data>
+  <data name="Ui_JobOpen" xml:space="preserve"><value>Открыть в мастере</value></data>
+  <data name="Ui_JobOpenTip" xml:space="preserve"><value>Подключает оба сайта и загружает выбор и параметры, чтобы вы могли их проверить и нажать «Начать копирование».</value></data>
+  <data name="Ui_JobRunNow" xml:space="preserve"><value>Запустить в фоне сейчас</value></data>
+  <data name="Ui_JobRunNowTip" xml:space="preserve"><value>Запускает задание без окна (так же, как из командной строки). Результат будет в разделе «История».</value></data>
+  <data name="Ui_JobSchedule" xml:space="preserve"><value>Расписание...</value></data>
+  <data name="Ui_JobUnschedule" xml:space="preserve"><value>Удалить расписание</value></data>
+  <data name="Ui_JobDelete" xml:space="preserve"><value>Удалить</value></data>
+  <data name="Ui_JobDeleteConfirm" xml:space="preserve"><value>Удалить сохраненное задание «{0}» (и его расписание)?</value></data>
+  <data name="Ui_JobLastRun" xml:space="preserve"><value>Последний запуск {0}: {1}</value></data>
+  <data name="Ui_JobNeverRun" xml:space="preserve"><value>Еще не запускалось</value></data>
+  <data name="Ui_JobScheduled" xml:space="preserve"><value>По расписанию</value></data>
+  <data name="Ui_JobNextRun" xml:space="preserve"><value>По расписанию. Следующий запуск: {0}</value></data>
+  <data name="Ui_JobStarted" xml:space="preserve"><value>Задание «{0}» запущено в фоне. Результат будет в разделе «История».</value></data>
+  <data name="Ui_JobScheduleCreated" xml:space="preserve"><value>Задание «{0}» поставлено в расписание Планировщика заданий Windows.</value></data>
+  <data name="Ui_JobScheduleRemoved" xml:space="preserve"><value>Расписание задания «{0}» удалено.</value></data>
+  <data name="Ui_JobScheduleTitle" xml:space="preserve"><value>Расписание «{0}»</value></data>
+  <data name="Ui_JobScheduleHelp" xml:space="preserve"><value>Планировщик заданий Windows запускает задание от вашего имени, пока вы вошли в Windows. Нужен вход, который не запрашивает браузер: см. «Запоминать вход для заданий по расписанию» в разделе «Параметры».</value></data>
+  <data name="Ui_JobOnce" xml:space="preserve"><value>Один раз</value></data>
+  <data name="Ui_JobDaily" xml:space="preserve"><value>Каждый день</value></data>
+  <data name="Ui_JobWeekly" xml:space="preserve"><value>Каждую неделю</value></data>
+  <data name="Ui_JobAtTime" xml:space="preserve"><value>В</value></data>
+  <data name="Ui_JobOnDay" xml:space="preserve"><value>В день</value></data>
+  <data name="Ui_JobOnDate" xml:space="preserve"><value>Дата</value></data>
+  <data name="Ui_JobScheduleCreate" xml:space="preserve"><value>Создать расписание</value></data>
+  <data name="Ui_JobBadTime" xml:space="preserve"><value>«{0}» не является временем суток (например, 02:00).</value></data>
+  <data name="Ui_JobBadDate" xml:space="preserve"><value>«{0}» не является датой.</value></data>
+  <data name="Ui_RememberSignIn" xml:space="preserve"><value>Запоминать вход для заданий по расписанию</value></data>
+  <data name="Ui_RememberSignInHelp" xml:space="preserve"><value>Сохраняет ваш вход в Microsoft между запусками в зашифрованном виде для вашей учетной записи Windows, чтобы задание, запущенное Планировщиком заданий, не требовало браузера. Выйдите или отключите этот параметр, чтобы удалить его. Любой, кто может запускать программы от вашего имени, может им воспользоваться, как сохраненным сеансом браузера.</value></data>
+  <data name="Ui_CertificateThumbprint" xml:space="preserve"><value>Отпечаток сертификата (вход от имени приложения, без пользователя)</value></data>
+  <data name="Ui_CertificateThumbprintHint" xml:space="preserve"><value>Необязательно, для запусков без участия пользователя. Сертификат должен находиться в хранилище сертификатов Windows этого компьютера (Личное), его открытый ключ должен быть загружен в эту регистрацию приложения, а регистрации нужны разрешения типа APPLICATION с согласием администратора: Microsoft Graph Sites.FullControl.All и SharePoint Sites.FullControl.All. Оставьте пустым, чтобы входить как пользователь. Для Forms, Flows и импорта Teams нужен пользователь, и в этом режиме они недоступны; идентификатор клиента должен быть настоящим (не «common»).</value></data>
+  <data name="Svc_Auth_AppOnlyNotSupported" xml:space="preserve"><value>Для этого нужен вошедший пользователь, поэтому это недоступно, когда приложение входит с сертификатом. Очистите отпечаток сертификата в разделе «Параметры», чтобы входить как пользователь.</value></data>
+  <data name="Svc_Auth_AppOnlyNeedsTenant" xml:space="preserve"><value>Для входа с сертификатом нужен идентификатор клиента каталога (не «common»). Введите его в разделе «Параметры».</value></data>
+  <data name="Svc_Auth_CertNotFound" xml:space="preserve"><value>Сертификат с отпечатком {0} не найден в хранилище сертификатов этого компьютера (Личное, текущий пользователь или локальный компьютер).</value></data>
+  <data name="Svc_Auth_AppOnlyName" xml:space="preserve"><value>приложение ({0})</value></data>
+  <data name="Job_NotifyMailNeedsPerson" xml:space="preserve"><value>Письмо отправляется от вошедшего пользователя, поэтому это недоступно, когда приложение входит с сертификатом. Используйте вместо этого webhook Teams или Slack.</value></data>
+  <data name="Ui_RunControlsHeader" xml:space="preserve"><value>Ограничение скорости и временное окно (необязательно)</value></data>
+  <data name="Ui_RunControlsIntro" xml:space="preserve"><value>Ограничьте скорость чтения из источника (это задает темп всего копирования) и/или разрешите копирование только в определенные часы: вне окна копирование ждет само и продолжается внутри него. Файл, который уже отправляется, дорабатывается до конца. Работающее копирование также можно приостановить и возобновить. Эти параметры действуют только в этом запуске; сохраненное задание их сохраняет.</value></data>
+  <data name="Ui_SpeedLimit" xml:space="preserve"><value>Ограничение скорости (МБ в секунду)</value></data>
+  <data name="Ui_NoLimit" xml:space="preserve"><value>нет</value></data>
+  <data name="Ui_OnlyBetween" xml:space="preserve"><value>Копировать только с</value></data>
+  <data name="Ui_And" xml:space="preserve"><value>до</value></data>
+  <data name="Ui_WindowFrom" xml:space="preserve"><value>Начало окна</value></data>
+  <data name="Ui_WindowTo" xml:space="preserve"><value>Конец окна</value></data>
+  <data name="Ui_PauseCopy" xml:space="preserve"><value>Пауза</value></data>
+  <data name="Ui_ResumeCopy" xml:space="preserve"><value>Продолжить</value></data>
+  <data name="Run_Paused" xml:space="preserve"><value>Приостановлено. Новые файлы не запускаются, пока вы не нажмете «Продолжить» (отправляемый файл дорабатывается до конца).</value></data>
+  <data name="Run_WaitingForWindow" xml:space="preserve"><value>Ожидание окна копирования (с {0} до {1}). Копирование продолжится само.</value></data>
+  <data name="Run_BadSpeed" xml:space="preserve"><value>«{0}» не является числом мегабайт в секунду, поэтому ограничение не применяется.</value></data>
+  <data name="Run_WindowNeedsBoth" xml:space="preserve"><value>Заполните оба времени окна (или ни одного).</value></data>
+  <data name="Run_BadTime" xml:space="preserve"><value>Время окна должно выглядеть как 20:00 и 06:00.</value></data>
+  <data name="Link_RowNote" xml:space="preserve"><value>Ссылки исправлены: ссылок в этом файле, теперь указывающих на копию: {0:N0} (см. отчет по ссылкам).</value></data>
+  <data name="Link_WhereColumn" xml:space="preserve"><value>столбец «{0}»</value></data>
+  <data name="Ui_AdvancedRepeatSection" xml:space="preserve"><value>Повторные копирования и копирования без участия пользователя (по умолчанию все выключено)</value></data>
+  <data name="VM_StartSummaryExtras" xml:space="preserve"><value>Также включено: {0}.</value></data>
+  <data name="Ui_AdvancedFilesSection" xml:space="preserve"><value>Какие файлы и их имена</value></data>
+  <data name="Ui_AdvancedOptionsHint" xml:space="preserve"><value>метод копирования, какие файлы, версии, ссылки, повторные запуски</value></data>
+  <data name="Ui_AdvSecTransfer" xml:space="preserve"><value>Как передаются файлы</value></data>
+  <data name="Ui_AdvSecTransferHint" xml:space="preserve"><value>Не меняйте эти параметры, если только копирование не медленное, не ограничивается постоянно или вы не являетесь администратором семейства сайтов в назначении.</value></data>
+  <data name="Ui_AdvSecFiles" xml:space="preserve"><value>Какие файлы копируются</value></data>
+  <data name="Ui_AdvSecFilesHint" xml:space="preserve"><value>Ограничьте копирование определенными файлами или исправьте имена файлов и папок, которые SharePoint отклонил бы.</value></data>
+  <data name="Ui_AdvSecDates" xml:space="preserve"><value>Даты, авторы и номера версий</value></data>
+  <data name="Ui_AdvSecDatesHint" xml:space="preserve"><value>Точная настройка того, что копирование сохраняет из источника.</value></data>
+  <data name="Ui_AdvSecLinks" xml:space="preserve"><value>Ссылки внутри скопированного содержимого</value></data>
+  <data name="Ui_AdvSecLinksHint" xml:space="preserve"><value>Ссылка в скопированном файле Word, Excel или PowerPoint либо в элементе списка, которая указывает на то, что также было скопировано, изменяется так, чтобы указывать на копию. Источник никогда не изменяется.</value></data>
+  <data name="Ui_AdvSecRepeat" xml:space="preserve"><value>Повторные копирования и копирования без участия пользователя</value></data>
+  <data name="Ui_AdvSecRepeatHint" xml:space="preserve"><value>Для копирования, которое вы запускаете повторно или ночью. Сохраните настройку как задание («Сохранить как задание»), чтобы запускать его по расписанию.</value></data>
+  <data name="Ui_FixLinks" xml:space="preserve"><value>Обновлять ссылки в скопированных файлах, чтобы они указывали на копии</value></data>
+  <data name="Ui_FixLinksHelp" xml:space="preserve"><value>По умолчанию выключено.
+Пример: скопированный файл Word со ссылкой на Budget.xlsx в источнике теперь ссылается на копию Budget.xlsx в назначении, поэтому ссылка работает, даже когда источника уже нет.
+Изменяются: ссылки в файлах Word, Excel и PowerPoint (.docx .xlsx .pptx и их формы с макросами и шаблонов; только текущая версия) и в столбцах-ссылках и столбцах с форматированным текстом элементов списков и скопированных файлов библиотек. Изменяются только ссылки на то, что также было скопировано.
+Остаются без изменений: ссылки на все нескопированное, ссылки для общего доступа, относительные ссылки, ссылки в старых файлах .doc/.xls/.ppt, а также подписанные файлы и файлы, защищенные паролем.
+Отчет по ссылкам перечисляет каждую просмотренную ссылку, во что она превратилась и почему ссылка осталась прежней. Файл, ссылки в котором были изменены, больше не совпадает с источником полностью, и проверка сообщает об этом.</value></data>
+  <data name="Ui_ExportLinkReport" xml:space="preserve"><value>Отчет по ссылкам</value></data>
+  <data name="Link_Summary" xml:space="preserve"><value>Ссылки: исправлено {0:N0}, просмотрено и оставлено без изменений {1:N0}.</value></data>
+  <data name="Dlg_LinkReportMissing" xml:space="preserve"><value>Файла отчета по ссылкам для этого запуска больше нет.</value></data>
+  <data name="Svc_Ver_LinksFixedNote" xml:space="preserve"><value>Ссылки в этом файле были намеренно изменены так, чтобы указывать на копию, поэтому он отличается от источника. См. отчет по ссылкам.</value></data>
+  <data name="Link_SharingLink" xml:space="preserve"><value>Ссылка для общего доступа указывает на элемент по токену, а не по адресу, поэтому ее нельзя перенаправить на копию. Предоставьте общий доступ к копии заново и замените ссылку.</value></data>
+  <data name="Link_RuleItem" xml:space="preserve"><value>именно этот файл или папка были скопированы</value></data>
+  <data name="Link_RuleFolder" xml:space="preserve"><value>она находится внутри скопированной папки</value></data>
+  <data name="Link_RuleSite" xml:space="preserve"><value>она находится внутри сайта, скопированного целиком</value></data>
+  <data name="Link_NotCopied" xml:space="preserve"><value>Ссылка указывает на то, что не входит в это копирование, поэтому она по-прежнему указывает на источник.</value></data>
+  <data name="Link_SkipLegacy" xml:space="preserve"><value>Старый двоичный файл Office (.doc .xls .ppt): его ссылки нельзя безопасно изменить, поэтому он скопирован как есть.</value></data>
+  <data name="Link_SkipTooBig" xml:space="preserve"><value>Размер файла больше 100 МБ: он скопирован как есть, его ссылки не просматривались.</value></data>
+  <data name="Link_SkipSigned" xml:space="preserve"><value>Файл имеет цифровую подпись: изменение ссылки нарушило бы ее, поэтому файл скопирован как есть.</value></data>
+  <data name="Link_SkipNotZip" xml:space="preserve"><value>Файл защищен паролем или поврежден (это не читаемый пакет Office): он скопирован как есть.</value></data>
+  <data name="Link_Outcome_Fixed" xml:space="preserve"><value>Исправлено</value></data>
+  <data name="Link_Outcome_LeftNotCopied" xml:space="preserve"><value>Оставлено: не входит в это копирование</value></data>
+  <data name="Link_Outcome_LeftSharingLink" xml:space="preserve"><value>Оставлено: ссылка для общего доступа</value></data>
+  <data name="Link_Outcome_SkippedFile" xml:space="preserve"><value>Файл не изменен</value></data>
+  <data name="Link_CsvHeader" xml:space="preserve"><value>Элемент,Место в элементе,Результат,Исходная ссылка,Новая ссылка,Причина</value></data>
+  <data name="Ui_IncrementalChanges" xml:space="preserve"><value>Копировать только то, что изменилось с прошлого запуска</value></data>
+  <data name="Ui_IncrementalChangesHelp" xml:space="preserve"><value>Для копирования, которое вы повторяете (поэтапный переход, ночная синхронизация). Первый запуск, как обычно, копирует все и сохраняет закладку изменений библиотеки-источника. Последующие запуски спрашивают у SharePoint только о том, что изменилось после закладки, поэтому не читают весь источник заново, и копируют только эти файлы (с параметром «Если новее», чтобы измененные файлы обновлялись). Закладка сдвигается вперед, только если запуск завершился без сбоев и отмен. Не применяется в назначении: файлы, удаленные в источнике, и папки, переименованные или перемещенные в источнике (журнал их перечисляет). Если вы измените или удалите что-либо в назначении, выполните один запуск без этого параметра, чтобы привести его в соответствие. Только для области «Файлы».</value></data>
+  <data name="Delta_Unavailable" xml:space="preserve"><value>Не удалось использовать отслеживание изменений ({0}): читается все.</value></data>
+  <data name="Delta_TargetGone" xml:space="preserve"><value>Целевой папки «{0}» больше нет, поэтому сохраненная закладка изменений не используется: копируется все.</value></data>
+  <data name="Delta_Restart" xml:space="preserve"><value>Не удалось использовать сохраненную закладку изменений ({0}): все читается заново и сохраняется новая закладка.</value></data>
+  <data name="Delta_Changes" xml:space="preserve"><value>Изменения с прошлого запуска ({1}): файлов для копирования: {0:N0}.</value></data>
+  <data name="Delta_Deleted" xml:space="preserve"><value>Элементов, удаленных в источнике с прошлого запуска: {0:N0}. В назначении они не удаляются.</value></data>
+  <data name="Delta_FolderMoved" xml:space="preserve"><value>Папка была переименована или перемещена в источнике: {0}. В назначении сохраняется старое имя.</value></data>
+  <data name="Delta_FolderMovedMore" xml:space="preserve"><value>Еще папок, переименованных или перемещенных в источнике: {0:N0}.</value></data>
+  <data name="Delta_FirstRun" xml:space="preserve"><value>Первый запуск с отслеживанием изменений: прочитано все, закладка сохранена для следующего запуска.</value></data>
+  <data name="Delta_NoBookmarkSaved" xml:space="preserve"><value>Не удалось сохранить закладку изменений для этого выбора (отслеживание изменений было недоступно или чтение было неполным): следующий запуск снова прочитает все.</value></data>
+  <data name="Delta_BookmarkExpired" xml:space="preserve"><value>источник отклонил ее (HTTP {0})</value></data>
+  <data name="Delta_NoBookmark" xml:space="preserve"><value>источник не вернул новую закладку</value></data>
+  <data name="Delta_Saved" xml:space="preserve"><value>Закладка изменений сдвинута вперед: следующий запуск скопирует только то, что изменится с этого момента.</value></data>
+  <data name="Delta_NotSaved" xml:space="preserve"><value>Закладка изменений НЕ сдвинута вперед, потому что что-то завершилось сбоем или запуск был отменен: следующий запуск снова перечислит эти изменения.</value></data>
+  <data name="Ui_CopySiteGroupMembers" xml:space="preserve"><value>Также копировать участников групп, пользовательские уровни разрешений и администраторов сайта</value></data>
+  <data name="Ui_CopySiteGroupMembersHelp" xml:space="preserve"><value>По умолчанию выключено, потому что это предоставляет людям доступ. Если включено «Копировать разрешения», в назначение попадают люди из групп сайта-источника (владельцы, участники, посетители и пользовательские группы), пользовательские уровни разрешений, которых в назначении нет, и те же администраторы семейства сайтов. Люди сопоставляются по сопоставлению пользователей. Пользователь, которого в назначении не удалось найти, группа безопасности из другого клиента и утверждения «все» пропускаются и перечисляются в отчете.</value></data>
+  <data name="Perm_SetupName" xml:space="preserve"><value>Группы сайта, уровни разрешений и администраторы</value></data>
+  <data name="Perm_SetupDone" xml:space="preserve"><value>Доступ к сайту скопирован: создано уровней разрешений: {0:N0}, добавлено участников групп: {1:N0}, добавлено администраторов сайта: {2:N0}, пропущено: {3:N0} (перечислены в отчете).</value></data>
+  <data name="Perm_SetupFailed" xml:space="preserve"><value>Не удалось скопировать группы сайта, участников и администраторов: {0}</value></data>
+  <data name="Perm_LevelsNotRead" xml:space="preserve"><value>Не удалось прочитать уровни разрешений сайта-источника.</value></data>
+  <data name="Perm_LevelFailed" xml:space="preserve"><value>Не удалось создать уровень разрешений «{0}» (HTTP {1}: {2})</value></data>
+  <data name="Perm_GroupsNotRead" xml:space="preserve"><value>Не удалось прочитать группы сайта-источника.</value></data>
+  <data name="Perm_GroupMissing" xml:space="preserve"><value>Группу «{0}» не удалось найти или создать в назначении.</value></data>
+  <data name="Perm_MembersNotRead" xml:space="preserve"><value>Не удалось прочитать участников группы «{0}».</value></data>
+  <data name="Perm_AdminLabel" xml:space="preserve"><value>Администратор сайта</value></data>
+  <data name="Perm_NotOnTarget" xml:space="preserve"><value>не найден в назначении</value></data>
+  <data name="Perm_AddFailed" xml:space="preserve"><value>не удалось добавить, HTTP {0}</value></data>
+  <data name="Perm_AdminFailed" xml:space="preserve"><value>Не удалось добавить администратора сайта «{0}» (HTTP {1}: {2})</value></data>
+  <data name="Ui_CreateTargetSite" xml:space="preserve"><value>Создать этот сайт</value></data>
+  <data name="Ui_CreateTargetSiteHelp" xml:space="preserve"><value>Создает целевой сайт по образцу источника: его название, описание, язык и тип (подключенный к группе, сайт связи, командный сайт или подсайт). Логотип, тема, региональные параметры и привязка к хабу не копируются. Требуется право создавать сайты (параметр клиента «пользователи могут создавать сайты» или роль администратора SharePoint).</value></data>
+  <data name="Prov_SourceNotRead" xml:space="preserve"><value>Не удалось прочитать сведения о сайте-источнике.</value></data>
+  <data name="Prov_BadAddress" xml:space="preserve"><value>«{0}» не является адресом сайта, который можно создать.</value></data>
+  <data name="Prov_CreatingSubsite" xml:space="preserve"><value>Создание подсайта {0}...</value></data>
+  <data name="Prov_CreatingSite" xml:space="preserve"><value>Создание сайта {0}...</value></data>
+  <data name="Prov_CreatingGroup" xml:space="preserve"><value>Создание группы Microsoft 365 {0} и ее сайта...</value></data>
+  <data name="Prov_GroupNotCreated" xml:space="preserve"><value>Не удалось создать группу.</value></data>
+  <data name="Prov_Waiting" xml:space="preserve"><value>Ожидание готовности сайта ({0} с)...</value></data>
+  <data name="Prov_TimedOut" xml:space="preserve"><value>Сайт не был готов через 5 минут. Проверьте позже: возможно, он еще завершится.</value></data>
+  <data name="Prov_SubsiteFailed" xml:space="preserve"><value>Не удалось создать подсайт (HTTP {0}): {1}</value></data>
+  <data name="Prov_SiteFailed" xml:space="preserve"><value>Не удалось создать сайт (HTTP {0}): {1}</value></data>
+  <data name="Prov_SiteStatusError" xml:space="preserve"><value>SharePoint сообщил об ошибке при создании сайта (состояние {0}).</value></data>
+  <data name="Prov_CreateFailed" xml:space="preserve"><value>Не удалось создать сайт: {0}</value></data>
+  <data name="Ui_CopySiteAppearance" xml:space="preserve"><value>Также копировать логотип сайта и привязку к хабу</value></data>
+  <data name="Ui_CopySiteAppearanceHelp" xml:space="preserve"><value>Устанавливает логотип назначения как у источника и присоединяет назначение к тому же хаб-сайту (только в пределах одного клиента; требуется администратор SharePoint). Тема сайта не копируется.</value></data>
+  <data name="Look_Name" xml:space="preserve"><value>Логотип сайта и хаб</value></data>
+  <data name="Look_NoLogo" xml:space="preserve"><value>у источника нет пользовательского логотипа</value></data>
+  <data name="Look_LogoFailed" xml:space="preserve"><value>Не удалось скопировать логотип: {0}</value></data>
+  <data name="Look_LogoNotStored" xml:space="preserve"><value>Не удалось сохранить изображение логотипа в назначении.</value></data>
+  <data name="Look_GroupPhotoLeft" xml:space="preserve"><value>Изображение группы не установлено: {0}</value></data>
+  <data name="Look_NoHub" xml:space="preserve"><value>источник не присоединен к хабу</value></data>
+  <data name="Look_SourceIsHub" xml:space="preserve"><value>источник сам является хаб-сайтом</value></data>
+  <data name="Look_HubOtherTenant" xml:space="preserve"><value>хаб принадлежит другому клиенту, поэтому назначение к нему не присоединено</value></data>
+  <data name="Look_HubFailed" xml:space="preserve"><value>Не удалось присоединиться к хабу: {0}</value></data>
+  <data name="Ui_ExpandAll" xml:space="preserve"><value>Развернуть все</value></data>
+  <data name="Ui_ExpandAllTip" xml:space="preserve"><value>Открывает каждую папку на три уровня ниже каждой библиотеки. Более глубокие папки открываются по щелчку.</value></data>
+  <data name="Ui_CollapseAll" xml:space="preserve"><value>Свернуть все</value></data>
+  <data name="Ui_SiteChooseContent" xml:space="preserve"><value>Выберите, что копировать</value></data>
+  <data name="Ui_SiteChooseContentHint" xml:space="preserve"><value>Копируется все, пока вы не сузите выбор здесь. Снимите флажок с библиотеки или списка, чтобы исключить их, или откройте библиотеку и снимите флажки с папок. Страницы и параметры сайта по-прежнему следуют параметрам. Список, на который ссылаются другие, должен оставаться отмеченным, иначе эти подстановки не будут разрешены.</value></data>
+  <data name="Sel_Summary" xml:space="preserve"><value> — только библиотек: {0} из {1} и списков: {3} из {4}; выбор папок или файлов: {2}</value></data>
+  <data name="Sel_Active" xml:space="preserve"><value>Копируется только выбранное содержимое: библиотек: {0}, выбор папок или файлов: {1}; списки копируются только при выборе.</value></data>
+  <data name="VM_MinorVersionsSwitched" xml:space="preserve"><value>Дополнительные версии были ненадолго выключены и снова включены в библиотеках назначения (число: {0}), поэтому опубликованные файлы сохранили свои метки версий.</value></data>
+  <data name="Sel_LoadFailed" xml:space="preserve"><value>Не удалось прочитать библиотеки этого сайта ({0}): {1}. Возможно, сайт был удален (поиск сайтов еще какое-то время может его перечислять) или у этой учетной записи нет к нему доступа. Снимите флажок или добавьте сайт заново по адресу.</value></data>
+  <data name="Svc_PublishFailed" xml:space="preserve"><value>Файл скопирован, но его не удалось опубликовать: {0}</value></data>
+  <data name="Job_AlreadyRunning" xml:space="preserve"><value>Копирование уже выполняется.</value></data>
+  <data name="Job_CouldNotConnect" xml:space="preserve"><value>Не удалось подключиться к {0}: {1}</value></data>
+  <data name="Job_NothingSelected" xml:space="preserve"><value>В сохраненном задании ничего не выбрано.</value></data>
+  <data name="Job_TargetsNotReady" xml:space="preserve"><value>Один или несколько целевых сайтов сохраненного задания нельзя использовать (см. «Проверить назначения»).</value></data>
+  <data name="Job_DescSite" xml:space="preserve"><value>Сайтов: {0}: из {1} в {2}</value></data>
+  <data name="Job_DescFiles" xml:space="preserve"><value>Выбрано элементов: {0}: из {1} в {2}</value></data>
+  <data name="Ui_AutoFixNames" xml:space="preserve"><value>Автоматически исправлять недопустимые имена</value></data>
+  <data name="Ui_AutoFixNamesHelp" xml:space="preserve"><value>SharePoint отклоняет некоторые имена и пути: пробелы в начале или в конце, имя, оканчивающееся точкой, символы вроде * : &lt; &gt; ? | &quot; и \, зарезервированные имена (CON, PRN, префикс ~$, _vti_), а также слишком длинные имена и пути. Если включено, такие элементы копируются с исправленным именем (недопустимые символы становятся _, длинные имена сокращаются с сохранением расширения) вместо того, чтобы быть пропущенными, и для каждого переименованного элемента указано прежнее имя. Папки исправляются так же, поэтому файлы остаются в нужной папке. Если выключено, они отмечаются проверкой перед копированием и пропускаются.</value></data>
+  <data name="VM_CheckNowPreview" xml:space="preserve"><value>«Начать копирование» скопирует новых файлов: {0:N0}, заменит: {1:N0} и оставит без изменений: {2:N0}.</value></data>
+  <data name="VM_CheckNowKeptBoth" xml:space="preserve"><value>Будет скопировано под новым именем: {0:N0} (Сохранить оба).</value></data>
+  <data name="VM_CheckNowLeftOut" xml:space="preserve"><value>Будет исключено фильтром: {0:N0}.</value></data>
+  <data name="VM_CheckNowFixed" xml:space="preserve"><value>Будет исправлено имен: {0:N0}.</value></data>
+  <data name="Ui_KeepVersionLabels" xml:space="preserve"><value>Не добавлять лишнюю дополнительную версию (библиотеки с дополнительными версиями)</value></data>
+  <data name="Ui_KeepVersionLabelsHelp" xml:space="preserve"><value>Имеет значение, только если библиотека назначения использует дополнительные версии (1.0, 1.1, 2.0...). Версии файла всегда копируются с собственными номерами. Но после копирования в файл записываются исходные «Изменил» и «Дата изменения», а в библиотеке с дополнительными версиями SharePoint сохраняет эту запись как еще одну дополнительную версию, так что опубликованная 1.0 превращается в 1.1. Включите этот параметр, чтобы этого не происходило: на время записи дополнительные версии в библиотеке назначения выключаются и сразу после нее включаются обратно, поэтому 1.0 остается 1.0. Требуется режим Migration API и «Сохранять метаданные», а также разрешение изменять параметры библиотеки в назначении (без него копирование продолжается как раньше). Пока в библиотеке версии выключены, любое сохранение другими пользователями создает основную версию. По умолчанию включено.</value></data>
+  <data name="VM_OutcomeClean" xml:space="preserve"><value> Копирование завершено: скопировано {0:N0}, уже актуально или пропущено {1:N0}.</value></data>
+  <data name="VM_OutcomeFailures" xml:space="preserve"><value> Копирование завершено с проблемами: скопировано {0:N0}, сбоев {1:N0}, пропущено {2:N0}.</value></data>
+  <data name="VM_OutcomeCanceled" xml:space="preserve"><value> Копирование отменено: скопировано {0:N0}, не скопировано {1:N0}, пропущено {2:N0}.</value></data>
+  <data name="Ui_ClickViewReportForDetails" xml:space="preserve"><value> Подробности смотрите в отчете.</value></data>
+  <data name="VM_VerdictFailures" xml:space="preserve"><value>Сбой у элементов: {0} из {1}. «Повторить неудачные» копирует только их заново; «Экспорт в CSV» содержит причину для каждого.</value></data>
+  <data name="VM_VerdictCanceled" xml:space="preserve"><value>Копирование отменено: не скопировано элементов: {0} из {1}. Запустите то же копирование снова с «Если новее», чтобы завершить его.</value></data>
+  <data name="VM_VerdictClean" xml:space="preserve"><value>Все элементы ({0}) скопированы или уже были актуальны.</value></data>
+  <data name="Ui_ReportGroupExport" xml:space="preserve"><value>Экспорт и проверка:</value></data>
+  <data name="Ui_ReportGroupReview" xml:space="preserve"><value>Просмотр:</value></data>
+  <data name="Forms_ReportsCaption" xml:space="preserve"><value>Экспорт и отчеты:</value></data>
+  <data name="Ui_ConnectSource" xml:space="preserve"><value>Подключить источник</value></data>
+  <data name="Ui_ConnectTarget" xml:space="preserve"><value>Подключить назначение</value></data>
+  <data name="Ui_CompareModeSingle" xml:space="preserve"><value>Одна библиотека или папка с другой</value></data>
+  <data name="Ui_CompareModeSingleTip" xml:space="preserve"><value>Выберите одну библиотеку или папку с каждой стороны. Сравнивается все, что находится внутри них.</value></data>
+  <data name="Ui_CompareModeMany" xml:space="preserve"><value>Несколько файлов и папок в одну целевую папку</value></data>
+  <data name="Ui_CompareModeManyTip" xml:space="preserve"><value>Отметьте файлы и папки со стороны источника, затем выберите одну целевую папку, в которую они были скопированы. Каждый отмеченный элемент сравнивается с элементом с тем же именем внутри этой папки.</value></data>
+  <data name="Ui_CompareManyNone" xml:space="preserve"><value>Пока ничего не отмечено. Разверните библиотеку и отметьте файлы и папки для сравнения.</value></data>
+  <data name="Ui_CompareManyTicked" xml:space="preserve"><value>Отмечено: {0} элемент(ов): {1}</value></data>
+  <data name="Ui_CompareManyNoTarget" xml:space="preserve"><value>Выберите целевую папку, в которую были скопированы элементы: щелкните библиотеку или папку.</value></data>
+  <data name="Ui_CompareManyTarget" xml:space="preserve"><value>Каждый отмеченный элемент сравнивается с элементом с тем же именем внутри: {0}</value></data>
+  <data name="Ui_CompareNoSelection" xml:space="preserve"><value>Пока ничего не выбрано. Щелкните библиотеку, чтобы сравнить ее целиком, или разверните ее и щелкните папку, чтобы сравнить только эту папку.</value></data>
+  <data name="Ui_CompareSelectedLibrary" xml:space="preserve"><value>Выбранная библиотека: {0} (вся библиотека)</value></data>
+  <data name="Ui_CompareSelectedFolder" xml:space="preserve"><value>Выбранная папка: {0} (эта папка и все, что в ней)</value></data>
+  <data name="Ui_CompareHowTo" xml:space="preserve"><value>Подключите оба сайта, выберите, что сравнивать, затем нажмите «Сравнить с отчетом Excel».</value></data>
+  <data name="Ui_CompareNeedsBoth" xml:space="preserve"><value>Сначала подключите источник и назначение.</value></data>
+  <data name="Flows_SaveMappingReuse" xml:space="preserve"><value>Сохранить сопоставление для повторного использования…</value></data>
+  <data name="Flows_SaveMappingReuseTip" xml:space="preserve"><value>Сохраняет выбранные вами сайт, список и столбцы, чтобы в следующий раз их можно было загрузить, а не выбирать заново.</value></data>
+  <data name="Ui_HistoryIntro" xml:space="preserve"><value>Предыдущие запуски копирования. Выберите запуск, чтобы увидеть результаты по файлам, затем проверьте его, экспортируйте или запустите снова.</value></data>
+  <data name="Ui_HistoryLegend" xml:space="preserve"><value>Для каждого запуска показано: скопировано, сбоев, пропущено, длительность и размер.</value></data>
+  <data name="Ui_HistorySelectedRun" xml:space="preserve"><value>Выбранный запуск:</value></data>
+  <data name="Ui_HistoryVerifyTip" xml:space="preserve"><value>Заново читает источник и назначение выбранного запуска и создает отчет Excel со всеми различиями. Сначала выберите запуск.</value></data>
+  <data name="Ui_HistoryExportTip" xml:space="preserve"><value>Сохраняет результаты выбранного запуска в файл CSV. Сначала выберите запуск.</value></data>
+  <data name="Ui_SkipDefault" xml:space="preserve"><value>Пропустить (по умолчанию)</value></data>
+  <data name="Ui_OverwriteWarning" xml:space="preserve"><value>«Перезаписать» заменяет файлы, которые уже есть в назначении, вместе с их историей версий там. Используйте «Пропустить» или «Если новее», чтобы сохранить то, что уже есть в назначении.</value></data>
+  <data name="VM_StartSummary" xml:space="preserve"><value>Готово к копированию: {0} из {1} в {2}. Если файл уже существует: {3}.</value></data>
+  <data name="VM_StartSummaryItems" xml:space="preserve"><value>выбрано элементов: {0}{1}</value></data>
+  <data name="VM_StartSummarySites" xml:space="preserve"><value>сайтов: {0}</value></data>
+  <data name="VM_StartSummaryWholeSite" xml:space="preserve"><value>весь сайт</value></data>
+  <data name="VM_StartSummaryLibraries" xml:space="preserve"><value>библиотек и списков: {0}</value></data>
+  <data name="VM_StartSummarySkip" xml:space="preserve"><value>пропустить</value></data>
+  <data name="VM_StartSummaryOverwrite" xml:space="preserve"><value>заменить</value></data>
+  <data name="VM_StartSummaryIfNewer" xml:space="preserve"><value>заменить, только если источник новее</value></data>
+  <data name="Ui_HistoryResultsGrid" xml:space="preserve"><value>Результаты выбранного запуска</value></data>
+  <data name="Ui_PrecheckIssueGrid" xml:space="preserve"><value>Элементы, отклоненные проверкой перед копированием</value></data>
+  <data name="Ui_ColumnMappingListPicker" xml:space="preserve"><value>Список для сопоставления столбцов</value></data>
+  <data name="Ui_TryAgain" xml:space="preserve"><value>Повторить</value></data>
+  <data name="Ui_FileChipsTip" xml:space="preserve"><value>Эти фильтры учитывают строки файлов и элементов. Плитки выше также учитывают строки библиотек, списков и разрешений, поэтому их итоги могут быть больше.</value></data>
+  <data name="Ui_RemoveRegistration" xml:space="preserve"><value>Удалить регистрацию</value></data>
+  <data name="Settings_GeneralHeader" xml:space="preserve"><value>Общие</value></data>
+  <data name="Settings_AccountSupport" xml:space="preserve"><value>Учетная запись и поддержка:</value></data>
+  <data name="Settings_LanguageRestartHint" xml:space="preserve"><value>(требуется перезапуск)</value></data>
+  <data name="Settings_ApplyOnSave" xml:space="preserve"><value>Изменения в этом окне применяются при нажатии «Сохранить».</value></data>
+  <data name="Svc_Perm_NothingApplicableKept" xml:space="preserve"><value>Разрешения не скопированы; элемент по-прежнему наследует свои разрешения, потому что ни одно не удалось применить: {0}</value></data>
+  <data name="Ui_RunPrecheck" xml:space="preserve"><value>Выполнить проверку перед копированием</value></data>
+  <data name="Ui_RunPrecheckTip" xml:space="preserve"><value>Сканирует выбранное и проверяет каждое имя и путь в назначении, ничего не копируя. «Начать копирование» выполняет ту же проверку еще раз перед записью.</value></data>
+  <data name="Ui_PrecheckIntroCheckOnly" xml:space="preserve"><value>Элементов, у которых имя или путь будут отклонены SharePoint в назначении: {0:N0}. Ничего не скопировано. Переименуйте их в источнике или оставьте как есть: копирование пропустит их и скопирует все остальное.</value></data>
+  <data name="Ui_CancelCheck" xml:space="preserve"><value>Отменить проверку</value></data>
+  <data name="VM_CheckNowCanceled" xml:space="preserve"><value>Проверка отменена. Ничего не скопировано.</value></data>
+  <data name="VM_CheckNowRunning" xml:space="preserve"><value>Проверка…</value></data>
+  <data name="VM_CheckNowPassed" xml:space="preserve"><value>✔ Проверка пройдена: имен и путей, допустимых в назначении: {0:N0}.</value></data>
+  <data name="VM_CheckNowFlagged" xml:space="preserve"><value>⚠ Будет отклонено имен и путей: {0:N0} из {1:N0}.</value></data>
+  <data name="VM_CheckNowFailed" xml:space="preserve"><value>Не удалось завершить проверку: {0}</value></data>
+  <data name="Pre_RenamedFrom" xml:space="preserve"><value>Переименовано (недопустимое имя исправлено). Было: {0}</value></data>
+  <data name="Pre_ItemRenamed" xml:space="preserve"><value>Имя исправлено: {0} → {1}</value></data>
+  <data name="Pre_NamesFixed" xml:space="preserve"><value>Имен или путей, недопустимых в назначении и автоматически исправленных: {0:N0}; для каждого переименованного элемента указано прежнее имя.</value></data>
+  <data name="Svc_TimedOut" xml:space="preserve"><value>Время ожидания для этого файла истекло (служба работала медленно или ограничивала запросы). Запустите копирование снова, чтобы повторить попытку.</value></data>
+  <data name="Svc_ScanFolderFailed" xml:space="preserve"><value>Эту папку не удалось прочитать, поэтому ее содержимое не скопировано: {0}</value></data>
+  <data name="Svc_ReplayFailedTargetRemoved" xml:space="preserve"><value>Копирование истории версий остановилось на середине, поэтому незавершенная копия удалена из назначения: {0}</value></data>
+  <data name="Svc_ReplayFailedTargetKept" xml:space="preserve"><value>Копирование истории версий остановилось на середине, и незавершенную копию не удалось удалить. Удалите ее из назначения перед повторным копированием: {0}</value></data>
+  <data name="VM_SiteRunStart" xml:space="preserve"><value>Сайт {0} из {1}: {2}</value></data>
+  <data name="VM_SiteRunCopying" xml:space="preserve"><value>Копирование</value></data>
+  <data name="VM_SiteRunDone" xml:space="preserve"><value>Готово</value></data>
+  <data name="VM_SiteRunFailed" xml:space="preserve"><value>Сбой</value></data>
+  <data name="VM_SiteRunCancelled" xml:space="preserve"><value>Отменено</value></data>
+  <data name="VM_SiteRunFailedActivity" xml:space="preserve"><value>Сайт {0}: сбой: {1}. Продолжение со следующим сайтом.</value></data>
+  <data name="VM_AllSites" xml:space="preserve"><value>Все сайты</value></data>
+  <data name="VM_SitesSearching" xml:space="preserve"><value>Поиск сайтов...</value></data>
+  <data name="VM_MinorVersionsNotRestored" xml:space="preserve"><value>Предупреждение: не удалось снова включить дополнительные версии для библиотеки назначения на {0}. Попытка будет повторена при следующем запуске копирования; до тех пор сохранения в этой библиотеке создают основные версии. Вы также можете включить их обратно в параметрах версий библиотеки.</value></data>
+  <data name="VM_SitesFound" xml:space="preserve"><value>Найдено сайтов: {0}. Отметьте те, которые нужно копировать.</value></data>
+  <data name="VM_SitesSearchFailed" xml:space="preserve"><value>Не удалось выполнить поиск сайтов: {0}</value></data>
+  <data name="VM_SitesWrongHost" xml:space="preserve"><value>Введите полный адрес сайта на том же узле SharePoint, что и подключенный сайт-источник.</value></data>
+  <data name="VM_SiteTargetMissing" xml:space="preserve"><value>Введите адрес целевого сайта.</value></data>
+  <data name="VM_SiteTargetSameAsSource" xml:space="preserve"><value>Целевой сайт должен отличаться от источника.</value></data>
+  <data name="VM_SiteSummary" xml:space="preserve"><value>скопировано {0}, сбоев {1}, пропущено {2}</value></data>
+  <data name="Ui_SiteSearch" xml:space="preserve"><value>Поиск сайтов</value></data>
+  <data name="Ui_SiteFilterHint" xml:space="preserve"><value>Сужает список сайтов ниже по мере ввода. Чтобы найти сайты, которых нет в списке, нажмите «Поиск сайтов».</value></data>
+  <data name="Ui_SiteFilterWatermark" xml:space="preserve"><value>Введите текст для фильтрации сайтов ниже</value></data>
+  <data name="Ui_SiteAddByUrl" xml:space="preserve"><value>Добавить сайт по адресу</value></data>
+  <data name="Ui_SiteAdd" xml:space="preserve"><value>Добавить</value></data>
+  <data name="Ui_SiteNotReachable" xml:space="preserve"><value>недоступен</value></data>
+  <data name="Ui_SiteNotReachableTip" xml:space="preserve"><value>Этот сайт был найден поиском сайтов, но не открывается: возможно, он был удален (поиск может какое-то время перечислять удаленный сайт) или у этой учетной записи нет к нему доступа. Скопировать его нельзя.</value></data>
+  <data name="Ui_SiteSizeUnknown" xml:space="preserve"><value>размер неизвестен</value></data>
+  <data name="Ui_SiteSizeTip" xml:space="preserve"><value>Хранилище, используемое всем семейством сайтов (файлы, версии и корзина), поэтому для подсайта показан размер его семейства сайтов. Это объем, на который нужно рассчитывать, а не то, что будет передано при копировании.</value></data>
+  <data name="Ui_SiteSelectedSize" xml:space="preserve"><value> | Общее хранилище:</value></data>
+  <data name="VM_SitesSizeMore" xml:space="preserve"><value>(+ еще загружается или неизвестно: {0})</value></data>
+  <data name="Ui_SiteSelectedCount" xml:space="preserve"><value>Выбрано сайтов:</value></data>
+  <data name="Ui_SiteMapTitle" xml:space="preserve"><value>Назначение для каждого сайта</value></data>
+  <data name="Ui_SiteMapHint" xml:space="preserve"><value>Каждый сайт-источник копируется в существующий целевой сайт. Адрес назначения заполнен по тому же пути в назначении; измените его там, где сайты названы по-разному, затем проверьте назначения.</value></data>
+  <data name="Ui_SiteMapCheck" xml:space="preserve"><value>Проверить назначения</value></data>
+  <data name="Ui_SiteColumnSource" xml:space="preserve"><value>Сайт-источник</value></data>
+  <data name="Ui_SiteColumnTarget" xml:space="preserve"><value>Целевой сайт</value></data>
+  <data name="Ui_SiteColumn" xml:space="preserve"><value>Сайт</value></data>
+  <data name="Ui_SiteConnectedTag" xml:space="preserve"><value>Это сайт, который вы подключили, поэтому он копируется всегда.</value></data>
+  <data name="VM_SitesListSummary" xml:space="preserve"><value>сайтов: {0}: {1}</value></data>
+  <data name="VM_CrossSiteLinksTitle" xml:space="preserve"><value>Ссылки между скопированными сайтами</value></data>
+  <data name="VM_CrossSiteLinksNote" xml:space="preserve"><value>Каждый сайт копировался отдельно. Ссылка с одного скопированного сайта на другой была перенаправлена на копию в навигации, в веб-частях страниц и в столбцах подстановки. Ссылки внутри элементов списков, документов и потоков Power Automate не изменялись.</value></data>
+  <data name="VM_LookupThreshold" xml:space="preserve"><value>Списков подстановки, в которых более 5000 элементов и по которым нельзя искать по этому столбцу (порог просмотра списка): {0}; их значения оставлены пустыми. Проиндексируйте столбец в целевом списке и скопируйте снова.</value></data>
+  <data name="Svc_Sites_ProblemSearch" xml:space="preserve"><value>поиск: {0}</value></data>
+  <data name="Svc_Sites_ProblemFollowed" xml:space="preserve"><value>отслеживаемые сайты: {0}</value></data>
+  <data name="Svc_Sites_ProblemSubsites" xml:space="preserve"><value>подсайты: {0}</value></data>
+  <data name="VM_SitesProblems" xml:space="preserve"><value>Сбой некоторых источников: {0}</value></data>
+  <data name="VM_ReportNotesLine" xml:space="preserve"><value>Проблем после копирования (даты папок, пользователи или разрешения): {0}: {1}</value></data>
+  <data name="Teams_MicrosoftSaid" xml:space="preserve"><value>Microsoft сообщила: {0}</value></data>
+  <data name="Teams_ProtectedApiMessage" xml:space="preserve"><value>Microsoft блокирует чтение сообщений и чатов с разрешением приложения, пока не одобрит клиент для защищенных API Teams (одного согласия администратора недостаточно). Запросите доступ через форму по ссылке из статьи «Protected APIs in Microsoft Teams» на learn.microsoft.com, дождитесь одобрения и повторите попытку. Для копирования команды без ее сообщений, а также для перечисления команд, каналов, участников и файлов это не требуется.</value></data>
+  <data name="Teams_AdminAccessMessage" xml:space="preserve"><value>Microsoft Teams отклонил чтение от имени администратора. Регистрации приложения источника {0} нужны следующие разрешения приложения Microsoft Graph (тип Application, согласие администратора предоставлено): Group.Read.All, Team.ReadBasic.All, Channel.ReadBasic.All, TeamMember.Read.All, ChannelMember.Read.All, Files.Read.All и User.Read.All; для копирования сообщений также ChannelMessage.Read.All, Chat.Read.All и ChatMember.Read.All (для этих трех также требуется одобрение Microsoft для защищенных API). Секрет клиента, сохраненный в разделе «Параметры», должен принадлежать этой же регистрации. После предоставления согласия подождите минуту и повторите попытку.</value></data>
+  <data name="Teams_DefaultAccessMessage" xml:space="preserve"><value>Microsoft Teams отклонил запрос. Регистрации приложения нужны делегированные разрешения Microsoft Graph Team.ReadBasic.All, Channel.ReadBasic.All, TeamMember.Read.All и Chat.Read, а для копирования команды также Team.Create, Channel.Create, ChannelMember.ReadWrite.All, TeamMember.ReadWrite.All и TeamSettings.ReadWrite.All (с согласием администратора), и вошедшая учетная запись должна быть участником команды или канала. Подробности см. в README.</value></data>
+  <data name="Teams_SecretRejected" xml:space="preserve"><value>Microsoft отклонила секрет клиента, сохраненный для регистрации {0} (AADSTS7000215). В разделе «Параметры» вставьте ЗНАЧЕНИЕ секрета, а не его идентификатор (Secret ID), в поле секрета клиента этой регистрации. Значение показывается только при создании секрета, поэтому, если вы не скопировали его тогда, создайте новый секрет в разделе Certificates &amp; secrets (и проверьте, что срок его действия не истек). Секрет должен принадлежать той же регистрации, которая выбрана как {0}.</value></data>
+  <data name="Teams_ImportAccessMessage" xml:space="preserve"><value>Microsoft Teams отклонил импорт сообщений. Регистрации приложения назначения {0} нужны разрешения приложения Microsoft Graph Teamwork.Migrate.All (а для чатов еще и ChatMember.ReadWrite.All), добавленные в разделе API permissions как тип Application, с предоставленным согласием администратора. Они отделены от делегированных разрешений. Секрет клиента, сохраненный в разделе «Параметры», должен принадлежать этой же регистрации. После предоставления согласия подождите минуту и запустите копирование снова: оно продолжится в той же команде.</value></data>
+  <data name="Teams_ImportAccessMessageShort" xml:space="preserve"><value>Microsoft Teams отклонил импорт сообщений. Для него нужны разрешения приложения Teamwork.Migrate.All (а для чатов еще и ChatMember.ReadWrite.All) (Microsoft Graph, тип Application, с согласием администратора) в регистрации приложения назначения и секрет клиента этой регистрации, сохраненный в разделе «Параметры». Подробности см. в README.</value></data>
+  <data name="Teams_NoLinkReturned" xml:space="preserve"><value>(ссылка не получена)</value></data>
+  <data name="Flows_Res_SharePoint" xml:space="preserve"><value>сайтов: {0}, списков: {1}, столбцов: {2}</value></data>
+  <data name="Flows_Res_Forms" xml:space="preserve"><value>форм: {0}</value></data>
+  <data name="Flows_Res_Office365" xml:space="preserve"><value>адресов электронной почты: {0}, общих почтовых ящиков: {1}</value></data>
+  <data name="Flows_Res_Office365Users" xml:space="preserve"><value>поиск пользователей (без идентификаторов клиента)</value></data>
+  <data name="Flows_Res_Approvals" xml:space="preserve"><value>утверждающие — адреса электронной почты (см. Outlook)</value></data>
+  <data name="Flows_Res_OtherFound" xml:space="preserve"><value>найдено идентификаторов ресурсов: {0} (не переписаны; проверьте после импорта)</value></data>
+  <data name="Flows_Res_OtherNone" xml:space="preserve"><value>идентификаторы ресурсов не найдены</value></data>
+  <data name="Flows_Lookup_SiteContext" xml:space="preserve"><value>{0} ({1}, сайт: {2})</value></data>
+  <data name="Flows_Lookup_Source" xml:space="preserve"><value>Источник</value></data>
+  <data name="Flows_Lookup_Target" xml:space="preserve"><value>Назначение</value></data>
+  <data name="Flows_Lookup_ListUnreadable" xml:space="preserve"><value>Не удалось прочитать список {0} на {1} (возможно, его нет или у этой учетной записи нет доступа).</value></data>
+  <data name="Flows_Lookup_ListsUnreadable" xml:space="preserve"><value>Не удалось прочитать списки на {0}: {1}</value></data>
+  <data name="Flows_Lookup_ColumnsUnreadable" xml:space="preserve"><value>Не удалось прочитать столбцы списка {0} на {1}: {2}</value></data>
+  <data name="Flows_Cat_GlobalColumn" xml:space="preserve"><value>Столбец (везде)</value></data>
+  <data name="Flows_Cat_Omitted" xml:space="preserve"><value>Столбец исключен (его нет в целевом списке)</value></data>
+  <data name="Flows_Cat_OmittedQuery" xml:space="preserve"><value>Столбец исключен, но все еще используется в запросе (приведет к сбою при запуске потока)</value></data>
+  <data name="Flows_Cat_ValueForm" xml:space="preserve"><value>Форма значения столбца изменена (целевой столбец другого типа)</value></data>
+  <data name="Flows_Cat_Unreadable" xml:space="preserve"><value>Не переписано (не удалось прочитать файл потока)</value></data>
+  <data name="Flows_Cat_Column" xml:space="preserve"><value>Столбец</value></data>
+  <data name="Flows_Cat_NotRenamed" xml:space="preserve"><value>Столбец (не переименован: новое имя уже используется на этом шаге)</value></data>
+  <data name="Flows_Cat_Site" xml:space="preserve"><value>Сайт</value></data>
+  <data name="Flows_Cat_List" xml:space="preserve"><value>Список</value></data>
+  <data name="Flows_Cat_Form" xml:space="preserve"><value>Форма</value></data>
+  <data name="Flows_Cat_Email" xml:space="preserve"><value>Адрес электронной почты</value></data>
+  <data name="Flows_Cat_EmailDomain" xml:space="preserve"><value>Домен электронной почты</value></data>
+  <data name="Flows_Cat_Text" xml:space="preserve"><value>Текст</value></data>
+  <data name="Flows_Cat_Tenant" xml:space="preserve"><value>Клиент</value></data>
+  <data name="Flows_Cat_TenantNoDashes" xml:space="preserve"><value>Клиент (без дефисов)</value></data>
+  <data name="Flows_ReportFileName" xml:space="preserve"><value>отчет-о-переписывании - {0} - {1}</value></data>
+  <data name="Flows_ReportFileNameMore" xml:space="preserve"><value>отчет-о-переписывании - {0} и еще {1} - {2}</value></data>
+  <data name="Teams_Progress_Count" xml:space="preserve"><value>Выполнено {0} из {1}</value></data>
+  <data name="Forms_TargetPermissionMissingTip" xml:space="preserve"><value>У регистрации приложения назначения нет делегированного разрешения Microsoft Forms Forms.ReadWrite, поэтому форму нельзя скопировать в этот клиент. Экспорт ответов из источника по-прежнему работает. Добавьте Microsoft Forms (в разделе «APIs my organization uses») &gt; Delegated &gt; Forms.ReadWrite в разделе API permissions на портале Azure, предоставьте согласие администратора и подключитесь снова.</value></data>
+  <data name="Ui_SiteCsvInfoTip" xml:space="preserve"><value>CSV с двумя столбцами, Source и Target: полный адрес каждого сайта, по одному сайту в строке (Target необязателен). Щелкните, чтобы увидеть полный формат и пример.</value></data>
+  <data name="Ui_SiteCsvHelpTitle" xml:space="preserve"><value>Импорт сайтов из CSV</value></data>
+  <data name="Ui_SiteCsvHelpBody" xml:space="preserve"><value>По одной строке на сайт, с двумя столбцами:
+    Source,Target
+    {0}/sites/HR,{1}/sites/HR
+    {0}/sites/Finance,{1}/sites/Finance-New
+Source: полный адрес сайта на том же узле SharePoint, что и подключенный вами сайт.
+Target: полный адрес существующего сайта, в который он копируется. Оставьте пустым, чтобы использовать тот же путь в назначении; позже его можно изменить в таблице.
+Другие подробности:
+  - Строка заголовка (Source,Target) необязательна, а строки, начинающиеся с #, игнорируются.
+  - Столбцы можно разделять запятыми, точками с запятой или табуляцией. Если адрес содержит запятую, заключите его в кавычки.
+  - Каждый сайт из файла добавляется в список и проверяется. Сайт на другом узле SharePoint пропускается, а в строке состояния указано, сколько таких сайтов.
+«Сохранить шаблон» записывает файл с такой структурой в качестве основы. «Экспорт в CSV» рядом с «Проверить назначения» сохраняет текущий список, чтобы его можно было импортировать снова.</value></data>
+  <data name="Ui_SiteCsvTemplate" xml:space="preserve"><value>Сохранить шаблон</value></data>
+  <data name="Ui_SiteCsvTemplateTip" xml:space="preserve"><value>Сохраняет пример CSV (Source,Target), который нужно заполнить сайтами для копирования, затем используйте «Импорт CSV».</value></data>
+  <data name="Ui_SiteExportCsvTip" xml:space="preserve"><value>Сохраняет этот список адресов источника и назначения как CSV (Source,Target), который «Импорт CSV» может снова прочитать.</value></data>
+  <data name="Ui_SiteImportCsv" xml:space="preserve"><value>Импорт CSV</value></data>
+  <data name="Ui_SiteExportCsv" xml:space="preserve"><value>Экспорт в CSV</value></data>
+  <data name="VM_SitesImported" xml:space="preserve"><value>CSV прочитан: в список добавлено сайтов: {0}, из них с адресом назначения: {1}, пропущено строк: {2} (не сайт на подключенном узле).</value></data>
+  <data name="VM_SitesExported" xml:space="preserve"><value>Сохранено в {0}</value></data>
+  <data name="Ui_RetryFailed" xml:space="preserve"><value>Повторить неудачные</value></data>
+  <data name="Ui_RetryFailedTip" xml:space="preserve"><value>Возвращает к началу с «Если новее»: уже скопированное пропускается как актуальное, а заново копируется только то, что завершилось сбоем или отсутствует.</value></data>
+  <data name="VM_ThrottleSummary" xml:space="preserve"><value>Служба просила замедлить копирование раз за этот запуск: {0}, общее время ожидания: {1}.</value></data>
+  <data name="Ui_SiteAssess" xml:space="preserve"><value>Оценить</value></data>
+  <data name="Ui_SiteAssessTip" xml:space="preserve"><value>Читает отмеченные сайты (ничего не записывается) и сохраняет CSV с тем, что может помешать их копированию: очень большие списки, параметры, которым должно соответствовать назначение, списки с собственными разрешениями, столбцы подстановки и управляемых метаданных, а также столбцы, которые нельзя воссоздать.</value></data>
+  <data name="VM_AssessingSite" xml:space="preserve"><value>Оценка сайта {0} из {1}: {2}</value></data>
+  <data name="VM_AssessmentDone" xml:space="preserve"><value>Оценка сохранена: списков и библиотек: {0}, с более чем 5000 элементов: {1}, со столбцами, которые нельзя воссоздать: {2}. {3}</value></data>
+  <data name="VM_AssessmentFailed" xml:space="preserve"><value>Оценка не удалась: {0}</value></data>
+  <data name="VM_AssessmentHeader" xml:space="preserve"><value>Сайт,Список,Тип,Элементы,Более 5000 элементов,Собственные разрешения,Управление версиями,Дополнительные версии,Утверждение содержимого,Требуется извлечение,Столбцы подстановки,Столбцы управляемых метаданных,Столбцы, которые нельзя воссоздать,Проблема чтения</value></data>
+  <data name="VM_Library" xml:space="preserve"><value>Библиотека</value></data>
+  <data name="VM_List" xml:space="preserve"><value>Список</value></data>
+  <data name="Svc_Perm_GroupDescription" xml:space="preserve"><value>Создано SharePoint Smart Copy для разрешения, скопированного с сайта-источника. Добавьте ее участников.</value></data>
+  <data name="Svc_Perm_GroupCreated" xml:space="preserve"><value>Группы «{0}» в назначении не было, поэтому она создана пустой. Добавьте туда ее участников.</value></data>
+  <data name="Flows_Live_TurnOn" xml:space="preserve"><value>Включить скопированные потоки</value></data>
+  <data name="Flows_Live_TurnOnTip" xml:space="preserve"><value>Скопированные потоки создаются выключенными. Если включено, каждый поток, все подключения которого привязаны, включается сразу после создания. Поток с непривязанным подключением остается выключенным.</value></data>
+  <data name="Flows_Live_LogTurnedOn" xml:space="preserve"><value>{0}: включен.</value></data>
+  <data name="Flows_Live_LogNotTurnedOn" xml:space="preserve"><value>{0}: создан, но его не удалось включить: {1}</value></data>
+  <data name="Teams_OptRemoveMe" xml:space="preserve"><value>Удалить меня как владельца после завершения копирования</value></data>
+  <data name="Teams_OptRemoveMeTip" xml:space="preserve"><value>При создании команды учетная запись, выполняющая копирование, становится владельцем. Если включено, эта учетная запись удаляется в конце при условии, что среди скопированных участников есть другой владелец.</value></data>
+  <data name="Teams_RemoveMeWhat" xml:space="preserve"><value>удаление копирующего пользователя из владельцев</value></data>
+  <data name="Teams_RemovedMe" xml:space="preserve"><value>Копирующий пользователь удален из новой команды.</value></data>
+  <data name="Teams_RemoveMeKept" xml:space="preserve"><value>Копирующий пользователь по-прежнему является владельцем новой команды: среди скопированных участников нет другого владельца (или участники не копировались), а в команде должен остаться владелец.</value></data>
+  <data name="Why_CheckSiteTargets" xml:space="preserve"><value>Нажмите «Проверить назначения», чтобы сначала подтвердить назначение для каждого сайта.</value></data>
+  <data name="Svc_Meta_StampBumpedVersion" xml:space="preserve"><value>Поля «Создал» и «Изменил» были заданы, но при этом версия файла изменилась с {0} на {1} (SharePoint добавляет дополнительную версию при обновлении опубликованного файла)</value></data>
+  <data name="Svc_Mig_TargetRemovedImportFailed" xml:space="preserve"><value>Существующий файл в назначении был удален перед импортом и не восстановлен.</value></data>
+  <data name="Ui2_EnterTargetSiteUrlMulti" xml:space="preserve"><value>Сначала введите назначение для сайта, который вы подключили. Каждый из остальных выбранных сайтов получает собственное назначение в списке на этой странице; измените любое из них там.</value></data>
+  <data name="Err_AdminCenterSharePoint" xml:space="preserve"><value>{0} — это центр администрирования SharePoint, а не сайт, поэтому там нечего копировать ни откуда, ни куда. Введите вместо этого адрес сайта, например {1}.</value></data>
+  <data name="Err_AdminCenterM365" xml:space="preserve"><value>{0} — это центр администрирования Microsoft 365, а не сайт SharePoint. Введите вместо этого адрес сайта, например https://yourtenant.sharepoint.com/sites/YourSite.</value></data>
+  <data name="Ui_IdentitySteps" xml:space="preserve"><value>Шаги: 1. Введите два домена электронной почты.  2. Заполните назначения заменой домена, импортируйте CSV или добавьте строки.  3. Проверьте в назначении.  4. Сохраните.</value></data>
+  <data name="Ui_IdentityImportCsvTip" xml:space="preserve"><value>CSV с двумя столбцами, Source и Target, по одному пользователю или группе в строке, например: sarah.chen@contoso.com,sarah.chen@fabrikam.com. Строка заголовка необязательна, а строки, начинающиеся с #, игнорируются.</value></data>
+  <data name="Ui_IdentityOnlyAttention" xml:space="preserve"><value>Только строки, требующие внимания</value></data>
+  <data name="Forms_Cp_QuestionIdsChanged" xml:space="preserve"><value>Вопросов, получивших в копии другой идентификатор: {0}. Ветвление перенаправлено на новые идентификаторы, но поток Power Automate, читающий эти вопросы (body/r...), нужно снова перенаправить на них.</value></data>
+  <data name="Forms_Cp_NoQuestionsCopied" xml:space="preserve"><value>Ни один вопрос не удалось скопировать, поэтому новая форма в назначении пуста. Удалите ее там и повторите попытку.</value></data>
+  <data name="Forms_Cp_PartialNotMapped" xml:space="preserve"><value>Скопировано только вопросов: {0} из {1}, поэтому эта копия не записана для инструмента Flows. Скопируйте форму снова, чтобы получить полную.</value></data>
+  <data name="Forms_AddWatermark" xml:space="preserve"><value>Добавить общую форму: вставьте ее ссылку или идентификатор</value></data>
+  <data name="Forms_AddTip" xml:space="preserve"><value>Форма, к которой вам предоставили доступ, отсутствует в вашем списке. Вставьте адрес ее страницы редактирования или ответов (используется часть «id=...») либо идентификатор формы. Короткие ссылки forms.office.com/r/... не содержат идентификатор.</value></data>
+  <data name="Forms_AddButton" xml:space="preserve"><value>Добавить форму</value></data>
+  <data name="Forms_AddChecking" xml:space="preserve"><value>Проверка формы…</value></data>
+  <data name="Forms_AddBadLink" xml:space="preserve"><value>Идентификатор формы не найден. Вставьте полный адрес формы (ссылку с id=...) или сам идентификатор формы; короткие ссылки forms.office.com/r/... использовать нельзя.</value></data>
+  <data name="Forms_AddNotFound" xml:space="preserve"><value>Эту форму не удалось прочитать с этой учетной записью. Убедитесь, что к ней предоставлен доступ вошедшей учетной записи и что ссылка полная.</value></data>
+  <data name="Forms_AddedOne" xml:space="preserve"><value>Добавлено «{0}» и выбрано.</value></data>
+  <data name="Forms_AddAlready" xml:space="preserve"><value>«{0}» уже есть в списке; она выбрана.</value></data>
+  <data name="Flows_CancelledPartial" xml:space="preserve"><value>Отменено после пакетов: {0} из {1}. Обновленные пакеты, которые уже были записаны, сохранены в {2}; остальные не изменялись.</value></data>
+  <data name="Svc_CT_ParentNotKept" xml:space="preserve"><value>Тип контента {0} создан без родительского типа ({1}), потому что SharePoint не принял родительский тип; в нем могут отсутствовать встроенные столбцы этого типа</value></data>
+  <data name="Teams_Warn_StillImporting" xml:space="preserve"><value>{0} все еще в режиме импорта, потому что копирование остановилось до завершения, поэтому люди пока не могут в нем публиковать. Скопируйте команду или чат снова, чтобы завершить.</value></data>
+  <data name="Teams_CloseWhileCopying" xml:space="preserve"><value>Копирование еще выполняется. Если закрыть сейчас, импортируемые каналы и чаты останутся заблокированными (в режиме импорта), пока вы не запустите копирование снова. Все равно закрыть?</value></data>
+  <data name="Teams_CancelStillImporting" xml:space="preserve"><value>Каналы и чаты, сообщения которых импортировались, остаются в режиме импорта (люди не могут в них публиковать), пока вы не запустите копирование снова, чтобы завершить их.</value></data>
+  <data name="Teams_Msg_ImportedName" xml:space="preserve"><value>Импортировано</value></data>
+  <data name="Teams_Msg_ImageNotCopied" xml:space="preserve"><value>[изображение не скопировано]</value></data>
+  <data name="Teams_Chat_HistoryNotShared" xml:space="preserve"><value>{0}: участников, добавленных обратно без истории чата (Teams не предоставил им ее): {1}; они не видят импортированные сообщения.</value></data>
+  <data name="Teams_MapInUse" xml:space="preserve"><value>Сохраненный файл хода копирования Teams используется (другой копией приложения или другой программой). Повторите попытку через мгновение.</value></data>
+  <data name="Teams_StepTeams" xml:space="preserve"><value>Команды</value></data>
+  <data name="Teams_StepChats" xml:space="preserve"><value>Чаты</value></data>
+  <data name="Teams_NoneSelected" xml:space="preserve"><value>Команда не выбрана</value></data>
+  <data name="Teams_NoChatsSelected" xml:space="preserve"><value>Чат не выбран</value></data>
+  <data name="Teams_Chats_Header" xml:space="preserve"><value>Чаты</value></data>
+  <data name="Teams_Chats_None" xml:space="preserve"><value>Не копировать чаты</value></data>
+  <data name="Teams_Chats_NoneHint" xml:space="preserve"><value>Копируются только выбранные вами команды. Это значение по умолчанию.</value></data>
+  <data name="Teams_Chats_Copy" xml:space="preserve"><value>Копировать чаты</value></data>
+  <data name="Teams_Chats_CopyHint" xml:space="preserve"><value>Выберите чаты для копирования. Каждый станет новым групповым чатом в назначении; для копирования чатов нужен секрет клиента в регистрации назначения.</value></data>
+  <data name="Teams_Chats_SelectAll" xml:space="preserve"><value>Выбрать все чаты</value></data>
+  <data name="Teams_Chats_Clear" xml:space="preserve"><value>Снять выбор чатов</value></data>
+  <data name="Teams_Chats_NeedOne" xml:space="preserve"><value>Отметьте хотя бы один чат или выберите «Не копировать чаты» и вернитесь «Назад», чтобы выбрать команду.</value></data>
+  <data name="Teams_Chats_NothingChosen" xml:space="preserve"><value>Для копирования ничего не выбрано: вернитесь «Назад» и отметьте команду или выберите «Копировать чаты».</value></data>
+  <data name="Teams_Choose_TeamsHeader" xml:space="preserve"><value>Команды для копирования</value></data>
+  <data name="Teams_Choose_Reload" xml:space="preserve"><value>Обновить</value></data>
+  <data name="Teams_Choose_ReloadTip" xml:space="preserve"><value>Заново читает ваши команды и чаты.</value></data>
+  <data name="Teams_Choose_ChatsHeader" xml:space="preserve"><value>Найти чаты других пользователей</value></data>
+  <data name="Teams_Choose_ChatsIntro" xml:space="preserve"><value>Чат находится через людей, которые в нем участвуют. Выберите людей, чьи чаты вам нужны, затем добавьте их чаты в список ниже.</value></data>
+  <data name="Teams_Choose_Step1" xml:space="preserve"><value>1.  Выберите людей</value></data>
+  <data name="Teams_Choose_Step2" xml:space="preserve"><value>2.  Добавьте их чаты в список</value></data>
+  <data name="Teams_Choose_FindTip" xml:space="preserve"><value>Введите начало имени или адрес электронной почты, затем нажмите «Найти пользователей».</value></data>
+  <data name="Teams_Choose_Or" xml:space="preserve"><value>или</value></data>
+  <data name="Teams_Choose_PeopleList" xml:space="preserve"><value>Найденные пользователи</value></data>
+  <data name="Teams_Choose_PeopleSelectAll" xml:space="preserve"><value>Выбрать всех пользователей</value></data>
+  <data name="Teams_Choose_PeopleClear" xml:space="preserve"><value>Снять выбор пользователей</value></data>
 </root>

@@ -52,7 +52,11 @@ public static class ReportHistoryService
             foreach (var old in Directory.GetFiles(ReportsDir, "report_*.json")
                                          .OrderByDescending(f => f)
                                          .Skip(50))
+            {
                 File.Delete(old);
+                var oldLinks = Path.Combine(ReportsDir, "links_" + Path.GetFileNameWithoutExtension(old)["report_".Length..] + ".csv");
+                if (File.Exists(oldLinks)) File.Delete(oldLinks);
+            }
         }
         catch { /* pruning is non-critical */ }
         return true;
@@ -118,12 +122,28 @@ public static class ReportHistoryService
         catch { return null; }
     }
 
+    // The link report of a run ("Fix links to copied content"), kept beside the run as a CSV the user can open.
+    public static string LinkReportPath(string id) => Path.Combine(ReportsDir, $"links_{id}.csv");
+
+    public static bool SaveLinkReport(string id, IEnumerable<string> lines)
+    {
+        try
+        {
+            Directory.CreateDirectory(ReportsDir);
+            File.WriteAllLines(LinkReportPath(id), lines, new System.Text.UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
+            return true;
+        }
+        catch { return false; }
+    }
+
     public static void Delete(string id)
     {
         try
         {
             var path = Path.Combine(ReportsDir, $"report_{id}.json");
             if (File.Exists(path)) File.Delete(path);
+            var links = LinkReportPath(id);
+            if (File.Exists(links)) File.Delete(links);
         }
         catch { /* non-critical */ }
     }

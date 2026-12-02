@@ -91,7 +91,15 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
         ObservableCollection<CopyResult> results,
         CopyRunOptions options,
         CancellationToken cancellationToken)
-        => ExecuteCoreImplAsync(
+    {
+        _autoFixNames = options.AutoFixNames;
+        _incremental = options.Incremental;
+        lock (_pendingDelta) _pendingDelta.Clear();
+        _onNamesFixed = options.OnNamesFixed;
+        _onPreview = options.OnPreview;
+        _previewFolders.Clear();
+        _filter = options.Filter is { IsEmpty: false } f ? f : null;
+        return ExecuteCoreImplAsync(
             jobs, results,
             options.OverwriteMode, options.CopyVersions, options.MaxParallel, options.MaxVersions, options.CopyMode,
             cancellationToken,
@@ -114,6 +122,100 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
             confirmPrecheckAsync:  options.ConfirmPrecheckAsync,
             onPrecheckDone:        options.OnPrecheckDone,
             precheckOnly:          options.PrecheckOnly);
+    }
+
+    // "Fix links to copied content": the address a copied item will have at the target, so a link to it can be pointed there.
+    private static string LinkTargetUrl(CopyJob job, string folderPath, string name)
+    {
+        var origin = Uri.TryCreate(job.TargetSiteUrl, UriKind.Absolute, out var u) ? $"{u.Scheme}://{u.Host}" : string.Empty;
+        var path = string.Join('/', new[] { job.TargetLibraryServerRelativeUrl.Trim('/'), folderPath.Trim('/'), name.Trim('/') }.Where(p => p.Length > 0));
+        return origin + "/" + LinkMap.EncodePath(path);
+    }
+
+    // "Fix invalid names automatically" for the run in progress (set by ExecuteAsync). One CopyService runs one copy at a time.
+    private bool _autoFixNames;
+    private bool _incremental;
+
+    // The change bookmarks this run produced, saved only when the run ends clean (CommitDeltaStates): a run with failures must not move the
+    // bookmark, or what failed would never be listed again.
+    private readonly List<(string Key, DeltaState State)> _pendingDelta = [];
+    public int PendingDeltaCount { get { lock (_pendingDelta) return _pendingDelta.Count; } }
+    public int CommitDeltaStates()
+    {
+        List<(string Key, DeltaState State)> pending;
+        lock (_pendingDelta) { pending = _pendingDelta.ToList(); _pendingDelta.Clear(); }
+        return pending.Count(p => DeltaStateStore.Save(p.Key, p.State));
+    }
+    public void DiscardDeltaStates() { lock (_pendingDelta) _pendingDelta.Clear(); }
+
+    private IProgress<int>? _onNamesFixed;
+    private IProgress<CopyPreview>? _onPreview;
+    // "Run pre-copy check": the target folders already listed for the preview (null = the folder does not exist yet).
+    private readonly Dictionary<string, Dictionary<string, (string ItemId, DateTimeOffset? Modified)>?> _previewFolders = new(StringComparer.OrdinalIgnoreCase);
+
+    // Is this file already at the target, and when was it last changed? Read-only; one listing per target folder.
+    private async Task<(bool Exists, DateTimeOffset? Modified)> ExistingAtTargetAsync(CopyJob job, string folderPath, string name)
+    {
+        var key = $"{job.TargetDriveId}|{job.TargetParentItemId}|{folderPath}";
+        if (!_previewFolders.TryGetValue(key, out var listing))
+        {
+            var folderId = string.IsNullOrEmpty(folderPath)
+                ? job.TargetParentItemId
+                : await spService.ResolveItemIdByPathAsync(job.TargetDriveId, job.TargetParentItemId, folderPath);
+            listing = folderId == null ? null : await GetOrBuildFolderSnapshotAsync(job.TargetDriveId, folderId);
+            _previewFolders[key] = listing;
+        }
+        return listing != null && listing.TryGetValue(name, out var existing) ? (true, existing.Modified) : (false, null);
+    }
+    // "Keep both": per target folder, the names already there plus the ones this run has handed out (so two incoming files never take the same new name).
+    private readonly Dictionary<string, HashSet<string>> _keepBothNames = new(StringComparer.OrdinalIgnoreCase);
+
+    // The name a file gets at the target under "Keep both": its own when nothing is there, else "name (1).ext", "name (2).ext" ... The scan is
+    // one loop, so the names are handed out one at a time; the target folder is read once (the same cached listing the copy itself uses).
+    private async Task<string> UniqueTargetNameAsync(CopyJob job, string folderPath, string name)
+    {
+        var key = $"{job.TargetDriveId}|{job.TargetParentItemId}|{folderPath}";
+        if (!_keepBothNames.TryGetValue(key, out var used))
+        {
+            used = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var folderId = string.IsNullOrEmpty(folderPath)
+                ? job.TargetParentItemId
+                : await spService.ResolveItemIdByPathAsync(job.TargetDriveId, job.TargetParentItemId, folderPath);
+            if (folderId != null)
+                foreach (var existing in (await GetOrBuildFolderSnapshotAsync(job.TargetDriveId, folderId)).Keys) used.Add(existing);
+            _keepBothNames[key] = used;
+        }
+        var candidate = name;
+        if (used.Contains(candidate))
+        {
+            var stem = System.IO.Path.GetFileNameWithoutExtension(name);
+            var ext  = System.IO.Path.GetExtension(name);
+            for (var n = 1; used.Contains(candidate); n++) candidate = $"{stem} ({n}){ext}";
+        }
+        used.Add(candidate);
+        return candidate;
+    }
+
+    // "Fix invalid names": per target folder, the names this run has already given out. Two source names can repair to the same name ("report." and
+    // "report", or two names that only differ by a character that is replaced), and the second copy would overwrite the first.
+    private readonly Dictionary<string, HashSet<string>> _fixedNames = new(StringComparer.OrdinalIgnoreCase);
+    private string ReserveFixedName(CopyJob job, string folderPath, string name)
+    {
+        var key = $"{job.TargetDriveId}|{job.TargetParentItemId}|{folderPath}";
+        if (!_fixedNames.TryGetValue(key, out var used)) _fixedNames[key] = used = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var candidate = name;
+        if (used.Contains(candidate))
+        {
+            var stem = System.IO.Path.GetFileNameWithoutExtension(name);
+            var ext  = System.IO.Path.GetExtension(name);
+            for (var n = 1; used.Contains(candidate); n++) candidate = $"{stem} ({n}){ext}";
+        }
+        used.Add(candidate);
+        return candidate;
+    }
+
+    private CopyFilter? _filter;   // "Only copy files that match" for the run in progress
+    private string FixDir(string path) => _autoFixNames ? NameSanitizer.FixFolderPath(path) : path;
 
     private async Task ExecuteCoreImplAsync(
         IList<CopyJob> jobs,
@@ -240,6 +342,7 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
         spService.ResetFolderSegmentCache();
         spService.ResetColumnCache();
         _folderSnapshotCache.Clear();
+        _keepBothNames.Clear(); _fixedNames.Clear();
 
         var allTasks  = new List<(CopyJob job, CopyResult result)>();
 
@@ -347,6 +450,24 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
         // Items the pre-copy name/path check refused (see FindDestinationNameProblem).
         var precheckIssues = new List<PrecheckIssue>();
         int precheckChecked = 0;   // how many files and folders were checked, shown in the status line
+        int filteredCount = 0;     // files the "Only copy files that match" rules left out
+        int keptBothCount = 0;     // files "Keep both" gave a new name because the target already had one
+        int previewNew = 0, previewReplace = 0, previewSkip = 0;   // "Run pre-copy check": what each file would do
+        int renamedCount = 0;      // items "Fix invalid names automatically" renamed (named in the verdict line)
+        async Task ClassifyAsync(CopyJob job, string folderPath, string name, DateTimeOffset? sourceModified)
+        {
+            if (!precheckOnly) return;
+            var (exists, targetModified) = await ExistingAtTargetAsync(job, folderPath, name);
+            if (!exists) { previewNew++; return; }
+            switch (overwriteMode)
+            {
+                case OverwriteMode.Overwrite: previewReplace++; break;
+                case OverwriteMode.IfNewer:
+                    if (sourceModified is { } sm && targetModified is { } tm && TimestampComparer.IsUpToDate(sm, tm)) previewSkip++; else previewReplace++;
+                    break;
+                default: previewSkip++; break;   // Skip (Keep both never gets here: the name is already a free one)
+            }
+        }
         string? CheckName(string libraryServerRelativeUrl, string relativeTargetPath)
         {
             precheckChecked++;
@@ -384,8 +505,81 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
         async Task<bool> TargetContainerExistsAsync(CopyJob copyJob, string relativePath)
         {
             if (overwriteMode == OverwriteMode.Overwrite) return false;
-            var targetPath = ComputeTargetFolderPath(relativePath, copyJob.SourceName, copyJob.IsLibrary, copyJob.TargetSubFolderPath);
+            var targetPath = FixDir(ComputeTargetFolderPath(relativePath, copyJob.SourceName, copyJob.IsLibrary, copyJob.TargetSubFolderPath));
             return await spService.ResolveItemIdByPathAsync(copyJob.TargetDriveId, copyJob.TargetParentItemId, targetPath) != null;
+        }
+
+        // "Copy only what changed": a first run reads everything (and keeps a bookmark of the source library), later runs read only the
+        // changes after the bookmark. When the bookmark cannot be used (expired, the target folder is gone, the library changed) it reads
+        // everything again, says so, and keeps a new bookmark.
+        async IAsyncEnumerable<SharePointService.SourceFileEntry> ScanOrChangesAsync(
+            CopyJob copyJob, [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken ct = default)
+        {
+            if (!_incremental)
+            {
+                await foreach (var plain in ScanEntriesAsync(copyJob, copyJob.SourceDriveId, copyJob.SourceItemId, "", ct)) yield return plain;
+                yield break;
+            }
+            var targetFolder = FixDir(ComputeTargetFolderPath("", copyJob.SourceName, copyJob.IsLibrary, copyJob.TargetSubFolderPath));
+            var key = DeltaStateStore.KeyFor(copyJob, targetFolder);
+            string? rootId = null;
+            try { rootId = copyJob.SourceItemId == "root" ? await spService.GetDriveRootIdAsync(copyJob.SourceDriveId, ct) : copyJob.SourceItemId; }
+            catch (Exception ex) when (ex is not OperationCanceledException) { activityLog?.Report(Loc.T("Delta_Unavailable", ex.Message)); }
+
+            var previous = rootId == null ? null : DeltaStateStore.Load(key);
+            if (previous != null && previous.RootId != rootId) previous = null;
+            if (previous != null && targetFolder.Length > 0
+                && await spService.ResolveItemIdByPathAsync(copyJob.TargetDriveId, copyJob.TargetParentItemId, targetFolder) == null)
+            {
+                activityLog?.Report(Loc.T("Delta_TargetGone", targetFolder));
+                previous = null;
+            }
+            List<SharePointService.SourceFileEntry>? changes = null;
+            var read = new DeltaReadResult();
+            if (previous != null)
+            {
+                changes = await spService.ReadChangesAsync(copyJob.SourceDriveId, rootId!, previous, read, ct);
+                if (read.MustRestart) { activityLog?.Report(Loc.T("Delta_Restart", read.RestartReason ?? string.Empty)); changes = null; }
+            }
+            if (changes != null)
+            {
+                activityLog?.Report(Loc.T("Delta_Changes", changes.Count, previous!.Saved.ToLocalTime().ToString("g")));
+                if (read.DeletedAtSource > 0) activityLog?.Report(Loc.T("Delta_Deleted", read.DeletedAtSource));
+                foreach (var move in read.FolderMoves.Take(20)) activityLog?.Report(Loc.T("Delta_FolderMoved", move));
+                if (read.FolderMoves.Count > 20) activityLog?.Report(Loc.T("Delta_FolderMovedMore", read.FolderMoves.Count - 20));
+                lock (_pendingDelta) _pendingDelta.Add((key, read.NewState!));
+                foreach (var change in changes) yield return change;
+                yield break;
+            }
+
+            // everything is read; the bookmark is taken first, so what changes during the read is listed by the next run
+            var bookmark = rootId == null ? null : await spService.GetLatestDeltaLinkAsync(copyJob.SourceDriveId, ct);
+            var seen = new List<(string Id, string Path, bool Folder)>();
+            var incomplete = false;
+            await foreach (var e in ScanEntriesAsync(copyJob, copyJob.SourceDriveId, copyJob.SourceItemId, "", ct))
+            {
+                if (e.ErrorMessage != null) incomplete = true;
+                else if (!string.IsNullOrEmpty(e.RelativePath) && !string.IsNullOrEmpty(e.ItemId))
+                    seen.Add((e.ItemId, e.RelativePath, e.IsFolder || e.IsEmptyFolder || e.IsSpecialFolder));
+                yield return e;
+            }
+            if (bookmark == null || rootId == null || incomplete)
+            {
+                activityLog?.Report(Loc.T("Delta_NoBookmarkSaved"));
+                yield break;
+            }
+            var idByPath = new Dictionary<string, string>(StringComparer.Ordinal) { [string.Empty] = rootId };
+            foreach (var f in seen.Where(x => x.Folder)) idByPath[f.Path] = f.Id;
+            var nodes = new List<DeltaNode>(seen.Count);
+            foreach (var (id, path, folder) in seen)
+            {
+                var slash = path.LastIndexOf('/');
+                var parentPath = slash < 0 ? string.Empty : path[..slash];
+                if (!idByPath.TryGetValue(parentPath, out var parentId)) continue;   // inside a container the walk did not open: not tracked
+                nodes.Add(new DeltaNode { Id = id, Name = slash < 0 ? path : path[(slash + 1)..], Parent = parentId, Folder = folder });
+            }
+            lock (_pendingDelta) _pendingDelta.Add((key, new DeltaState { DeltaLink = bookmark, RootId = rootId, Saved = DateTimeOffset.UtcNow, Nodes = nodes }));
+            activityLog?.Report(Loc.T("Delta_FirstRun"));
         }
 
         // The source walk, with each special container that already exists at the target replaced by a plain-folder walk of its
@@ -455,6 +649,47 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
                         AddPending(result);
                         if (pendingResults.Count >= 200) await FlushPendingResultsAsync();
                     }
+                    if (_filter is { } directFilter && directFilter.ExcludeReason(job.SourceName, job.SourceModified, job.SourceSize, job.SourceMetadata?.CreatedByEmail) is { } directWhy)
+                    {
+                        result.Status       = CopyStatus.Skipped;
+                        result.ErrorMessage = directWhy;
+                        filteredCount++;
+                        continue;
+                    }
+                    if (_autoFixNames)
+                    {
+                        var originalName = job.SourceName;
+                        var originalDir  = job.TargetSubFolderPath;
+                        var fixedDir     = NameSanitizer.FixFolderPath(job.TargetSubFolderPath);
+                        var fixedName    = NameSanitizer.FixLeaf(job.SourceName, job.TargetLibraryServerRelativeUrl, fixedDir);
+                        if (fixedName != originalName || fixedDir != originalDir)
+                        {
+                            // The target-side name lives on the job (the source is read by id), and the row says what it was.
+                            job.SourceName          = fixedName;
+                            job.TargetSubFolderPath = fixedDir;
+                            result.FileName         = fixedName;
+                            result.RenameNote       = Loc.T("Pre_RenamedFrom", originalDir.Length > 0 ? $"{originalDir}/{originalName}" : originalName);
+                            result.ErrorMessage   ??= result.RenameNote;
+                            activityLog?.Report(Loc.T("Pre_ItemRenamed", originalName, fixedName));
+                        }
+                    }
+                    if (overwriteMode == OverwriteMode.KeepBoth && !job.IsPage)
+                    {
+                        var unique = await UniqueTargetNameAsync(job, job.TargetSubFolderPath, job.SourceName);
+                        if (unique != job.SourceName)
+                        {
+                            result.RenameNote   = Loc.T("Res_KeptBoth", job.SourceName, unique);
+                            result.ErrorMessage ??= result.RenameNote;
+                            activityLog?.Report(Loc.T("Pre_ItemRenamed", job.SourceName, unique));
+                            job.SourceName  = unique;
+                            result.FileName = unique;
+                            keptBothCount++;
+                        }
+                    }
+                    await ClassifyAsync(job, job.TargetSubFolderPath, job.SourceName, job.SourceModified);
+                    job.VerifyKey = job.SourceName;
+                    if (LinkFixing.Enabled && await spService.GetItemWebUrlAsync(job.SourceDriveId, job.SourceItemId, cancellationToken) is { } directWebUrl)
+                        LinkFixing.Map.AddItem(directWebUrl, LinkTargetUrl(job, job.TargetSubFolderPath, job.SourceName));
                     var directProblem = CheckName(
                         job.TargetLibraryServerRelativeUrl, $"{job.TargetSubFolderPath}/{job.SourceName}");
                     if (directProblem != null)
@@ -566,9 +801,15 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
                     // distinct contents. Keyed by the file's directory portion of relativePath, scoped
                     // to this top-level job (ComputeTargetSubFolder's other inputs are fixed per job).
                     var targetSubFolderCache = new Dictionary<string, string>(StringComparer.Ordinal);
+                    string? linkSourceRoot = null;
+                    if (LinkFixing.Enabled)
+                    {
+                        linkSourceRoot = await spService.GetItemWebUrlAsync(job.SourceDriveId, job.SourceItemId, cancellationToken);
+                        if (linkSourceRoot != null)
+                            LinkFixing.Map.AddFolder(linkSourceRoot, LinkTargetUrl(job, FixDir(ComputeTargetFolderPath("", job.SourceName, job.IsLibrary, job.TargetSubFolderPath)), string.Empty));
+                    }
 
-                    await foreach (var entry in ScanEntriesAsync(
-                        job, job.SourceDriveId, job.SourceItemId, "", cancellationToken))
+                    await foreach (var entry in ScanOrChangesAsync(job, cancellationToken))
                     {
                         cancellationToken.ThrowIfCancellationRequested();
                         var (driveId, itemId, name, relativePath) = (entry.DriveId, entry.ItemId, entry.Name, entry.RelativePath);
@@ -599,9 +840,13 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
                         // grid row, so it drifted far ahead of the progress bar's real total (CopyResults.Count).
                         if (entry.IsFolder)
                         {
-                            jobFolders.Add((driveId, itemId, relativePath));
+                            if (PathScope.Allows(job.IncludeOnlyPaths, relativePath) || PathScope.IsAncestor(job.IncludeOnlyPaths, relativePath))
+                                jobFolders.Add((driveId, itemId, relativePath));
                             continue;
                         }
+
+                        // "Choose what to copy" (Site scope): only the chosen folders and files of this library.
+                        if (!PathScope.Allows(job.IncludeOnlyPaths, relativePath)) continue;
 
                         scannedFiles++;
                         if (DateTimeOffset.UtcNow - lastScanReport >= TimeSpan.FromSeconds(3))
@@ -616,10 +861,10 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
                         // lose the property that makes it a notebook (see CopyFolderNativeAsync).
                         if (entry.IsSpecialFolder)
                         {
-                            var parentSubFolder = ComputeTargetSubFolder(
-                                relativePath, job.SourceName, job.IsLibrary, job.TargetSubFolderPath);
+                            var parentSubFolder = FixDir(ComputeTargetSubFolder(
+                                relativePath, job.SourceName, job.IsLibrary, job.TargetSubFolderPath));
                             var specialProblem = CheckName(
-                                job.TargetLibraryServerRelativeUrl, $"{parentSubFolder}/{name}");
+                                job.TargetLibraryServerRelativeUrl, $"{parentSubFolder}/{FixDir(name)}");
                             if (specialProblem != null)
                             {
                                 var flaggedSpecial = new CopyResult
@@ -692,8 +937,8 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
                         if (entry.IsEmptyFolder)
                         {
                             var displayName = string.IsNullOrEmpty(relativePath) ? job.SourceName : name;
-                            var emptyFolderTarget = ComputeTargetFolderPath(
-                                relativePath, job.SourceName, job.IsLibrary, job.TargetSubFolderPath);
+                            var emptyFolderTarget = FixDir(ComputeTargetFolderPath(
+                                relativePath, job.SourceName, job.IsLibrary, job.TargetSubFolderPath));
                             var emptyFolderProblem = CheckName(
                                 job.TargetLibraryServerRelativeUrl, emptyFolderTarget);
                             if (emptyFolderProblem != null)
@@ -770,13 +1015,26 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
                             continue;
                         }
 
+                        if (_filter is { } fileFilter && fileFilter.ExcludeReason(name, entry.Modified, entry.Size, entry.Meta?.CreatedByEmail ?? entry.CreatedByEmail) != null)
+                        {
+                            filteredCount++;
+                            continue;
+                        }
                         var fileDirKey = System.IO.Path.GetDirectoryName(relativePath)?.Replace('\\', '/') ?? string.Empty;
                         if (!targetSubFolderCache.TryGetValue(fileDirKey, out var targetSubFolder))
                         {
-                            targetSubFolder = ComputeTargetSubFolder(
-                                relativePath, job.SourceName, job.IsLibrary, job.TargetSubFolderPath);
+                            targetSubFolder = FixDir(ComputeTargetSubFolder(
+                                relativePath, job.SourceName, job.IsLibrary, job.TargetSubFolderPath));
                             targetSubFolderCache[fileDirKey] = targetSubFolder;
                         }
+                        // The folder path above is already repaired; the file's own name is repaired here (and shortened if the whole path
+                        // would pass 400). The row keeps the repaired name, and says what the file was called.
+                        var rawSubFolder = System.IO.Path.GetDirectoryName(relativePath)?.Replace('\\', '/') ?? string.Empty;
+                        var sourceName   = name;
+                        if (_autoFixNames && !copyPages) name = NameSanitizer.FixLeaf(name, job.TargetLibraryServerRelativeUrl, targetSubFolder);
+                        if (_autoFixNames && !copyPages) name = ReserveFixedName(job, targetSubFolder, name);   // two names that repair alike must not overwrite each other
+                        var keptBothFrom = name;
+                        if (overwriteMode == OverwriteMode.KeepBoth && !copyPages) name = await UniqueTargetNameAsync(job, targetSubFolder, name);
                         var fileProblem = CheckName(
                             job.TargetLibraryServerRelativeUrl, $"{targetSubFolder}/{name}");
                         if (fileProblem != null)
@@ -796,8 +1054,11 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
                             if (pendingResults.Count >= 200) await FlushPendingResultsAsync();
                             continue;
                         }
+                        await ClassifyAsync(job, targetSubFolder, name, entry.Modified);
+                        if (linkSourceRoot != null) LinkFixing.Map.AddItem($"{linkSourceRoot.TrimEnd('/')}/{relativePath}", LinkTargetUrl(job, targetSubFolder, name));
                         var fileJob = new CopyJob
                         {
+                            VerifyKey                      = job.IsLibrary ? relativePath : $"{job.SourceName}/{relativePath}",
                             SourceDriveId                  = driveId,
                             SourceItemId                   = itemId,
                             SourceName                     = name,
@@ -823,6 +1084,20 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
                             SourcePath = fileJob.SourceDisplayPath,
                             TargetPath = fileJob.TargetDisplayPath
                         };
+                        if (name != keptBothFrom)
+                        {
+                            result.RenameNote   = Loc.T("Res_KeptBoth", keptBothFrom, name);
+                            result.ErrorMessage ??= result.RenameNote;
+                            activityLog?.Report(Loc.T("Pre_ItemRenamed", $"{fileJob.SourceDisplayPath}", $"{targetSubFolder}/{name}"));
+                            keptBothCount++;
+                        }
+                        else if (_autoFixNames && (name != sourceName || targetSubFolder != ComputeTargetSubFolder(relativePath, job.SourceName, job.IsLibrary, job.TargetSubFolderPath)))
+                        {
+                            result.RenameNote = Loc.T("Pre_RenamedFrom", $"{ComputeTargetSubFolder(relativePath, job.SourceName, job.IsLibrary, job.TargetSubFolderPath)}/{sourceName}".TrimStart('/'));
+                            result.ErrorMessage ??= result.RenameNote;
+                            activityLog?.Report(Loc.T("Pre_ItemRenamed", $"{fileJob.SourceDisplayPath}", $"{targetSubFolder}/{name}"));
+                            renamedCount++;
+                        }
 
                         AddPending(result);
                         allTasks.Add((fileJob, result));
@@ -853,11 +1128,20 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
         }
         await FlushPendingResultsAsync();
         onPrecheckDone?.Report((precheckChecked, precheckIssues.Count));
+        if (keptBothCount > 0) activityLog?.Report(Loc.T("Res_KeptBothCount", keptBothCount));
+        if (_filter != null && filteredCount > 0)
+            activityLog?.Report(Loc.T("Flt_LeftOut", filteredCount, _filter.Describe()));
+        if (_autoFixNames)
+        {
+            _onNamesFixed?.Report(renamedCount);
+            if (renamedCount > 0) activityLog?.Report(Loc.T("Pre_NamesFixed", renamedCount));
+        }
 
         // "Run pre-copy check": the verdict is all that was asked for. The caller shows the flagged items (its callback answers nothing
         // that matters here); nothing is written, and the copy below never starts.
         if (precheckOnly)
         {
+            _onPreview?.Report(new CopyPreview(precheckChecked, precheckIssues.Count, previewNew + keptBothCount, previewReplace, previewSkip, keptBothCount, renamedCount, filteredCount));
             activityLog?.Report(precheckIssues.Count == 0 ? Loc.T("Pre_Passed") : Loc.T("Pre_Flagged", precheckIssues.Count));
             if (precheckIssues.Count > 0 && confirmPrecheckAsync != null) await confirmPrecheckAsync(precheckIssues);
             return;
@@ -933,15 +1217,15 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
             // and fetched directly in MigrationJobService.
             if (!folderJob.IsLibrary)
             {
-                var ownKey = ComputeTargetFolderPath(
-                    "", folderJob.SourceName, folderJob.IsLibrary, folderJob.TargetSubFolderPath).Trim('/');
+                var ownKey = FixDir(ComputeTargetFolderPath(
+                    "", folderJob.SourceName, folderJob.IsLibrary, folderJob.TargetSubFolderPath)).Trim('/');
                 if (ownKey.Length > 0)
                     scannedFolderIdentities[ownKey] = (folderJob.SourceDriveId, folderJob.SourceItemId);
             }
             foreach (var (driveId, itemId, relativePath) in folders)
             {
-                var key = ComputeTargetFolderPath(
-                    relativePath, folderJob.SourceName, folderJob.IsLibrary, folderJob.TargetSubFolderPath).Trim('/');
+                var key = FixDir(ComputeTargetFolderPath(
+                    relativePath, folderJob.SourceName, folderJob.IsLibrary, folderJob.TargetSubFolderPath)).Trim('/');
                 if (key.Length > 0) scannedFolderIdentities[key] = (driveId, itemId);
             }
         }
@@ -959,7 +1243,7 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
             // in a REST post-import pass below, the same mechanism Enhanced REST mode uses per file.
             await migrationJobService.ExecuteAsync(allTasks, overwriteMode, migrationMaxVersions, maxParallel, cancellationToken,
                 copyCustomColumns, columnMappings, bulkFieldCache, preflightProgress, activityLog, onFilePacked,
-                reapplyFolderMetadata: preserveMetadata && reapplyFolderMetadata,
+                reapplyFolderMetadata: preserveMetadata && reapplyFolderMetadata && _filter == null,
                 scannedFolderIdentities: scannedFolderIdentities,
                 emptyFolderKeys: allEmptyFolderPaths);
 
@@ -1230,7 +1514,7 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
         if (folderJobs.Count > 0 && (wantsMetadataPass || wantsFolderPermissions))
             _ = ApplyAllFolderMetadataAsync(folderJobs, maxParallel, onMetadataDone, cancellationToken,
                 copyPermissions, permissionService, results, onFolderProgress,
-                dirtyFolderPaths: (wantsFolderPermissions || reapplyFolderMetadata || dirtyFolderPaths.Count == 0) ? null : dirtyFolderPaths,
+                dirtyFolderPaths: _filter != null ? dirtyFolderPaths : (wantsFolderPermissions || reapplyFolderMetadata || dirtyFolderPaths.Count == 0) ? null : dirtyFolderPaths,
                 applyMetadata: wantsMetadataPass, activityLog: activityLog,
                 scannedFoldersByJob: scannedFoldersByJob);
         else
@@ -1599,7 +1883,12 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
                 using var ms = CreateTransferBuffer(isLargeFile, job.SourceSize);
                 await spService.DownloadToStreamAsync(job.SourceDriveId, job.SourceItemId, null, ms, ct);
                 System.Diagnostics.Debug.WriteLine($"[CopyCurrentVersion] downloaded {ms.Length} bytes, uploading…");
-                targetItemId = await spService.UploadFileAsync(job.TargetDriveId, targetParentId, job.SourceName, ms, overwrite, ct: ct);
+                // "Fix links": an Office file's links to copied content are pointed at the copy (a new buffer, the original is left alone).
+                var (linkFixed, linksFixed) = !isLargeFile && LinkFixing.IsCandidateFile(job.SourceName)
+                    ? await LinkFixing.FixOfficeAsync(ms, job.SourceName, job.TargetDisplayPath, job.VerifyKey, ct) : (null, 0);
+                await using var linkFixedOwner = linkFixed;
+                if (linksFixed > 0) result.ErrorMessage ??= Loc.T("Link_RowNote", linksFixed);
+                targetItemId = await spService.UploadFileAsync(job.TargetDriveId, targetParentId, job.SourceName, linkFixed ?? ms, overwrite, ct: ct);
                 System.Diagnostics.Debug.WriteLine($"[CopyCurrentVersion] upload complete, targetItemId={targetItemId}");
             }
             finally { if (isLargeFile) _largeFileGate.Release(); }
@@ -1668,6 +1957,12 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
             if (rePubErr != null)
                 result.ErrorMessage ??= $"Page copied but left as a draft: {rePubErr}";
         }
+        // A library with minor versions saves the upload as a draft; a published source file must end published.
+        if (!job.IsPage && !string.IsNullOrEmpty(targetItemId))
+        {
+            var pubNote = await spService.PublishTargetIfSourcePublishedAsync(job.SourceDriveId, job.SourceItemId, job.TargetDriveId, targetItemId, ct);
+            if (pubNote != null) result.ErrorMessage ??= pubNote;
+        }
         System.Diagnostics.Debug.WriteLine($"[CopyCurrentVersion] DONE: {job.SourceName}");
         return targetItemId;
     }
@@ -1719,8 +2014,13 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
                 // (Skip mode) the ≥4MB upload-session path 409'd and left an OLD version as the
                 // target's current content. Skip semantics are enforced by the existence check in
                 // CopySingleFileAsync before replay ever starts.
+                // "Fix links": only the current version is rewritten; older versions keep the links they had.
+                var (linkFixedVersion, versionLinksFixed) = isLast && !isLargeFile && LinkFixing.IsCandidateFile(job.SourceName)
+                    ? await LinkFixing.FixOfficeAsync(ms, job.SourceName, job.TargetDisplayPath, job.VerifyKey, ct) : (null, 0);
+                await using var linkFixedVersionOwner = linkFixedVersion;
+                if (versionLinksFixed > 0) result.ErrorMessage ??= Loc.T("Link_RowNote", versionLinksFixed);
                 targetItemId = await spService.UploadFileAsync(
-                    job.TargetDriveId, targetParentId, job.SourceName, ms, overwrite: true, ct: ct);
+                    job.TargetDriveId, targetParentId, job.SourceName, linkFixedVersion ?? ms, overwrite: true, ct: ct);
             }
             finally { if (isLargeFile) _largeFileGate.Release(); }
 
@@ -1819,6 +2119,11 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
             });
             if (systemErr != null) result.ErrorMessage ??= systemErr;
         }
+        if (!job.IsPage && !string.IsNullOrEmpty(targetItemId))
+        {
+            var pubNote = await spService.PublishTargetIfSourcePublishedAsync(job.SourceDriveId, job.SourceItemId, job.TargetDriveId, targetItemId, ct);
+            if (pubNote != null) result.ErrorMessage ??= pubNote;
+        }
         return targetItemId;
     }
 
@@ -1888,19 +2193,19 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
 
         // With dirty tracking, only update the root folder if a file was copied into it or a descendant.
         bool hasRoot = !job.IsLibrary && job.SourceItemId != "root"
-                    && (dirtyFolderPaths == null || dirtyFolderPaths.Contains(prefix + job.SourceName));
+                    && (dirtyFolderPaths == null || dirtyFolderPaths.Contains(FixDir(prefix + job.SourceName)));
         if (hasRoot)
         {
             if (folderTotal != null) Interlocked.Increment(ref folderTotal[0]);
             folderProgress?.Report((folderDone?[0] ?? 0, folderTotal?[0] ?? 0));
 
             var rootTargetId = await spService.GetOrCreateFolderPathAsync(
-                job.TargetDriveId, job.TargetParentItemId, prefix + job.SourceName);
+                job.TargetDriveId, job.TargetParentItemId, FixDir(prefix + job.SourceName));
             if (applyMetadata)
             {
                 // Folder, not a file — opt into the folder-color read (see GetFileMetadataAsync).
                 var rootMeta = await spService.GetFileMetadataAsync(job.SourceDriveId, job.SourceItemId, includeFolderColor: true);
-                var rootPath = prefix + job.SourceName;
+                var rootPath = FixDir(prefix + job.SourceName);
                 await StampColorIfAnyAsync(rootMeta, rootPath);
                 if (!string.IsNullOrEmpty(rootMeta.ContentTypeName))
                 {
@@ -1978,8 +2283,8 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
             subFolders = subFolders
                 .Where(sf =>
                 {
-                    var tp = job.IsLibrary ? prefix + sf.relativePath
-                                           : prefix + $"{job.SourceName}/{sf.relativePath}";
+                    var tp = FixDir(job.IsLibrary ? prefix + sf.relativePath
+                                                  : prefix + $"{job.SourceName}/{sf.relativePath}");
                     return dirtyFolderPaths.Contains(tp);
                 })
                 .ToList();
@@ -1998,7 +2303,7 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
                 try
                 {
                 var (driveId, itemId, relativePath) = item;
-                var targetPath = job.IsLibrary ? prefix + relativePath : prefix + $"{job.SourceName}/{relativePath}";
+                var targetPath = FixDir(job.IsLibrary ? prefix + relativePath : prefix + $"{job.SourceName}/{relativePath}");
                 // A folder the pre-copy check refused (a name or path SharePoint will not take) was already told to the user; creating it
                 // here would only fail again, and used to stop this pass.
                 if (!string.IsNullOrEmpty(job.TargetLibraryServerRelativeUrl) &&

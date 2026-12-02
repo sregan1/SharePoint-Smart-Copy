@@ -24,6 +24,25 @@ Without the first two nothing connects to SharePoint. Without the third, Migrati
 
 **Optional: add only what you want.** Each item says what you want to do, which permissions to add *on top of the required ones*, and what happens if you leave them out. Permissions are **Delegated** (the app acts as the signed-in user) unless marked **Application**.
 
+**If you want Smart Copy to create a missing target site (Site scope, "Create this site")**
+
+- Needs: the tenant setting that lets users create sites (SharePoint admin center, Settings, Site creation), or a SharePoint administrator account. A subsite needs the Full Control right on its parent site. The SharePoint API permission `AllSites.FullControl` (Delegated) covers the site creation service.
+- For a group-connected Microsoft 365 site, add: Microsoft Graph, Delegated: `Group.ReadWrite.All`
+- Without them: the row shows why the site could not be created and nothing is changed.
+
+**If you want a finished unattended job to send you an email**
+
+- Add: Microsoft Graph, Delegated: `Mail.Send`
+- Without it: the email is not sent and the run says so; a Teams or Slack webhook needs no permission.
+- Not available when the app signs in with a certificate (the mail is sent from a signed-in person).
+
+**If you want the app to sign in as the app, with a certificate, for runs where nobody is signed in**
+
+- Upload the certificate's public key to the app registration (Certificates & secrets), and put the certificate (with its private key) in this PC's Windows certificate store, Personal.
+- Add these **Application** permissions (not delegated) and grant admin consent: Microsoft Graph `Sites.FullControl.All`, and SharePoint `Sites.FullControl.All`.
+- Enter the certificate thumbprint and the tenant ID in Settings.
+- Without it: sign in as a person as usual. Forms, Flows, the Teams import, the followed-sites list and email notifications need a person.
+
 **If you want to copy managed-metadata (term set) columns to a different tenant**
 
 - Add on the **target** registration: Microsoft Graph, Delegated: `TermStore.ReadWrite.All`

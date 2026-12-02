@@ -203,6 +203,7 @@ public partial class MainViewModel : ObservableObject
             _copyEndTime   = DateTimeOffset.Now;
             progressTimer.Stop();
             await FlushVersionLabelGatesAsync();
+            EndRunControls();
             IsCopying      = false;
             IsCopyComplete = true;
             TotalCount     = CopyResults.Count;
@@ -235,8 +236,16 @@ public partial class MainViewModel : ObservableObject
     // The pairs one run will copy: the picked list for Site scope, otherwise the single connected pair.
     private List<SitePair> BuildRunSitePairs()
     {
-        if (IsSiteScope && SitePairs.Count > 0) return [.. SitePairs];
-        return [new SitePair { SourceUrl = SourceUrl, SourceSiteId = SourceSiteId, TargetUrl = TargetUrl, TargetSiteId = TargetSiteId }];
+        if (IsSiteScope && SitePairs.Count > 0)
+        {
+            // the tree may have been changed after the pairs were built
+            foreach (var p in SitePairs)
+                if (AvailableSites.FirstOrDefault(c => c.Url.TrimEnd('/').Equals(p.SourceUrl.TrimEnd('/'), StringComparison.OrdinalIgnoreCase)) is { } choice) p.Selection = SelectionFor(choice);
+            return [.. SitePairs];
+        }
+        var single = new SitePair { SourceUrl = SourceUrl, SourceSiteId = SourceSiteId, TargetUrl = TargetUrl, TargetSiteId = TargetSiteId };
+        if (IsSiteScope && AvailableSites.FirstOrDefault(c => c.Url.TrimEnd('/').Equals(SourceUrl.Trim().TrimEnd('/'), StringComparison.OrdinalIgnoreCase)) is { } only) single.Selection = SelectionFor(only);
+        return [single];
     }
 
     // Points the run's source/target fields at one pair. The URL setters would otherwise treat this as the user retyping the

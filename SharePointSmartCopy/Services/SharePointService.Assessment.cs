@@ -84,7 +84,12 @@ public partial class SharePointService
                             if (resolved is Models.SupportedFieldType.Lookup or Models.SupportedFieldType.LookupMulti) lookups++;
                             else if (resolved is Models.SupportedFieldType.Taxonomy or Models.SupportedFieldType.TaxonomyMulti) taxonomy++;
                             else if (resolved is null)
+                            {
+                                // Site Pages (template 119) keeps a page's content in HTML-typed system fields (Authoring Canvas Content, Page Layout
+                                // Content). The page copy carries a page's content itself, so nothing is lost: not worth a warning on every site.
+                                if (template == 119 && string.Equals(typeName, "HTML", StringComparison.OrdinalIgnoreCase)) continue;
                                 unsupported.Add($"{f.GetProperty("Title").GetString()} ({typeName})");
+                            }
                         }
                     }
                     else error = $"columns: HTTP {(int)fr.StatusCode}";

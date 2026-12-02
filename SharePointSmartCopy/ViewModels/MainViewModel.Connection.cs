@@ -268,7 +268,7 @@ public partial class MainViewModel : ObservableObject
                             SiteId       = node.SiteId,
                             SiteUrl      = node.SiteUrl,
                             HasChildren  = false,
-                            IsChecked    = false,
+                            IsChecked    = node.IsChecked == true,
                             Parent       = node,
                         });
                     if (!node.Children.Any())
@@ -284,6 +284,9 @@ public partial class MainViewModel : ObservableObject
                 foreach (var child in children)
                 {
                     child.Parent = node;
+                    // A folder that is already ticked ("Select all", or ticked before it was opened) shows everything inside it as ticked:
+                    // its children are only loaded now, so the tick must be handed down here.
+                    if (node.IsChecked == true) child.IsChecked = true;
                     node.Children.Add(child);
                 }
                 if (!node.Children.Any())
@@ -301,7 +304,34 @@ public partial class MainViewModel : ObservableObject
     public void SelectAllSource(bool value)
     {
         foreach (var lib in SourceLibraries)
-            lib.IsChecked = value;
+            lib.SetCheckedDeep(value);
+    }
+
+    // Expand all: opens every folder, loading each level on the way, down to this many levels below a library (a big library would
+    // otherwise mean thousands of calls). Deeper folders open when you click them.
+    private const int ExpandAllDepth = 3;
+
+    public async Task ExpandAllSourceAsync()
+    {
+        async Task Open(SharePointNode node, int depth)
+        {
+            if (node.Type == NodeType.File || node.IsPlaceholder || node.IsCustomList || !node.HasChildren) return;
+            await LoadNodeChildrenAsync(node);
+            node.IsExpanded = true;
+            if (depth >= ExpandAllDepth) return;
+            foreach (var child in node.Children.ToList()) await Open(child, depth + 1);
+        }
+        foreach (var lib in SourceLibraries.ToList()) await Open(lib, 1);
+    }
+
+    public void CollapseAllSource()
+    {
+        void Close(SharePointNode node)
+        {
+            foreach (var c in node.Children) Close(c);
+            node.IsExpanded = false;
+        }
+        foreach (var lib in SourceLibraries) Close(lib);
     }
 
     public int SelectedSourceCount
@@ -421,6 +451,7 @@ public partial class MainViewModel : ObservableObject
             Settings.TargetUrl = TargetUrl.Trim();
             Settings.Save();
             _ = RefreshToolAccessAsync();   // multi-tenant: the target sign-in now exists too
+            _ = Task.Run(async () => { try { await SpService.RestorePendingMinorVersionsAsync(); } catch (Exception) { } });   // a library an earlier run left switched off is turned back on now, not only at the next copy
 
             // Pages scope: pages can only go into a Site Pages library (the SitePages API is
             // exclusive to BaseTemplate=119). Replace all target libraries with only Site Pages

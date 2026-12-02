@@ -2,6 +2,8 @@
 
 public class CopyJob
 {
+    // A library job where only some folders and files are wanted (Site scope, "choose what to copy"): paths from the library root. Null = all.
+    public List<string>? IncludeOnlyPaths { get; set; }
     public string SourceDriveId { get; set; } = string.Empty;
     public string SourceItemId { get; set; } = string.Empty;
     public string SourceName { get; set; } = string.Empty;
@@ -37,6 +39,10 @@ public class CopyJob
     public bool IsPage    { get; set; }
     public List<ColumnMapping> ColumnMappings { get; set; } = [];
     public string TargetSubFolderPath { get; set; } = string.Empty;
+
+    // How "Verify" labels this file on the source side (the library-relative path, with the selected folder's name in front for a folder job).
+    // Set by the scan; the link report uses it so Verify can tell a file whose links were fixed from one that really differs.
+    public string VerifyKey { get; set; } = string.Empty;
 
     // Server-relative URL of the target document library root (e.g. "/sites/target/Shared Documents")
     // Required for Migration API mode manifest generation.

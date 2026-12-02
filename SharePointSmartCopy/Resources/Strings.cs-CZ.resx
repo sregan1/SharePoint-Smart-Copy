@@ -1858,4 +1858,493 @@ Storno: zpět</value></data>
   <data name="Svc_Meta_EditorUnresolved" xml:space="preserve"><value>Pole Změnil ({0}) se v cíli nepodařilo najít: přebírá hodnotu pole Vytvořil místo importujícího účtu</value></data>
   <data name="Svc_Meta_AuthorUnresolved" xml:space="preserve"><value>Pole Vytvořil ({0}) se v cíli nepodařilo najít: bylo označeno jako systémový účet místo importujícího účtu</value></data>
   <data name="Svc_Mig_FolderPeopleMissing" xml:space="preserve"><value>ℹ {0:N0} složek (včetně sad dokumentů) nemělo e-mail u pole Vytvořil nebo Změnil (systémový účet, aplikace SharePoint nebo smazaný účet): každá taková osoba je označena jako systémový účet, stejně jako u souborů, místo importujícího účtu</value></data>
+  <data name="Svc_Meta_DraftStampSkipped" xml:space="preserve"><value>Upravil / Datum úpravy nebyly nastaveny: u této knihovny nešlo znovu zapnout podverze a zápis do konceptu při vypnutých podverzích by jej publikoval.</value></data>
+  <data name="Ui_FilterHeader" xml:space="preserve"><value>Kopírovat pouze odpovídající soubory (volitelné)</value></data>
+  <data name="Ui_FilterIntro" xml:space="preserve"><value>Každé vyplněné pravidlo musí platit. Soubory, které neodpovídají, se z kopie vynechají (protokol uvede kolik); složky, do kterých by nepatřil žádný odpovídající soubor, se nevytvoří. Tato pravidla se neukládají: platí jen pro tento běh.</value></data>
+  <data name="Ui_FilterAfter" xml:space="preserve"><value>Změněno dne nebo po</value></data>
+  <data name="Ui_FilterBefore" xml:space="preserve"><value>Změněno dne nebo před</value></data>
+  <data name="Ui_FilterDateHint" xml:space="preserve"><value>např. 1/31/2024</value></data>
+  <data name="Ui_FilterInclude" xml:space="preserve"><value>Pouze tyto typy</value></data>
+  <data name="Ui_FilterExclude" xml:space="preserve"><value>Vynechat typy</value></data>
+  <data name="Ui_FilterMin" xml:space="preserve"><value>Alespoň (MB)</value></data>
+  <data name="Ui_FilterMax" xml:space="preserve"><value>Nejvýše (MB)</value></data>
+  <data name="Ui_FilterAuthor" xml:space="preserve"><value>Vytvořil obsahuje</value></data>
+  <data name="Flt_Summary" xml:space="preserve"><value>Pouze odpovídající soubory: {0}.</value></data>
+  <data name="Flt_BadDate" xml:space="preserve"><value>„{0}“ není datum, kterému tento počítač rozumí, proto se toto pravidlo nepoužije.</value></data>
+  <data name="Flt_BadSize" xml:space="preserve"><value>„{0}“ není počet megabajtů, proto se toto pravidlo nepoužije.</value></data>
+  <data name="Flt_NotIncluded" xml:space="preserve"><value>Vynecháno: {0} není mezi typy ke kopírování.</value></data>
+  <data name="Flt_NoExtension" xml:space="preserve"><value>bez přípony</value></data>
+  <data name="Flt_Excluded" xml:space="preserve"><value>Vynecháno: soubory {0} se nekopírují.</value></data>
+  <data name="Flt_TooOld" xml:space="preserve"><value>Vynecháno: změněno {0}, před {1}.</value></data>
+  <data name="Flt_TooNew" xml:space="preserve"><value>Vynecháno: změněno {0}, po {1}.</value></data>
+  <data name="Flt_TooSmall" xml:space="preserve"><value>Vynecháno: {0} je menší než {1}.</value></data>
+  <data name="Flt_TooBig" xml:space="preserve"><value>Vynecháno: {0} je větší než {1}.</value></data>
+  <data name="Flt_WrongAuthor" xml:space="preserve"><value>Vynecháno: vytvořil {0}, ne {1}.</value></data>
+  <data name="Flt_DescAfter" xml:space="preserve"><value>změněno dne nebo po {0}</value></data>
+  <data name="Flt_DescBefore" xml:space="preserve"><value>změněno dne nebo před {0}</value></data>
+  <data name="Flt_DescInclude" xml:space="preserve"><value>pouze {0}</value></data>
+  <data name="Flt_DescExclude" xml:space="preserve"><value>ne {0}</value></data>
+  <data name="Flt_DescMin" xml:space="preserve"><value>alespoň {0}</value></data>
+  <data name="Flt_DescMax" xml:space="preserve"><value>nejvýše {0}</value></data>
+  <data name="Flt_DescAuthor" xml:space="preserve"><value>vytvořil {0}</value></data>
+  <data name="Flt_LeftOut" xml:space="preserve"><value>Počet souborů, které neodpovídaly filtru a byly vynechány: {0:N0} ({1}).</value></data>
+  <data name="Ui_KeepBoth" xml:space="preserve"><value>Ponechat obojí</value></data>
+  <data name="Ui_KeepBothHelp" xml:space="preserve"><value>Pokud už v cíli existuje soubor se stejným názvem, příchozí soubor se zkopíruje jako „název (1).přípona“ (pak (2) atd.) a stávající zůstane beze změny. Sady dokumentů a další existující kontejnery se procházejí jako složky, takže se i jejich soubory ponechají oba. Existující položky seznamů zůstanou beze změny.</value></data>
+  <data name="VM_StartSummaryKeepBoth" xml:space="preserve"><value>ponechat obojí (nový soubor dostane v názvu číslo)</value></data>
+  <data name="VM_OverwriteKeepBoth" xml:space="preserve"><value>Ponechat obojí</value></data>
+  <data name="Res_KeptBoth" xml:space="preserve"><value>Ponecháno obojí: cíl již obsahoval „{0}“, proto byl tento soubor zkopírován jako „{1}“.</value></data>
+  <data name="Res_KeptBothCount" xml:space="preserve"><value>Počet souborů, které v cíli již existovaly a byly zkopírovány pod novým názvem (Ponechat obojí): {0:N0}.</value></data>
+  <data name="Job_CliUsage" xml:space="preserve"><value>SharePointSmartCopy.exe --run-job &quot;název úlohy&quot; [--no-notify]   spustí uloženou úlohu bez okna&apos;
+SharePointSmartCopy.exe --list-jobs                          vypíše uložené úlohy&apos;
+Kódy ukončení: 0 hotovo, nic selhalo; 1 hotovo, některé položky selhaly nebo byly zrušeny; 2 nelze spustit; 3 příkazový řádek nebyl srozumitelný.</value></data>
+  <data name="Job_CliNone" xml:space="preserve"><value>Nejsou žádné uložené úlohy. Uložte ji v kroku Možnosti pomocí „Uložit jako úlohu“.</value></data>
+  <data name="Job_CliNotFound" xml:space="preserve"><value>Neexistuje uložená úloha s názvem „{0}“. Názvy zobrazíte spuštěním s --list-jobs.</value></data>
+  <data name="Job_CliStart" xml:space="preserve"><value>Spouští se uložená úloha „{0}“: {1}</value></data>
+  <data name="Job_CliDone" xml:space="preserve"><value>Hotovo: zkopírováno {0:N0}, selhalo {1:N0}, přeskočeno {2:N0}, zrušeno {3:N0}, za {4} min.</value></data>
+  <data name="Job_CliNotRun" xml:space="preserve"><value>Úlohu nelze spustit: {0}</value></data>
+  <data name="Job_CliNotifyProblem" xml:space="preserve"><value>Oznámení nelze odeslat: {0}</value></data>
+  <data name="Job_LastResult" xml:space="preserve"><value>zkopírováno {0:N0}, selhalo {1:N0}, přeskočeno {2:N0}</value></data>
+  <data name="Job_LastNotRun" xml:space="preserve"><value>nelze spustit: {0}</value></data>
+  <data name="Job_NotifyClean" xml:space="preserve"><value>Úloha kopírování „{0}“ skončila</value></data>
+  <data name="Job_NotifyProblems" xml:space="preserve"><value>Úloha kopírování „{0}“ skončila s problémy</value></data>
+  <data name="Job_NotifyCouldNotRun" xml:space="preserve"><value>Úlohu kopírování „{0}“ nelze spustit</value></data>
+  <data name="Job_NotifyBody" xml:space="preserve"><value>{0}. Zkopírováno {1:N0}, selhalo {2:N0}, přeskočeno {3:N0}, zrušeno {4:N0}, za {5} min. Úplná sestava je v aplikaci v části Historie.</value></data>
+  <data name="Job_NotifyBodyNotRun" xml:space="preserve"><value>{0}. Nelze ji spustit: {1}</value></data>
+  <data name="Job_NotifyWebhookFailed" xml:space="preserve"><value>Webhook zprávu nepřijal: {0}.</value></data>
+  <data name="Job_NotifyMailFailed" xml:space="preserve"><value>E-mail nelze odeslat (vyžaduje delegované oprávnění Microsoft Graph Mail.Send): {0}.</value></data>
+  <data name="Job_ScheduleNoExe" xml:space="preserve"><value>Cestu k tomuto programu nelze přečíst, proto nelze vytvořit úlohu.</value></data>
+  <data name="Job_ScheduleNoStart" xml:space="preserve"><value>Plánovač úloh systému Windows (schtasks.exe) nelze spustit.</value></data>
+  <data name="Ui_SavedJobs" xml:space="preserve"><value>Uložené úlohy</value></data>
+  <data name="Ui_SavedJobsIntro" xml:space="preserve"><value>Uložená úloha uchovává, odkud a kam kopírujete, co je vybráno a možnosti, takže ji lze otevřít zde, spustit na pozadí nebo podle plánu bez někoho u klávesnice.</value></data>
+  <data name="Ui_SavedJobsNone" xml:space="preserve"><value>Zatím žádné uložené úlohy. Nastavte kopírování a v kroku Možnosti klikněte na „Uložit jako úlohu“.</value></data>
+  <data name="Ui_SaveJob" xml:space="preserve"><value>Uložit jako úlohu...</value></data>
+  <data name="Ui_SaveJobTip" xml:space="preserve"><value>Uloží toto nastavení, aby šlo znovu spustit, na pozadí nebo podle plánu.</value></data>
+  <data name="Ui_SaveJobTitle" xml:space="preserve"><value>Uložit jako úlohu</value></data>
+  <data name="Ui_SaveJobSummary" xml:space="preserve"><value>Uloží: {0}, s možnostmi zvolenými v tomto kroku.</value></data>
+  <data name="Ui_SaveJobName" xml:space="preserve"><value>Název úlohy</value></data>
+  <data name="Ui_SaveJobNeedName" xml:space="preserve"><value>Zadejte název úlohy.</value></data>
+  <data name="Ui_SaveJobReplace" xml:space="preserve"><value>Úloha s názvem „{0}“ již existuje. Nahradit ji?</value></data>
+  <data name="Ui_SaveJobNotify" xml:space="preserve"><value>Upozornit mě na konec nenaváděného běhu (volitelné)</value></data>
+  <data name="Ui_SaveJobNotifyHelp" xml:space="preserve"><value>Adresa příchozího webhooku Microsoft Teams nebo Slack nevyžaduje žádnou registraci. E-mail se odesílá z přihlášeného účtu přes Microsoft Graph a vyžaduje volitelné delegované oprávnění Mail.Send.</value></data>
+  <data name="Ui_SaveJobWebhook" xml:space="preserve"><value>Adresa webhooku Teams nebo Slack</value></data>
+  <data name="Ui_SaveJobEmail" xml:space="preserve"><value>E-mailová adresa</value></data>
+  <data name="Ui_SaveJobOnlyProblems" xml:space="preserve"><value>Upozornit jen při selhání nebo když úloha nešla spustit</value></data>
+  <data name="Ui_SaveJobBadWebhook" xml:space="preserve"><value>Adresa webhooku musí začínat https://.</value></data>
+  <data name="Ui_SaveJobSaved" xml:space="preserve"><value>Úloha „{0}“ uložena.</value></data>
+  <data name="Ui_JobOpen" xml:space="preserve"><value>Otevřít v průvodci</value></data>
+  <data name="Ui_JobOpenTip" xml:space="preserve"><value>Připojí oba weby a načte výběr a možnosti, abyste je mohli zkontrolovat a stisknout Spustit kopírování.</value></data>
+  <data name="Ui_JobRunNow" xml:space="preserve"><value>Spustit na pozadí hned</value></data>
+  <data name="Ui_JobRunNowTip" xml:space="preserve"><value>Spustí úlohu bez okna (stejně jako příkazový řádek). Výsledek je v Historii.</value></data>
+  <data name="Ui_JobSchedule" xml:space="preserve"><value>Naplánovat...</value></data>
+  <data name="Ui_JobUnschedule" xml:space="preserve"><value>Odebrat plán</value></data>
+  <data name="Ui_JobDelete" xml:space="preserve"><value>Odstranit</value></data>
+  <data name="Ui_JobDeleteConfirm" xml:space="preserve"><value>Odstranit uloženou úlohu „{0}“ (a její plán)?</value></data>
+  <data name="Ui_JobLastRun" xml:space="preserve"><value>Poslední běh {0}: {1}</value></data>
+  <data name="Ui_JobNeverRun" xml:space="preserve"><value>Dosud nespuštěno</value></data>
+  <data name="Ui_JobScheduled" xml:space="preserve"><value>Naplánováno</value></data>
+  <data name="Ui_JobNextRun" xml:space="preserve"><value>Naplánováno. Další běh: {0}</value></data>
+  <data name="Ui_JobStarted" xml:space="preserve"><value>Úloha „{0}“ spuštěna na pozadí. Výsledek bude v Historii.</value></data>
+  <data name="Ui_JobScheduleCreated" xml:space="preserve"><value>Úloha „{0}“ naplánována v Plánovači úloh systému Windows.</value></data>
+  <data name="Ui_JobScheduleRemoved" xml:space="preserve"><value>Plán úlohy „{0}“ odebrán.</value></data>
+  <data name="Ui_JobScheduleTitle" xml:space="preserve"><value>Naplánovat „{0}“</value></data>
+  <data name="Ui_JobScheduleHelp" xml:space="preserve"><value>Plánovač úloh systému Windows spouští úlohu jako vy, dokud jste přihlášeni k Windows. Vyžaduje přihlášení, které se neptá v prohlížeči: viz „Pamatovat si přihlášení pro naplánované úlohy“ v Nastavení.</value></data>
+  <data name="Ui_JobOnce" xml:space="preserve"><value>Jednou</value></data>
+  <data name="Ui_JobDaily" xml:space="preserve"><value>Každý den</value></data>
+  <data name="Ui_JobWeekly" xml:space="preserve"><value>Každý týden</value></data>
+  <data name="Ui_JobAtTime" xml:space="preserve"><value>V</value></data>
+  <data name="Ui_JobOnDay" xml:space="preserve"><value>V den</value></data>
+  <data name="Ui_JobOnDate" xml:space="preserve"><value>Dne</value></data>
+  <data name="Ui_JobScheduleCreate" xml:space="preserve"><value>Vytvořit plán</value></data>
+  <data name="Ui_JobBadTime" xml:space="preserve"><value>„{0}“ není denní čas (například 02:00).</value></data>
+  <data name="Ui_JobBadDate" xml:space="preserve"><value>„{0}“ není datum.</value></data>
+  <data name="Ui_RememberSignIn" xml:space="preserve"><value>Pamatovat si přihlášení pro naplánované úlohy</value></data>
+  <data name="Ui_RememberSignInHelp" xml:space="preserve"><value>Uchová vaše přihlášení Microsoft mezi běhy, šifrované pro váš účet Windows, aby úloha spuštěná Plánovačem úloh nepotřebovala prohlížeč. Odhlášením nebo vypnutím této volby jej odstraníte. Může je použít každý, kdo může spouštět programy jako vy, stejně jako uloženou relaci prohlížeče.</value></data>
+  <data name="Ui_CertificateThumbprint" xml:space="preserve"><value>Kryptografický otisk certifikátu (přihlášení jako aplikace, bez uživatele)</value></data>
+  <data name="Ui_CertificateThumbprintHint" xml:space="preserve"><value>Volitelné, pro nenaváděné běhy. Certifikát musí být v úložišti certifikátů Windows tohoto počítače (Osobní), jeho veřejný klíč nahrán do této registrace aplikace a registrace potřebuje oprávnění APLIKACE se souhlasem správce: Microsoft Graph Sites.FullControl.All a SharePoint Sites.FullControl.All. Nechte prázdné pro přihlášení jako osoba. Formuláře, toky a import Teams vyžadují osobu a v tomto režimu nejsou dostupné; ID tenanta musí být skutečný tenant (ne „common“).</value></data>
+  <data name="Svc_Auth_AppOnlyNotSupported" xml:space="preserve"><value>Vyžaduje přihlášenou osobu, takže není dostupné, když se aplikace přihlašuje certifikátem. Chcete-li se přihlásit jako osoba, vymažte v Nastavení kryptografický otisk certifikátu.</value></data>
+  <data name="Svc_Auth_AppOnlyNeedsTenant" xml:space="preserve"><value>Přihlášení certifikátem vyžaduje ID tenanta adresáře (ne „common“). Zadejte jej v Nastavení.</value></data>
+  <data name="Svc_Auth_CertNotFound" xml:space="preserve"><value>V úložišti certifikátů tohoto počítače (Osobní, Aktuální uživatel nebo Místní počítač) nebyl nalezen certifikát s kryptografickým otiskem {0}.</value></data>
+  <data name="Svc_Auth_AppOnlyName" xml:space="preserve"><value>aplikace ({0})</value></data>
+  <data name="Job_NotifyMailNeedsPerson" xml:space="preserve"><value>E-mail se odesílá z přihlášené osoby, takže není dostupný, když se aplikace přihlašuje certifikátem. Použijte místo toho webhook Teams nebo Slack.</value></data>
+  <data name="Ui_RunControlsHeader" xml:space="preserve"><value>Omezení rychlosti a časové okno (volitelné)</value></data>
+  <data name="Ui_RunControlsIntro" xml:space="preserve"><value>Omezte, jak rychle kopírování čte ze zdroje (určuje tempo celého kopírování), a/nebo nechte kopírovat jen v určitých hodinách: mimo okno kopírování samo čeká a uvnitř okna pokračuje. Soubor, který se právě odesílá, se dokončí. Spuštěné kopírování můžete také pozastavit a obnovit. Tato nastavení platí jen pro tento běh; uložená úloha je uchovává.</value></data>
+  <data name="Ui_SpeedLimit" xml:space="preserve"><value>Omezení rychlosti (MB za sekundu)</value></data>
+  <data name="Ui_NoLimit" xml:space="preserve"><value>žádné</value></data>
+  <data name="Ui_OnlyBetween" xml:space="preserve"><value>Kopírovat pouze mezi</value></data>
+  <data name="Ui_And" xml:space="preserve"><value>a</value></data>
+  <data name="Ui_WindowFrom" xml:space="preserve"><value>Začátek okna</value></data>
+  <data name="Ui_WindowTo" xml:space="preserve"><value>Konec okna</value></data>
+  <data name="Ui_PauseCopy" xml:space="preserve"><value>Pozastavit</value></data>
+  <data name="Ui_ResumeCopy" xml:space="preserve"><value>Pokračovat</value></data>
+  <data name="Run_Paused" xml:space="preserve"><value>Pozastaveno. Žádný nový soubor se nezačne, dokud neklepnete na Pokračovat (soubor, který se právě odesílá, se dokončí).</value></data>
+  <data name="Run_WaitingForWindow" xml:space="preserve"><value>Čeká se na časové okno kopírování ({0} až {1}). Samo pokračuje.</value></data>
+  <data name="Run_BadSpeed" xml:space="preserve"><value>„{0}“ není počet megabajtů za sekundu, proto se žádné omezení nepoužije.</value></data>
+  <data name="Run_WindowNeedsBoth" xml:space="preserve"><value>Vyplňte oba časy okna (nebo žádný).</value></data>
+  <data name="Run_BadTime" xml:space="preserve"><value>Časy okna musí vypadat jako 20:00 a 06:00.</value></data>
+  <data name="Link_RowNote" xml:space="preserve"><value>Opravené odkazy: {0:N0} odkaz(ů) v tomto souboru nyní míří na kopii (viz sestava odkazů).</value></data>
+  <data name="Link_WhereColumn" xml:space="preserve"><value>sloupec „{0}“</value></data>
+  <data name="Ui_AdvancedRepeatSection" xml:space="preserve"><value>Opakovaná a nenaváděná kopírování (vše ve výchozím stavu vypnuto)</value></data>
+  <data name="VM_StartSummaryExtras" xml:space="preserve"><value>Zapnuto také: {0}.</value></data>
+  <data name="Ui_AdvancedFilesSection" xml:space="preserve"><value>Které soubory a jejich názvy</value></data>
+  <data name="Ui_AdvancedOptionsHint" xml:space="preserve"><value>způsob kopírování, které soubory, verze, odkazy, opakované běhy</value></data>
+  <data name="Ui_AdvSecTransfer" xml:space="preserve"><value>Jak se soubory přenášejí</value></data>
+  <data name="Ui_AdvSecTransferHint" xml:space="preserve"><value>Nechte beze změny, pokud kopírování není pomalé, není neustále omezováno nebo nejste správcem kolekce webů v cíli.</value></data>
+  <data name="Ui_AdvSecFiles" xml:space="preserve"><value>Které soubory se kopírují</value></data>
+  <data name="Ui_AdvSecFilesHint" xml:space="preserve"><value>Zúžení kopírování na určité soubory nebo oprava názvů souborů a složek, které by SharePoint odmítl.</value></data>
+  <data name="Ui_AdvSecDates" xml:space="preserve"><value>Data, autoři a čísla verzí</value></data>
+  <data name="Ui_AdvSecDatesHint" xml:space="preserve"><value>Jemné řízení toho, co si kopírování ze zdroje ponechá.</value></data>
+  <data name="Ui_AdvSecLinks" xml:space="preserve"><value>Odkazy uvnitř kopírovaného obsahu</value></data>
+  <data name="Ui_AdvSecLinksHint" xml:space="preserve"><value>Odkaz v kopírovaném souboru Word, Excel nebo PowerPoint nebo v položce seznamu, který míří na něco, co toto kopírování také zkopírovalo, se změní tak, aby mířil na kopii. Zdroj se nikdy nemění.</value></data>
+  <data name="Ui_AdvSecRepeat" xml:space="preserve"><value>Opakovaná a nenaváděná kopírování</value></data>
+  <data name="Ui_AdvSecRepeatHint" xml:space="preserve"><value>Pro kopírování, které spouštíte znovu nebo přes noc. Uložte nastavení jako úlohu (Uložit jako úlohu) a spouštějte je podle plánu.</value></data>
+  <data name="Ui_FixLinks" xml:space="preserve"><value>Aktualizovat odkazy v kopírovaných souborech tak, aby mířily na kopie</value></data>
+  <data name="Ui_FixLinksHelp" xml:space="preserve"><value>Ve výchozím stavu vypnuto.
+Příklad: kopírovaný soubor Word s odkazem na Budget.xlsx ve zdroji nyní odkazuje na kopii Budget.xlsx v cíli, takže odkaz funguje i po odstranění zdroje.
+Mění: odkazy v souborech Word, Excel a PowerPoint (.docx .xlsx .pptx a jejich makro a šablonové formy; pouze aktuální verze) a ve sloupcích odkazů a formátovaného textu položek seznamů a kopírovaných souborů knihoven. Mění se pouze odkazy na věci, které toto kopírování také zkopírovalo.
+Ponechány beze změny: odkazy na cokoli, co nebylo zkopírováno, odkazy pro sdílení, relativní odkazy, odkazy ve starších souborech .doc/.xls/.ppt a podepsané nebo heslem chráněné soubory.
+Sestava odkazů uvádí každý prověřený odkaz, na co se změnil a proč byl odkaz ponechán. Soubor se změněnými odkazy se již přesně neshoduje se zdrojem a Ověřit to uvede.</value></data>
+  <data name="Ui_ExportLinkReport" xml:space="preserve"><value>Sestava odkazů</value></data>
+  <data name="Link_Summary" xml:space="preserve"><value>Odkazy: {0:N0} opraveno, {1:N0} prověřeno a ponecháno beze změny.</value></data>
+  <data name="Dlg_LinkReportMissing" xml:space="preserve"><value>Soubor sestavy odkazů tohoto běhu již neexistuje.</value></data>
+  <data name="Svc_Ver_LinksFixedNote" xml:space="preserve"><value>Odkazy v tomto souboru byly záměrně nasměrovány na kopii, proto se liší od zdroje. Viz sestava odkazů.</value></data>
+  <data name="Link_SharingLink" xml:space="preserve"><value>Odkaz pro sdílení označuje položku tokenem, ne adresou, proto jej nelze nasměrovat na kopii. Sdílejte kopii znovu a odkaz nahraďte.</value></data>
+  <data name="Link_RuleItem" xml:space="preserve"><value>přesně tento soubor nebo složka byly zkopírovány</value></data>
+  <data name="Link_RuleFolder" xml:space="preserve"><value>je uvnitř zkopírované složky</value></data>
+  <data name="Link_RuleSite" xml:space="preserve"><value>je uvnitř webu zkopírovaného jako celek</value></data>
+  <data name="Link_NotCopied" xml:space="preserve"><value>Odkaz míří na něco, co není součástí tohoto kopírování, proto stále míří na zdroj.</value></data>
+  <data name="Link_SkipLegacy" xml:space="preserve"><value>Starý binární soubor Office (.doc .xls .ppt): jeho odkazy nelze bezpečně upravit, proto byl zkopírován beze změny.</value></data>
+  <data name="Link_SkipTooBig" xml:space="preserve"><value>Soubor má přes 100 MB: byl zkopírován beze změny, jeho odkazy se neprověřovaly.</value></data>
+  <data name="Link_SkipSigned" xml:space="preserve"><value>Soubor nese digitální podpis: změna odkazu by jej porušila, proto byl zkopírován beze změny.</value></data>
+  <data name="Link_SkipNotZip" xml:space="preserve"><value>Soubor je chráněn heslem nebo poškozen (není čitelným balíčkem Office): byl zkopírován beze změny.</value></data>
+  <data name="Link_Outcome_Fixed" xml:space="preserve"><value>Opraveno</value></data>
+  <data name="Link_Outcome_LeftNotCopied" xml:space="preserve"><value>Ponecháno: není součástí tohoto kopírování</value></data>
+  <data name="Link_Outcome_LeftSharingLink" xml:space="preserve"><value>Ponecháno: odkaz pro sdílení</value></data>
+  <data name="Link_Outcome_SkippedFile" xml:space="preserve"><value>Soubor nezměněn</value></data>
+  <data name="Link_CsvHeader" xml:space="preserve"><value>Položka,Kde v položce,Výsledek,Původní odkaz,Nový odkaz,Důvod</value></data>
+  <data name="Ui_IncrementalChanges" xml:space="preserve"><value>Kopírovat pouze to, co se změnilo od posledního běhu</value></data>
+  <data name="Ui_IncrementalChangesHelp" xml:space="preserve"><value>Pro kopírování, které opakujete (postupný přechod, noční synchronizace). První běh zkopíruje vše jako obvykle a uchová záložku změn zdrojové knihovny. Další běhy se SharePointu ptají jen na to, co se po záložce změnilo, takže nečtou celý zdroj znovu, a zkopírují jen tyto soubory (s Pokud je novější, aby se změněné soubory aktualizovaly). Záložka se posune dopředu, jen když běh skončí bez selhání nebo zrušení. V cíli se neuplatní: soubory odstraněné ve zdroji a složky přejmenované nebo přesunuté ve zdroji (protokol je uvádí). Pokud v cíli něco změníte nebo odstraníte, spusťte jednou bez této možnosti, aby se cíl vrátil do souladu. Pouze rozsah Soubory.</value></data>
+  <data name="Delta_Unavailable" xml:space="preserve"><value>Sledování změn nelze použít ({0}): čte se vše.</value></data>
+  <data name="Delta_TargetGone" xml:space="preserve"><value>Cílová složka „{0}“ již neexistuje, proto se uložená záložka změn nepoužije: kopíruje se vše.</value></data>
+  <data name="Delta_Restart" xml:space="preserve"><value>Uloženou záložku změn nelze použít ({0}): vše se čte znovu a uchová se nová záložka.</value></data>
+  <data name="Delta_Changes" xml:space="preserve"><value>Změny od posledního běhu ({1}): souborů ke kopírování: {0:N0}.</value></data>
+  <data name="Delta_Deleted" xml:space="preserve"><value>Od posledního běhu bylo ve zdroji odstraněno položek: {0:N0}. V cíli se neodstraňují.</value></data>
+  <data name="Delta_FolderMoved" xml:space="preserve"><value>Složka byla ve zdroji přejmenována nebo přesunuta: {0}. Cíl si ponechává starý název.</value></data>
+  <data name="Delta_FolderMovedMore" xml:space="preserve"><value>Dalších složek přejmenovaných nebo přesunutých ve zdroji: {0:N0}.</value></data>
+  <data name="Delta_FirstRun" xml:space="preserve"><value>První běh se sledováním změn: přečetlo se vše a pro další běh se uchovává záložka.</value></data>
+  <data name="Delta_NoBookmarkSaved" xml:space="preserve"><value>Pro tento výběr nešlo uchovat záložku změn (sledování změn nebylo dostupné nebo čtení bylo neúplné): další běh čte vše znovu.</value></data>
+  <data name="Delta_BookmarkExpired" xml:space="preserve"><value>zdroj ji odmítl (HTTP {0})</value></data>
+  <data name="Delta_NoBookmark" xml:space="preserve"><value>zdroj nevrátil novou záložku</value></data>
+  <data name="Delta_Saved" xml:space="preserve"><value>Záložka změn se posunula dopředu: další běh zkopíruje jen to, co se odtud změní.</value></data>
+  <data name="Delta_NotSaved" xml:space="preserve"><value>Záložka změn se NEPOSUNULA, protože něco selhalo nebo byl běh zrušen: další běh tyto změny uvede znovu.</value></data>
+  <data name="Ui_CopySiteGroupMembers" xml:space="preserve"><value>Kopírovat také členy skupin, vlastní úrovně oprávnění a správce webu</value></data>
+  <data name="Ui_CopySiteGroupMembersHelp" xml:space="preserve"><value>Ve výchozím stavu vypnuto, protože uděluje lidem přístup. Se zapnutým Kopírovat oprávnění získá cíl osoby, které jsou ve skupinách zdrojového webu (Vlastníci, Členové, Návštěvníci a vlastní skupiny), vlastní úrovně oprávnění, které cíl nemá, a stejné správce kolekce webů. Osoby se párují pomocí mapování uživatelů. Osoba, kterou cíl nenajde, zabezpečovací skupina z jiného tenanta a deklarace „všichni“ se přeskočí a uvedou v sestavě.</value></data>
+  <data name="Perm_SetupName" xml:space="preserve"><value>Skupiny webu, úrovně oprávnění a správci</value></data>
+  <data name="Perm_SetupDone" xml:space="preserve"><value>Přístup k webu zkopírován: vytvořeno úrovní oprávnění {0:N0}, přidáno členů skupin {1:N0}, přidáno správců webu {2:N0}, vynecháno {3:N0} (uvedeno v sestavě).</value></data>
+  <data name="Perm_SetupFailed" xml:space="preserve"><value>Skupiny webu, členy a správce nelze zkopírovat: {0}</value></data>
+  <data name="Perm_LevelsNotRead" xml:space="preserve"><value>Úrovně oprávnění zdrojového webu nelze přečíst.</value></data>
+  <data name="Perm_LevelFailed" xml:space="preserve"><value>Úroveň oprávnění „{0}“ nelze vytvořit (HTTP {1}: {2})</value></data>
+  <data name="Perm_GroupsNotRead" xml:space="preserve"><value>Skupiny zdrojového webu nelze přečíst.</value></data>
+  <data name="Perm_GroupMissing" xml:space="preserve"><value>Skupinu „{0}“ se v cíli nepodařilo najít ani vytvořit.</value></data>
+  <data name="Perm_MembersNotRead" xml:space="preserve"><value>Členy skupiny „{0}“ nelze přečíst.</value></data>
+  <data name="Perm_AdminLabel" xml:space="preserve"><value>Správce webu</value></data>
+  <data name="Perm_NotOnTarget" xml:space="preserve"><value>v cíli nenalezeno</value></data>
+  <data name="Perm_AddFailed" xml:space="preserve"><value>nelze přidat, HTTP {0}</value></data>
+  <data name="Perm_AdminFailed" xml:space="preserve"><value>Správce webu „{0}“ nelze přidat (HTTP {1}: {2})</value></data>
+  <data name="Ui_CreateTargetSite" xml:space="preserve"><value>Vytvořit tento web</value></data>
+  <data name="Ui_CreateTargetSiteHelp" xml:space="preserve"><value>Vytvoří cílový web ze zdroje: jeho název, popis, jazyk a druh (propojený se skupinou, komunikační, týmový web nebo podřízený web). Logo, motiv, místní nastavení a odkaz na centrum se nekopírují. Vyžaduje právo vytvářet weby (nastavení tenanta „uživatelé mohou vytvářet weby“ nebo správce SharePointu).</value></data>
+  <data name="Prov_SourceNotRead" xml:space="preserve"><value>Podrobnosti zdrojového webu nelze přečíst.</value></data>
+  <data name="Prov_BadAddress" xml:space="preserve"><value>„{0}“ není adresa webu, kterou lze vytvořit.</value></data>
+  <data name="Prov_CreatingSubsite" xml:space="preserve"><value>Vytváří se podřízený web {0}...</value></data>
+  <data name="Prov_CreatingSite" xml:space="preserve"><value>Vytváří se web {0}...</value></data>
+  <data name="Prov_CreatingGroup" xml:space="preserve"><value>Vytváří se skupina Microsoft 365 {0} a její web...</value></data>
+  <data name="Prov_GroupNotCreated" xml:space="preserve"><value>Skupinu nelze vytvořit.</value></data>
+  <data name="Prov_Waiting" xml:space="preserve"><value>Čeká se na připravenost webu ({0} s)...</value></data>
+  <data name="Prov_TimedOut" xml:space="preserve"><value>Web nebyl po 5 minutách připraven. Zkontrolujte později; ještě se může dokončit.</value></data>
+  <data name="Prov_SubsiteFailed" xml:space="preserve"><value>Podřízený web nelze vytvořit (HTTP {0}): {1}</value></data>
+  <data name="Prov_SiteFailed" xml:space="preserve"><value>Web nelze vytvořit (HTTP {0}): {1}</value></data>
+  <data name="Prov_SiteStatusError" xml:space="preserve"><value>SharePoint ohlásil chybu při vytváření webu (stav {0}).</value></data>
+  <data name="Prov_CreateFailed" xml:space="preserve"><value>Web nelze vytvořit: {0}</value></data>
+  <data name="Ui_CopySiteAppearance" xml:space="preserve"><value>Kopírovat také logo webu a přidružení k centru</value></data>
+  <data name="Ui_CopySiteAppearanceHelp" xml:space="preserve"><value>Nastaví logo cíle na logo zdroje a připojí cíl ke stejnému webu centra (pouze v rámci jednoho tenanta; vyžaduje správce SharePointu). Motiv webu se nekopíruje.</value></data>
+  <data name="Look_Name" xml:space="preserve"><value>Logo webu a centrum</value></data>
+  <data name="Look_NoLogo" xml:space="preserve"><value>zdroj nemá vlastní logo</value></data>
+  <data name="Look_LogoFailed" xml:space="preserve"><value>Logo nelze zkopírovat: {0}</value></data>
+  <data name="Look_LogoNotStored" xml:space="preserve"><value>Obrázek loga nelze uložit v cíli.</value></data>
+  <data name="Look_GroupPhotoLeft" xml:space="preserve"><value>Obrázek skupiny nebyl nastaven: {0}</value></data>
+  <data name="Look_NoHub" xml:space="preserve"><value>zdroj není připojen k centru</value></data>
+  <data name="Look_SourceIsHub" xml:space="preserve"><value>zdroj sám je web centra</value></data>
+  <data name="Look_HubOtherTenant" xml:space="preserve"><value>centrum patří jinému tenantovi, proto cíl nebyl k němu připojen</value></data>
+  <data name="Look_HubFailed" xml:space="preserve"><value>K centru se nelze připojit: {0}</value></data>
+  <data name="Ui_ExpandAll" xml:space="preserve"><value>Rozbalit vše</value></data>
+  <data name="Ui_ExpandAllTip" xml:space="preserve"><value>Otevře každou složku, tři úrovně pod každou knihovnou. Hlubší složky se otevřou po kliknutí.</value></data>
+  <data name="Ui_CollapseAll" xml:space="preserve"><value>Sbalit vše</value></data>
+  <data name="Ui_SiteChooseContent" xml:space="preserve"><value>Zvolte, co kopírovat</value></data>
+  <data name="Ui_SiteChooseContentHint" xml:space="preserve"><value>Kopíruje se vše, pokud to zde nezúžíte. Zrušením zaškrtnutí knihovny nebo seznamu ji vynecháte, nebo otevřete knihovnu a zrušte zaškrtnutí složek. Stránky a nastavení webu se řídí možnostmi jako dříve. Seznam, na který ostatní odkazují, by měl zůstat zaškrtnutý, jinak se tato vyhledávání nevyřeší.</value></data>
+  <data name="Sel_Summary" xml:space="preserve"><value> – jen {0} z {1} knihoven a {3} z {4} seznamů; výběrů složek nebo souborů: {2}</value></data>
+  <data name="Sel_Active" xml:space="preserve"><value>Kopíruje se pouze zvolený obsah: knihoven {0}, výběrů složek nebo souborů {1}; seznamy se kopírují jen když jsou zvoleny.</value></data>
+  <data name="VM_MinorVersionsSwitched" xml:space="preserve"><value>Podverze byly v {0} knihovnách v cíli krátce vypnuty a znovu zapnuty, aby publikované soubory zachovaly své popisky verzí.</value></data>
+  <data name="Sel_LoadFailed" xml:space="preserve"><value>Knihovny tohoto webu nelze přečíst ({0}): {1}. Web mohl být odstraněn (hledání webů jej může ještě chvíli uvádět) nebo tento účet nemusí mít přístup. Zrušte jeho zaškrtnutí nebo web přidejte znovu podle adresy.</value></data>
+  <data name="Svc_PublishFailed" xml:space="preserve"><value>Soubor byl zkopírován, ale nešlo jej publikovat: {0}</value></data>
+  <data name="Job_AlreadyRunning" xml:space="preserve"><value>Kopírování již běží.</value></data>
+  <data name="Job_CouldNotConnect" xml:space="preserve"><value>Nelze se připojit k {0}: {1}</value></data>
+  <data name="Job_NothingSelected" xml:space="preserve"><value>V uložené úloze není nic vybráno.</value></data>
+  <data name="Job_TargetsNotReady" xml:space="preserve"><value>Jeden nebo více cílových webů uložené úlohy nelze použít (viz Zkontrolovat cíle).</value></data>
+  <data name="Job_DescSite" xml:space="preserve"><value>Webů: {0}, z {1} do {2}</value></data>
+  <data name="Job_DescFiles" xml:space="preserve"><value>Vybraných položek: {0}, z {1} do {2}</value></data>
+  <data name="Ui_AutoFixNames" xml:space="preserve"><value>Automaticky opravit neplatné názvy</value></data>
+  <data name="Ui_AutoFixNamesHelp" xml:space="preserve"><value>SharePoint odmítá některé názvy a cesty: mezery na začátku nebo na konci, název končící tečkou, znaky jako * : &lt; &gt; ? | &quot; a \, vyhrazené názvy (CON, PRN, předpona ~$, _vti_) a příliš dlouhé názvy nebo cesty. Když je zapnuto, tyto položky se zkopírují pod opraveným názvem (nepovolené znaky se změní na _, dlouhé názvy se zkrátí a zachovají příponu) místo přeskočení a každá přejmenovaná položka uvede, jak se původně jmenovala. Složky se opravují stejně, takže soubory zůstanou ve správné složce. Když je vypnuto, kontrola před kopírováním je označí a přeskočí.</value></data>
+  <data name="VM_CheckNowPreview" xml:space="preserve"><value>Spustit kopírování by zkopírovalo nových souborů: {0:N0}, nahradilo {1:N0} a ponechalo beze změny {2:N0}.</value></data>
+  <data name="VM_CheckNowKeptBoth" xml:space="preserve"><value>Pod novým názvem by se zkopírovalo {0:N0} (Ponechat obojí).</value></data>
+  <data name="VM_CheckNowLeftOut" xml:space="preserve"><value>Filtrem by se vynechalo {0:N0}.</value></data>
+  <data name="VM_CheckNowFixed" xml:space="preserve"><value>Opraveno by bylo názvů: {0:N0}.</value></data>
+  <data name="Ui_KeepVersionLabels" xml:space="preserve"><value>Nepřidávat další podverzi (knihovny s podverzemi)</value></data>
+  <data name="Ui_KeepVersionLabelsHelp" xml:space="preserve"><value>Týká se pouze případů, kdy cílová knihovna používá podverze (1.0, 1.1, 2.0...). Verze souborů se vždy kopírují s vlastními čísly. Po kopírování se však na soubor zapíše původní Upravil a Datum úpravy a v knihovně s podverzemi SharePoint tento zápis uloží jako další podverzi, takže publikovaná 1.0 skončí jako 1.1. Zapnutím tomu zabráníte: podverze se na cílové knihovně pro tento zápis vypnou a hned poté znovu zapnou, takže 1.0 zůstane 1.0. Vyžaduje režim Migration API a Zachovat metadata a oprávnění měnit nastavení knihovny v cíli (bez něj kopírování pokračuje jako dříve). Dokud je knihovna vypnutá, každý, kdo v ní ukládá, vytvoří hlavní verzi. Ve výchozím stavu zapnuto.</value></data>
+  <data name="VM_OutcomeClean" xml:space="preserve"><value> Kopírování dokončeno: zkopírováno {0:N0}, již aktuální nebo přeskočeno {1:N0}.</value></data>
+  <data name="VM_OutcomeFailures" xml:space="preserve"><value> Kopírování skončilo s problémy: zkopírováno {0:N0}, selhalo {1:N0}, přeskočeno {2:N0}.</value></data>
+  <data name="VM_OutcomeCanceled" xml:space="preserve"><value> Kopírování zrušeno: zkopírováno {0:N0}, nezkopírováno {1:N0}, přeskočeno {2:N0}.</value></data>
+  <data name="Ui_ClickViewReportForDetails" xml:space="preserve"><value> Podrobnosti najdete v sestavě.</value></data>
+  <data name="VM_VerdictFailures" xml:space="preserve"><value>Selhalo {0} z {1} položek. Zopakovat selhání zkopíruje znovu jen je; Exportovat CSV uvádí důvod každé z nich.</value></data>
+  <data name="VM_VerdictCanceled" xml:space="preserve"><value>Kopírování bylo zrušeno: nezkopírováno {0} z {1} položek. Spusťte stejné kopírování znovu s Kopírovat, pokud je novější, a dokončete je.</value></data>
+  <data name="VM_VerdictClean" xml:space="preserve"><value>Všech {0} položek bylo zkopírováno nebo už bylo aktuálních.</value></data>
+  <data name="Ui_ReportGroupExport" xml:space="preserve"><value>Export a ověření:</value></data>
+  <data name="Ui_ReportGroupReview" xml:space="preserve"><value>Kontrola:</value></data>
+  <data name="Forms_ReportsCaption" xml:space="preserve"><value>Export a sestavy:</value></data>
+  <data name="Ui_ConnectSource" xml:space="preserve"><value>Připojit zdroj</value></data>
+  <data name="Ui_ConnectTarget" xml:space="preserve"><value>Připojit cíl</value></data>
+  <data name="Ui_CompareModeSingle" xml:space="preserve"><value>Jedna knihovna nebo složka proti jiné</value></data>
+  <data name="Ui_CompareModeSingleTip" xml:space="preserve"><value>Vyberte na každé straně jednu knihovnu nebo složku. Porovná se vše uvnitř obou.</value></data>
+  <data name="Ui_CompareModeMany" xml:space="preserve"><value>Několik souborů a složek do jedné cílové složky</value></data>
+  <data name="Ui_CompareModeManyTip" xml:space="preserve"><value>Zaškrtněte soubory a složky na straně zdroje a pak vyberte jednu cílovou složku, do které byly zkopírovány. Každá zaškrtnutá položka se porovná s položkou téhož názvu uvnitř této složky.</value></data>
+  <data name="Ui_CompareManyNone" xml:space="preserve"><value>Zatím nic nezaškrtnuto. Rozbalte knihovnu a zaškrtněte soubory a složky k porovnání.</value></data>
+  <data name="Ui_CompareManyTicked" xml:space="preserve"><value>Zaškrtnuto: {0} položek: {1}</value></data>
+  <data name="Ui_CompareManyNoTarget" xml:space="preserve"><value>Vyberte cílovou složku, do které byly položky zkopírovány: klikněte na knihovnu nebo složku.</value></data>
+  <data name="Ui_CompareManyTarget" xml:space="preserve"><value>Každá zaškrtnutá položka se porovná s položkou téhož názvu uvnitř: {0}</value></data>
+  <data name="Ui_CompareNoSelection" xml:space="preserve"><value>Zatím nic nevybráno. Kliknutím na knihovnu porovnáte celou, nebo ji rozbalte a kliknutím na složku porovnáte jen tuto složku.</value></data>
+  <data name="Ui_CompareSelectedLibrary" xml:space="preserve"><value>Vybraná knihovna: {0} (celá knihovna)</value></data>
+  <data name="Ui_CompareSelectedFolder" xml:space="preserve"><value>Vybraná složka: {0} (tato složka a vše v ní)</value></data>
+  <data name="Ui_CompareHowTo" xml:space="preserve"><value>Připojte oba weby, zvolte, co porovnat, a klikněte na Porovnat se sestavou Excel.</value></data>
+  <data name="Ui_CompareNeedsBoth" xml:space="preserve"><value>Nejprve připojte zdroj i cíl.</value></data>
+  <data name="Flows_SaveMappingReuse" xml:space="preserve"><value>Uložit mapování pro opakované použití…</value></data>
+  <data name="Flows_SaveMappingReuseTip" xml:space="preserve"><value>Uloží vaše volby webu, seznamu a sloupců, abyste je příště mohli načíst místo opětovného výběru.</value></data>
+  <data name="Ui_HistoryIntro" xml:space="preserve"><value>Dřívější běhy kopírování. Vyberte běh, abyste viděli výsledky po souborech, a pak jej ověřte, exportujte nebo spusťte znovu.</value></data>
+  <data name="Ui_HistoryLegend" xml:space="preserve"><value>Každý běh ukazuje: zkopírováno, selhalo, přeskočeno, dobu trvání a velikost.</value></data>
+  <data name="Ui_HistorySelectedRun" xml:space="preserve"><value>Vybraný běh:</value></data>
+  <data name="Ui_HistoryVerifyTip" xml:space="preserve"><value>Znovu přečte zdroj a cíl vybraného běhu a zapíše sestavu Excel o každém rozdílu. Nejprve vyberte běh.</value></data>
+  <data name="Ui_HistoryExportTip" xml:space="preserve"><value>Uloží výsledky vybraného běhu jako soubor CSV. Nejprve vyberte běh.</value></data>
+  <data name="Ui_SkipDefault" xml:space="preserve"><value>Přeskočit (výchozí)</value></data>
+  <data name="Ui_OverwriteWarning" xml:space="preserve"><value>Přepsat nahradí soubory, které v cíli již existují, včetně jejich historie verzí tam. Pomocí Přeskočit nebo Pokud je novější zachováte to, co už v cíli je.</value></data>
+  <data name="VM_StartSummary" xml:space="preserve"><value>Připraveno kopírovat {0} z {1} do {2}. Pokud soubor již existuje: {3}.</value></data>
+  <data name="VM_StartSummaryItems" xml:space="preserve"><value>Vybraných položek: {0}{1}</value></data>
+  <data name="VM_StartSummarySites" xml:space="preserve"><value>Webů: {0}</value></data>
+  <data name="VM_StartSummaryWholeSite" xml:space="preserve"><value>celý web</value></data>
+  <data name="VM_StartSummaryLibraries" xml:space="preserve"><value>knihoven a seznamů: {0}</value></data>
+  <data name="VM_StartSummarySkip" xml:space="preserve"><value>přeskočit</value></data>
+  <data name="VM_StartSummaryOverwrite" xml:space="preserve"><value>nahradit</value></data>
+  <data name="VM_StartSummaryIfNewer" xml:space="preserve"><value>nahradit, jen když je zdroj novější</value></data>
+  <data name="Ui_HistoryResultsGrid" xml:space="preserve"><value>Výsledky vybraného běhu</value></data>
+  <data name="Ui_PrecheckIssueGrid" xml:space="preserve"><value>Položky odmítnuté kontrolou před kopírováním</value></data>
+  <data name="Ui_ColumnMappingListPicker" xml:space="preserve"><value>Seznam, pro který se mapují sloupce</value></data>
+  <data name="Ui_TryAgain" xml:space="preserve"><value>Zkusit znovu</value></data>
+  <data name="Ui_FileChipsTip" xml:space="preserve"><value>Tyto filtry počítají řádky souborů a položek. Dlaždice nahoře počítají i řádky knihoven, seznamů a oprávnění, takže jejich součty mohou být vyšší.</value></data>
+  <data name="Ui_RemoveRegistration" xml:space="preserve"><value>Odebrat registraci</value></data>
+  <data name="Settings_GeneralHeader" xml:space="preserve"><value>Obecné</value></data>
+  <data name="Settings_AccountSupport" xml:space="preserve"><value>Účet a podpora:</value></data>
+  <data name="Settings_LanguageRestartHint" xml:space="preserve"><value>(vyžaduje restart)</value></data>
+  <data name="Settings_ApplyOnSave" xml:space="preserve"><value>Změny v tomto okně se použijí po kliknutí na Uložit.</value></data>
+  <data name="Svc_Perm_NothingApplicableKept" xml:space="preserve"><value>Oprávnění nebyla zkopírována; položka nadále dědí svá oprávnění, protože žádné nešlo použít: {0}</value></data>
+  <data name="Ui_RunPrecheck" xml:space="preserve"><value>Spustit kontrolu před kopírováním</value></data>
+  <data name="Ui_RunPrecheckTip" xml:space="preserve"><value>Prohledá výběr a zkontroluje každý název a cestu v cíli, aniž by cokoli zkopíroval. Spustit kopírování spustí stejnou kontrolu znovu před zápisem.</value></data>
+  <data name="Ui_PrecheckIntroCheckOnly" xml:space="preserve"><value>Položek, které mají název nebo cestu, jež by SharePoint v cíli odmítl: {0:N0}. Nic nebylo zkopírováno. Přejmenujte je ve zdroji, nebo je nechte: kopírování je přeskočí a zkopíruje vše ostatní.</value></data>
+  <data name="Ui_CancelCheck" xml:space="preserve"><value>Zrušit kontrolu</value></data>
+  <data name="VM_CheckNowCanceled" xml:space="preserve"><value>Kontrola zrušena. Nic nebylo zkopírováno.</value></data>
+  <data name="VM_CheckNowRunning" xml:space="preserve"><value>Kontrola…</value></data>
+  <data name="VM_CheckNowPassed" xml:space="preserve"><value>✔ Kontrola proběhla: názvů a cest platných v cíli: {0:N0}.</value></data>
+  <data name="VM_CheckNowFlagged" xml:space="preserve"><value>⚠ Odmítnuto by bylo {0:N0} z {1:N0} názvů a cest.</value></data>
+  <data name="VM_CheckNowFailed" xml:space="preserve"><value>Kontrolu nelze dokončit: {0}</value></data>
+  <data name="Pre_RenamedFrom" xml:space="preserve"><value>Přejmenováno (neplatný název opraven). Původně: {0}</value></data>
+  <data name="Pre_ItemRenamed" xml:space="preserve"><value>Název opraven: {0} → {1}</value></data>
+  <data name="Pre_NamesFixed" xml:space="preserve"><value>Názvů nebo cest neplatných v cíli, které byly automaticky opraveny: {0:N0}; každá přejmenovaná položka uvádí, jak se původně jmenovala.</value></data>
+  <data name="Svc_TimedOut" xml:space="preserve"><value>Tomuto souboru vypršel čas (služba byla pomalá nebo omezovala). Spusťte kopírování znovu, aby se zopakoval.</value></data>
+  <data name="Svc_ScanFolderFailed" xml:space="preserve"><value>Tuto složku nelze přečíst, proto její obsah nebyl zkopírován: {0}</value></data>
+  <data name="Svc_ReplayFailedTargetRemoved" xml:space="preserve"><value>Kopírování historie verzí se zastavilo uprostřed, proto byla neúplná kopie z cíle odstraněna: {0}</value></data>
+  <data name="Svc_ReplayFailedTargetKept" xml:space="preserve"><value>Kopírování historie verzí se zastavilo uprostřed a neúplnou kopii nešlo odstranit. Před dalším kopírováním ji z cíle odstraňte: {0}</value></data>
+  <data name="VM_SiteRunStart" xml:space="preserve"><value>Web {0} z {1}: {2}</value></data>
+  <data name="VM_SiteRunCopying" xml:space="preserve"><value>Kopíruje se</value></data>
+  <data name="VM_SiteRunDone" xml:space="preserve"><value>Hotovo</value></data>
+  <data name="VM_SiteRunFailed" xml:space="preserve"><value>Selhalo</value></data>
+  <data name="VM_SiteRunCancelled" xml:space="preserve"><value>Zrušeno</value></data>
+  <data name="VM_SiteRunFailedActivity" xml:space="preserve"><value>Web {0} selhal: {1}. Pokračuje se dalším webem.</value></data>
+  <data name="VM_AllSites" xml:space="preserve"><value>Všechny weby</value></data>
+  <data name="VM_SitesSearching" xml:space="preserve"><value>Hledají se weby...</value></data>
+  <data name="VM_MinorVersionsNotRestored" xml:space="preserve"><value>Upozornění: podverze nešlo znovu zapnout pro cílovou knihovnu na {0}. Zkusí se to znovu při dalším spuštění kopírování; do té doby ukládání v této knihovně vytváří hlavní verze. Můžete je také znovu zapnout v nastavení verzí knihovny.</value></data>
+  <data name="VM_SitesFound" xml:space="preserve"><value>Nalezeno webů: {0}. Zaškrtněte ty ke kopírování.</value></data>
+  <data name="VM_SitesSearchFailed" xml:space="preserve"><value>Weby nelze vyhledat: {0}</value></data>
+  <data name="VM_SitesWrongHost" xml:space="preserve"><value>Zadejte úplnou adresu webu na stejném hostiteli SharePointu jako připojený zdrojový web.</value></data>
+  <data name="VM_SiteTargetMissing" xml:space="preserve"><value>Zadejte adresu cílového webu.</value></data>
+  <data name="VM_SiteTargetSameAsSource" xml:space="preserve"><value>Cíl musí být jiný web než zdroj.</value></data>
+  <data name="VM_SiteSummary" xml:space="preserve"><value>zkopírováno {0}, selhalo {1}, přeskočeno {2}</value></data>
+  <data name="Ui_SiteSearch" xml:space="preserve"><value>Hledat weby</value></data>
+  <data name="Ui_SiteFilterHint" xml:space="preserve"><value>Při psaní zúží seznam webů níže. Chcete-li najít weby, které nejsou uvedeny, klikněte na Hledat weby.</value></data>
+  <data name="Ui_SiteFilterWatermark" xml:space="preserve"><value>Pište pro filtrování webů níže</value></data>
+  <data name="Ui_SiteAddByUrl" xml:space="preserve"><value>Přidat web podle adresy</value></data>
+  <data name="Ui_SiteAdd" xml:space="preserve"><value>Přidat</value></data>
+  <data name="Ui_SiteNotReachable" xml:space="preserve"><value>nedostupný</value></data>
+  <data name="Ui_SiteNotReachableTip" xml:space="preserve"><value>Tento web uvedlo hledání webů, ale nelze jej otevřít: mohl být odstraněn (hledání může odstraněný web ještě chvíli uvádět) nebo tento účet nemusí mít přístup. Nelze jej kopírovat.</value></data>
+  <data name="Ui_SiteSizeUnknown" xml:space="preserve"><value>velikost neznámá</value></data>
+  <data name="Ui_SiteSizeTip" xml:space="preserve"><value>Úložiště využité celou kolekcí webů (soubory, verze a koš), takže podřízený web ukazuje velikost své kolekce webů. Je to množství, s nímž je třeba počítat, ne to, co kopírování přenese.</value></data>
+  <data name="Ui_SiteSelectedSize" xml:space="preserve"><value> | Celkové úložiště:</value></data>
+  <data name="VM_SitesSizeMore" xml:space="preserve"><value>(+ {0} se ještě načítá nebo je neznámých)</value></data>
+  <data name="Ui_SiteSelectedCount" xml:space="preserve"><value>Vybrané weby:</value></data>
+  <data name="Ui_SiteMapTitle" xml:space="preserve"><value>Cíl pro každý web</value></data>
+  <data name="Ui_SiteMapHint" xml:space="preserve"><value>Každý zdrojový web se kopíruje do existujícího cílového webu. Adresa cíle byla vyplněna ze stejné cesty v cíli; změňte ji tam, kde se weby jmenují jinak, a pak zkontrolujte cíle.</value></data>
+  <data name="Ui_SiteMapCheck" xml:space="preserve"><value>Zkontrolovat cíle</value></data>
+  <data name="Ui_SiteColumnSource" xml:space="preserve"><value>Zdrojový web</value></data>
+  <data name="Ui_SiteColumnTarget" xml:space="preserve"><value>Cílový web</value></data>
+  <data name="Ui_SiteColumn" xml:space="preserve"><value>Web</value></data>
+  <data name="Ui_SiteConnectedTag" xml:space="preserve"><value>Toto je web, ke kterému jste se připojili, proto se kopíruje vždy.</value></data>
+  <data name="VM_SitesListSummary" xml:space="preserve"><value>Webů {0}: {1}</value></data>
+  <data name="VM_CrossSiteLinksTitle" xml:space="preserve"><value>Odkazy mezi kopírovanými weby</value></data>
+  <data name="VM_CrossSiteLinksNote" xml:space="preserve"><value>Každý web byl zkopírován samostatně. Odkaz z jednoho kopírovaného webu na jiný byl v navigaci, ve webových částech stránek a ve sloupcích vyhledávání nasměrován na kopii. Odkazy uvnitř položek seznamů, dokumentů a toků Power Automate se nezměnily.</value></data>
+  <data name="VM_LookupThreshold" xml:space="preserve"><value>Seznamů vyhledávání, které mají více než 5 000 položek a nelze v nich podle tohoto sloupce vyhledávat (prahová hodnota zobrazení seznamu), je {0}, proto byly tyto hodnoty ponechány prázdné. Indexujte sloupec v cílovém seznamu a kopírujte znovu.</value></data>
+  <data name="Svc_Sites_ProblemSearch" xml:space="preserve"><value>hledání: {0}</value></data>
+  <data name="Svc_Sites_ProblemFollowed" xml:space="preserve"><value>sledované weby: {0}</value></data>
+  <data name="Svc_Sites_ProblemSubsites" xml:space="preserve"><value>podřízené weby: {0}</value></data>
+  <data name="VM_SitesProblems" xml:space="preserve"><value>Některé zdroje selhaly: {0}</value></data>
+  <data name="VM_ReportNotesLine" xml:space="preserve"><value>Problémů po kopírování (data složek, osoby nebo oprávnění): {0}: {1}</value></data>
+  <data name="Teams_MicrosoftSaid" xml:space="preserve"><value>Microsoft uvedl: {0}</value></data>
+  <data name="Teams_ProtectedApiMessage" xml:space="preserve"><value>Microsoft blokuje čtení zpráv a chatů s oprávněním aplikace, dokud neschválí tenanta pro chráněná rozhraní API Teams (samotný souhlas správce nestačí). Požádejte o přístup pomocí formuláře odkazovaného z „Protected APIs in Microsoft Teams“ na learn.microsoft.com, počkejte na schválení a zkuste to znovu. Kopírování týmu bez zpráv a výpis týmů, kanálů, členů a souborů ho nevyžadují.</value></data>
+  <data name="Teams_AdminAccessMessage" xml:space="preserve"><value>Microsoft Teams odmítl čtení správcem. Registrace zdrojové aplikace {0} potřebuje tato oprávnění APLIKACE Microsoft Graph (typ Application, souhlas správce udělen): Group.Read.All, Team.ReadBasic.All, Channel.ReadBasic.All, TeamMember.Read.All, ChannelMember.Read.All, Files.Read.All a User.Read.All; pro kopírování zpráv také ChannelMessage.Read.All, Chat.Read.All a ChatMember.Read.All (tato tři také vyžadují schválení chráněných API od Microsoftu). Tajný klíč klienta uložený v Nastavení musí patřit téže registraci. Po udělení souhlasu počkejte minutu a zkuste to znovu.</value></data>
+  <data name="Teams_DefaultAccessMessage" xml:space="preserve"><value>Microsoft Teams požadavek odmítl. Registrace aplikace potřebuje delegovaná oprávnění Microsoft Graph Team.ReadBasic.All, Channel.ReadBasic.All, TeamMember.Read.All a Chat.Read, a pro kopírování týmu také Team.Create, Channel.Create, ChannelMember.ReadWrite.All, TeamMember.ReadWrite.All a TeamSettings.ReadWrite.All (se souhlasem správce) a přihlášený účet musí být členem týmu nebo kanálu. Podrobnosti viz README.</value></data>
+  <data name="Teams_SecretRejected" xml:space="preserve"><value>Microsoft odmítl tajný klíč klienta uložený pro registraci {0} (AADSTS7000215). V Nastavení vložte HODNOTU tajného klíče, ne jeho ID, do pole tajného klíče klienta této registrace. Hodnota se zobrazí pouze při vytvoření tajného klíče, takže pokud jste ji tehdy nezkopírovali, vytvořte nový tajný klíč v části Certifikáty a tajné klíče (a ověřte, že nevypršel). Tajný klíč musí patřit téže registraci, která je zvolena jako {0}.</value></data>
+  <data name="Teams_ImportAccessMessage" xml:space="preserve"><value>Microsoft Teams odmítl import zpráv. Registrace cílové aplikace {0} potřebuje oprávnění APLIKACE Microsoft Graph Teamwork.Migrate.All (a pro chaty ChatMember.ReadWrite.All), přidaná v části Oprávnění rozhraní API jako typ Application, se souhlasem správce. Jsou oddělená od delegovaných oprávnění. Tajný klíč klienta uložený v Nastavení musí patřit téže registraci. Po udělení souhlasu počkejte minutu a spusťte kopírování znovu: pokračuje do téhož týmu.</value></data>
+  <data name="Teams_ImportAccessMessageShort" xml:space="preserve"><value>Microsoft Teams odmítl import zpráv. Vyžaduje oprávnění aplikace Teamwork.Migrate.All (a pro chaty ChatMember.ReadWrite.All) (Microsoft Graph, typ Application, se souhlasem správce) v registraci cílové aplikace a tajný klíč klienta této registrace uložený v Nastavení. Podrobnosti viz README.</value></data>
+  <data name="Teams_NoLinkReturned" xml:space="preserve"><value>(nebyl vrácen žádný odkaz)</value></data>
+  <data name="Flows_Res_SharePoint" xml:space="preserve"><value>Webů: {0}, seznamů: {1}, sloupců: {2}</value></data>
+  <data name="Flows_Res_Forms" xml:space="preserve"><value>Formulářů: {0}</value></data>
+  <data name="Flows_Res_Office365" xml:space="preserve"><value>E-mailových adres: {0}, sdílených poštovních schránek: {1}</value></data>
+  <data name="Flows_Res_Office365Users" xml:space="preserve"><value>vyhledání uživatelů (bez ID specifických pro tenanta)</value></data>
+  <data name="Flows_Res_Approvals" xml:space="preserve"><value>schvalovatelé jsou e-mailové adresy (viz Outlook)</value></data>
+  <data name="Flows_Res_OtherFound" xml:space="preserve"><value>Nalezeno ID prostředků: {0} (nepřepsáno; zkontrolujte po importu)</value></data>
+  <data name="Flows_Res_OtherNone" xml:space="preserve"><value>nenalezeno žádné ID prostředků</value></data>
+  <data name="Flows_Lookup_SiteContext" xml:space="preserve"><value>{0} ({1} web: {2})</value></data>
+  <data name="Flows_Lookup_Source" xml:space="preserve"><value>Zdroj</value></data>
+  <data name="Flows_Lookup_Target" xml:space="preserve"><value>Cíl</value></data>
+  <data name="Flows_Lookup_ListUnreadable" xml:space="preserve"><value>Seznam {0} na {1} nelze přečíst (nemusí existovat nebo tento účet nemá přístup).</value></data>
+  <data name="Flows_Lookup_ListsUnreadable" xml:space="preserve"><value>Seznamy na {0} nelze přečíst: {1}</value></data>
+  <data name="Flows_Lookup_ColumnsUnreadable" xml:space="preserve"><value>Sloupce seznamu {0} na {1} nelze přečíst: {2}</value></data>
+  <data name="Flows_Cat_GlobalColumn" xml:space="preserve"><value>Sloupec (kdekoli)</value></data>
+  <data name="Flows_Cat_Omitted" xml:space="preserve"><value>Sloupec vynechán (není v cílovém seznamu)</value></data>
+  <data name="Flows_Cat_OmittedQuery" xml:space="preserve"><value>Sloupec vynechán, ale stále použit v dotazu (při spuštění toku selže)</value></data>
+  <data name="Flows_Cat_ValueForm" xml:space="preserve"><value>Tvar hodnoty sloupce změněn (cílový sloupec je jiného typu)</value></data>
+  <data name="Flows_Cat_Unreadable" xml:space="preserve"><value>Nepřepsáno (soubor toku nelze přečíst)</value></data>
+  <data name="Flows_Cat_Column" xml:space="preserve"><value>Sloupec</value></data>
+  <data name="Flows_Cat_NotRenamed" xml:space="preserve"><value>Sloupec (nepřejmenován: nový název se v tomto kroku již používá)</value></data>
+  <data name="Flows_Cat_Site" xml:space="preserve"><value>Web</value></data>
+  <data name="Flows_Cat_List" xml:space="preserve"><value>Seznam</value></data>
+  <data name="Flows_Cat_Form" xml:space="preserve"><value>Formulář</value></data>
+  <data name="Flows_Cat_Email" xml:space="preserve"><value>E-mailová adresa</value></data>
+  <data name="Flows_Cat_EmailDomain" xml:space="preserve"><value>E-mailová doména</value></data>
+  <data name="Flows_Cat_Text" xml:space="preserve"><value>Text</value></data>
+  <data name="Flows_Cat_Tenant" xml:space="preserve"><value>Tenant</value></data>
+  <data name="Flows_Cat_TenantNoDashes" xml:space="preserve"><value>Tenant (bez pomlček)</value></data>
+  <data name="Flows_ReportFileName" xml:space="preserve"><value>sestava-prepisu - {0} - {1}</value></data>
+  <data name="Flows_ReportFileNameMore" xml:space="preserve"><value>sestava-prepisu - {0} a {1} dalších - {2}</value></data>
+  <data name="Teams_Progress_Count" xml:space="preserve"><value>Hotovo {0} z {1}</value></data>
+  <data name="Forms_TargetPermissionMissingTip" xml:space="preserve"><value>Registrace cílové aplikace nemá delegované oprávnění Microsoft Forms Forms.ReadWrite, proto nelze formulář kopírovat do tohoto tenanta. Export odpovědí ze zdroje stále funguje. Přidejte Microsoft Forms (v části „Rozhraní API používaná mou organizací“) &gt; Delegovaná &gt; Forms.ReadWrite v části Oprávnění rozhraní API na portálu Azure, udělte souhlas správce a připojte se znovu.</value></data>
+  <data name="Ui_SiteCsvInfoTip" xml:space="preserve"><value>CSV se dvěma sloupci, Source a Target: úplná adresa každého webu, jeden web na řádek (Target je volitelný). Kliknutím zobrazíte úplný formát a příklad.</value></data>
+  <data name="Ui_SiteCsvHelpTitle" xml:space="preserve"><value>Import webů z CSV</value></data>
+  <data name="Ui_SiteCsvHelpBody" xml:space="preserve"><value>Jeden řádek na web, se dvěma sloupci:
+    Source,Target
+    {0}/sites/HR,{1}/sites/HR
+    {0}/sites/Finance,{1}/sites/Finance-New
+Source: úplná adresa webu na stejném hostiteli SharePointu jako web, ke kterému jste se připojili.
+Target: úplná adresa existujícího webu, do kterého se kopíruje. Nechte prázdné pro stejnou cestu v cíli; v tabulce ji lze poté změnit.
+Další podrobnosti:
+  - Řádek záhlaví (Source,Target) je volitelný a řádky začínající # se ignorují.
+  - Sloupce lze oddělit čárkami, středníky nebo tabulátory. Pokud adresa obsahuje čárku, dejte ji do uvozovek.
+  - Každý web v souboru se přidá do seznamu a zkontroluje se. Web na jiném hostiteli SharePointu se přeskočí a stavový řádek uvede kolik.
+Uložit šablonu zapíše soubor s tímto rozvržením, od kterého můžete začít. Exportovat CSV vedle Zkontrolovat cíle uloží aktuální seznam, aby se dal znovu importovat.</value></data>
+  <data name="Ui_SiteCsvTemplate" xml:space="preserve"><value>Uložit šablonu</value></data>
+  <data name="Ui_SiteCsvTemplateTip" xml:space="preserve"><value>Uloží ukázkové CSV (Source,Target), které vyplníte weby ke kopírování, a pak použijte Importovat CSV.</value></data>
+  <data name="Ui_SiteExportCsvTip" xml:space="preserve"><value>Uloží tento seznam zdrojových a cílových adres jako CSV (Source,Target), které Importovat CSV umí znovu přečíst.</value></data>
+  <data name="Ui_SiteImportCsv" xml:space="preserve"><value>Importovat CSV</value></data>
+  <data name="Ui_SiteExportCsv" xml:space="preserve"><value>Exportovat CSV</value></data>
+  <data name="VM_SitesImported" xml:space="preserve"><value>CSV přečteno: do seznamu přidáno webů {0}, s adresou cíle {1}, přeskočeno řádků {2} (není web na připojeném hostiteli).</value></data>
+  <data name="VM_SitesExported" xml:space="preserve"><value>Uloženo do {0}</value></data>
+  <data name="Ui_RetryFailed" xml:space="preserve"><value>Zopakovat selhání</value></data>
+  <data name="Ui_RetryFailedTip" xml:space="preserve"><value>Vrátí se na Start s „Kopírovat, pokud je novější“: co bylo zkopírováno, se přeskočí jako aktuální a znovu se zkopíruje jen to, co selhalo nebo chybí.</value></data>
+  <data name="VM_ThrottleSummary" xml:space="preserve"><value>Služba požádala kopírování o zpomalení během tohoto běhu {0}krát, celkem čekání {1}.</value></data>
+  <data name="Ui_SiteAssess" xml:space="preserve"><value>Posoudit</value></data>
+  <data name="Ui_SiteAssessTip" xml:space="preserve"><value>Přečte zaškrtnuté weby (nic se nezapisuje) a uloží CSV s tím, co může kopírování bránit: velmi velké seznamy, nastavení, kterým se musí cíl shodovat, seznamy s vlastními oprávněními, sloupce vyhledávání a spravovaných metadat a sloupce, které nelze znovu vytvořit.</value></data>
+  <data name="VM_AssessingSite" xml:space="preserve"><value>Posuzuje se web {0} z {1}: {2}</value></data>
+  <data name="VM_AssessmentDone" xml:space="preserve"><value>Posouzení uloženo: seznamů a knihoven {0}, přes 5 000 položek {1}, se sloupci, které nelze znovu vytvořit, {2}. {3}</value></data>
+  <data name="VM_AssessmentFailed" xml:space="preserve"><value>Posouzení selhalo: {0}</value></data>
+  <data name="VM_AssessmentHeader" xml:space="preserve"><value>Web,Seznam,Typ,Položky,Přes 5000 položek,Vlastní oprávnění,Správa verzí,Podverze,Schvalování obsahu,Vyžadovat rezervaci,Sloupce vyhledávání,Sloupce spravovaných metadat,Sloupce, které nelze znovu vytvořit,Problém při čtení</value></data>
+  <data name="VM_Library" xml:space="preserve"><value>Knihovna</value></data>
+  <data name="VM_List" xml:space="preserve"><value>Seznam</value></data>
+  <data name="Svc_Perm_GroupDescription" xml:space="preserve"><value>Vytvořeno aplikací SharePoint Smart Copy pro oprávnění zkopírované ze zdrojového webu. Přidejte její členy.</value></data>
+  <data name="Svc_Perm_GroupCreated" xml:space="preserve"><value>Skupina „{0}“ v cíli neexistovala, proto byla vytvořena prázdná. Přidejte tam její členy.</value></data>
+  <data name="Flows_Live_TurnOn" xml:space="preserve"><value>Zapnout zkopírované toky</value></data>
+  <data name="Flows_Live_TurnOnTip" xml:space="preserve"><value>Zkopírované toky se vytvářejí vypnuté. Při zapnutí se každý tok, jehož připojení byla všechna svázána, zapne hned po vytvoření. Tok s nesvázaným připojením zůstane vypnutý.</value></data>
+  <data name="Flows_Live_LogTurnedOn" xml:space="preserve"><value>{0}: zapnuto.</value></data>
+  <data name="Flows_Live_LogNotTurnedOn" xml:space="preserve"><value>{0}: vytvořeno, ale nešlo jej zapnout: {1}</value></data>
+  <data name="Teams_OptRemoveMe" xml:space="preserve"><value>Po dokončení kopírování mě odebrat jako vlastníka</value></data>
+  <data name="Teams_OptRemoveMeTip" xml:space="preserve"><value>Vytvořením týmu se účet provádějící kopírování stane vlastníkem. Při zapnutí se tento účet na konci odebere, pokud mezi zkopírovanými členy je další vlastník.</value></data>
+  <data name="Teams_RemoveMeWhat" xml:space="preserve"><value>odebrání kopírujícího uživatele jako vlastníka</value></data>
+  <data name="Teams_RemovedMe" xml:space="preserve"><value>Kopírující uživatel byl z nového týmu odebrán.</value></data>
+  <data name="Teams_RemoveMeKept" xml:space="preserve"><value>Kopírující uživatel je stále vlastníkem nového týmu: žádný ze zkopírovaných členů není dalším vlastníkem (nebo členové nebyli zkopírováni) a tým musí mít vlastníka.</value></data>
+  <data name="Why_CheckSiteTargets" xml:space="preserve"><value>Nejprve klikněte na Zkontrolovat cíle a potvrďte cíl každého webu.</value></data>
+  <data name="Svc_Meta_StampBumpedVersion" xml:space="preserve"><value>Vytvořil / Upravil byly nastaveny, ale tím se změnila verze souboru z {0} na {1} (SharePoint přidá podverzi, když se publikovaný soubor aktualizuje)</value></data>
+  <data name="Svc_Mig_TargetRemovedImportFailed" xml:space="preserve"><value>Existující soubor v cíli byl před importem odstraněn a nebyl obnoven.</value></data>
+  <data name="Ui2_EnterTargetSiteUrlMulti" xml:space="preserve"><value>Nejprve zadejte cíl pro web, ke kterému jste se připojili. Každý z dalších vybraných webů dostane vlastní cíl v seznamu na této stránce; kterýkoli z nich tam můžete změnit.</value></data>
+  <data name="Err_AdminCenterSharePoint" xml:space="preserve"><value>{0} je centrum pro správu SharePointu, ne web, takže tam není z čeho ani do čeho kopírovat. Zadejte místo toho adresu webu, například {1}.</value></data>
+  <data name="Err_AdminCenterM365" xml:space="preserve"><value>{0} je centrum pro správu Microsoft 365, ne web SharePointu. Zadejte místo toho adresu webu, například https://yourtenant.sharepoint.com/sites/YourSite.</value></data>
+  <data name="Ui_IdentitySteps" xml:space="preserve"><value>Kroky: 1. Zadejte dvě e-mailové domény.  2. Vyplňte cíle záměnou domén, importujte CSV nebo přidejte řádky.  3. Zkontrolujte v cíli.  4. Uložte.</value></data>
+  <data name="Ui_IdentityImportCsvTip" xml:space="preserve"><value>CSV se dvěma sloupci, Source a Target, jedna osoba nebo skupina na řádek, například: sarah.chen@contoso.com,sarah.chen@fabrikam.com. Řádek záhlaví je volitelný a řádky začínající # se ignorují.</value></data>
+  <data name="Ui_IdentityOnlyAttention" xml:space="preserve"><value>Pouze řádky vyžadující pozornost</value></data>
+  <data name="Forms_Cp_QuestionIdsChanged" xml:space="preserve"><value>Otázek, které na kopii dostaly jiné ID: {0}. Větvení bylo nasměrováno na nová ID, ale tok Power Automate, který tyto otázky čte (body/r...), musí být na ně nasměrován znovu.</value></data>
+  <data name="Forms_Cp_NoQuestionsCopied" xml:space="preserve"><value>Nešlo zkopírovat žádnou otázku, proto je nový formulář v cíli prázdný. Odstraňte jej tam a zkuste to znovu.</value></data>
+  <data name="Forms_Cp_PartialNotMapped" xml:space="preserve"><value>Zkopírovány byly jen {0} z {1} otázek, proto se tato kopie nezaznamenává pro nástroj Toky. Zkopírujte formulář znovu, abyste získali úplný.</value></data>
+  <data name="Forms_AddWatermark" xml:space="preserve"><value>Přidat sdílený formulář: vložte jeho odkaz nebo ID</value></data>
+  <data name="Forms_AddTip" xml:space="preserve"><value>Formulář sdílený s vámi není ve vašem vlastním seznamu. Vložte adresu jeho stránky úprav nebo odpovědí (použije se část „id=...“) nebo ID formuláře. Krátké odkazy forms.office.com/r/... ID neobsahují.</value></data>
+  <data name="Forms_AddButton" xml:space="preserve"><value>Přidat formulář</value></data>
+  <data name="Forms_AddChecking" xml:space="preserve"><value>Kontroluje se formulář…</value></data>
+  <data name="Forms_AddBadLink" xml:space="preserve"><value>Nenalezeno žádné ID formuláře. Vložte úplnou adresu formuláře (odkaz s id=...) nebo samotné ID formuláře; krátké odkazy forms.office.com/r/... nelze použít.</value></data>
+  <data name="Forms_AddNotFound" xml:space="preserve"><value>Tento formulář nelze s tímto účtem přečíst. Zkontrolujte, že je sdílen s přihlášeným účtem a že je odkaz úplný.</value></data>
+  <data name="Forms_AddedOne" xml:space="preserve"><value>Přidán „{0}“ a vybrán.</value></data>
+  <data name="Forms_AddAlready" xml:space="preserve"><value>„{0}“ je již v seznamu; je vybrán.</value></data>
+  <data name="Flows_CancelledPartial" xml:space="preserve"><value>Zrušeno po {0} z {1} balíčků. Aktualizované balíčky, které již byly zapsány, jsou uchovány v {2}; ostatní nebyly změněny.</value></data>
+  <data name="Svc_CT_ParentNotKept" xml:space="preserve"><value>Typ obsahu {0} byl vytvořen bez nadřazeného typu ({1}), protože SharePoint nadřazený typ nepřijal; může mu chybět vestavěné sloupce tohoto typu</value></data>
+  <data name="Teams_Warn_StillImporting" xml:space="preserve"><value>{0} je stále v režimu importu, protože kopírování se zastavilo před dokončením, takže do něj zatím nelze přispívat. Zkopírujte tým nebo chat znovu a dokončete jej.</value></data>
+  <data name="Teams_CloseWhileCopying" xml:space="preserve"><value>Kopírování stále běží. Pokud nyní zavřete, kanály a chaty, které se importují, zůstanou zamčené (v režimu importu), dokud kopírování nespustíte znovu. Přesto zavřít?</value></data>
+  <data name="Teams_CancelStillImporting" xml:space="preserve"><value>Kanály a chaty, jejichž zprávy se importovaly, zůstanou v režimu importu (nelze do nich přispívat), dokud kopírování nespustíte znovu a nedokončíte je.</value></data>
+  <data name="Teams_Msg_ImportedName" xml:space="preserve"><value>Importováno</value></data>
+  <data name="Teams_Msg_ImageNotCopied" xml:space="preserve"><value>[obrázek nezkopírován]</value></data>
+  <data name="Teams_Chat_HistoryNotShared" xml:space="preserve"><value>{0}: členů přidaných zpět bez historie chatu (Teams ji s nimi nesdílí): {1}, proto nevidí importované zprávy.</value></data>
+  <data name="Teams_MapInUse" xml:space="preserve"><value>Uložený soubor průběhu kopírování Teams používá jiná kopie aplikace nebo jiný program. Zkuste to za chvíli znovu.</value></data>
+  <data name="Teams_StepTeams" xml:space="preserve"><value>Týmy</value></data>
+  <data name="Teams_StepChats" xml:space="preserve"><value>Chaty</value></data>
+  <data name="Teams_NoneSelected" xml:space="preserve"><value>Není vybrán žádný tým</value></data>
+  <data name="Teams_NoChatsSelected" xml:space="preserve"><value>Není vybrán žádný chat</value></data>
+  <data name="Teams_Chats_Header" xml:space="preserve"><value>Chaty</value></data>
+  <data name="Teams_Chats_None" xml:space="preserve"><value>Nekopírovat žádné chaty</value></data>
+  <data name="Teams_Chats_NoneHint" xml:space="preserve"><value>Zkopírují se pouze týmy, které jste zvolili. Toto je výchozí.</value></data>
+  <data name="Teams_Chats_Copy" xml:space="preserve"><value>Kopírovat chaty</value></data>
+  <data name="Teams_Chats_CopyHint" xml:space="preserve"><value>Zvolte chaty ke kopírování. Každý se v cíli stane novým skupinovým chatem; kopírování chatů vyžaduje tajný klíč klienta v cílové registraci.</value></data>
+  <data name="Teams_Chats_SelectAll" xml:space="preserve"><value>Vybrat všechny chaty</value></data>
+  <data name="Teams_Chats_Clear" xml:space="preserve"><value>Zrušit výběr chatů</value></data>
+  <data name="Teams_Chats_NeedOne" xml:space="preserve"><value>Zaškrtněte alespoň jeden chat, nebo zvolte „Nekopírovat žádné chaty“ a přejděte Zpět a vyberte tým.</value></data>
+  <data name="Teams_Chats_NothingChosen" xml:space="preserve"><value>Není zvoleno nic ke kopírování: přejděte Zpět a zaškrtněte tým, nebo zvolte Kopírovat chaty.</value></data>
+  <data name="Teams_Choose_TeamsHeader" xml:space="preserve"><value>Týmy ke kopírování</value></data>
+  <data name="Teams_Choose_Reload" xml:space="preserve"><value>Načíst znovu</value></data>
+  <data name="Teams_Choose_ReloadTip" xml:space="preserve"><value>Znovu přečte vaše týmy a chaty.</value></data>
+  <data name="Teams_Choose_ChatsHeader" xml:space="preserve"><value>Najít chaty jiných osob</value></data>
+  <data name="Teams_Choose_ChatsIntro" xml:space="preserve"><value>Chat se najde přes osoby, které v něm jsou. Zvolte osoby, jejichž chaty chcete, a pak jejich chaty přidejte do seznamu níže.</value></data>
+  <data name="Teams_Choose_Step1" xml:space="preserve"><value>1.  Zvolte osoby</value></data>
+  <data name="Teams_Choose_Step2" xml:space="preserve"><value>2.  Přidejte jejich chaty do seznamu</value></data>
+  <data name="Teams_Choose_FindTip" xml:space="preserve"><value>Napište začátek jména nebo e-mailovou adresu a klikněte na Najít osoby.</value></data>
+  <data name="Teams_Choose_Or" xml:space="preserve"><value>nebo</value></data>
+  <data name="Teams_Choose_PeopleList" xml:space="preserve"><value>Nalezené osoby</value></data>
+  <data name="Teams_Choose_PeopleSelectAll" xml:space="preserve"><value>Vybrat všechny osoby</value></data>
+  <data name="Teams_Choose_PeopleClear" xml:space="preserve"><value>Zrušit výběr osob</value></data>
 </root>

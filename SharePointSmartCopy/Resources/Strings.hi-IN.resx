@@ -1858,4 +1858,493 @@
   <data name="Svc_Meta_EditorUnresolved" xml:space="preserve"><value>Modified By ({0}) लक्ष्य पर नहीं मिला: यह आयात करने वाला खाता बनने के बजाय Created By का अनुसरण करता है</value></data>
   <data name="Svc_Meta_AuthorUnresolved" xml:space="preserve"><value>Created By ({0}) लक्ष्य पर नहीं मिला: इसे आयात करने वाले खाते के बजाय सिस्टम खाते के रूप में दर्ज किया गया</value></data>
   <data name="Svc_Mig_FolderPeopleMissing" xml:space="preserve"><value>ℹ {0:N0} फ़ोल्डर (Document Sets सहित) के Created By या Modified By में कोई ईमेल नहीं था (सिस्टम खाता, SharePoint ऐप या हटाया गया खाता): उस व्यक्ति को फ़ाइलों की तरह ही सिस्टम खाते के रूप में दर्ज किया गया है, आयात करने वाले खाते के रूप में नहीं</value></data>
+  <data name="Svc_Meta_DraftStampSkipped" xml:space="preserve"><value>Modified By / Modified Date सेट नहीं किए गए: इस लाइब्रेरी के लिए माइनर वर्शन दोबारा चालू नहीं किए जा सके, और उनके बंद रहते ड्राफ्ट पर इन्हें लिखने से वह प्रकाशित हो जाता।</value></data>
+  <data name="Ui_FilterHeader" xml:space="preserve"><value>केवल मेल खाने वाली फ़ाइलें कॉपी करें (वैकल्पिक)</value></data>
+  <data name="Ui_FilterIntro" xml:space="preserve"><value>आपके भरे हर नियम से मेल खाना ज़रूरी है। मेल न खाने वाली फ़ाइलें कॉपी से बाहर रखी जाती हैं (लॉग बताता है कितनी); जिन फ़ोल्डरों में कोई मेल खाती फ़ाइल नहीं जाती, वे नहीं बनाए जाते। ये नियम सहेजे नहीं जाते: ये केवल इसी रन पर लागू होते हैं।</value></data>
+  <data name="Ui_FilterAfter" xml:space="preserve"><value>इस तारीख को या उसके बाद संशोधित</value></data>
+  <data name="Ui_FilterBefore" xml:space="preserve"><value>इस तारीख को या उससे पहले संशोधित</value></data>
+  <data name="Ui_FilterDateHint" xml:space="preserve"><value>उदा. 1/31/2024</value></data>
+  <data name="Ui_FilterInclude" xml:space="preserve"><value>केवल ये प्रकार</value></data>
+  <data name="Ui_FilterExclude" xml:space="preserve"><value>इन प्रकारों को छोड़ें</value></data>
+  <data name="Ui_FilterMin" xml:space="preserve"><value>कम से कम (MB)</value></data>
+  <data name="Ui_FilterMax" xml:space="preserve"><value>अधिकतम (MB)</value></data>
+  <data name="Ui_FilterAuthor" xml:space="preserve"><value>निर्माता में शामिल है</value></data>
+  <data name="Flt_Summary" xml:space="preserve"><value>केवल मेल खाने वाली फ़ाइलें: {0}।</value></data>
+  <data name="Flt_BadDate" xml:space="preserve"><value>&quot;{0}&quot; ऐसी तारीख नहीं है जिसे यह कंप्यूटर समझता हो, इसलिए वह नियम लागू नहीं किया गया।</value></data>
+  <data name="Flt_BadSize" xml:space="preserve"><value>&quot;{0}&quot; मेगाबाइट की संख्या नहीं है, इसलिए वह नियम लागू नहीं किया गया।</value></data>
+  <data name="Flt_NotIncluded" xml:space="preserve"><value>छोड़ा गया: {0} कॉपी किए जाने वाले प्रकारों में नहीं है।</value></data>
+  <data name="Flt_NoExtension" xml:space="preserve"><value>कोई एक्सटेंशन नहीं</value></data>
+  <data name="Flt_Excluded" xml:space="preserve"><value>छोड़ा गया: {0} फ़ाइलें कॉपी नहीं की जातीं।</value></data>
+  <data name="Flt_TooOld" xml:space="preserve"><value>छोड़ा गया: {0} को संशोधित, {1} से पहले।</value></data>
+  <data name="Flt_TooNew" xml:space="preserve"><value>छोड़ा गया: {0} को संशोधित, {1} के बाद।</value></data>
+  <data name="Flt_TooSmall" xml:space="preserve"><value>छोड़ा गया: {0}, {1} से छोटी है।</value></data>
+  <data name="Flt_TooBig" xml:space="preserve"><value>छोड़ा गया: {0}, {1} से बड़ी है।</value></data>
+  <data name="Flt_WrongAuthor" xml:space="preserve"><value>छोड़ा गया: {0} द्वारा बनाई गई, {1} द्वारा नहीं।</value></data>
+  <data name="Flt_DescAfter" xml:space="preserve"><value>{0} को या उसके बाद संशोधित</value></data>
+  <data name="Flt_DescBefore" xml:space="preserve"><value>{0} को या उससे पहले संशोधित</value></data>
+  <data name="Flt_DescInclude" xml:space="preserve"><value>केवल {0}</value></data>
+  <data name="Flt_DescExclude" xml:space="preserve"><value>{0} नहीं</value></data>
+  <data name="Flt_DescMin" xml:space="preserve"><value>कम से कम {0}</value></data>
+  <data name="Flt_DescMax" xml:space="preserve"><value>अधिकतम {0}</value></data>
+  <data name="Flt_DescAuthor" xml:space="preserve"><value>{0} द्वारा बनाई गई</value></data>
+  <data name="Flt_LeftOut" xml:space="preserve"><value>{0:N0} फ़ाइलें फ़िल्टर से मेल नहीं खाईं और छोड़ दी गईं ({1})।</value></data>
+  <data name="Ui_KeepBoth" xml:space="preserve"><value>दोनों रखें</value></data>
+  <data name="Ui_KeepBothHelp" xml:space="preserve"><value>जब लक्ष्य पर उसी नाम की फ़ाइल पहले से हो, तो आने वाली फ़ाइल &quot;name (1).ext&quot; के रूप में कॉपी होती है (फिर (2) और आगे) और मौजूदा फ़ाइल को छुआ नहीं जाता। जो Document Sets और अन्य कंटेनर पहले से मौजूद हैं, उन्हें फ़ोल्डर की तरह खंगाला जाता है, इसलिए उनकी फ़ाइलें भी दोनों रखी जाती हैं। जो सूची आइटम पहले से मौजूद हैं, उन्हें छुआ नहीं जाता।</value></data>
+  <data name="VM_StartSummaryKeepBoth" xml:space="preserve"><value>दोनों रखें (नई फ़ाइल के नाम में संख्या जुड़ेगी)</value></data>
+  <data name="VM_OverwriteKeepBoth" xml:space="preserve"><value>दोनों रखें</value></data>
+  <data name="Res_KeptBoth" xml:space="preserve"><value>दोनों रखे गए: लक्ष्य पर पहले से &quot;{0}&quot; था, इसलिए यह फ़ाइल &quot;{1}&quot; के रूप में कॉपी की गई।</value></data>
+  <data name="Res_KeptBothCount" xml:space="preserve"><value>{0:N0} फ़ाइलें लक्ष्य पर पहले से मौजूद थीं और नए नाम से कॉपी की गईं (दोनों रखें)।</value></data>
+  <data name="Job_CliUsage" xml:space="preserve"><value>SharePointSmartCopy.exe --run-job &quot;job name&quot; [--no-notify]   सहेजा हुआ जॉब बिना विंडो के चलाता है&apos;
+SharePointSmartCopy.exe --list-jobs                          सहेजे हुए जॉब की सूची दिखाता है&apos;
+एग्ज़िट कोड: 0 पूरा, कुछ विफल नहीं हुआ; 1 पूरा, कुछ आइटम विफल हुए या रद्द किए गए; 2 चल नहीं सका; 3 कमांड लाइन समझ नहीं आई।</value></data>
+  <data name="Job_CliNone" xml:space="preserve"><value>कोई सहेजा हुआ जॉब नहीं है। विकल्प चरण से &quot;जॉब के रूप में सहेजें&quot; से एक सहेजें।</value></data>
+  <data name="Job_CliNotFound" xml:space="preserve"><value>&quot;{0}&quot; नाम का कोई सहेजा हुआ जॉब नहीं है। नाम देखने के लिए --list-jobs के साथ चलाएँ।</value></data>
+  <data name="Job_CliStart" xml:space="preserve"><value>सहेजा हुआ जॉब &quot;{0}&quot; चल रहा है: {1}</value></data>
+  <data name="Job_CliDone" xml:space="preserve"><value>पूरा: {0:N0} कॉपी हुए, {1:N0} विफल, {2:N0} छोड़े गए, {3:N0} रद्द किए गए, {4} मिनट में।</value></data>
+  <data name="Job_CliNotRun" xml:space="preserve"><value>जॉब चल नहीं सका: {0}</value></data>
+  <data name="Job_CliNotifyProblem" xml:space="preserve"><value>सूचना भेजी नहीं जा सकी: {0}</value></data>
+  <data name="Job_LastResult" xml:space="preserve"><value>{0:N0} कॉपी हुए, {1:N0} विफल, {2:N0} छोड़े गए</value></data>
+  <data name="Job_LastNotRun" xml:space="preserve"><value>चल नहीं सका: {0}</value></data>
+  <data name="Job_NotifyClean" xml:space="preserve"><value>कॉपी जॉब &quot;{0}&quot; पूरा हुआ</value></data>
+  <data name="Job_NotifyProblems" xml:space="preserve"><value>कॉपी जॉब &quot;{0}&quot; समस्याओं के साथ पूरा हुआ</value></data>
+  <data name="Job_NotifyCouldNotRun" xml:space="preserve"><value>कॉपी जॉब &quot;{0}&quot; चल नहीं सका</value></data>
+  <data name="Job_NotifyBody" xml:space="preserve"><value>{0}। {1:N0} कॉपी हुए, {2:N0} विफल, {3:N0} छोड़े गए, {4:N0} रद्द किए गए, {5} मिनट में। पूरी रिपोर्ट ऐप में इतिहास के अंतर्गत है।</value></data>
+  <data name="Job_NotifyBodyNotRun" xml:space="preserve"><value>{0}। यह चल नहीं सका: {1}</value></data>
+  <data name="Job_NotifyWebhookFailed" xml:space="preserve"><value>वेबहुक ने संदेश स्वीकार नहीं किया: {0}।</value></data>
+  <data name="Job_NotifyMailFailed" xml:space="preserve"><value>ईमेल भेजा नहीं जा सका (इसके लिए Microsoft Graph की delegated परमिशन Mail.Send चाहिए): {0}।</value></data>
+  <data name="Job_ScheduleNoExe" xml:space="preserve"><value>इस प्रोग्राम का पथ पढ़ा नहीं जा सका, इसलिए टास्क नहीं बनाया जा सकता।</value></data>
+  <data name="Job_ScheduleNoStart" xml:space="preserve"><value>Windows Task Scheduler (schtasks.exe) शुरू नहीं किया जा सका।</value></data>
+  <data name="Ui_SavedJobs" xml:space="preserve"><value>सहेजे हुए जॉब</value></data>
+  <data name="Ui_SavedJobsIntro" xml:space="preserve"><value>सहेजा हुआ जॉब यह याद रखता है कि आप कहाँ से कहाँ कॉपी करते हैं, क्या चुना है और कौन से विकल्प हैं, ताकि उसे यहाँ खोला जा सके, बैकग्राउंड में चलाया जा सके, या कीबोर्ड पर किसी के बिना शेड्यूल पर चलाया जा सके।</value></data>
+  <data name="Ui_SavedJobsNone" xml:space="preserve"><value>अभी कोई सहेजा हुआ जॉब नहीं है। कॉपी सेट करें, और विकल्प चरण पर &quot;जॉब के रूप में सहेजें&quot; पर क्लिक करें।</value></data>
+  <data name="Ui_SaveJob" xml:space="preserve"><value>जॉब के रूप में सहेजें...</value></data>
+  <data name="Ui_SaveJobTip" xml:space="preserve"><value>यह सेटअप सहेजता है ताकि इसे दोबारा, बैकग्राउंड में, या शेड्यूल पर चलाया जा सके।</value></data>
+  <data name="Ui_SaveJobTitle" xml:space="preserve"><value>जॉब के रूप में सहेजें</value></data>
+  <data name="Ui_SaveJobSummary" xml:space="preserve"><value>सहेजता है: {0}, इस चरण पर चुने गए विकल्पों के साथ।</value></data>
+  <data name="Ui_SaveJobName" xml:space="preserve"><value>जॉब का नाम</value></data>
+  <data name="Ui_SaveJobNeedName" xml:space="preserve"><value>जॉब को एक नाम दें।</value></data>
+  <data name="Ui_SaveJobReplace" xml:space="preserve"><value>&quot;{0}&quot; नाम का जॉब पहले से मौजूद है। उसे बदलें?</value></data>
+  <data name="Ui_SaveJobNotify" xml:space="preserve"><value>बिना निगरानी वाला रन खत्म होने पर मुझे बताएँ (वैकल्पिक)</value></data>
+  <data name="Ui_SaveJobNotifyHelp" xml:space="preserve"><value>Microsoft Teams या Slack के incoming-webhook पते के लिए कुछ रजिस्टर करने की ज़रूरत नहीं है। ईमेल साइन-इन किए खाते से Microsoft Graph के ज़रिए भेजा जाता है और इसके लिए वैकल्पिक delegated परमिशन Mail.Send चाहिए।</value></data>
+  <data name="Ui_SaveJobWebhook" xml:space="preserve"><value>Teams या Slack वेबहुक पता</value></data>
+  <data name="Ui_SaveJobEmail" xml:space="preserve"><value>ईमेल पता</value></data>
+  <data name="Ui_SaveJobOnlyProblems" xml:space="preserve"><value>केवल तब बताएँ जब कुछ विफल हो या चल न सके</value></data>
+  <data name="Ui_SaveJobBadWebhook" xml:space="preserve"><value>वेबहुक पता https:// से शुरू होना चाहिए।</value></data>
+  <data name="Ui_SaveJobSaved" xml:space="preserve"><value>जॉब &quot;{0}&quot; सहेजा गया।</value></data>
+  <data name="Ui_JobOpen" xml:space="preserve"><value>विज़ार्ड में खोलें</value></data>
+  <data name="Ui_JobOpenTip" xml:space="preserve"><value>दोनों साइट कनेक्ट करता है और चयन व विकल्प लोड करता है ताकि आप उन्हें देखकर कॉपी शुरू करें दबा सकें।</value></data>
+  <data name="Ui_JobRunNow" xml:space="preserve"><value>अभी बैकग्राउंड में चलाएँ</value></data>
+  <data name="Ui_JobRunNowTip" xml:space="preserve"><value>जॉब को बिना विंडो के शुरू करता है (कमांड लाइन जैसा ही)। परिणाम इतिहास में मिलेगा।</value></data>
+  <data name="Ui_JobSchedule" xml:space="preserve"><value>शेड्यूल करें...</value></data>
+  <data name="Ui_JobUnschedule" xml:space="preserve"><value>शेड्यूल हटाएँ</value></data>
+  <data name="Ui_JobDelete" xml:space="preserve"><value>हटाएँ</value></data>
+  <data name="Ui_JobDeleteConfirm" xml:space="preserve"><value>सहेजा हुआ जॉब &quot;{0}&quot; (और उसका शेड्यूल) हटाएँ?</value></data>
+  <data name="Ui_JobLastRun" xml:space="preserve"><value>पिछला रन {0}: {1}</value></data>
+  <data name="Ui_JobNeverRun" xml:space="preserve"><value>अभी तक चलाया नहीं गया</value></data>
+  <data name="Ui_JobScheduled" xml:space="preserve"><value>शेड्यूल किया गया</value></data>
+  <data name="Ui_JobNextRun" xml:space="preserve"><value>शेड्यूल किया गया। अगला रन: {0}</value></data>
+  <data name="Ui_JobStarted" xml:space="preserve"><value>&quot;{0}&quot; बैकग्राउंड में शुरू किया गया। परिणाम इतिहास में मिलेगा।</value></data>
+  <data name="Ui_JobScheduleCreated" xml:space="preserve"><value>&quot;{0}&quot; को Windows Task Scheduler के साथ शेड्यूल किया गया।</value></data>
+  <data name="Ui_JobScheduleRemoved" xml:space="preserve"><value>&quot;{0}&quot; का शेड्यूल हटाया गया।</value></data>
+  <data name="Ui_JobScheduleTitle" xml:space="preserve"><value>&quot;{0}&quot; शेड्यूल करें</value></data>
+  <data name="Ui_JobScheduleHelp" xml:space="preserve"><value>Windows Task Scheduler जॉब को आपके रूप में तब शुरू करता है जब आप Windows में साइन इन हों। इसके लिए ऐसा साइन-इन चाहिए जो ब्राउज़र न माँगे: सेटिंग्स में &quot;शेड्यूल किए जॉब के लिए साइन-इन याद रखें&quot; देखें।</value></data>
+  <data name="Ui_JobOnce" xml:space="preserve"><value>एक बार</value></data>
+  <data name="Ui_JobDaily" xml:space="preserve"><value>हर दिन</value></data>
+  <data name="Ui_JobWeekly" xml:space="preserve"><value>हर सप्ताह</value></data>
+  <data name="Ui_JobAtTime" xml:space="preserve"><value>समय</value></data>
+  <data name="Ui_JobOnDay" xml:space="preserve"><value>दिन</value></data>
+  <data name="Ui_JobOnDate" xml:space="preserve"><value>तारीख</value></data>
+  <data name="Ui_JobScheduleCreate" xml:space="preserve"><value>शेड्यूल बनाएँ</value></data>
+  <data name="Ui_JobBadTime" xml:space="preserve"><value>&quot;{0}&quot; दिन का कोई समय नहीं है (उदाहरण के लिए 02:00)।</value></data>
+  <data name="Ui_JobBadDate" xml:space="preserve"><value>&quot;{0}&quot; कोई तारीख नहीं है।</value></data>
+  <data name="Ui_RememberSignIn" xml:space="preserve"><value>शेड्यूल किए जॉब के लिए साइन-इन याद रखें</value></data>
+  <data name="Ui_RememberSignInHelp" xml:space="preserve"><value>रन के बीच आपका Microsoft साइन-इन आपके Windows खाते के लिए एन्क्रिप्ट करके रखता है, ताकि Task Scheduler द्वारा शुरू किए गए जॉब को ब्राउज़र की ज़रूरत न पड़े। इसे हटाने के लिए साइन आउट करें या इसे बंद करें। जो भी आपके रूप में प्रोग्राम चला सकता है, वह इसका उपयोग कर सकता है, जैसे ब्राउज़र का सहेजा हुआ सत्र।</value></data>
+  <data name="Ui_CertificateThumbprint" xml:space="preserve"><value>सर्टिफ़िकेट थंबप्रिंट (ऐप के रूप में साइन इन, कोई उपयोगकर्ता नहीं)</value></data>
+  <data name="Ui_CertificateThumbprintHint" xml:space="preserve"><value>वैकल्पिक, बिना निगरानी वाले रन के लिए। सर्टिफ़िकेट इस PC के Windows सर्टिफ़िकेट स्टोर (Personal) में होना चाहिए, उसकी पब्लिक की इस ऐप रजिस्ट्रेशन में अपलोड होनी चाहिए, और रजिस्ट्रेशन को एडमिन सहमति के साथ APPLICATION परमिशन चाहिए: Microsoft Graph Sites.FullControl.All और SharePoint Sites.FullControl.All। किसी व्यक्ति के रूप में साइन इन करने के लिए खाली छोड़ें। Forms, Flows और Teams इम्पोर्ट के लिए व्यक्ति चाहिए और ये इस मोड में उपलब्ध नहीं हैं; टेनेंट ID असली टेनेंट की होनी चाहिए (&quot;common&quot; नहीं)।</value></data>
+  <data name="Svc_Auth_AppOnlyNotSupported" xml:space="preserve"><value>इसके लिए साइन-इन किया हुआ व्यक्ति चाहिए, इसलिए जब ऐप सर्टिफ़िकेट से साइन इन करता है तब यह उपलब्ध नहीं है। व्यक्ति के रूप में साइन इन करने के लिए सेटिंग्स में सर्टिफ़िकेट थंबप्रिंट खाली करें।</value></data>
+  <data name="Svc_Auth_AppOnlyNeedsTenant" xml:space="preserve"><value>सर्टिफ़िकेट से साइन इन करने के लिए डायरेक्टरी की टेनेंट ID चाहिए (&quot;common&quot; नहीं)। इसे सेटिंग्स में दर्ज करें।</value></data>
+  <data name="Svc_Auth_CertNotFound" xml:space="preserve"><value>इस PC के सर्टिफ़िकेट स्टोर (Personal, Current User या Local Machine) में थंबप्रिंट {0} वाला कोई सर्टिफ़िकेट नहीं मिला।</value></data>
+  <data name="Svc_Auth_AppOnlyName" xml:space="preserve"><value>ऐप ({0})</value></data>
+  <data name="Job_NotifyMailNeedsPerson" xml:space="preserve"><value>ईमेल साइन-इन किए व्यक्ति से भेजा जाता है, इसलिए जब ऐप सर्टिफ़िकेट से साइन इन करता है तब यह उपलब्ध नहीं है। इसके बजाय Teams या Slack वेबहुक का उपयोग करें।</value></data>
+  <data name="Ui_RunControlsHeader" xml:space="preserve"><value>गति सीमा और समय विंडो (वैकल्पिक)</value></data>
+  <data name="Ui_RunControlsIntro" xml:space="preserve"><value>सीमित करें कि कॉपी स्रोत से कितनी तेज़ी से पढ़े (इससे पूरी कॉपी की गति नियंत्रित होती है), और/या उसे केवल कुछ घंटों में कॉपी करने दें: विंडो के बाहर कॉपी खुद रुककर प्रतीक्षा करती है और विंडो के भीतर आगे बढ़ती है। जो फ़ाइल भेजी जा रही है वह पूरी होती है। आप चल रही कॉपी को रोक और फिर शुरू भी कर सकते हैं। ये सेटिंग केवल इसी रन पर लागू होती हैं; सहेजा हुआ जॉब इन्हें याद रखता है।</value></data>
+  <data name="Ui_SpeedLimit" xml:space="preserve"><value>गति सीमा (MB प्रति सेकंड)</value></data>
+  <data name="Ui_NoLimit" xml:space="preserve"><value>कोई नहीं</value></data>
+  <data name="Ui_OnlyBetween" xml:space="preserve"><value>केवल इस बीच कॉपी करें</value></data>
+  <data name="Ui_And" xml:space="preserve"><value>और</value></data>
+  <data name="Ui_WindowFrom" xml:space="preserve"><value>विंडो प्रारंभ</value></data>
+  <data name="Ui_WindowTo" xml:space="preserve"><value>विंडो समाप्ति</value></data>
+  <data name="Ui_PauseCopy" xml:space="preserve"><value>रोकें</value></data>
+  <data name="Ui_ResumeCopy" xml:space="preserve"><value>फिर शुरू करें</value></data>
+  <data name="Run_Paused" xml:space="preserve"><value>रुका हुआ। फिर शुरू करें पर क्लिक करने तक कोई नई फ़ाइल शुरू नहीं होगी (भेजी जा रही फ़ाइल पूरी होती है)।</value></data>
+  <data name="Run_WaitingForWindow" xml:space="preserve"><value>कॉपी विंडो की प्रतीक्षा ({0} से {1})। यह खुद आगे बढ़ेगी।</value></data>
+  <data name="Run_BadSpeed" xml:space="preserve"><value>&quot;{0}&quot; मेगाबाइट प्रति सेकंड की संख्या नहीं है, इसलिए कोई सीमा लागू नहीं की गई।</value></data>
+  <data name="Run_WindowNeedsBoth" xml:space="preserve"><value>विंडो के दोनों समय भरें (या कोई नहीं)।</value></data>
+  <data name="Run_BadTime" xml:space="preserve"><value>विंडो के समय 20:00 और 06:00 जैसे दिखने चाहिए।</value></data>
+  <data name="Link_RowNote" xml:space="preserve"><value>लिंक ठीक किए गए: इस फ़ाइल के {0:N0} लिंक अब कॉपी की ओर इशारा करते हैं (लिंक रिपोर्ट देखें)।</value></data>
+  <data name="Link_WhereColumn" xml:space="preserve"><value>कॉलम &quot;{0}&quot;</value></data>
+  <data name="Ui_AdvancedRepeatSection" xml:space="preserve"><value>दोहराई गई और बिना निगरानी वाली कॉपी (सभी डिफ़ॉल्ट रूप से बंद)</value></data>
+  <data name="VM_StartSummaryExtras" xml:space="preserve"><value>इन्हें भी चालू किया: {0}।</value></data>
+  <data name="Ui_AdvancedFilesSection" xml:space="preserve"><value>कौन सी फ़ाइलें, और उनके नाम</value></data>
+  <data name="Ui_AdvancedOptionsHint" xml:space="preserve"><value>कॉपी का तरीका, कौन सी फ़ाइलें, वर्शन, लिंक, दोहराए गए रन</value></data>
+  <data name="Ui_AdvSecTransfer" xml:space="preserve"><value>फ़ाइलें कैसे ट्रांसफ़र होती हैं</value></data>
+  <data name="Ui_AdvSecTransferHint" xml:space="preserve"><value>इन्हें न छेड़ें, जब तक कॉपी धीमी न हो, बार-बार थ्रॉटल न हो रही हो, या आप लक्ष्य पर Site Collection Admin न हों।</value></data>
+  <data name="Ui_AdvSecFiles" xml:space="preserve"><value>कौन सी फ़ाइलें कॉपी होती हैं</value></data>
+  <data name="Ui_AdvSecFilesHint" xml:space="preserve"><value>कॉपी को कुछ फ़ाइलों तक सीमित करें, या वे फ़ाइल और फ़ोल्डर नाम सुधारें जिन्हें SharePoint अस्वीकार करता।</value></data>
+  <data name="Ui_AdvSecDates" xml:space="preserve"><value>तारीखें, लेखक और वर्शन संख्याएँ</value></data>
+  <data name="Ui_AdvSecDatesHint" xml:space="preserve"><value>कॉपी स्रोत से क्या रखे, इसका सूक्ष्म नियंत्रण।</value></data>
+  <data name="Ui_AdvSecLinks" xml:space="preserve"><value>कॉपी की गई सामग्री के भीतर लिंक</value></data>
+  <data name="Ui_AdvSecLinksHint" xml:space="preserve"><value>कॉपी की गई Word, Excel या PowerPoint फ़ाइल या सूची आइटम में ऐसा लिंक जो किसी ऐसी चीज़ की ओर इशारा करता है जिसे इस कॉपी ने भी कॉपी किया है, उसे कॉपी की ओर इशारा करने के लिए बदल दिया जाता है। स्रोत कभी नहीं बदला जाता।</value></data>
+  <data name="Ui_AdvSecRepeat" xml:space="preserve"><value>दोहराई गई और बिना निगरानी वाली कॉपी</value></data>
+  <data name="Ui_AdvSecRepeatHint" xml:space="preserve"><value>उस कॉपी के लिए जिसे आप दोबारा या रात भर चलाते हैं। इसे शेड्यूल पर चलाने के लिए सेटअप को जॉब के रूप में सहेजें।</value></data>
+  <data name="Ui_FixLinks" xml:space="preserve"><value>कॉपी की गई फ़ाइलों के लिंक को कॉपी की ओर अपडेट करें</value></data>
+  <data name="Ui_FixLinksHelp" xml:space="preserve"><value>डिफ़ॉल्ट रूप से बंद।
+उदाहरण: स्रोत पर Budget.xlsx से जुड़ी कॉपी की गई Word फ़ाइल अब लक्ष्य पर Budget.xlsx की कॉपी से जुड़ती है, इसलिए स्रोत हटने के बाद भी लिंक काम करता है।
+बदलाव: Word, Excel और PowerPoint फ़ाइलों (.docx .xlsx .pptx और उनके मैक्रो व टेम्पलेट रूप; केवल वर्तमान वर्शन) में, और सूची आइटम व कॉपी की गई लाइब्रेरी फ़ाइलों के लिंक और रिच-टेक्स्ट कॉलम में लिंक। केवल उन चीज़ों के लिंक बदले जाते हैं जिन्हें इस कॉपी ने भी कॉपी किया है।
+जैसे हैं वैसे छोड़े जाते हैं: जो कॉपी नहीं हुआ उसके लिंक, शेयरिंग लिंक, रिलेटिव लिंक, पुरानी .doc/.xls/.ppt फ़ाइलों के लिंक, और हस्ताक्षरित या पासवर्ड-सुरक्षित फ़ाइलें।
+लिंक रिपोर्ट हर देखे गए लिंक, उसके नए रूप, और लिंक छोड़े जाने का कारण बताती है। जिस फ़ाइल के लिंक बदले गए, वह अब स्रोत से ठीक-ठीक मेल नहीं खाती, और सत्यापन यह बताता है।</value></data>
+  <data name="Ui_ExportLinkReport" xml:space="preserve"><value>लिंक रिपोर्ट</value></data>
+  <data name="Link_Summary" xml:space="preserve"><value>लिंक: {0:N0} ठीक किए गए, {1:N0} देखे गए और जैसे थे वैसे छोड़े गए।</value></data>
+  <data name="Dlg_LinkReportMissing" xml:space="preserve"><value>इस रन की लिंक रिपोर्ट फ़ाइल अब मौजूद नहीं है।</value></data>
+  <data name="Svc_Ver_LinksFixedNote" xml:space="preserve"><value>इस फ़ाइल के लिंक जानबूझकर कॉपी की ओर किए गए थे, इसलिए यह स्रोत से अलग है। लिंक रिपोर्ट देखें।</value></data>
+  <data name="Link_SharingLink" xml:space="preserve"><value>शेयरिंग लिंक अपने आइटम को पते से नहीं, टोकन से पहचानता है, इसलिए उसे कॉपी की ओर नहीं किया जा सकता। कॉपी को दोबारा शेयर करें और लिंक बदलें।</value></data>
+  <data name="Link_RuleItem" xml:space="preserve"><value>यही फ़ाइल या फ़ोल्डर कॉपी किया गया था</value></data>
+  <data name="Link_RuleFolder" xml:space="preserve"><value>यह उस फ़ोल्डर के भीतर है जिसे कॉपी किया गया था</value></data>
+  <data name="Link_RuleSite" xml:space="preserve"><value>यह उस साइट के भीतर है जिसे पूरा कॉपी किया गया था</value></data>
+  <data name="Link_NotCopied" xml:space="preserve"><value>लिंक ऐसी चीज़ की ओर इशारा करता है जो इस कॉपी का हिस्सा नहीं है, इसलिए वह अब भी स्रोत की ओर इशारा करता है।</value></data>
+  <data name="Link_SkipLegacy" xml:space="preserve"><value>पुरानी बाइनरी Office फ़ाइल (.doc .xls .ppt): इसके लिंक सुरक्षित रूप से संपादित नहीं किए जा सकते, इसलिए इसे जैसा है वैसा कॉपी किया गया।</value></data>
+  <data name="Link_SkipTooBig" xml:space="preserve"><value>फ़ाइल 100 MB से बड़ी है: इसे जैसा है वैसा कॉपी किया गया, इसके लिंक देखे नहीं गए।</value></data>
+  <data name="Link_SkipSigned" xml:space="preserve"><value>फ़ाइल पर डिजिटल हस्ताक्षर है: लिंक बदलने से वह टूट जाता, इसलिए इसे जैसा है वैसा कॉपी किया गया।</value></data>
+  <data name="Link_SkipNotZip" xml:space="preserve"><value>फ़ाइल पासवर्ड-सुरक्षित या क्षतिग्रस्त है (यह पढ़ने योग्य Office पैकेज नहीं है): इसे जैसा है वैसा कॉपी किया गया।</value></data>
+  <data name="Link_Outcome_Fixed" xml:space="preserve"><value>ठीक किया गया</value></data>
+  <data name="Link_Outcome_LeftNotCopied" xml:space="preserve"><value>छोड़ा गया: इस कॉपी का हिस्सा नहीं</value></data>
+  <data name="Link_Outcome_LeftSharingLink" xml:space="preserve"><value>छोड़ा गया: शेयरिंग लिंक</value></data>
+  <data name="Link_Outcome_SkippedFile" xml:space="preserve"><value>फ़ाइल बदली नहीं गई</value></data>
+  <data name="Link_CsvHeader" xml:space="preserve"><value>आइटम,आइटम में कहाँ,परिणाम,मूल लिंक,नया लिंक,कारण</value></data>
+  <data name="Ui_IncrementalChanges" xml:space="preserve"><value>पिछले रन के बाद केवल जो बदला है उसे कॉपी करें</value></data>
+  <data name="Ui_IncrementalChangesHelp" xml:space="preserve"><value>उस कॉपी के लिए जिसे आप दोहराते हैं (चरणबद्ध कटओवर, रात्रिकालीन सिंक)। पहला रन सब कुछ सामान्य रूप से कॉपी करता है और स्रोत लाइब्रेरी का एक बदलाव बुकमार्क रखता है। बाद के रन SharePoint से केवल बुकमार्क के बाद के बदलाव पूछते हैं, इसलिए वे पूरा स्रोत दोबारा नहीं पढ़ते, और केवल वही फ़ाइलें कॉपी करते हैं (If newer के साथ, ताकि बदली फ़ाइलें अपडेट हों)। बुकमार्क तभी आगे बढ़ता है जब रन बिना किसी विफल या रद्द आइटम के खत्म हो। लक्ष्य पर लागू नहीं होता: स्रोत पर हटाई गई फ़ाइलें, और स्रोत पर नाम बदले या स्थानांतरित किए गए फ़ोल्डर (लॉग उन्हें सूचीबद्ध करता है)। यदि आप लक्ष्य पर कुछ बदलते या हटाते हैं, तो उसे फिर से मेल में लाने के लिए इस विकल्प के बिना एक बार चलाएँ। केवल फ़ाइल स्कोप के लिए।</value></data>
+  <data name="Delta_Unavailable" xml:space="preserve"><value>बदलाव ट्रैकिंग का उपयोग नहीं हो सका ({0}): सब कुछ पढ़ा जाता है।</value></data>
+  <data name="Delta_TargetGone" xml:space="preserve"><value>लक्ष्य फ़ोल्डर &quot;{0}&quot; अब मौजूद नहीं है, इसलिए सहेजा हुआ बदलाव बुकमार्क उपयोग नहीं किया गया: सब कुछ कॉपी किया जाता है।</value></data>
+  <data name="Delta_Restart" xml:space="preserve"><value>सहेजा हुआ बदलाव बुकमार्क उपयोग नहीं हो सका ({0}): सब कुछ दोबारा पढ़ा जाता है और नया बुकमार्क रखा जाता है।</value></data>
+  <data name="Delta_Changes" xml:space="preserve"><value>पिछले रन के बाद के बदलाव ({1}): कॉपी करने के लिए {0:N0} फ़ाइलें।</value></data>
+  <data name="Delta_Deleted" xml:space="preserve"><value>पिछले रन के बाद स्रोत पर {0:N0} आइटम हटाए गए। वे लक्ष्य पर नहीं हटाए जाते।</value></data>
+  <data name="Delta_FolderMoved" xml:space="preserve"><value>स्रोत पर एक फ़ोल्डर का नाम बदला गया या वह स्थानांतरित किया गया: {0}। लक्ष्य पुराना नाम रखता है।</value></data>
+  <data name="Delta_FolderMovedMore" xml:space="preserve"><value>स्रोत पर {0:N0} और फ़ोल्डर का नाम बदला गया या वे स्थानांतरित किए गए।</value></data>
+  <data name="Delta_FirstRun" xml:space="preserve"><value>बदलाव ट्रैकिंग के साथ पहला रन: सब कुछ पढ़ा गया, और अगले रन के लिए बुकमार्क रखा गया है।</value></data>
+  <data name="Delta_NoBookmarkSaved" xml:space="preserve"><value>इस चयन के लिए कोई बदलाव बुकमार्क नहीं रखा जा सका (बदलाव ट्रैकिंग उपलब्ध नहीं थी या पढ़ना अधूरा था): अगला रन फिर से सब कुछ पढ़ेगा।</value></data>
+  <data name="Delta_BookmarkExpired" xml:space="preserve"><value>स्रोत ने इसे अस्वीकार किया (HTTP {0})</value></data>
+  <data name="Delta_NoBookmark" xml:space="preserve"><value>स्रोत ने नया बुकमार्क नहीं लौटाया</value></data>
+  <data name="Delta_Saved" xml:space="preserve"><value>बदलाव बुकमार्क आगे बढ़ा: अगला रन यहाँ से केवल जो बदलेगा उसे कॉपी करेगा।</value></data>
+  <data name="Delta_NotSaved" xml:space="preserve"><value>बदलाव बुकमार्क आगे नहीं बढ़ाया गया, क्योंकि कुछ विफल हुआ या रन रद्द किया गया: अगला रन उन बदलावों को फिर से सूचीबद्ध करेगा।</value></data>
+  <data name="Ui_CopySiteGroupMembers" xml:space="preserve"><value>समूह सदस्य, कस्टम परमिशन स्तर और साइट एडमिन भी कॉपी करें</value></data>
+  <data name="Ui_CopySiteGroupMembersHelp" xml:space="preserve"><value>डिफ़ॉल्ट रूप से बंद, क्योंकि यह लोगों को एक्सेस देता है। परमिशन कॉपी करें चालू होने पर, लक्ष्य को स्रोत साइट के समूहों (Owners, Members, Visitors और कस्टम समूह) के लोग, वे कस्टम परमिशन स्तर जो लक्ष्य के पास नहीं हैं, और वही साइट कलेक्शन एडमिन मिलते हैं। लोगों का मिलान उपयोगकर्ता मैपिंग से होता है। जिस व्यक्ति को लक्ष्य नहीं ढूँढ पाता, दूसरे टेनेंट का सिक्योरिटी समूह और &quot;everyone&quot; क्लेम छोड़ दिए जाते हैं और रिपोर्ट में सूचीबद्ध होते हैं।</value></data>
+  <data name="Perm_SetupName" xml:space="preserve"><value>साइट समूह, परमिशन स्तर और एडमिन</value></data>
+  <data name="Perm_SetupDone" xml:space="preserve"><value>साइट एक्सेस कॉपी हुआ: {0:N0} परमिशन स्तर बनाए गए, {1:N0} समूह सदस्य जोड़े गए, {2:N0} साइट एडमिन जोड़े गए, {3:N0} छोड़े गए (रिपोर्ट में सूचीबद्ध)।</value></data>
+  <data name="Perm_SetupFailed" xml:space="preserve"><value>साइट समूह, सदस्य और एडमिन कॉपी नहीं किए जा सके: {0}</value></data>
+  <data name="Perm_LevelsNotRead" xml:space="preserve"><value>स्रोत साइट के परमिशन स्तर पढ़े नहीं जा सके।</value></data>
+  <data name="Perm_LevelFailed" xml:space="preserve"><value>परमिशन स्तर &quot;{0}&quot; बनाया नहीं जा सका (HTTP {1}: {2})</value></data>
+  <data name="Perm_GroupsNotRead" xml:space="preserve"><value>स्रोत साइट के समूह पढ़े नहीं जा सके।</value></data>
+  <data name="Perm_GroupMissing" xml:space="preserve"><value>समूह &quot;{0}&quot; लक्ष्य पर नहीं मिला या बनाया नहीं जा सका।</value></data>
+  <data name="Perm_MembersNotRead" xml:space="preserve"><value>&quot;{0}&quot; के सदस्य पढ़े नहीं जा सके।</value></data>
+  <data name="Perm_AdminLabel" xml:space="preserve"><value>साइट एडमिन</value></data>
+  <data name="Perm_NotOnTarget" xml:space="preserve"><value>लक्ष्य पर नहीं मिला</value></data>
+  <data name="Perm_AddFailed" xml:space="preserve"><value>जोड़ा नहीं जा सका, HTTP {0}</value></data>
+  <data name="Perm_AdminFailed" xml:space="preserve"><value>साइट एडमिन &quot;{0}&quot; जोड़ा नहीं जा सका (HTTP {1}: {2})</value></data>
+  <data name="Ui_CreateTargetSite" xml:space="preserve"><value>यह साइट बनाएँ</value></data>
+  <data name="Ui_CreateTargetSiteHelp" xml:space="preserve"><value>स्रोत से लक्ष्य साइट बनाता है: उसका शीर्षक, विवरण, भाषा और प्रकार (समूह-कनेक्टेड, कम्युनिकेशन, टीम साइट या सबसाइट)। लोगो, थीम, क्षेत्रीय सेटिंग और हब लिंक कॉपी नहीं होते। साइट बनाने का अधिकार चाहिए (टेनेंट सेटिंग &quot;users can create sites&quot;, या SharePoint एडमिन)।</value></data>
+  <data name="Prov_SourceNotRead" xml:space="preserve"><value>स्रोत साइट का विवरण पढ़ा नहीं जा सका।</value></data>
+  <data name="Prov_BadAddress" xml:space="preserve"><value>&quot;{0}&quot; ऐसा साइट पता नहीं है जो बनाया जा सके।</value></data>
+  <data name="Prov_CreatingSubsite" xml:space="preserve"><value>सबसाइट {0} बनाई जा रही है...</value></data>
+  <data name="Prov_CreatingSite" xml:space="preserve"><value>साइट {0} बनाई जा रही है...</value></data>
+  <data name="Prov_CreatingGroup" xml:space="preserve"><value>Microsoft 365 समूह {0} और उसकी साइट बनाई जा रही है...</value></data>
+  <data name="Prov_GroupNotCreated" xml:space="preserve"><value>समूह बनाया नहीं जा सका।</value></data>
+  <data name="Prov_Waiting" xml:space="preserve"><value>साइट के तैयार होने की प्रतीक्षा ({0} से)...</value></data>
+  <data name="Prov_TimedOut" xml:space="preserve"><value>साइट 5 मिनट बाद भी तैयार नहीं थी। बाद में फिर जाँचें; हो सकता है यह अब भी पूरी हो जाए।</value></data>
+  <data name="Prov_SubsiteFailed" xml:space="preserve"><value>सबसाइट बनाई नहीं जा सकी (HTTP {0}): {1}</value></data>
+  <data name="Prov_SiteFailed" xml:space="preserve"><value>साइट बनाई नहीं जा सकी (HTTP {0}): {1}</value></data>
+  <data name="Prov_SiteStatusError" xml:space="preserve"><value>साइट बनाते समय SharePoint ने त्रुटि बताई (स्थिति {0})।</value></data>
+  <data name="Prov_CreateFailed" xml:space="preserve"><value>साइट नहीं बनाई जा सकी: {0}</value></data>
+  <data name="Ui_CopySiteAppearance" xml:space="preserve"><value>साइट लोगो और हब एसोसिएशन भी कॉपी करें</value></data>
+  <data name="Ui_CopySiteAppearanceHelp" xml:space="preserve"><value>लक्ष्य का लोगो स्रोत के लोगो जैसा सेट करता है, और लक्ष्य को उसी हब साइट से जोड़ता है (केवल एक टेनेंट के भीतर; SharePoint एडमिन चाहिए)। साइट थीम कॉपी नहीं होती।</value></data>
+  <data name="Look_Name" xml:space="preserve"><value>साइट लोगो और हब</value></data>
+  <data name="Look_NoLogo" xml:space="preserve"><value>स्रोत का कोई कस्टम लोगो नहीं है</value></data>
+  <data name="Look_LogoFailed" xml:space="preserve"><value>लोगो कॉपी नहीं किया जा सका: {0}</value></data>
+  <data name="Look_LogoNotStored" xml:space="preserve"><value>लोगो इमेज लक्ष्य पर संग्रहीत नहीं की जा सकी।</value></data>
+  <data name="Look_GroupPhotoLeft" xml:space="preserve"><value>समूह चित्र सेट नहीं किया गया: {0}</value></data>
+  <data name="Look_NoHub" xml:space="preserve"><value>स्रोत किसी हब से जुड़ा नहीं है</value></data>
+  <data name="Look_SourceIsHub" xml:space="preserve"><value>स्रोत स्वयं एक हब साइट है</value></data>
+  <data name="Look_HubOtherTenant" xml:space="preserve"><value>हब दूसरे टेनेंट का है, इसलिए लक्ष्य को उससे नहीं जोड़ा गया</value></data>
+  <data name="Look_HubFailed" xml:space="preserve"><value>हब से जुड़ा नहीं जा सका: {0}</value></data>
+  <data name="Ui_ExpandAll" xml:space="preserve"><value>सभी विस्तृत करें</value></data>
+  <data name="Ui_ExpandAllTip" xml:space="preserve"><value>हर लाइब्रेरी के नीचे तीन स्तर तक हर फ़ोल्डर खोलता है। गहरे फ़ोल्डर क्लिक करने पर खुलते हैं।</value></data>
+  <data name="Ui_CollapseAll" xml:space="preserve"><value>सभी संक्षिप्त करें</value></data>
+  <data name="Ui_SiteChooseContent" xml:space="preserve"><value>चुनें क्या कॉपी करना है</value></data>
+  <data name="Ui_SiteChooseContentHint" xml:space="preserve"><value>जब तक आप यहाँ सीमित न करें, सब कुछ कॉपी होता है। किसी लाइब्रेरी या सूची को छोड़ने के लिए उसका चयन हटाएँ, या लाइब्रेरी खोलकर फ़ोल्डरों का चयन हटाएँ। पेज और साइट सेटिंग पहले की तरह विकल्पों का पालन करते हैं। जिस सूची को दूसरे लुकअप करते हैं उसे चयनित रहने दें, वरना वे लुकअप हल नहीं होंगे।</value></data>
+  <data name="Sel_Summary" xml:space="preserve"><value> — केवल {1} में से {0} लाइब्रेरी और {4} में से {3} सूचियाँ; {2} फ़ोल्डर या फ़ाइल चयन</value></data>
+  <data name="Sel_Active" xml:space="preserve"><value>केवल चुनी हुई सामग्री कॉपी हो रही है: {0} लाइब्रेरी, {1} फ़ोल्डर या फ़ाइल चयन; सूचियाँ केवल चुने जाने पर कॉपी होती हैं।</value></data>
+  <data name="VM_MinorVersionsSwitched" xml:space="preserve"><value>लक्ष्य की {0} लाइब्रेरी में माइनर वर्शन कुछ देर के लिए बंद करके फिर चालू किए गए, ताकि प्रकाशित फ़ाइलों के वर्शन लेबल बने रहें।</value></data>
+  <data name="Sel_LoadFailed" xml:space="preserve"><value>इस साइट की लाइब्रेरी पढ़ी नहीं जा सकीं ({0}): {1}। हो सकता है साइट हटा दी गई हो (साइट खोज उसे कुछ समय तक सूचीबद्ध कर सकती है) या इस खाते के पास उसका एक्सेस न हो। उसका चयन हटाएँ या साइट को उसके पते से दोबारा जोड़ें।</value></data>
+  <data name="Svc_PublishFailed" xml:space="preserve"><value>फ़ाइल कॉपी हो गई लेकिन प्रकाशित नहीं की जा सकी: {0}</value></data>
+  <data name="Job_AlreadyRunning" xml:space="preserve"><value>एक कॉपी पहले से चल रही है।</value></data>
+  <data name="Job_CouldNotConnect" xml:space="preserve"><value>{0} से कनेक्ट नहीं हो सका: {1}</value></data>
+  <data name="Job_NothingSelected" xml:space="preserve"><value>सहेजे हुए जॉब में कुछ चयनित नहीं है।</value></data>
+  <data name="Job_TargetsNotReady" xml:space="preserve"><value>सहेजे हुए जॉब की एक या अधिक लक्ष्य साइटें उपयोग नहीं की जा सकीं (लक्ष्य जाँचें देखें)।</value></data>
+  <data name="Job_DescSite" xml:space="preserve"><value>{0} साइटें: {1} से {2}</value></data>
+  <data name="Job_DescFiles" xml:space="preserve"><value>{0} चयनित आइटम: {1} से {2}</value></data>
+  <data name="Ui_AutoFixNames" xml:space="preserve"><value>अमान्य नाम अपने आप ठीक करें</value></data>
+  <data name="Ui_AutoFixNamesHelp" xml:space="preserve"><value>SharePoint कुछ नाम और पथ अस्वीकार करता है: शुरू या अंत में स्पेस, अवधि (.) पर खत्म होने वाला नाम, * : &lt; &gt; ? | &quot; और \ जैसे वर्ण, आरक्षित नाम (CON, PRN, ~$ उपसर्ग, _vti_), और बहुत लंबे नाम या पथ। चालू होने पर, ऐसे आइटम छोड़े जाने के बजाय सुधरे हुए नाम से कॉपी होते हैं (अमान्य वर्ण _ बन जाते हैं, लंबे नाम छोटे किए जाते हैं और एक्सटेंशन रखते हैं), और हर बदले आइटम में बताया जाता है कि उसका नाम क्या था। फ़ोल्डर भी इसी तरह सुधारे जाते हैं, ताकि फ़ाइलें सही फ़ोल्डर में रहें। बंद होने पर, उन्हें कॉपी-पूर्व जाँच चिह्नित करती है और वे छोड़ दिए जाते हैं।</value></data>
+  <data name="VM_CheckNowPreview" xml:space="preserve"><value>कॉपी शुरू करें पर {0:N0} नई फ़ाइलें कॉपी होंगी, {1:N0} बदली जाएँगी और {2:N0} जैसी हैं वैसी छोड़ी जाएँगी।</value></data>
+  <data name="VM_CheckNowKeptBoth" xml:space="preserve"><value>{0:N0} नए नाम से कॉपी होंगी (दोनों रखें)।</value></data>
+  <data name="VM_CheckNowLeftOut" xml:space="preserve"><value>{0:N0} फ़िल्टर द्वारा छोड़ दी जाएँगी।</value></data>
+  <data name="VM_CheckNowFixed" xml:space="preserve"><value>{0:N0} नाम ठीक किए जाएँगे।</value></data>
+  <data name="Ui_KeepVersionLabels" xml:space="preserve"><value>अतिरिक्त माइनर वर्शन न जोड़ें (माइनर वर्शन वाली लाइब्रेरी)</value></data>
+  <data name="Ui_KeepVersionLabelsHelp" xml:space="preserve"><value>यह तभी मायने रखता है जब लक्ष्य लाइब्रेरी माइनर वर्शन (1.0, 1.1, 2.0...) उपयोग करती हो। फ़ाइल वर्शन हमेशा अपनी संख्याओं के साथ कॉपी होते हैं। लेकिन कॉपी के बाद, मूल Modified By और Modified Date फ़ाइल पर लिखे जाते हैं, और माइनर वर्शन वाली लाइब्रेरी में SharePoint उस लिखने को एक और माइनर वर्शन के रूप में सहेजता है, इसलिए प्रकाशित 1.0 बनकर 1.1 हो जाता है। इसे रोकने के लिए इसे चालू करें: उस लिखने के लिए लक्ष्य लाइब्रेरी पर माइनर वर्शन बंद किए जाते हैं और तुरंत बाद फिर चालू कर दिए जाते हैं, इसलिए 1.0, 1.0 ही रहता है। इसके लिए Migration API मोड और मेटाडेटा सुरक्षित रखें चाहिए, और लक्ष्य पर लाइब्रेरी सेटिंग बदलने की परमिशन चाहिए (इसके बिना कॉपी पहले की तरह जारी रहती है)। जब तक लाइब्रेरी में यह बंद है, उसमें कोई और सहेजे तो मेजर वर्शन बनता है। डिफ़ॉल्ट रूप से चालू।</value></data>
+  <data name="VM_OutcomeClean" xml:space="preserve"><value> कॉपी पूरी: {0:N0} कॉपी हुए, {1:N0} पहले से अप-टू-डेट या छोड़े गए।</value></data>
+  <data name="VM_OutcomeFailures" xml:space="preserve"><value> कॉपी समस्याओं के साथ खत्म हुई: {0:N0} कॉपी हुए, {1:N0} विफल, {2:N0} छोड़े गए।</value></data>
+  <data name="VM_OutcomeCanceled" xml:space="preserve"><value> कॉपी रद्द की गई: {0:N0} कॉपी हुए, {1:N0} कॉपी नहीं हुए, {2:N0} छोड़े गए।</value></data>
+  <data name="Ui_ClickViewReportForDetails" xml:space="preserve"><value> विवरण के लिए रिपोर्ट देखें।</value></data>
+  <data name="VM_VerdictFailures" xml:space="preserve"><value>{1} में से {0} आइटम विफल हुए। विफल कॉपी दोबारा करें केवल उन्हीं को फिर कॉपी करता है; CSV निर्यात करें हर एक का कारण सूचीबद्ध करता है।</value></data>
+  <data name="VM_VerdictCanceled" xml:space="preserve"><value>कॉपी रद्द की गई: {1} में से {0} आइटम कॉपी नहीं हुए। इसे पूरा करने के लिए वही कॉपी &quot;यदि नया हो&quot; के साथ फिर शुरू करें।</value></data>
+  <data name="VM_VerdictClean" xml:space="preserve"><value>सभी {0} आइटम कॉपी हुए या पहले से अप-टू-डेट थे।</value></data>
+  <data name="Ui_ReportGroupExport" xml:space="preserve"><value>निर्यात और सत्यापन:</value></data>
+  <data name="Ui_ReportGroupReview" xml:space="preserve"><value>समीक्षा:</value></data>
+  <data name="Forms_ReportsCaption" xml:space="preserve"><value>निर्यात और रिपोर्ट:</value></data>
+  <data name="Ui_ConnectSource" xml:space="preserve"><value>स्रोत कनेक्ट करें</value></data>
+  <data name="Ui_ConnectTarget" xml:space="preserve"><value>लक्ष्य कनेक्ट करें</value></data>
+  <data name="Ui_CompareModeSingle" xml:space="preserve"><value>एक लाइब्रेरी या फ़ोल्डर की दूसरे से तुलना</value></data>
+  <data name="Ui_CompareModeSingleTip" xml:space="preserve"><value>हर तरफ़ एक लाइब्रेरी या फ़ोल्डर चुनें। दोनों के भीतर की हर चीज़ की तुलना होती है।</value></data>
+  <data name="Ui_CompareModeMany" xml:space="preserve"><value>कई फ़ाइलें और फ़ोल्डर एक लक्ष्य फ़ोल्डर में</value></data>
+  <data name="Ui_CompareModeManyTip" xml:space="preserve"><value>स्रोत की ओर फ़ाइलें और फ़ोल्डर टिक करें, फिर वह एक लक्ष्य फ़ोल्डर चुनें जिसमें वे कॉपी किए गए थे। हर टिक किए आइटम की तुलना उस फ़ोल्डर के भीतर उसी नाम के आइटम से होती है।</value></data>
+  <data name="Ui_CompareManyNone" xml:space="preserve"><value>अभी कुछ टिक नहीं किया गया। लाइब्रेरी खोलें और तुलना के लिए फ़ाइलें और फ़ोल्डर टिक करें।</value></data>
+  <data name="Ui_CompareManyTicked" xml:space="preserve"><value>टिक किए गए: {0} आइटम: {1}</value></data>
+  <data name="Ui_CompareManyNoTarget" xml:space="preserve"><value>वह लक्ष्य फ़ोल्डर चुनें जिसमें आइटम कॉपी किए गए थे: किसी लाइब्रेरी या फ़ोल्डर पर क्लिक करें।</value></data>
+  <data name="Ui_CompareManyTarget" xml:space="preserve"><value>हर टिक किए आइटम की तुलना इसके भीतर उसी नाम के आइटम से होती है: {0}</value></data>
+  <data name="Ui_CompareNoSelection" xml:space="preserve"><value>अभी कुछ चयनित नहीं है। पूरी लाइब्रेरी की तुलना के लिए उस पर क्लिक करें, या उसे खोलकर केवल उस फ़ोल्डर की तुलना के लिए फ़ोल्डर पर क्लिक करें।</value></data>
+  <data name="Ui_CompareSelectedLibrary" xml:space="preserve"><value>चयनित लाइब्रेरी: {0} (पूरी लाइब्रेरी)</value></data>
+  <data name="Ui_CompareSelectedFolder" xml:space="preserve"><value>चयनित फ़ोल्डर: {0} (यह फ़ोल्डर और इसके भीतर सब कुछ)</value></data>
+  <data name="Ui_CompareHowTo" xml:space="preserve"><value>दोनों साइट कनेक्ट करें, चुनें क्या तुलना करनी है, फिर Excel रिपोर्ट से तुलना करें पर क्लिक करें।</value></data>
+  <data name="Ui_CompareNeedsBoth" xml:space="preserve"><value>पहले स्रोत और लक्ष्य दोनों कनेक्ट करें।</value></data>
+  <data name="Flows_SaveMappingReuse" xml:space="preserve"><value>दोबारा उपयोग के लिए मैपिंग सहेजें…</value></data>
+  <data name="Flows_SaveMappingReuseTip" xml:space="preserve"><value>आपके चुने हुए साइट, सूची और कॉलम विकल्प सहेजता है, ताकि अगली बार दोबारा चुनने के बजाय उन्हें लोड कर सकें।</value></data>
+  <data name="Ui_HistoryIntro" xml:space="preserve"><value>पिछले कॉपी रन। फ़ाइल-दर-फ़ाइल परिणाम देखने के लिए कोई रन चुनें, फिर उसे सत्यापित करें, निर्यात करें या दोबारा चलाएँ।</value></data>
+  <data name="Ui_HistoryLegend" xml:space="preserve"><value>हर रन दिखाता है: कॉपी हुए, विफल, छोड़े गए, अवधि और आकार।</value></data>
+  <data name="Ui_HistorySelectedRun" xml:space="preserve"><value>चयनित रन:</value></data>
+  <data name="Ui_HistoryVerifyTip" xml:space="preserve"><value>चयनित रन के स्रोत और लक्ष्य को फिर से पढ़ता है और हर अंतर की Excel रिपोर्ट लिखता है। पहले एक रन चुनें।</value></data>
+  <data name="Ui_HistoryExportTip" xml:space="preserve"><value>चयनित रन के परिणाम CSV फ़ाइल के रूप में सहेजता है। पहले एक रन चुनें।</value></data>
+  <data name="Ui_SkipDefault" xml:space="preserve"><value>छोड़ें (डिफ़ॉल्ट)</value></data>
+  <data name="Ui_OverwriteWarning" xml:space="preserve"><value>ओवरराइट लक्ष्य पर पहले से मौजूद फ़ाइलों को, वहाँ के उनके वर्शन इतिहास सहित, बदल देता है। लक्ष्य पर जो पहले से है उसे रखने के लिए छोड़ें या यदि नया हो उपयोग करें।</value></data>
+  <data name="VM_StartSummary" xml:space="preserve"><value>{1} से {2} में {0} कॉपी करने के लिए तैयार। यदि फ़ाइल पहले से मौजूद हो: {3}।</value></data>
+  <data name="VM_StartSummaryItems" xml:space="preserve"><value>{0} चयनित आइटम{1}</value></data>
+  <data name="VM_StartSummarySites" xml:space="preserve"><value>{0} साइटें</value></data>
+  <data name="VM_StartSummaryWholeSite" xml:space="preserve"><value>पूरी साइट</value></data>
+  <data name="VM_StartSummaryLibraries" xml:space="preserve"><value>{0} लाइब्रेरी और सूचियाँ</value></data>
+  <data name="VM_StartSummarySkip" xml:space="preserve"><value>उसे छोड़ें</value></data>
+  <data name="VM_StartSummaryOverwrite" xml:space="preserve"><value>उसे बदलें</value></data>
+  <data name="VM_StartSummaryIfNewer" xml:space="preserve"><value>उसे केवल तभी बदलें जब स्रोत नया हो</value></data>
+  <data name="Ui_HistoryResultsGrid" xml:space="preserve"><value>चयनित रन के परिणाम</value></data>
+  <data name="Ui_PrecheckIssueGrid" xml:space="preserve"><value>वे आइटम जिन्हें कॉपी-पूर्व जाँच ने अस्वीकार किया</value></data>
+  <data name="Ui_ColumnMappingListPicker" xml:space="preserve"><value>जिस सूची के कॉलम मैप करने हैं</value></data>
+  <data name="Ui_TryAgain" xml:space="preserve"><value>फिर कोशिश करें</value></data>
+  <data name="Ui_FileChipsTip" xml:space="preserve"><value>ये फ़िल्टर फ़ाइल और आइटम पंक्तियाँ गिनते हैं। ऊपर की टाइलें लाइब्रेरी, सूची और परमिशन पंक्तियाँ भी गिनती हैं, इसलिए उनके कुल अधिक हो सकते हैं।</value></data>
+  <data name="Ui_RemoveRegistration" xml:space="preserve"><value>रजिस्ट्रेशन हटाएँ</value></data>
+  <data name="Settings_GeneralHeader" xml:space="preserve"><value>सामान्य</value></data>
+  <data name="Settings_AccountSupport" xml:space="preserve"><value>खाता और सहायता:</value></data>
+  <data name="Settings_LanguageRestartHint" xml:space="preserve"><value>(रीस्टार्ट आवश्यक)</value></data>
+  <data name="Settings_ApplyOnSave" xml:space="preserve"><value>इस विंडो में किए बदलाव सहेजें पर क्लिक करने पर लागू होते हैं।</value></data>
+  <data name="Svc_Perm_NothingApplicableKept" xml:space="preserve"><value>परमिशन कॉपी नहीं हुईं; आइटम अपनी परमिशन इनहेरिट करता रहता है क्योंकि कोई लागू नहीं की जा सकी: {0}</value></data>
+  <data name="Ui_RunPrecheck" xml:space="preserve"><value>कॉपी-पूर्व जाँच चलाएँ</value></data>
+  <data name="Ui_RunPrecheckTip" xml:space="preserve"><value>चयन को स्कैन करता है और गंतव्य पर हर नाम और पथ जाँचता है, कुछ कॉपी किए बिना। कॉपी शुरू करें लिखने से पहले यही जाँच फिर चलाता है।</value></data>
+  <data name="Ui_PrecheckIntroCheckOnly" xml:space="preserve"><value>{0:N0} आइटम के नाम या पथ को SharePoint गंतव्य पर अस्वीकार कर देगा। कुछ कॉपी नहीं हुआ। उनका नाम स्रोत पर बदलें, या उन्हें रहने दें: कॉपी उन्हें छोड़ देती है और बाकी सब कॉपी करती है।</value></data>
+  <data name="Ui_CancelCheck" xml:space="preserve"><value>जाँच रद्द करें</value></data>
+  <data name="VM_CheckNowCanceled" xml:space="preserve"><value>जाँच रद्द की गई। कुछ कॉपी नहीं हुआ।</value></data>
+  <data name="VM_CheckNowRunning" xml:space="preserve"><value>जाँच हो रही है…</value></data>
+  <data name="VM_CheckNowPassed" xml:space="preserve"><value>✔ जाँच सफल: {0:N0} नाम और पथ गंतव्य पर मान्य हैं।</value></data>
+  <data name="VM_CheckNowFlagged" xml:space="preserve"><value>⚠ {1:N0} में से {0:N0} नाम और पथ अस्वीकार किए जाएँगे।</value></data>
+  <data name="VM_CheckNowFailed" xml:space="preserve"><value>जाँच पूरी नहीं हो सकी: {0}</value></data>
+  <data name="Pre_RenamedFrom" xml:space="preserve"><value>नाम बदला गया (अमान्य नाम ठीक किया गया)। पहले: {0}</value></data>
+  <data name="Pre_ItemRenamed" xml:space="preserve"><value>नाम ठीक किया गया: {0} → {1}</value></data>
+  <data name="Pre_NamesFixed" xml:space="preserve"><value>{0:N0} नाम या पथ गंतव्य पर अमान्य थे और अपने आप ठीक किए गए; हर बदले आइटम में बताया गया है कि उसका नाम क्या था।</value></data>
+  <data name="Svc_TimedOut" xml:space="preserve"><value>इस फ़ाइल का समय समाप्त हो गया (सेवा धीमी थी या थ्रॉटल कर रही थी)। दोबारा प्रयास करने के लिए कॉपी फिर चलाएँ।</value></data>
+  <data name="Svc_ScanFolderFailed" xml:space="preserve"><value>यह फ़ोल्डर पढ़ा नहीं जा सका, इसलिए इसकी सामग्री कॉपी नहीं हुई: {0}</value></data>
+  <data name="Svc_ReplayFailedTargetRemoved" xml:space="preserve"><value>वर्शन इतिहास की कॉपी बीच में रुक गई, इसलिए अधूरी कॉपी लक्ष्य से हटा दी गई: {0}</value></data>
+  <data name="Svc_ReplayFailedTargetKept" xml:space="preserve"><value>वर्शन इतिहास की कॉपी बीच में रुक गई और अधूरी कॉपी हटाई नहीं जा सकी। दोबारा कॉपी करने से पहले उसे लक्ष्य से हटाएँ: {0}</value></data>
+  <data name="VM_SiteRunStart" xml:space="preserve"><value>साइट {0} / {1}: {2}</value></data>
+  <data name="VM_SiteRunCopying" xml:space="preserve"><value>कॉपी हो रहा है</value></data>
+  <data name="VM_SiteRunDone" xml:space="preserve"><value>पूरा</value></data>
+  <data name="VM_SiteRunFailed" xml:space="preserve"><value>विफल</value></data>
+  <data name="VM_SiteRunCancelled" xml:space="preserve"><value>रद्द किया गया</value></data>
+  <data name="VM_SiteRunFailedActivity" xml:space="preserve"><value>साइट {0} विफल: {1}। अगली साइट के साथ जारी है।</value></data>
+  <data name="VM_AllSites" xml:space="preserve"><value>सभी साइटें</value></data>
+  <data name="VM_SitesSearching" xml:space="preserve"><value>साइटें खोजी जा रही हैं...</value></data>
+  <data name="VM_MinorVersionsNotRestored" xml:space="preserve"><value>चेतावनी: {0} पर लक्ष्य लाइब्रेरी के लिए माइनर वर्शन दोबारा चालू नहीं किए जा सके। अगली बार कॉपी शुरू होने पर फिर कोशिश की जाएगी; तब तक उस लाइब्रेरी में सहेजने पर मेजर वर्शन बनेंगे। आप उन्हें लाइब्रेरी की वर्शनिंग सेटिंग में भी फिर चालू कर सकते हैं।</value></data>
+  <data name="VM_SitesFound" xml:space="preserve"><value>{0} साइटें मिलीं। जिन्हें कॉपी करना है उन्हें टिक करें।</value></data>
+  <data name="VM_SitesSearchFailed" xml:space="preserve"><value>साइटें खोजी नहीं जा सकीं: {0}</value></data>
+  <data name="VM_SitesWrongHost" xml:space="preserve"><value>जुड़ी हुई स्रोत साइट वाले ही SharePoint होस्ट की किसी साइट का पूरा पता दर्ज करें।</value></data>
+  <data name="VM_SiteTargetMissing" xml:space="preserve"><value>लक्ष्य साइट का पता दर्ज करें।</value></data>
+  <data name="VM_SiteTargetSameAsSource" xml:space="preserve"><value>लक्ष्य स्रोत से अलग साइट होनी चाहिए।</value></data>
+  <data name="VM_SiteSummary" xml:space="preserve"><value>{0} कॉपी हुए, {1} विफल, {2} छोड़े गए</value></data>
+  <data name="Ui_SiteSearch" xml:space="preserve"><value>साइटें खोजें</value></data>
+  <data name="Ui_SiteFilterHint" xml:space="preserve"><value>टाइप करते ही नीचे की साइटों की सूची छोटी करता है। जो साइटें सूचीबद्ध नहीं हैं उन्हें खोजने के लिए साइटें खोजें पर क्लिक करें।</value></data>
+  <data name="Ui_SiteFilterWatermark" xml:space="preserve"><value>नीचे की साइटें फ़िल्टर करने के लिए टाइप करें</value></data>
+  <data name="Ui_SiteAddByUrl" xml:space="preserve"><value>पते से साइट जोड़ें</value></data>
+  <data name="Ui_SiteAdd" xml:space="preserve"><value>जोड़ें</value></data>
+  <data name="Ui_SiteNotReachable" xml:space="preserve"><value>पहुँच से बाहर</value></data>
+  <data name="Ui_SiteNotReachableTip" xml:space="preserve"><value>यह साइट साइट खोज में सूचीबद्ध थी लेकिन खोली नहीं जा सकती: हो सकता है वह हटा दी गई हो (खोज हटाई गई साइट को कुछ समय तक सूचीबद्ध कर सकती है) या इस खाते के पास उसका एक्सेस न हो। इसे कॉपी नहीं किया जा सकता।</value></data>
+  <data name="Ui_SiteSizeUnknown" xml:space="preserve"><value>आकार अज्ञात</value></data>
+  <data name="Ui_SiteSizeTip" xml:space="preserve"><value>पूरे साइट कलेक्शन द्वारा उपयोग किया गया स्टोरेज (फ़ाइलें, वर्शन और रीसायकल बिन), इसलिए सबसाइट अपने साइट कलेक्शन का आकार दिखाती है। यह योजना बनाने की मात्रा है, कॉपी द्वारा ट्रांसफ़र की जाने वाली मात्रा नहीं।</value></data>
+  <data name="Ui_SiteSelectedSize" xml:space="preserve"><value> | कुल स्टोरेज:</value></data>
+  <data name="VM_SitesSizeMore" xml:space="preserve"><value>(+ {0} अभी लोड हो रहे हैं या अज्ञात)</value></data>
+  <data name="Ui_SiteSelectedCount" xml:space="preserve"><value>चयनित साइटें:</value></data>
+  <data name="Ui_SiteMapTitle" xml:space="preserve"><value>हर साइट के लिए लक्ष्य</value></data>
+  <data name="Ui_SiteMapHint" xml:space="preserve"><value>हर स्रोत साइट एक मौजूदा लक्ष्य साइट में कॉपी होती है। लक्ष्य पता लक्ष्य पर उसी पथ से भरा गया था; जहाँ साइटों के नाम अलग हैं वहाँ उसे बदलें, फिर लक्ष्य जाँचें।</value></data>
+  <data name="Ui_SiteMapCheck" xml:space="preserve"><value>लक्ष्य जाँचें</value></data>
+  <data name="Ui_SiteColumnSource" xml:space="preserve"><value>स्रोत साइट</value></data>
+  <data name="Ui_SiteColumnTarget" xml:space="preserve"><value>लक्ष्य साइट</value></data>
+  <data name="Ui_SiteColumn" xml:space="preserve"><value>साइट</value></data>
+  <data name="Ui_SiteConnectedTag" xml:space="preserve"><value>यह वही साइट है जिससे आपने कनेक्ट किया, इसलिए यह हमेशा कॉपी होती है।</value></data>
+  <data name="VM_SitesListSummary" xml:space="preserve"><value>{0} साइटें: {1}</value></data>
+  <data name="VM_CrossSiteLinksTitle" xml:space="preserve"><value>कॉपी की गई साइटों के बीच लिंक</value></data>
+  <data name="VM_CrossSiteLinksNote" xml:space="preserve"><value>हर साइट अलग से कॉपी की गई। एक कॉपी की गई साइट से दूसरी के लिंक को नेविगेशन, पेज वेब पार्ट और लुकअप कॉलम में कॉपी की ओर किया गया। सूची आइटम, दस्तावेज़ों और Power Automate फ़्लो के भीतर के लिंक नहीं बदले गए।</value></data>
+  <data name="VM_LookupThreshold" xml:space="preserve"><value>{0} लुकअप सूचियों में 5,000 से अधिक आइटम हैं और उन्हें इस कॉलम से खोजा नहीं जा सकता (लिस्ट व्यू थ्रेशोल्ड), इसलिए वे मान खाली छोड़े गए। लक्ष्य सूची में कॉलम को इंडेक्स करें और फिर कॉपी करें।</value></data>
+  <data name="Svc_Sites_ProblemSearch" xml:space="preserve"><value>खोज: {0}</value></data>
+  <data name="Svc_Sites_ProblemFollowed" xml:space="preserve"><value>फ़ॉलो की गई साइटें: {0}</value></data>
+  <data name="Svc_Sites_ProblemSubsites" xml:space="preserve"><value>सबसाइटें: {0}</value></data>
+  <data name="VM_SitesProblems" xml:space="preserve"><value>कुछ स्रोत विफल हुए: {0}</value></data>
+  <data name="VM_ReportNotesLine" xml:space="preserve"><value>कॉपी के बाद {0} समस्याएँ (फ़ोल्डर तारीखें, लोग या परमिशन): {1}</value></data>
+  <data name="Teams_MicrosoftSaid" xml:space="preserve"><value>Microsoft ने कहा: {0}</value></data>
+  <data name="Teams_ProtectedApiMessage" xml:space="preserve"><value>Microsoft एप्लिकेशन परमिशन से संदेश और चैट पढ़ने को तब तक ब्लॉक करता है जब तक वह टेनेंट को अपने Teams protected APIs के लिए मंज़ूर न कर दे (केवल एडमिन सहमति काफ़ी नहीं है)। learn.microsoft.com पर &quot;Protected APIs in Microsoft Teams&quot; से जुड़े फ़ॉर्म से एक्सेस का अनुरोध करें, मंज़ूरी की प्रतीक्षा करें, फिर दोबारा कोशिश करें। किसी टीम को उसके संदेशों के बिना कॉपी करने, और टीम, चैनल, सदस्य और फ़ाइलों की सूची बनाने के लिए इसकी ज़रूरत नहीं है।</value></data>
+  <data name="Teams_AdminAccessMessage" xml:space="preserve"><value>Microsoft Teams ने एडमिनिस्ट्रेटर रीड अस्वीकार कर दिया। स्रोत ऐप रजिस्ट्रेशन {0} को ये Microsoft Graph APPLICATION परमिशन चाहिए (प्रकार Application, एडमिन सहमति दी हुई): Group.Read.All, Team.ReadBasic.All, Channel.ReadBasic.All, TeamMember.Read.All, ChannelMember.Read.All, Files.Read.All और User.Read.All; संदेश कॉपी करने के लिए ChannelMessage.Read.All, Chat.Read.All और ChatMember.Read.All भी (इन तीनों के लिए Microsoft की protected-API मंज़ूरी भी चाहिए)। सेटिंग्स में सहेजा गया क्लाइंट सीक्रेट उसी रजिस्ट्रेशन का होना चाहिए। सहमति देने के बाद, एक मिनट प्रतीक्षा करें और फिर कोशिश करें।</value></data>
+  <data name="Teams_DefaultAccessMessage" xml:space="preserve"><value>Microsoft Teams ने अनुरोध अस्वीकार कर दिया। ऐप रजिस्ट्रेशन को Microsoft Graph की delegated परमिशन Team.ReadBasic.All, Channel.ReadBasic.All, TeamMember.Read.All और Chat.Read चाहिए, और टीम कॉपी करने के लिए Team.Create, Channel.Create, ChannelMember.ReadWrite.All, TeamMember.ReadWrite.All और TeamSettings.ReadWrite.All भी (एडमिन सहमति के साथ), और साइन-इन किया खाता टीम या चैनल का सदस्य होना चाहिए। विवरण के लिए README देखें।</value></data>
+  <data name="Teams_SecretRejected" xml:space="preserve"><value>Microsoft ने {0} रजिस्ट्रेशन के लिए सहेजा गया क्लाइंट सीक्रेट अस्वीकार कर दिया (AADSTS7000215)। सेटिंग्स में, उस रजिस्ट्रेशन के क्लाइंट सीक्रेट बॉक्स में सीक्रेट का VALUE चिपकाएँ, Secret ID नहीं। Value केवल सीक्रेट बनाते समय दिखता है, इसलिए यदि आपने तब उसे कॉपी नहीं किया था, तो Certificates &amp; secrets में नया सीक्रेट बनाएँ (और जाँचें कि वह समाप्त नहीं हुआ है)। सीक्रेट उसी रजिस्ट्रेशन का होना चाहिए जिसे {0} के रूप में चुना गया है।</value></data>
+  <data name="Teams_ImportAccessMessage" xml:space="preserve"><value>Microsoft Teams ने संदेश इम्पोर्ट अस्वीकार कर दिया। लक्ष्य ऐप रजिस्ट्रेशन {0} को Microsoft Graph की APPLICATION परमिशन Teamwork.Migrate.All (और चैट के लिए ChatMember.ReadWrite.All) चाहिए, जो API permissions के अंतर्गत Application प्रकार से जोड़ी गई हों और एडमिन सहमति दी गई हो। ये delegated परमिशन से अलग हैं। सेटिंग्स में सहेजा गया क्लाइंट सीक्रेट उसी रजिस्ट्रेशन का होना चाहिए। सहमति देने के बाद, एक मिनट प्रतीक्षा करें और कॉपी फिर चलाएँ: यह उसी टीम में जारी रहती है।</value></data>
+  <data name="Teams_ImportAccessMessageShort" xml:space="preserve"><value>Microsoft Teams ने संदेश इम्पोर्ट अस्वीकार कर दिया। इसके लिए लक्ष्य ऐप रजिस्ट्रेशन पर एप्लिकेशन परमिशन Teamwork.Migrate.All (और चैट के लिए ChatMember.ReadWrite.All) (Microsoft Graph, Application प्रकार, एडमिन सहमति के साथ) चाहिए, और उस रजिस्ट्रेशन का क्लाइंट सीक्रेट सेटिंग्स में सहेजा होना चाहिए। विवरण के लिए README देखें।</value></data>
+  <data name="Teams_NoLinkReturned" xml:space="preserve"><value>(कोई लिंक नहीं लौटा)</value></data>
+  <data name="Flows_Res_SharePoint" xml:space="preserve"><value>{0} साइटें, {1} सूचियाँ, {2} कॉलम</value></data>
+  <data name="Flows_Res_Forms" xml:space="preserve"><value>{0} फ़ॉर्म</value></data>
+  <data name="Flows_Res_Office365" xml:space="preserve"><value>{0} ईमेल पते, {1} साझा मेलबॉक्स</value></data>
+  <data name="Flows_Res_Office365Users" xml:space="preserve"><value>उपयोगकर्ता लुकअप (कोई टेनेंट-विशिष्ट ID नहीं)</value></data>
+  <data name="Flows_Res_Approvals" xml:space="preserve"><value>अनुमोदनकर्ता ईमेल पते हैं (Outlook देखें)</value></data>
+  <data name="Flows_Res_OtherFound" xml:space="preserve"><value>{0} रिसोर्स ID मिलीं (दोबारा नहीं लिखी गईं; इम्पोर्ट के बाद जाँचें)</value></data>
+  <data name="Flows_Res_OtherNone" xml:space="preserve"><value>कोई रिसोर्स ID नहीं मिली</value></data>
+  <data name="Flows_Lookup_SiteContext" xml:space="preserve"><value>{0} ({1} साइट: {2})</value></data>
+  <data name="Flows_Lookup_Source" xml:space="preserve"><value>स्रोत</value></data>
+  <data name="Flows_Lookup_Target" xml:space="preserve"><value>लक्ष्य</value></data>
+  <data name="Flows_Lookup_ListUnreadable" xml:space="preserve"><value>{1} पर सूची {0} पढ़ी नहीं जा सकी (हो सकता है वह मौजूद न हो, या इस खाते के पास एक्सेस न हो)।</value></data>
+  <data name="Flows_Lookup_ListsUnreadable" xml:space="preserve"><value>{0} की सूचियाँ पढ़ी नहीं जा सकीं: {1}</value></data>
+  <data name="Flows_Lookup_ColumnsUnreadable" xml:space="preserve"><value>{1} पर सूची {0} के कॉलम पढ़े नहीं जा सके: {2}</value></data>
+  <data name="Flows_Cat_GlobalColumn" xml:space="preserve"><value>कॉलम (कहीं भी)</value></data>
+  <data name="Flows_Cat_Omitted" xml:space="preserve"><value>कॉलम छोड़ा गया (लक्ष्य सूची में नहीं है)</value></data>
+  <data name="Flows_Cat_OmittedQuery" xml:space="preserve"><value>कॉलम छोड़ा गया लेकिन क्वेरी में अब भी उपयोग हो रहा है (फ़्लो चलने पर विफल होगा)</value></data>
+  <data name="Flows_Cat_ValueForm" xml:space="preserve"><value>कॉलम मान का रूप बदला (लक्ष्य कॉलम किसी अन्य प्रकार का है)</value></data>
+  <data name="Flows_Cat_Unreadable" xml:space="preserve"><value>दोबारा नहीं लिखा गया (फ़्लो फ़ाइल पढ़ी नहीं जा सकी)</value></data>
+  <data name="Flows_Cat_Column" xml:space="preserve"><value>कॉलम</value></data>
+  <data name="Flows_Cat_NotRenamed" xml:space="preserve"><value>कॉलम (नाम नहीं बदला: नया नाम इस चरण में पहले से उपयोग में है)</value></data>
+  <data name="Flows_Cat_Site" xml:space="preserve"><value>साइट</value></data>
+  <data name="Flows_Cat_List" xml:space="preserve"><value>सूची</value></data>
+  <data name="Flows_Cat_Form" xml:space="preserve"><value>फ़ॉर्म</value></data>
+  <data name="Flows_Cat_Email" xml:space="preserve"><value>ईमेल पता</value></data>
+  <data name="Flows_Cat_EmailDomain" xml:space="preserve"><value>ईमेल डोमेन</value></data>
+  <data name="Flows_Cat_Text" xml:space="preserve"><value>टेक्स्ट</value></data>
+  <data name="Flows_Cat_Tenant" xml:space="preserve"><value>टेनेंट</value></data>
+  <data name="Flows_Cat_TenantNoDashes" xml:space="preserve"><value>टेनेंट (डैश के बिना)</value></data>
+  <data name="Flows_ReportFileName" xml:space="preserve"><value>rewrite-report - {0} - {1}</value></data>
+  <data name="Flows_ReportFileNameMore" xml:space="preserve"><value>rewrite-report - {0} और {1} अन्य - {2}</value></data>
+  <data name="Teams_Progress_Count" xml:space="preserve"><value>{1} में से {0} पूरे</value></data>
+  <data name="Forms_TargetPermissionMissingTip" xml:space="preserve"><value>लक्ष्य ऐप रजिस्ट्रेशन के पास Microsoft Forms की delegated परमिशन Forms.ReadWrite नहीं है, इसलिए उस टेनेंट में फ़ॉर्म कॉपी नहीं किया जा सकता। स्रोत से प्रतिक्रियाएँ निर्यात करना अब भी काम करता है। Azure पोर्टल में API permissions के अंतर्गत Microsoft Forms (&quot;APIs my organization uses&quot; में) &gt; Delegated &gt; Forms.ReadWrite जोड़ें, एडमिन सहमति दें, और फिर कनेक्ट करें।</value></data>
+  <data name="Ui_SiteCsvInfoTip" xml:space="preserve"><value>दो कॉलम वाली CSV, Source और Target: हर साइट का पूरा पता, प्रति पंक्ति एक साइट (Target वैकल्पिक है)। पूरे प्रारूप और उदाहरण के लिए क्लिक करें।</value></data>
+  <data name="Ui_SiteCsvHelpTitle" xml:space="preserve"><value>CSV से साइटें इम्पोर्ट करना</value></data>
+  <data name="Ui_SiteCsvHelpBody" xml:space="preserve"><value>प्रति साइट एक पंक्ति, दो कॉलम के साथ:
+    Source,Target
+    {0}/sites/HR,{1}/sites/HR
+    {0}/sites/Finance,{1}/sites/Finance-New
+Source: उसी SharePoint होस्ट की साइट का पूरा पता जिससे आपने कनेक्ट किया है।
+Target: उस मौजूदा साइट का पूरा पता जिसमें कॉपी करना है। लक्ष्य पर वही पथ उपयोग करने के लिए इसे खाली छोड़ें; आप इसे बाद में तालिका में बदल सकते हैं।
+अन्य विवरण:
+  - शीर्षक पंक्ति (Source,Target) वैकल्पिक है, और # से शुरू होने वाली पंक्तियाँ अनदेखी की जाती हैं।
+  - कॉलम कॉमा, सेमीकोलन या टैब से अलग किए जा सकते हैं। यदि पते में कॉमा हो तो उसे उद्धरण चिह्नों में रखें।
+  - फ़ाइल की हर साइट सूची में जोड़ी और जाँची जाती है। दूसरे SharePoint होस्ट की साइट छोड़ दी जाती है, और स्थिति पंक्ति बताती है कितनी।
+टेम्पलेट सहेजें इस लेआउट वाली फ़ाइल लिखता है जिससे आप शुरू कर सकें। लक्ष्य जाँचें के बगल में CSV निर्यात करें मौजूदा सूची सहेजता है ताकि उसे दोबारा इम्पोर्ट किया जा सके।</value></data>
+  <data name="Ui_SiteCsvTemplate" xml:space="preserve"><value>टेम्पलेट सहेजें</value></data>
+  <data name="Ui_SiteCsvTemplateTip" xml:space="preserve"><value>भरने के लिए एक उदाहरण CSV (Source,Target) सहेजता है जिसमें कॉपी की जाने वाली साइटें डालें, फिर CSV इम्पोर्ट करें उपयोग करें।</value></data>
+  <data name="Ui_SiteExportCsvTip" xml:space="preserve"><value>स्रोत और लक्ष्य पतों की इस सूची को CSV (Source,Target) के रूप में सहेजता है जिसे CSV इम्पोर्ट करें दोबारा पढ़ सकता है।</value></data>
+  <data name="Ui_SiteImportCsv" xml:space="preserve"><value>CSV इम्पोर्ट करें</value></data>
+  <data name="Ui_SiteExportCsv" xml:space="preserve"><value>CSV निर्यात करें</value></data>
+  <data name="VM_SitesImported" xml:space="preserve"><value>CSV पढ़ी गई: {0} साइटें सूची में जोड़ी गईं, {1} के लिए लक्ष्य पता है, {2} पंक्तियाँ छोड़ी गईं (जुड़े हुए होस्ट की साइट नहीं)।</value></data>
+  <data name="VM_SitesExported" xml:space="preserve"><value>{0} में सहेजा गया</value></data>
+  <data name="Ui_RetryFailed" xml:space="preserve"><value>विफल को दोबारा करें</value></data>
+  <data name="Ui_RetryFailedTip" xml:space="preserve"><value>&quot;यदि नया हो&quot; के साथ शुरू पर लौटता है: जो कॉपी हो चुका है वह अप-टू-डेट मानकर छोड़ा जाता है, और केवल जो विफल हुआ या गायब है उसे फिर कॉपी किया जाता है।</value></data>
+  <data name="VM_ThrottleSummary" xml:space="preserve"><value>सेवा ने इस रन के दौरान कॉपी को {0} बार धीमा होने को कहा, कुल {1} प्रतीक्षा।</value></data>
+  <data name="Ui_SiteAssess" xml:space="preserve"><value>आकलन करें</value></data>
+  <data name="Ui_SiteAssessTip" xml:space="preserve"><value>चुनी हुई साइटें पढ़ता है (कुछ लिखा नहीं जाता) और CSV सहेजता है कि उन्हें कॉपी करने में क्या बाधा बन सकता है: बहुत बड़ी सूचियाँ, वे सेटिंग जो लक्ष्य से मेल खानी चाहिए, अपनी परमिशन वाली सूचियाँ, लुकअप और managed-metadata कॉलम, और वे कॉलम जो दोबारा नहीं बनाए जा सकते।</value></data>
+  <data name="VM_AssessingSite" xml:space="preserve"><value>साइट {0} / {1} का आकलन हो रहा है: {2}</value></data>
+  <data name="VM_AssessmentDone" xml:space="preserve"><value>आकलन सहेजा गया: {0} सूचियाँ और लाइब्रेरी, {1} में 5,000 से अधिक आइटम, {2} में ऐसे कॉलम जो दोबारा नहीं बनाए जा सकते। {3}</value></data>
+  <data name="VM_AssessmentFailed" xml:space="preserve"><value>आकलन विफल हुआ: {0}</value></data>
+  <data name="VM_AssessmentHeader" xml:space="preserve"><value>साइट,सूची,प्रकार,आइटम,5000 से अधिक आइटम,अपनी परमिशन,वर्शनिंग,माइनर वर्शन,कंटेंट अनुमोदन,चेक-आउट आवश्यक,लुकअप कॉलम,Managed metadata कॉलम,दोबारा न बन सकने वाले कॉलम,पढ़ने में समस्या</value></data>
+  <data name="VM_Library" xml:space="preserve"><value>लाइब्रेरी</value></data>
+  <data name="VM_List" xml:space="preserve"><value>सूची</value></data>
+  <data name="Svc_Perm_GroupDescription" xml:space="preserve"><value>SharePoint Smart Copy द्वारा स्रोत साइट से कॉपी की गई परमिशन के लिए बनाया गया। इसके सदस्य जोड़ें।</value></data>
+  <data name="Svc_Perm_GroupCreated" xml:space="preserve"><value>समूह &quot;{0}&quot; लक्ष्य पर मौजूद नहीं था, इसलिए उसे खाली बनाया गया। वहाँ उसके सदस्य जोड़ें।</value></data>
+  <data name="Flows_Live_TurnOn" xml:space="preserve"><value>कॉपी किए गए फ़्लो चालू करें</value></data>
+  <data name="Flows_Live_TurnOnTip" xml:space="preserve"><value>कॉपी किए गए फ़्लो बंद अवस्था में बनाए जाते हैं। इसे चालू करने पर, जिस फ़्लो के सभी कनेक्शन बाँध दिए गए हों, वह बनते ही चालू कर दिया जाता है। जिस फ़्लो का कोई कनेक्शन बँधा नहीं है वह बंद रहता है।</value></data>
+  <data name="Flows_Live_LogTurnedOn" xml:space="preserve"><value>{0}: चालू किया गया।</value></data>
+  <data name="Flows_Live_LogNotTurnedOn" xml:space="preserve"><value>{0}: बनाया गया, लेकिन चालू नहीं किया जा सका: {1}</value></data>
+  <data name="Teams_OptRemoveMe" xml:space="preserve"><value>कॉपी पूरी होने पर मुझे ओनर से हटाएँ</value></data>
+  <data name="Teams_OptRemoveMeTip" xml:space="preserve"><value>टीम बनाने से कॉपी चलाने वाला खाता ओनर बन जाता है। इसे चालू करने पर, वह खाता अंत में हटा दिया जाता है, बशर्ते कॉपी किए गए सदस्यों में कोई अन्य ओनर हो।</value></data>
+  <data name="Teams_RemoveMeWhat" xml:space="preserve"><value>कॉपी करने वाले उपयोगकर्ता को ओनर से हटाना</value></data>
+  <data name="Teams_RemovedMe" xml:space="preserve"><value>कॉपी करने वाले उपयोगकर्ता को नई टीम से हटा दिया गया।</value></data>
+  <data name="Teams_RemoveMeKept" xml:space="preserve"><value>कॉपी करने वाला उपयोगकर्ता अब भी नई टीम का ओनर है: कॉपी किए गए सदस्यों में कोई अन्य ओनर नहीं है (या सदस्य कॉपी नहीं हुए), और टीम में एक ओनर रहना ज़रूरी है।</value></data>
+  <data name="Why_CheckSiteTargets" xml:space="preserve"><value>पहले हर साइट का लक्ष्य पक्का करने के लिए लक्ष्य जाँचें पर क्लिक करें।</value></data>
+  <data name="Svc_Meta_StampBumpedVersion" xml:space="preserve"><value>Created By / Modified By सेट किए गए, लेकिन ऐसा करने से फ़ाइल का वर्शन {0} से {1} हो गया (प्रकाशित फ़ाइल अपडेट होने पर SharePoint एक माइनर वर्शन जोड़ता है)</value></data>
+  <data name="Svc_Mig_TargetRemovedImportFailed" xml:space="preserve"><value>लक्ष्य की मौजूदा फ़ाइल इम्पोर्ट से पहले हटा दी गई थी और बहाल नहीं की गई।</value></data>
+  <data name="Ui2_EnterTargetSiteUrlMulti" xml:space="preserve"><value>पहले उस साइट का गंतव्य दर्ज करें जिससे आपने कनेक्ट किया है। आपकी चुनी अन्य साइटों में से हर एक का अपना गंतव्य इस पेज की सूची में है; उनमें से किसी को भी वहीं बदलें।</value></data>
+  <data name="Err_AdminCenterSharePoint" xml:space="preserve"><value>{0} SharePoint एडमिन सेंटर है, साइट नहीं, इसलिए वहाँ से या वहाँ कॉपी करने के लिए कुछ नहीं है। इसके बजाय किसी साइट का पता दर्ज करें, उदाहरण के लिए {1}।</value></data>
+  <data name="Err_AdminCenterM365" xml:space="preserve"><value>{0} Microsoft 365 एडमिन सेंटर है, SharePoint साइट नहीं। इसके बजाय किसी साइट का पता दर्ज करें, उदाहरण के लिए https://yourtenant.sharepoint.com/sites/YourSite।</value></data>
+  <data name="Ui_IdentitySteps" xml:space="preserve"><value>चरण: 1. दोनों ईमेल डोमेन दर्ज करें।  2. डोमेन बदलकर लक्ष्य भरें, CSV इम्पोर्ट करें, या पंक्तियाँ जोड़ें।  3. लक्ष्य में जाँचें।  4. सहेजें।</value></data>
+  <data name="Ui_IdentityImportCsvTip" xml:space="preserve"><value>दो कॉलम वाली CSV, Source और Target, प्रति पंक्ति एक व्यक्ति या समूह, उदाहरण: sarah.chen@contoso.com,sarah.chen@fabrikam.com। शीर्षक पंक्ति वैकल्पिक है और # से शुरू होने वाली पंक्तियाँ अनदेखी की जाती हैं।</value></data>
+  <data name="Ui_IdentityOnlyAttention" xml:space="preserve"><value>केवल वे पंक्तियाँ जिन पर ध्यान चाहिए</value></data>
+  <data name="Forms_Cp_QuestionIdsChanged" xml:space="preserve"><value>{0} प्रश्नों को कॉपी पर अलग ID मिली। ब्रांचिंग को नई ID की ओर किया गया, लेकिन जो Power Automate फ़्लो उन प्रश्नों को पढ़ता है (body/r...) उसे फिर उनकी ओर किया जाना चाहिए।</value></data>
+  <data name="Forms_Cp_NoQuestionsCopied" xml:space="preserve"><value>कोई प्रश्न कॉपी नहीं हो सका, इसलिए लक्ष्य पर नया फ़ॉर्म खाली है। उसे वहाँ हटाएँ और फिर कोशिश करें।</value></data>
+  <data name="Forms_Cp_PartialNotMapped" xml:space="preserve"><value>{1} में से केवल {0} प्रश्न कॉपी हुए, इसलिए यह कॉपी Flows टूल के लिए दर्ज नहीं की गई। पूरी कॉपी पाने के लिए फ़ॉर्म दोबारा कॉपी करें।</value></data>
+  <data name="Forms_AddWatermark" xml:space="preserve"><value>साझा फ़ॉर्म जोड़ें: उसका लिंक या ID चिपकाएँ</value></data>
+  <data name="Forms_AddTip" xml:space="preserve"><value>आपके साथ साझा किया गया फ़ॉर्म आपकी अपनी सूची में नहीं होता। उसके संपादन या प्रतिक्रिया पेज का पता चिपकाएँ (&quot;id=...&quot; वाला भाग उपयोग होता है), या फ़ॉर्म ID। छोटे forms.office.com/r/... लिंक में ID नहीं होती।</value></data>
+  <data name="Forms_AddButton" xml:space="preserve"><value>फ़ॉर्म जोड़ें</value></data>
+  <data name="Forms_AddChecking" xml:space="preserve"><value>फ़ॉर्म जाँचा जा रहा है…</value></data>
+  <data name="Forms_AddBadLink" xml:space="preserve"><value>कोई फ़ॉर्म ID नहीं मिली। फ़ॉर्म का पूरा पता (id=... वाला लिंक) या स्वयं फ़ॉर्म ID चिपकाएँ; छोटे forms.office.com/r/... लिंक उपयोग नहीं किए जा सकते।</value></data>
+  <data name="Forms_AddNotFound" xml:space="preserve"><value>वह फ़ॉर्म इस खाते से पढ़ा नहीं जा सका। जाँचें कि वह साइन-इन किए खाते के साथ साझा है और लिंक पूरा है।</value></data>
+  <data name="Forms_AddedOne" xml:space="preserve"><value>&quot;{0}&quot; जोड़ा गया और चुना गया।</value></data>
+  <data name="Forms_AddAlready" xml:space="preserve"><value>&quot;{0}&quot; सूची में पहले से है; वह चुना गया है।</value></data>
+  <data name="Flows_CancelledPartial" xml:space="preserve"><value>{1} में से {0} पैकेज के बाद रद्द किया गया। जो अपडेट किए गए पैकेज पहले ही लिखे जा चुके हैं वे {2} में रखे गए हैं; बाकी नहीं बदले गए।</value></data>
+  <data name="Svc_CT_ParentNotKept" xml:space="preserve"><value>कंटेंट प्रकार {0} अपने पैरेंट प्रकार ({1}) के बिना बनाया गया, क्योंकि SharePoint ने पैरेंट स्वीकार नहीं किया; हो सकता है उसमें उस प्रकार के अंतर्निहित कॉलम न हों</value></data>
+  <data name="Teams_Warn_StillImporting" xml:space="preserve"><value>{0} अब भी इम्पोर्ट मोड में है क्योंकि कॉपी पूरी होने से पहले रुक गई, इसलिए लोग उसमें अभी पोस्ट नहीं कर सकते। इसे पूरा करने के लिए टीम या चैट फिर कॉपी करें।</value></data>
+  <data name="Teams_CloseWhileCopying" xml:space="preserve"><value>एक कॉपी अब भी चल रही है। यदि आप अभी बंद करते हैं, तो इम्पोर्ट हो रहे चैनल और चैट तब तक लॉक (इम्पोर्ट मोड में) रहेंगे जब तक आप कॉपी फिर नहीं चलाते। फिर भी बंद करें?</value></data>
+  <data name="Teams_CancelStillImporting" xml:space="preserve"><value>जिन चैनल और चैट के संदेश इम्पोर्ट हो रहे थे वे इम्पोर्ट मोड में रहते हैं (लोग उनमें पोस्ट नहीं कर सकते) जब तक आप उन्हें पूरा करने के लिए कॉपी फिर नहीं चलाते।</value></data>
+  <data name="Teams_Msg_ImportedName" xml:space="preserve"><value>इम्पोर्ट किया गया</value></data>
+  <data name="Teams_Msg_ImageNotCopied" xml:space="preserve"><value>[इमेज कॉपी नहीं हुई]</value></data>
+  <data name="Teams_Chat_HistoryNotShared" xml:space="preserve"><value>{0}: {1} सदस्य चैट इतिहास के बिना वापस जोड़े गए (Teams उसे उनके साथ साझा नहीं करेगा), इसलिए वे इम्पोर्ट किए संदेश नहीं देख सकते।</value></data>
+  <data name="Teams_MapInUse" xml:space="preserve"><value>सहेजी गई Teams कॉपी प्रगति फ़ाइल उपयोग में है (ऐप की किसी अन्य कॉपी या किसी अन्य प्रोग्राम द्वारा)। थोड़ी देर बाद फिर कोशिश करें।</value></data>
+  <data name="Teams_StepTeams" xml:space="preserve"><value>Teams</value></data>
+  <data name="Teams_StepChats" xml:space="preserve"><value>चैट</value></data>
+  <data name="Teams_NoneSelected" xml:space="preserve"><value>कोई टीम चयनित नहीं</value></data>
+  <data name="Teams_NoChatsSelected" xml:space="preserve"><value>कोई चैट चयनित नहीं</value></data>
+  <data name="Teams_Chats_Header" xml:space="preserve"><value>चैट</value></data>
+  <data name="Teams_Chats_None" xml:space="preserve"><value>कोई चैट कॉपी न करें</value></data>
+  <data name="Teams_Chats_NoneHint" xml:space="preserve"><value>केवल आपकी चुनी हुई टीमें कॉपी होती हैं। यह डिफ़ॉल्ट है।</value></data>
+  <data name="Teams_Chats_Copy" xml:space="preserve"><value>चैट कॉपी करें</value></data>
+  <data name="Teams_Chats_CopyHint" xml:space="preserve"><value>कॉपी करने के लिए चैट चुनें। हर एक लक्ष्य में एक नई ग्रुप चैट बनती है; चैट कॉपी करने के लिए लक्ष्य रजिस्ट्रेशन पर क्लाइंट सीक्रेट चाहिए।</value></data>
+  <data name="Teams_Chats_SelectAll" xml:space="preserve"><value>सभी चैट चुनें</value></data>
+  <data name="Teams_Chats_Clear" xml:space="preserve"><value>चैट का चयन हटाएँ</value></data>
+  <data name="Teams_Chats_NeedOne" xml:space="preserve"><value>कम से कम एक चैट टिक करें, या &quot;कोई चैट कॉपी न करें&quot; चुनें और टीम चुनने के लिए वापस जाएँ।</value></data>
+  <data name="Teams_Chats_NothingChosen" xml:space="preserve"><value>कॉपी करने के लिए कुछ चुना नहीं गया: वापस जाएँ और कोई टीम टिक करें, या चैट कॉपी करें चुनें।</value></data>
+  <data name="Teams_Choose_TeamsHeader" xml:space="preserve"><value>कॉपी करने के लिए टीमें</value></data>
+  <data name="Teams_Choose_Reload" xml:space="preserve"><value>फिर लोड करें</value></data>
+  <data name="Teams_Choose_ReloadTip" xml:space="preserve"><value>आपकी टीमें और चैट फिर पढ़ता है।</value></data>
+  <data name="Teams_Choose_ChatsHeader" xml:space="preserve"><value>अन्य लोगों की चैट खोजें</value></data>
+  <data name="Teams_Choose_ChatsIntro" xml:space="preserve"><value>चैट उसमें शामिल लोगों के ज़रिए मिलती है। उन लोगों को चुनें जिनकी चैट आप चाहते हैं, फिर उनकी चैट नीचे की सूची में जोड़ें।</value></data>
+  <data name="Teams_Choose_Step1" xml:space="preserve"><value>1.  लोगों को चुनें</value></data>
+  <data name="Teams_Choose_Step2" xml:space="preserve"><value>2.  उनकी चैट सूची में जोड़ें</value></data>
+  <data name="Teams_Choose_FindTip" xml:space="preserve"><value>नाम का शुरुआती भाग या ईमेल पता टाइप करें, फिर लोग खोजें पर क्लिक करें।</value></data>
+  <data name="Teams_Choose_Or" xml:space="preserve"><value>या</value></data>
+  <data name="Teams_Choose_PeopleList" xml:space="preserve"><value>मिले लोग</value></data>
+  <data name="Teams_Choose_PeopleSelectAll" xml:space="preserve"><value>सभी लोग चुनें</value></data>
+  <data name="Teams_Choose_PeopleClear" xml:space="preserve"><value>लोगों का चयन हटाएँ</value></data>
 </root>

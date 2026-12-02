@@ -1858,4 +1858,493 @@ Peruuta: palaa takaisin</value></data>
   <data name="Svc_Meta_EditorUnresolved" xml:space="preserve"><value>Muokannut ({0}) ei löytynyt kohteesta: se seuraa Luonut-arvoa eikä muutu tuovaksi tiliksi</value></data>
   <data name="Svc_Meta_AuthorUnresolved" xml:space="preserve"><value>Luonut ({0}) ei löytynyt kohteesta: se merkittiin järjestelmätiliksi tuovan tilin sijaan</value></data>
   <data name="Svc_Mig_FolderPeopleMissing" xml:space="preserve"><value>ℹ {0:N0} kansiolla (asiakirjajoukot mukaan lukien) ei ollut sähköpostiosoitetta Luonut- tai Muokannut-kentässä (järjestelmätili, SharePoint-sovellus tai poistettu tili): kyseinen henkilö merkitään järjestelmätiliksi, kuten tiedostoissa, tuovan tilin sijaan</value></data>
+  <data name="Svc_Meta_DraftStampSkipped" xml:space="preserve"><value>Muokkaaja ja Muokkauspäivä jäivät asettamatta: pienempiä versioita ei voitu ottaa takaisin käyttöön tässä kirjastossa, ja niiden kirjoittaminen luonnokseen niiden ollessa pois käytöstä olisi julkaissut sen.</value></data>
+  <data name="Ui_FilterHeader" xml:space="preserve"><value>Kopioi vain vastaavat tiedostot (valinnainen)</value></data>
+  <data name="Ui_FilterIntro" xml:space="preserve"><value>Jokaisen täyttämäsi säännön on täsmättävä. Tiedostot, jotka eivät täsmää, jätetään kopioinnin ulkopuolelle (loki kertoo määrän); kansioita, joihin ei kuulu yhtään täsmäävää tiedostoa, ei luoda. Näitä sääntöjä ei tallenneta: ne koskevat vain tätä ajoa.</value></data>
+  <data name="Ui_FilterAfter" xml:space="preserve"><value>Muokattu tämän päivän jälkeen tai silloin</value></data>
+  <data name="Ui_FilterBefore" xml:space="preserve"><value>Muokattu tätä päivää ennen tai silloin</value></data>
+  <data name="Ui_FilterDateHint" xml:space="preserve"><value>esim. 1/31/2024</value></data>
+  <data name="Ui_FilterInclude" xml:space="preserve"><value>Vain nämä tyypit</value></data>
+  <data name="Ui_FilterExclude" xml:space="preserve"><value>Jätä pois tyypit</value></data>
+  <data name="Ui_FilterMin" xml:space="preserve"><value>Vähintään (Mt)</value></data>
+  <data name="Ui_FilterMax" xml:space="preserve"><value>Enintään (Mt)</value></data>
+  <data name="Ui_FilterAuthor" xml:space="preserve"><value>Luojan nimi sisältää</value></data>
+  <data name="Flt_Summary" xml:space="preserve"><value>Vain vastaavat tiedostot: {0}.</value></data>
+  <data name="Flt_BadDate" xml:space="preserve"><value>&quot;{0}&quot; ei ole päivämäärä, jonka tämä tietokone ymmärtää, joten sääntöä ei käytetä.</value></data>
+  <data name="Flt_BadSize" xml:space="preserve"><value>&quot;{0}&quot; ei ole megatavujen määrä, joten sääntöä ei käytetä.</value></data>
+  <data name="Flt_NotIncluded" xml:space="preserve"><value>Jätetty pois: {0} ei ole kopioitavien tyyppien joukossa.</value></data>
+  <data name="Flt_NoExtension" xml:space="preserve"><value>ei tiedostopäätettä</value></data>
+  <data name="Flt_Excluded" xml:space="preserve"><value>Jätetty pois: {0}-tiedostoja ei kopioida.</value></data>
+  <data name="Flt_TooOld" xml:space="preserve"><value>Jätetty pois: muokattu {0}, ennen {1}.</value></data>
+  <data name="Flt_TooNew" xml:space="preserve"><value>Jätetty pois: muokattu {0}, jälkeen {1}.</value></data>
+  <data name="Flt_TooSmall" xml:space="preserve"><value>Jätetty pois: {0} on pienempi kuin {1}.</value></data>
+  <data name="Flt_TooBig" xml:space="preserve"><value>Jätetty pois: {0} on suurempi kuin {1}.</value></data>
+  <data name="Flt_WrongAuthor" xml:space="preserve"><value>Jätetty pois: luonut {0}, ei {1}.</value></data>
+  <data name="Flt_DescAfter" xml:space="preserve"><value>muokattu {0} tai sen jälkeen</value></data>
+  <data name="Flt_DescBefore" xml:space="preserve"><value>muokattu {0} tai sitä ennen</value></data>
+  <data name="Flt_DescInclude" xml:space="preserve"><value>vain {0}</value></data>
+  <data name="Flt_DescExclude" xml:space="preserve"><value>ei {0}</value></data>
+  <data name="Flt_DescMin" xml:space="preserve"><value>vähintään {0}</value></data>
+  <data name="Flt_DescMax" xml:space="preserve"><value>enintään {0}</value></data>
+  <data name="Flt_DescAuthor" xml:space="preserve"><value>luonut {0}</value></data>
+  <data name="Flt_LeftOut" xml:space="preserve"><value>{0:N0} tiedostoa ei täsmännyt suodattimeen ja ne jätettiin pois ({1}).</value></data>
+  <data name="Ui_KeepBoth" xml:space="preserve"><value>Säilytä molemmat</value></data>
+  <data name="Ui_KeepBothHelp" xml:space="preserve"><value>Kun samanniminen tiedosto on jo kohteessa, saapuva tiedosto kopioidaan nimellä &quot;nimi (1).pääte&quot; (sitten (2) ja niin edelleen) ja olemassa oleva jätetään koskematta. Jo olemassa olevat asiakirjajoukot ja muut säilöt käydään läpi kansioiden tavoin, joten niiden tiedostot säilyvät molemmin puolin. Jo olemassa olevat luettelokohteet jätetään koskematta.</value></data>
+  <data name="VM_StartSummaryKeepBoth" xml:space="preserve"><value>säilytä molemmat (uuden tiedoston nimeen lisätään numero)</value></data>
+  <data name="VM_OverwriteKeepBoth" xml:space="preserve"><value>Säilytä molemmat</value></data>
+  <data name="Res_KeptBoth" xml:space="preserve"><value>Säilytettiin molemmat: kohteessa oli jo &quot;{0}&quot;, joten tämä tiedosto kopioitiin nimellä &quot;{1}&quot;.</value></data>
+  <data name="Res_KeptBothCount" xml:space="preserve"><value>{0:N0} tiedostoa oli jo kohteessa ja ne kopioitiin uudella nimellä (Säilytä molemmat).</value></data>
+  <data name="Job_CliUsage" xml:space="preserve"><value>SharePointSmartCopy.exe --run-job &quot;job name&quot; [--no-notify]   suorittaa tallennetun työn ilman ikkunaa&apos;
+SharePointSmartCopy.exe --list-jobs                          luettelee tallennetut työt&apos;
+Poistumiskoodit: 0 valmis, mikään ei epäonnistunut; 1 valmis, jotkin kohteet epäonnistuivat tai peruutettiin; 2 ei voitu suorittaa; 3 komentoriviä ei ymmärretty.</value></data>
+  <data name="Job_CliNone" xml:space="preserve"><value>Tallennettuja töitä ei ole. Tallenna työ Asetukset-vaiheessa kohdalla &quot;Tallenna työnä&quot;.</value></data>
+  <data name="Job_CliNotFound" xml:space="preserve"><value>Tallennettua työtä nimeltä &quot;{0}&quot; ei ole. Näet nimet suorittamalla komennon --list-jobs.</value></data>
+  <data name="Job_CliStart" xml:space="preserve"><value>Suoritetaan tallennettua työtä &quot;{0}&quot;: {1}</value></data>
+  <data name="Job_CliDone" xml:space="preserve"><value>Valmis: {0:N0} kopioitu, {1:N0} epäonnistui, {2:N0} ohitettu, {3:N0} peruutettu, {4} minuutissa.</value></data>
+  <data name="Job_CliNotRun" xml:space="preserve"><value>Työtä ei voitu suorittaa: {0}</value></data>
+  <data name="Job_CliNotifyProblem" xml:space="preserve"><value>Ilmoitusta ei voitu lähettää: {0}</value></data>
+  <data name="Job_LastResult" xml:space="preserve"><value>{0:N0} kopioitu, {1:N0} epäonnistui, {2:N0} ohitettu</value></data>
+  <data name="Job_LastNotRun" xml:space="preserve"><value>ei voitu suorittaa: {0}</value></data>
+  <data name="Job_NotifyClean" xml:space="preserve"><value>Kopiointityö &quot;{0}&quot; valmistui</value></data>
+  <data name="Job_NotifyProblems" xml:space="preserve"><value>Kopiointityö &quot;{0}&quot; valmistui ongelmin</value></data>
+  <data name="Job_NotifyCouldNotRun" xml:space="preserve"><value>Kopiointityötä &quot;{0}&quot; ei voitu suorittaa</value></data>
+  <data name="Job_NotifyBody" xml:space="preserve"><value>{0}. Kopioitu {1:N0}, epäonnistui {2:N0}, ohitettu {3:N0}, peruutettu {4:N0}, {5} minuutissa. Koko raportti on sovelluksessa Historia-kohdassa.</value></data>
+  <data name="Job_NotifyBodyNotRun" xml:space="preserve"><value>{0}. Sitä ei voitu suorittaa: {1}</value></data>
+  <data name="Job_NotifyWebhookFailed" xml:space="preserve"><value>Webhook ei hyväksynyt viestiä: {0}.</value></data>
+  <data name="Job_NotifyMailFailed" xml:space="preserve"><value>Sähköpostia ei voitu lähettää (se vaatii Microsoft Graphin delegoidun käyttöoikeuden Mail.Send): {0}.</value></data>
+  <data name="Job_ScheduleNoExe" xml:space="preserve"><value>Tämän ohjelman polkua ei voitu lukea, joten tehtävää ei voi luoda.</value></data>
+  <data name="Job_ScheduleNoStart" xml:space="preserve"><value>Windowsin Tehtävien ajoitusta (schtasks.exe) ei voitu käynnistää.</value></data>
+  <data name="Ui_SavedJobs" xml:space="preserve"><value>Tallennetut työt</value></data>
+  <data name="Ui_SavedJobsIntro" xml:space="preserve"><value>Tallennettu työ säilyttää, mistä ja mihin kopioit, mitä on valittu ja asetukset, jotta sen voi avata tässä, suorittaa taustalla tai ajoittaa ilman että kukaan on näppäimistön ääressä.</value></data>
+  <data name="Ui_SavedJobsNone" xml:space="preserve"><value>Ei vielä tallennettuja töitä. Määritä kopiointi ja napsauta Asetukset-vaiheessa &quot;Tallenna työnä&quot;.</value></data>
+  <data name="Ui_SaveJob" xml:space="preserve"><value>Tallenna työnä...</value></data>
+  <data name="Ui_SaveJobTip" xml:space="preserve"><value>Säilyttää tämän määrityksen, jotta se voidaan suorittaa uudelleen, taustalla tai ajoitettuna.</value></data>
+  <data name="Ui_SaveJobTitle" xml:space="preserve"><value>Tallenna työnä</value></data>
+  <data name="Ui_SaveJobSummary" xml:space="preserve"><value>Tallentaa: {0}, tässä vaiheessa valituilla asetuksilla.</value></data>
+  <data name="Ui_SaveJobName" xml:space="preserve"><value>Työn nimi</value></data>
+  <data name="Ui_SaveJobNeedName" xml:space="preserve"><value>Anna työlle nimi.</value></data>
+  <data name="Ui_SaveJobReplace" xml:space="preserve"><value>Työ nimeltä &quot;{0}&quot; on jo olemassa. Korvataanko se?</value></data>
+  <data name="Ui_SaveJobNotify" xml:space="preserve"><value>Ilmoita, kun valvomaton ajo päättyy (valinnainen)</value></data>
+  <data name="Ui_SaveJobNotifyHelp" xml:space="preserve"><value>Microsoft Teamsin tai Slackin saapuvan webhookin osoite ei vaadi mitään rekisteröintiä. Sähköposti lähetetään sisäänkirjautuneelta tililtä Microsoft Graphilla, ja se vaatii valinnaisen delegoidun käyttöoikeuden Mail.Send.</value></data>
+  <data name="Ui_SaveJobWebhook" xml:space="preserve"><value>Teamsin tai Slackin webhook-osoite</value></data>
+  <data name="Ui_SaveJobEmail" xml:space="preserve"><value>Sähköpostiosoite</value></data>
+  <data name="Ui_SaveJobOnlyProblems" xml:space="preserve"><value>Ilmoita vain, kun jokin epäonnistui tai sitä ei voitu suorittaa</value></data>
+  <data name="Ui_SaveJobBadWebhook" xml:space="preserve"><value>Webhook-osoitteen on alettava merkeillä https://.</value></data>
+  <data name="Ui_SaveJobSaved" xml:space="preserve"><value>Työ &quot;{0}&quot; tallennettu.</value></data>
+  <data name="Ui_JobOpen" xml:space="preserve"><value>Avaa ohjatussa toiminnossa</value></data>
+  <data name="Ui_JobOpenTip" xml:space="preserve"><value>Yhdistää molemmat sivustot ja lataa valinnan ja asetukset, jotta voit tarkistaa ne ja painaa Aloita kopiointi.</value></data>
+  <data name="Ui_JobRunNow" xml:space="preserve"><value>Suorita taustalla nyt</value></data>
+  <data name="Ui_JobRunNowTip" xml:space="preserve"><value>Käynnistää työn ilman ikkunaa (sama kuin komentorivi). Tulos näkyy Historiassa.</value></data>
+  <data name="Ui_JobSchedule" xml:space="preserve"><value>Ajasta...</value></data>
+  <data name="Ui_JobUnschedule" xml:space="preserve"><value>Poista ajoitus</value></data>
+  <data name="Ui_JobDelete" xml:space="preserve"><value>Poista</value></data>
+  <data name="Ui_JobDeleteConfirm" xml:space="preserve"><value>Poistetaanko tallennettu työ &quot;{0}&quot; (ja sen ajoitus)?</value></data>
+  <data name="Ui_JobLastRun" xml:space="preserve"><value>Viimeksi suoritettu {0}: {1}</value></data>
+  <data name="Ui_JobNeverRun" xml:space="preserve"><value>Ei vielä suoritettu</value></data>
+  <data name="Ui_JobScheduled" xml:space="preserve"><value>Ajoitettu</value></data>
+  <data name="Ui_JobNextRun" xml:space="preserve"><value>Ajoitettu. Seuraava ajo: {0}</value></data>
+  <data name="Ui_JobStarted" xml:space="preserve"><value>Työ &quot;{0}&quot; käynnistettiin taustalla. Tulos näkyy Historiassa.</value></data>
+  <data name="Ui_JobScheduleCreated" xml:space="preserve"><value>Työ &quot;{0}&quot; ajoitettiin Windowsin Tehtävien ajoituksella.</value></data>
+  <data name="Ui_JobScheduleRemoved" xml:space="preserve"><value>Työn &quot;{0}&quot; ajoitus poistettiin.</value></data>
+  <data name="Ui_JobScheduleTitle" xml:space="preserve"><value>Ajasta &quot;{0}&quot;</value></data>
+  <data name="Ui_JobScheduleHelp" xml:space="preserve"><value>Windowsin Tehtävien ajoitus käynnistää työn sinuna, kun olet kirjautuneena Windowsiin. Se vaatii kirjautumisen, joka ei kysy selainta: katso Asetuksista &quot;Muista kirjautuminen ajoitetuille töille&quot;.</value></data>
+  <data name="Ui_JobOnce" xml:space="preserve"><value>Kerran</value></data>
+  <data name="Ui_JobDaily" xml:space="preserve"><value>Joka päivä</value></data>
+  <data name="Ui_JobWeekly" xml:space="preserve"><value>Joka viikko</value></data>
+  <data name="Ui_JobAtTime" xml:space="preserve"><value>Klo</value></data>
+  <data name="Ui_JobOnDay" xml:space="preserve"><value>Päivänä</value></data>
+  <data name="Ui_JobOnDate" xml:space="preserve"><value>Päivänä</value></data>
+  <data name="Ui_JobScheduleCreate" xml:space="preserve"><value>Luo ajoitus</value></data>
+  <data name="Ui_JobBadTime" xml:space="preserve"><value>&quot;{0}&quot; ei ole kellonaika (esimerkiksi 02:00).</value></data>
+  <data name="Ui_JobBadDate" xml:space="preserve"><value>&quot;{0}&quot; ei ole päivämäärä.</value></data>
+  <data name="Ui_RememberSignIn" xml:space="preserve"><value>Muista kirjautuminen ajoitetuille töille</value></data>
+  <data name="Ui_RememberSignInHelp" xml:space="preserve"><value>Säilyttää Microsoft-kirjautumisesi ajojen välillä Windows-tilillesi salattuna, jotta Tehtävien ajoituksen käynnistämä työ ei tarvitse selainta. Kirjaudu ulos tai poista tämä käytöstä poistaaksesi sen. Kuka tahansa, joka voi suorittaa ohjelmia sinuna, voi käyttää sitä, kuten selaimen tallennettua istuntoa.</value></data>
+  <data name="Ui_CertificateThumbprint" xml:space="preserve"><value>Varmenteen sormenjälki (kirjaudu sovelluksena, ei käyttäjää)</value></data>
+  <data name="Ui_CertificateThumbprintHint" xml:space="preserve"><value>Valinnainen, valvomattomia ajoja varten. Varmenteen on oltava tämän tietokoneen Windowsin varmennetallennustilassa (Henkilökohtainen), sen julkinen avain on ladattava tähän sovellusrekisteröintiin, ja rekisteröinti tarvitsee SOVELLUKSEN käyttöoikeudet järjestelmänvalvojan hyväksynnällä: Microsoft Graph Sites.FullControl.All ja SharePoint Sites.FullControl.All. Jätä tyhjäksi kirjautuaksesi henkilönä. Forms, Flows ja Teams-tuonti vaativat henkilön eivätkä ole käytettävissä tässä tilassa; vuokraajan tunnuksen on oltava todellinen vuokraaja (ei &quot;common&quot;).</value></data>
+  <data name="Svc_Auth_AppOnlyNotSupported" xml:space="preserve"><value>Tämä vaatii sisäänkirjautuneen henkilön, joten se ei ole käytettävissä, kun sovellus kirjautuu varmenteella. Tyhjennä varmenteen sormenjälki Asetuksissa kirjautuaksesi henkilönä.</value></data>
+  <data name="Svc_Auth_AppOnlyNeedsTenant" xml:space="preserve"><value>Varmenteella kirjautuminen vaatii hakemiston vuokraajan tunnuksen (ei &quot;common&quot;). Anna se Asetuksissa.</value></data>
+  <data name="Svc_Auth_CertNotFound" xml:space="preserve"><value>Varmennetta sormenjäljellä {0} ei löytynyt tämän tietokoneen varmennetallennustilasta (Henkilökohtainen, Nykyinen käyttäjä tai Paikallinen kone).</value></data>
+  <data name="Svc_Auth_AppOnlyName" xml:space="preserve"><value>sovellus ({0})</value></data>
+  <data name="Job_NotifyMailNeedsPerson" xml:space="preserve"><value>Sähköposti lähetetään sisäänkirjautuneelta henkilöltä, joten se ei ole käytettävissä, kun sovellus kirjautuu varmenteella. Käytä sen sijaan Teamsin tai Slackin webhookia.</value></data>
+  <data name="Ui_RunControlsHeader" xml:space="preserve"><value>Nopeusrajoitus ja aikaikkuna (valinnainen)</value></data>
+  <data name="Ui_RunControlsIntro" xml:space="preserve"><value>Rajoita, kuinka nopeasti kopiointi lukee lähdettä (tämä säätelee koko kopiointia), ja/tai anna sen kopioida vain tiettyinä tunteina: ikkunan ulkopuolella kopiointi odottaa itse ja jatkuu ikkunan sisällä. Jo lähetettävänä oleva tiedosto valmistuu. Voit myös keskeyttää ja jatkaa käynnissä olevaa kopiointia. Nämä asetukset koskevat vain tätä ajoa; tallennettu työ säilyttää ne.</value></data>
+  <data name="Ui_SpeedLimit" xml:space="preserve"><value>Nopeusrajoitus (Mt sekunnissa)</value></data>
+  <data name="Ui_NoLimit" xml:space="preserve"><value>ei mitään</value></data>
+  <data name="Ui_OnlyBetween" xml:space="preserve"><value>Kopioi vain välillä</value></data>
+  <data name="Ui_And" xml:space="preserve"><value>ja</value></data>
+  <data name="Ui_WindowFrom" xml:space="preserve"><value>Ikkunan alku</value></data>
+  <data name="Ui_WindowTo" xml:space="preserve"><value>Ikkunan loppu</value></data>
+  <data name="Ui_PauseCopy" xml:space="preserve"><value>Keskeytä</value></data>
+  <data name="Ui_ResumeCopy" xml:space="preserve"><value>Jatka</value></data>
+  <data name="Run_Paused" xml:space="preserve"><value>Keskeytetty. Uutta tiedostoa ei aloiteta, ennen kuin napsautat Jatka (lähetettävänä oleva tiedosto valmistuu).</value></data>
+  <data name="Run_WaitingForWindow" xml:space="preserve"><value>Odotetaan kopiointi-ikkunaa ({0}–{1}). Kopiointi jatkuu itsestään.</value></data>
+  <data name="Run_BadSpeed" xml:space="preserve"><value>&quot;{0}&quot; ei ole megatavujen määrä sekunnissa, joten rajoitusta ei käytetä.</value></data>
+  <data name="Run_WindowNeedsBoth" xml:space="preserve"><value>Täytä ikkunan molemmat ajat (tai ei kumpaakaan).</value></data>
+  <data name="Run_BadTime" xml:space="preserve"><value>Ikkunan aikojen on näytettävä tältä: 20:00 ja 06:00.</value></data>
+  <data name="Link_RowNote" xml:space="preserve"><value>Linkit korjattu: {0:N0} linkkiä tässä tiedostossa osoittaa nyt kopioon (katso linkkiraportti).</value></data>
+  <data name="Link_WhereColumn" xml:space="preserve"><value>sarake &quot;{0}&quot;</value></data>
+  <data name="Ui_AdvancedRepeatSection" xml:space="preserve"><value>Toistuvat ja valvomattomat kopioinnit (kaikki oletuksena pois)</value></data>
+  <data name="VM_StartSummaryExtras" xml:space="preserve"><value>Lisäksi käytössä: {0}.</value></data>
+  <data name="Ui_AdvancedFilesSection" xml:space="preserve"><value>Mitkä tiedostot ja niiden nimet</value></data>
+  <data name="Ui_AdvancedOptionsHint" xml:space="preserve"><value>kopiointitapa, tiedostot, versiot, linkit, toistoajot</value></data>
+  <data name="Ui_AdvSecTransfer" xml:space="preserve"><value>Tiedostojen siirtotapa</value></data>
+  <data name="Ui_AdvSecTransferHint" xml:space="preserve"><value>Jätä nämä ennalleen, ellei kopiointi ole hidas, sitä rajoiteta jatkuvasti tai et ole kohteen sivustokokoelman ylläpitäjä.</value></data>
+  <data name="Ui_AdvSecFiles" xml:space="preserve"><value>Mitkä tiedostot kopioidaan</value></data>
+  <data name="Ui_AdvSecFilesHint" xml:space="preserve"><value>Rajaa kopiointi tiettyihin tiedostoihin tai korjaa tiedostojen ja kansioiden nimet, jotka SharePoint hylkäisi.</value></data>
+  <data name="Ui_AdvSecDates" xml:space="preserve"><value>Päivämäärät, tekijät ja versionumerot</value></data>
+  <data name="Ui_AdvSecDatesHint" xml:space="preserve"><value>Tarkka hallinta siitä, mitä kopiointi säilyttää lähteestä.</value></data>
+  <data name="Ui_AdvSecLinks" xml:space="preserve"><value>Kopioidun sisällön linkit</value></data>
+  <data name="Ui_AdvSecLinksHint" xml:space="preserve"><value>Kopioidun Word-, Excel- tai PowerPoint-tiedoston tai luettelokohteen linkki, joka osoittaa johonkin tässä kopioinnissa myös kopioituun, muutetaan osoittamaan kopioon. Lähdettä ei koskaan muuteta.</value></data>
+  <data name="Ui_AdvSecRepeat" xml:space="preserve"><value>Toistuvat ja valvomattomat kopioinnit</value></data>
+  <data name="Ui_AdvSecRepeatHint" xml:space="preserve"><value>Kopiointia varten, jonka suoritat uudelleen tai yön yli. Tallenna määritys työnä (Tallenna työnä) suorittaaksesi sen ajoitettuna.</value></data>
+  <data name="Ui_FixLinks" xml:space="preserve"><value>Päivitä kopioitujen tiedostojen linkit osoittamaan kopioihin</value></data>
+  <data name="Ui_FixLinksHelp" xml:space="preserve"><value>Oletuksena pois.
+Esimerkki: kopioitu Word-tiedosto, joka linkitti lähteen Budget.xlsx-tiedostoon, linkittää nyt kohteen Budget.xlsx-kopioon, joten linkki toimii vielä lähteen poistamisen jälkeen.
+Muutokset: linkit Word-, Excel- ja PowerPoint-tiedostoissa (.docx .xlsx .pptx ja niiden makro- ja mallimuodot; vain nykyinen versio) sekä luettelokohteiden ja kopioitujen kirjastotiedostojen linkki- ja RTF-sarakkeissa. Vain linkit, jotka osoittavat tässä kopioinnissa myös kopioituun, muutetaan.
+Jätetään ennalleen: linkit johonkin kopioimattomaan, jakolinkit, suhteelliset linkit, linkit vanhoissa .doc/.xls/.ppt-tiedostoissa sekä allekirjoitetut tai salasanasuojatut tiedostot.
+Linkkiraportti luettelee jokaisen tarkastetun linkin, miksi se muuttui ja miksi linkki jätettiin. Tiedosto, jonka linkkejä muutettiin, ei enää täsmää lähteeseen täysin, ja Tarkista kertoo sen.</value></data>
+  <data name="Ui_ExportLinkReport" xml:space="preserve"><value>Linkkiraportti</value></data>
+  <data name="Link_Summary" xml:space="preserve"><value>Linkit: {0:N0} korjattu, {1:N0} tarkastettu ja jätetty ennalleen.</value></data>
+  <data name="Dlg_LinkReportMissing" xml:space="preserve"><value>Tämän ajon linkkiraporttitiedostoa ei enää ole.</value></data>
+  <data name="Svc_Ver_LinksFixedNote" xml:space="preserve"><value>Tämän tiedoston linkit osoitettiin tarkoituksella kopioon, joten se eroaa lähteestä. Katso linkkiraportti.</value></data>
+  <data name="Link_SharingLink" xml:space="preserve"><value>Jakolinkki nimeää kohteensa tunnuksella, ei osoitteella, joten sitä ei voi osoittaa kopioon. Jaa kopio uudelleen ja korvaa linkki.</value></data>
+  <data name="Link_RuleItem" xml:space="preserve"><value>tämä tarkka tiedosto tai kansio kopioitiin</value></data>
+  <data name="Link_RuleFolder" xml:space="preserve"><value>se on kopioidun kansion sisällä</value></data>
+  <data name="Link_RuleSite" xml:space="preserve"><value>se on kokonaisena kopioidun sivuston sisällä</value></data>
+  <data name="Link_NotCopied" xml:space="preserve"><value>Linkki osoittaa johonkin, joka ei kuulu tähän kopiointiin, joten se osoittaa yhä lähteeseen.</value></data>
+  <data name="Link_SkipLegacy" xml:space="preserve"><value>Vanha binäärimuotoinen Office-tiedosto (.doc .xls .ppt): sen linkkejä ei voi muokata turvallisesti, joten se kopioitiin sellaisenaan.</value></data>
+  <data name="Link_SkipTooBig" xml:space="preserve"><value>Tiedosto on yli 100 Mt: se kopioitiin sellaisenaan, sen linkkejä ei tarkastettu.</value></data>
+  <data name="Link_SkipSigned" xml:space="preserve"><value>Tiedostolla on digitaalinen allekirjoitus: linkin muuttaminen rikkoisi sen, joten se kopioitiin sellaisenaan.</value></data>
+  <data name="Link_SkipNotZip" xml:space="preserve"><value>Tiedosto on salasanasuojattu tai vioittunut (se ei ole luettava Office-paketti): se kopioitiin sellaisenaan.</value></data>
+  <data name="Link_Outcome_Fixed" xml:space="preserve"><value>Korjattu</value></data>
+  <data name="Link_Outcome_LeftNotCopied" xml:space="preserve"><value>Jätetty: ei kuulu tähän kopiointiin</value></data>
+  <data name="Link_Outcome_LeftSharingLink" xml:space="preserve"><value>Jätetty: jakolinkki</value></data>
+  <data name="Link_Outcome_SkippedFile" xml:space="preserve"><value>Tiedostoa ei muutettu</value></data>
+  <data name="Link_CsvHeader" xml:space="preserve"><value>Item,Where in the item,Result,Original link,New link,Reason</value></data>
+  <data name="Ui_IncrementalChanges" xml:space="preserve"><value>Kopioi vain edellisen ajon jälkeen muuttunut</value></data>
+  <data name="Ui_IncrementalChangesHelp" xml:space="preserve"><value>Toistettavaa kopiointia varten (vaiheittainen siirto, yöllinen synkronointi). Ensimmäinen ajo kopioi kaiken tavalliseen tapaan ja säilyttää lähdekirjaston muutoskirjanmerkin. Myöhemmät ajot kysyvät SharePointilta vain kirjanmerkin jälkeen muuttuneen, joten ne eivät lue koko lähdettä uudelleen, ja kopioivat vain nuo tiedostot (Jos uudempi -tilassa, jotta muuttuneet tiedostot päivittyvät). Kirjanmerkki siirtyy eteenpäin vain, kun ajo päättyy ilman epäonnistuneita tai peruutettuja. Kohteessa ei toteuteta: lähteestä poistetut tiedostot sekä lähteessä nimetyt uudelleen tai siirretyt kansiot (loki luettelee ne). Jos muutat tai poistat jotain kohteessa, suorita kerran ilman tätä asetusta palauttaaksesi sen ajan tasalle. Vain Tiedostot-laajuus.</value></data>
+  <data name="Delta_Unavailable" xml:space="preserve"><value>Muutosten seurantaa ei voitu käyttää ({0}): kaikki luetaan.</value></data>
+  <data name="Delta_TargetGone" xml:space="preserve"><value>Kohdekansiota &quot;{0}&quot; ei enää ole, joten tallennettua muutoskirjanmerkkiä ei käytetä: kaikki kopioidaan.</value></data>
+  <data name="Delta_Restart" xml:space="preserve"><value>Tallennettua muutoskirjanmerkkiä ei voitu käyttää ({0}): kaikki luetaan uudelleen ja uusi kirjanmerkki säilytetään.</value></data>
+  <data name="Delta_Changes" xml:space="preserve"><value>Muutokset edellisen ajon jälkeen ({1}): {0:N0} kopioitavaa tiedostoa.</value></data>
+  <data name="Delta_Deleted" xml:space="preserve"><value>{0:N0} kohdetta poistettiin lähteestä edellisen ajon jälkeen. Niitä ei poisteta kohteesta.</value></data>
+  <data name="Delta_FolderMoved" xml:space="preserve"><value>Kansio nimettiin uudelleen tai siirrettiin lähteessä: {0}. Kohde säilyttää vanhan nimen.</value></data>
+  <data name="Delta_FolderMovedMore" xml:space="preserve"><value>{0:N0} muuta kansiota nimettiin uudelleen tai siirrettiin lähteessä.</value></data>
+  <data name="Delta_FirstRun" xml:space="preserve"><value>Ensimmäinen ajo muutosten seurannalla: kaikki luettiin, ja kirjanmerkki säilytetään seuraavaa ajoa varten.</value></data>
+  <data name="Delta_NoBookmarkSaved" xml:space="preserve"><value>Tälle valinnalle ei voitu säilyttää muutoskirjanmerkkiä (muutosten seuranta ei ollut käytettävissä tai luku jäi vajaaksi): seuraava ajo lukee kaiken uudelleen.</value></data>
+  <data name="Delta_BookmarkExpired" xml:space="preserve"><value>lähde hylkäsi sen (HTTP {0})</value></data>
+  <data name="Delta_NoBookmark" xml:space="preserve"><value>lähde ei palauttanut uutta kirjanmerkkiä</value></data>
+  <data name="Delta_Saved" xml:space="preserve"><value>Muutoskirjanmerkki siirtyi eteenpäin: seuraava ajo kopioi vain tästä eteenpäin muuttuneen.</value></data>
+  <data name="Delta_NotSaved" xml:space="preserve"><value>Muutoskirjanmerkkiä EI siirretty eteenpäin, koska jokin epäonnistui tai ajo peruutettiin: seuraava ajo luettelee nämä muutokset uudelleen.</value></data>
+  <data name="Ui_CopySiteGroupMembers" xml:space="preserve"><value>Kopioi myös ryhmien jäsenet, mukautetut käyttöoikeustasot ja sivuston ylläpitäjät</value></data>
+  <data name="Ui_CopySiteGroupMembersHelp" xml:space="preserve"><value>Oletuksena pois, koska se antaa ihmisille käyttöoikeuden. Kun Kopioi käyttöoikeudet on käytössä, kohde saa lähdesivuston ryhmien (Omistajat, Jäsenet, Vierailijat ja mukautetut ryhmät) henkilöt, mukautetut käyttöoikeustasot, joita kohteessa ei ole, ja samat sivustokokoelman ylläpitäjät. Henkilöt yhdistetään käyttäjäyhdistämisen avulla. Henkilö, jota kohde ei löydä, toisen vuokraajan suojausryhmä ja &quot;kaikki&quot;-väittämät ohitetaan ja luetteloidaan raportissa.</value></data>
+  <data name="Perm_SetupName" xml:space="preserve"><value>Sivuston ryhmät, käyttöoikeustasot ja ylläpitäjät</value></data>
+  <data name="Perm_SetupDone" xml:space="preserve"><value>Sivuston käyttöoikeudet kopioitu: {0:N0} käyttöoikeustasoa luotu, {1:N0} ryhmän jäsentä lisätty, {2:N0} sivuston ylläpitäjää lisätty, {3:N0} jätetty pois (luetteloitu raportissa).</value></data>
+  <data name="Perm_SetupFailed" xml:space="preserve"><value>Sivuston ryhmiä, jäseniä ja ylläpitäjiä ei voitu kopioida: {0}</value></data>
+  <data name="Perm_LevelsNotRead" xml:space="preserve"><value>Lähdesivuston käyttöoikeustasoja ei voitu lukea.</value></data>
+  <data name="Perm_LevelFailed" xml:space="preserve"><value>Käyttöoikeustasoa &quot;{0}&quot; ei voitu luoda (HTTP {1}: {2})</value></data>
+  <data name="Perm_GroupsNotRead" xml:space="preserve"><value>Lähdesivuston ryhmiä ei voitu lukea.</value></data>
+  <data name="Perm_GroupMissing" xml:space="preserve"><value>Ryhmää &quot;{0}&quot; ei löytynyt eikä sitä voitu luoda kohteessa.</value></data>
+  <data name="Perm_MembersNotRead" xml:space="preserve"><value>Ryhmän &quot;{0}&quot; jäseniä ei voitu lukea.</value></data>
+  <data name="Perm_AdminLabel" xml:space="preserve"><value>Sivuston ylläpitäjä</value></data>
+  <data name="Perm_NotOnTarget" xml:space="preserve"><value>ei löytynyt kohteesta</value></data>
+  <data name="Perm_AddFailed" xml:space="preserve"><value>ei voitu lisätä, HTTP {0}</value></data>
+  <data name="Perm_AdminFailed" xml:space="preserve"><value>Sivuston ylläpitäjää &quot;{0}&quot; ei voitu lisätä (HTTP {1}: {2})</value></data>
+  <data name="Ui_CreateTargetSite" xml:space="preserve"><value>Luo tämä sivusto</value></data>
+  <data name="Ui_CreateTargetSiteHelp" xml:space="preserve"><value>Luo kohdesivuston lähteestä: sen otsikon, kuvauksen, kielen ja tyypin (ryhmään liitetty, viestintä-, ryhmäsivusto tai alasivusto). Logoa, teemaa, aluekohtaisia asetuksia ja keskitinlinkkiä ei kopioida. Vaatii oikeuden luoda sivustoja (vuokraajan asetus &quot;käyttäjät voivat luoda sivustoja&quot; tai SharePoint-järjestelmänvalvoja).</value></data>
+  <data name="Prov_SourceNotRead" xml:space="preserve"><value>Lähdesivuston tietoja ei voitu lukea.</value></data>
+  <data name="Prov_BadAddress" xml:space="preserve"><value>&quot;{0}&quot; ei ole sivuston osoite, jonka voi luoda.</value></data>
+  <data name="Prov_CreatingSubsite" xml:space="preserve"><value>Luodaan alasivustoa {0}...</value></data>
+  <data name="Prov_CreatingSite" xml:space="preserve"><value>Luodaan sivustoa {0}...</value></data>
+  <data name="Prov_CreatingGroup" xml:space="preserve"><value>Luodaan Microsoft 365 -ryhmää {0} ja sen sivustoa...</value></data>
+  <data name="Prov_GroupNotCreated" xml:space="preserve"><value>Ryhmää ei voitu luoda.</value></data>
+  <data name="Prov_Waiting" xml:space="preserve"><value>Odotetaan sivuston valmistumista ({0} s)...</value></data>
+  <data name="Prov_TimedOut" xml:space="preserve"><value>Sivusto ei ollut valmis 5 minuutin kuluttua. Tarkista myöhemmin uudelleen; se saattaa vielä valmistua.</value></data>
+  <data name="Prov_SubsiteFailed" xml:space="preserve"><value>Alasivustoa ei voitu luoda (HTTP {0}): {1}</value></data>
+  <data name="Prov_SiteFailed" xml:space="preserve"><value>Sivustoa ei voitu luoda (HTTP {0}): {1}</value></data>
+  <data name="Prov_SiteStatusError" xml:space="preserve"><value>SharePoint ilmoitti virheestä sivustoa luotaessa (tila {0}).</value></data>
+  <data name="Prov_CreateFailed" xml:space="preserve"><value>Sivustoa ei voitu luoda: {0}</value></data>
+  <data name="Ui_CopySiteAppearance" xml:space="preserve"><value>Kopioi myös sivuston logo ja keskitinliitos</value></data>
+  <data name="Ui_CopySiteAppearanceHelp" xml:space="preserve"><value>Asettaa kohteen logoksi lähteen logon ja liittää kohteen samaan keskitinsivustoon (vain yhden vuokraajan sisällä; vaatii SharePoint-järjestelmänvalvojan). Sivuston teemaa ei kopioida.</value></data>
+  <data name="Look_Name" xml:space="preserve"><value>Sivuston logo ja keskitin</value></data>
+  <data name="Look_NoLogo" xml:space="preserve"><value>lähteessä ei ole mukautettua logoa</value></data>
+  <data name="Look_LogoFailed" xml:space="preserve"><value>Logoa ei voitu kopioida: {0}</value></data>
+  <data name="Look_LogoNotStored" xml:space="preserve"><value>Logokuvaa ei voitu tallentaa kohteeseen.</value></data>
+  <data name="Look_GroupPhotoLeft" xml:space="preserve"><value>Ryhmän kuvaa ei asetettu: {0}</value></data>
+  <data name="Look_NoHub" xml:space="preserve"><value>lähdettä ei ole liitetty keskittimeen</value></data>
+  <data name="Look_SourceIsHub" xml:space="preserve"><value>lähde on itse keskitinsivusto</value></data>
+  <data name="Look_HubOtherTenant" xml:space="preserve"><value>keskitin kuuluu toiselle vuokraajalle, joten kohdetta ei liitetty siihen</value></data>
+  <data name="Look_HubFailed" xml:space="preserve"><value>Keskittimeen ei voitu liittyä: {0}</value></data>
+  <data name="Ui_ExpandAll" xml:space="preserve"><value>Laajenna kaikki</value></data>
+  <data name="Ui_ExpandAllTip" xml:space="preserve"><value>Avaa jokaisen kansion, kolme tasoa kunkin kirjaston alle. Syvemmät kansiot avautuvat, kun napsautat niitä.</value></data>
+  <data name="Ui_CollapseAll" xml:space="preserve"><value>Tiivistä kaikki</value></data>
+  <data name="Ui_SiteChooseContent" xml:space="preserve"><value>Valitse kopioitava</value></data>
+  <data name="Ui_SiteChooseContentHint" xml:space="preserve"><value>Kaikki kopioidaan, ellet rajaa sitä tässä. Poista kirjaston tai luettelon valinta jättääksesi sen pois, tai avaa kirjasto ja poista kansioiden valinta. Sivut ja sivuston asetukset noudattavat asetuksia kuten ennenkin. Luettelon, jota muut hakevat, tulee pysyä valittuna, tai nuo haut eivät ratkea.</value></data>
+  <data name="Sel_Summary" xml:space="preserve"><value> — vain {0}/{1} kirjastoa ja {3}/{4} luetteloa; {2} kansio- tai tiedostovalintaa</value></data>
+  <data name="Sel_Active" xml:space="preserve"><value>Kopioidaan vain valittu sisältö: {0} kirjastoa, {1} kansio- tai tiedostovalintaa; luettelot kopioidaan vain, kun ne on valittu.</value></data>
+  <data name="VM_MinorVersionsSwitched" xml:space="preserve"><value>Pienet versiot kytkettiin hetkeksi pois ja takaisin päälle {0} kirjastossa kohteessa, jotta julkaistut tiedostot säilyttivät versiotunnisteensa.</value></data>
+  <data name="Sel_LoadFailed" xml:space="preserve"><value>Tämän sivuston kirjastoja ei voitu lukea ({0}): {1}. Sivusto on voitu poistaa (sivustohaku voi yhä näyttää sen jonkin aikaa) tai tällä tilillä ei ehkä ole siihen käyttöoikeutta. Poista sen valinta tai lisää sivusto uudelleen osoitteella.</value></data>
+  <data name="Svc_PublishFailed" xml:space="preserve"><value>Tiedosto kopioitiin, mutta sitä ei voitu julkaista: {0}</value></data>
+  <data name="Job_AlreadyRunning" xml:space="preserve"><value>Kopiointi on jo käynnissä.</value></data>
+  <data name="Job_CouldNotConnect" xml:space="preserve"><value>Yhteyttä kohteeseen {0} ei voitu muodostaa: {1}</value></data>
+  <data name="Job_NothingSelected" xml:space="preserve"><value>Tallennetussa työssä ei ole mitään valittuna.</value></data>
+  <data name="Job_TargetsNotReady" xml:space="preserve"><value>Yhtä tai useampaa tallennetun työn kohdesivustoa ei voitu käyttää (katso Tarkista kohteet).</value></data>
+  <data name="Job_DescSite" xml:space="preserve"><value>{0} sivustoa: {1} kohteeseen {2}</value></data>
+  <data name="Job_DescFiles" xml:space="preserve"><value>{0} valittua kohdetta: {1} kohteeseen {2}</value></data>
+  <data name="Ui_AutoFixNames" xml:space="preserve"><value>Korjaa virheelliset nimet automaattisesti</value></data>
+  <data name="Ui_AutoFixNamesHelp" xml:space="preserve"><value>SharePoint hylkää joitakin nimiä ja polkuja: alussa tai lopussa olevat välilyönnit, pisteeseen päättyvä nimi, merkit kuten * : &lt; &gt; ? | &quot; ja \, varatut nimet (CON, PRN, ~$-etuliite, _vti_) sekä liian pitkät nimet tai polut. Kun tämä on käytössä, kyseiset kohteet kopioidaan korjatulla nimellä (kielletyt merkit muuttuvat merkiksi _, pitkät nimet lyhennetään ja ne säilyttävät tiedostopäätteensä) ohittamisen sijaan, ja jokainen uudelleennimetty kohde kertoo, mikä sen nimi oli. Kansiot korjataan samalla tavalla, jotta tiedostot pysyvät oikeassa kansiossa. Pois päältä ne merkitään kopiointia edeltävässä tarkistuksessa ja ohitetaan.</value></data>
+  <data name="VM_CheckNowPreview" xml:space="preserve"><value>Aloita kopiointi kopioisi {0:N0} uutta tiedostoa, korvaisi {1:N0} ja jättäisi {2:N0} ennalleen.</value></data>
+  <data name="VM_CheckNowKeptBoth" xml:space="preserve"><value>{0:N0} kopioitaisiin uudella nimellä (Säilytä molemmat).</value></data>
+  <data name="VM_CheckNowLeftOut" xml:space="preserve"><value>Suodatin jättäisi pois {0:N0}.</value></data>
+  <data name="VM_CheckNowFixed" xml:space="preserve"><value>{0:N0} nimeä korjattaisiin.</value></data>
+  <data name="Ui_KeepVersionLabels" xml:space="preserve"><value>Älä lisää ylimääräistä pientä versiota (kirjastot, joissa on pieniä versioita)</value></data>
+  <data name="Ui_KeepVersionLabelsHelp" xml:space="preserve"><value>Merkitystä vain, kun kohdekirjasto käyttää pieniä versioita (1.0, 1.1, 2.0...). Tiedostoversiot kopioidaan aina omilla numeroillaan. Mutta kopioinnin jälkeen alkuperäinen Muokkaaja ja Muokkauspäivä kirjoitetaan tiedostoon, ja kirjastossa, jossa on pieniä versioita, SharePoint tallentaa tämän kirjoituksen yhtenä pienenä versiona lisää, joten julkaistu 1.0 päätyy muotoon 1.1. Ota tämä käyttöön estääksesi sen: pienet versiot kytketään pois kohdekirjastossa tuon kirjoituksen ajaksi ja heti sen jälkeen takaisin päälle, joten 1.0 pysyy 1.0:na. Vaatii Migration API -tilan ja Säilytä metatiedot -asetuksen sekä oikeuden muuttaa kirjaston asetuksia kohteessa (ilman sitä kopiointi jatkuu kuten ennen). Kun kirjasto on kytketty pois, kuka tahansa muu siihen tallentava luo pääversion. Oletuksena käytössä.</value></data>
+  <data name="VM_OutcomeClean" xml:space="preserve"><value> Kopiointi valmis: {0:N0} kopioitu, {1:N0} jo ajan tasalla tai ohitettu.</value></data>
+  <data name="VM_OutcomeFailures" xml:space="preserve"><value> Kopiointi päättyi ongelmin: {0:N0} kopioitu, {1:N0} epäonnistui, {2:N0} ohitettu.</value></data>
+  <data name="VM_OutcomeCanceled" xml:space="preserve"><value> Kopiointi peruutettu: {0:N0} kopioitu, {1:N0} kopioimatta, {2:N0} ohitettu.</value></data>
+  <data name="Ui_ClickViewReportForDetails" xml:space="preserve"><value> Katso lisätiedot raportista.</value></data>
+  <data name="VM_VerdictFailures" xml:space="preserve"><value>{0}/{1} kohdetta epäonnistui. Yritä epäonnistuneita uudelleen kopioi vain ne uudelleen; Vie CSV luettelee kunkin syyn.</value></data>
+  <data name="VM_VerdictCanceled" xml:space="preserve"><value>Kopiointi peruutettiin: {0}/{1} kohdetta jäi kopioimatta. Viimeistele aloittamalla sama kopiointi uudelleen asetuksella Kopioi, jos uudempi.</value></data>
+  <data name="VM_VerdictClean" xml:space="preserve"><value>Kaikki {0} kohdetta kopioitiin tai olivat jo ajan tasalla.</value></data>
+  <data name="Ui_ReportGroupExport" xml:space="preserve"><value>Vie ja tarkista:</value></data>
+  <data name="Ui_ReportGroupReview" xml:space="preserve"><value>Tarkastele:</value></data>
+  <data name="Forms_ReportsCaption" xml:space="preserve"><value>Vienti ja raportit:</value></data>
+  <data name="Ui_ConnectSource" xml:space="preserve"><value>Yhdistä lähde</value></data>
+  <data name="Ui_ConnectTarget" xml:space="preserve"><value>Yhdistä kohde</value></data>
+  <data name="Ui_CompareModeSingle" xml:space="preserve"><value>Yksi kirjasto tai kansio toista vastaan</value></data>
+  <data name="Ui_CompareModeSingleTip" xml:space="preserve"><value>Valitse yksi kirjasto tai kansio kummaltakin puolelta. Kaikki molempien sisällä oleva vertaillaan.</value></data>
+  <data name="Ui_CompareModeMany" xml:space="preserve"><value>Useita tiedostoja ja kansioita yhteen kohdekansioon</value></data>
+  <data name="Ui_CompareModeManyTip" xml:space="preserve"><value>Valitse lähdepuolelta tiedostot ja kansiot ja valitse sitten yksi kohdekansio, johon ne kopioitiin. Jokaista valittua kohdetta verrataan saman nimiseen kohteeseen tuon kansion sisällä.</value></data>
+  <data name="Ui_CompareManyNone" xml:space="preserve"><value>Mitään ei ole vielä valittu. Laajenna kirjasto ja valitse vertailtavat tiedostot ja kansiot.</value></data>
+  <data name="Ui_CompareManyTicked" xml:space="preserve"><value>Valittu: {0} kohdetta: {1}</value></data>
+  <data name="Ui_CompareManyNoTarget" xml:space="preserve"><value>Valitse kohdekansio, johon kohteet kopioitiin: napsauta kirjastoa tai kansiota.</value></data>
+  <data name="Ui_CompareManyTarget" xml:space="preserve"><value>Jokaista valittua kohdetta verrataan saman nimiseen kohteeseen kansion sisällä: {0}</value></data>
+  <data name="Ui_CompareNoSelection" xml:space="preserve"><value>Mitään ei ole vielä valittu. Napsauta kirjastoa vertaillaksesi sen kokonaan tai laajenna se ja napsauta kansiota vertaillaksesi vain sitä kansiota.</value></data>
+  <data name="Ui_CompareSelectedLibrary" xml:space="preserve"><value>Valittu kirjasto: {0} (koko kirjasto)</value></data>
+  <data name="Ui_CompareSelectedFolder" xml:space="preserve"><value>Valittu kansio: {0} (tämä kansio ja kaikki sen sisältö)</value></data>
+  <data name="Ui_CompareHowTo" xml:space="preserve"><value>Yhdistä molemmat sivustot, valitse vertailtava ja napsauta sitten Vertaa Excel-raportilla.</value></data>
+  <data name="Ui_CompareNeedsBoth" xml:space="preserve"><value>Yhdistä ensin sekä lähde että kohde.</value></data>
+  <data name="Flows_SaveMappingReuse" xml:space="preserve"><value>Tallenna yhdistäminen uudelleenkäyttöä varten…</value></data>
+  <data name="Flows_SaveMappingReuseTip" xml:space="preserve"><value>Tallentaa tekemäsi sivusto-, luettelo- ja sarakevalinnat, jotta voit ladata ne ensi kerralla valitsemisen sijaan.</value></data>
+  <data name="Ui_HistoryIntro" xml:space="preserve"><value>Aiemmat kopioinnit. Valitse ajo nähdäksesi sen tiedostokohtaiset tulokset, ja tarkista, vie tai suorita se uudelleen.</value></data>
+  <data name="Ui_HistoryLegend" xml:space="preserve"><value>Jokaisesta ajosta näkyy: kopioitu, epäonnistui, ohitettu, kesto ja koko.</value></data>
+  <data name="Ui_HistorySelectedRun" xml:space="preserve"><value>Valittu ajo:</value></data>
+  <data name="Ui_HistoryVerifyTip" xml:space="preserve"><value>Lukee valitun ajon lähteen ja kohteen uudelleen ja kirjoittaa Excel-raportin jokaisesta erosta. Valitse ensin ajo.</value></data>
+  <data name="Ui_HistoryExportTip" xml:space="preserve"><value>Tallentaa valitun ajon tulokset CSV-tiedostona. Valitse ensin ajo.</value></data>
+  <data name="Ui_SkipDefault" xml:space="preserve"><value>Ohita (oletus)</value></data>
+  <data name="Ui_OverwriteWarning" xml:space="preserve"><value>Korvaa korvaa kohteessa jo olevat tiedostot, myös niiden versiohistorian siellä. Käytä Ohita tai Jos uudempi säilyttääksesi kohteessa jo olevan.</value></data>
+  <data name="VM_StartSummary" xml:space="preserve"><value>Valmiina kopioimaan {0} kohteesta {1} kohteeseen {2}. Jos tiedosto on jo olemassa: {3}.</value></data>
+  <data name="VM_StartSummaryItems" xml:space="preserve"><value>{0} valittua kohdetta{1}</value></data>
+  <data name="VM_StartSummarySites" xml:space="preserve"><value>{0} sivustoa</value></data>
+  <data name="VM_StartSummaryWholeSite" xml:space="preserve"><value>koko sivusto</value></data>
+  <data name="VM_StartSummaryLibraries" xml:space="preserve"><value>{0} kirjastoa ja luetteloa</value></data>
+  <data name="VM_StartSummarySkip" xml:space="preserve"><value>ohita se</value></data>
+  <data name="VM_StartSummaryOverwrite" xml:space="preserve"><value>korvaa se</value></data>
+  <data name="VM_StartSummaryIfNewer" xml:space="preserve"><value>korvaa se vain, jos lähde on uudempi</value></data>
+  <data name="Ui_HistoryResultsGrid" xml:space="preserve"><value>Valitun ajon tulokset</value></data>
+  <data name="Ui_PrecheckIssueGrid" xml:space="preserve"><value>Kohteet, jotka kopiointia edeltävä tarkistus hylkäsi</value></data>
+  <data name="Ui_ColumnMappingListPicker" xml:space="preserve"><value>Luettelo, jonka sarakkeet yhdistetään</value></data>
+  <data name="Ui_TryAgain" xml:space="preserve"><value>Yritä uudelleen</value></data>
+  <data name="Ui_FileChipsTip" xml:space="preserve"><value>Nämä suodattimet laskevat tiedosto- ja kohderivit. Yllä olevat ruudut laskevat myös kirjasto-, luettelo- ja käyttöoikeusrivit, joten niiden summat voivat olla suurempia.</value></data>
+  <data name="Ui_RemoveRegistration" xml:space="preserve"><value>Poista rekisteröinti</value></data>
+  <data name="Settings_GeneralHeader" xml:space="preserve"><value>Yleiset</value></data>
+  <data name="Settings_AccountSupport" xml:space="preserve"><value>Tili ja tuki:</value></data>
+  <data name="Settings_LanguageRestartHint" xml:space="preserve"><value>(vaatii uudelleenkäynnistyksen)</value></data>
+  <data name="Settings_ApplyOnSave" xml:space="preserve"><value>Tämän ikkunan muutokset tulevat voimaan, kun napsautat Tallenna.</value></data>
+  <data name="Svc_Perm_NothingApplicableKept" xml:space="preserve"><value>Käyttöoikeuksia ei kopioitu; kohde perii edelleen käyttöoikeutensa, koska mitään ei voitu käyttää: {0}</value></data>
+  <data name="Ui_RunPrecheck" xml:space="preserve"><value>Suorita kopiointia edeltävä tarkistus</value></data>
+  <data name="Ui_RunPrecheckTip" xml:space="preserve"><value>Skannaa valinnan ja tarkistaa jokaisen nimen ja polun kohteessa kopioimatta mitään. Aloita kopiointi suorittaa saman tarkistuksen uudelleen ennen kirjoittamista.</value></data>
+  <data name="Ui_PrecheckIntroCheckOnly" xml:space="preserve"><value>{0:N0} kohteen nimi tai polku hylättäisiin SharePointissa kohteessa. Mitään ei kopioitu. Nimeä ne uudelleen lähteessä tai jätä ne: kopiointi ohittaa ne ja kopioi kaiken muun.</value></data>
+  <data name="Ui_CancelCheck" xml:space="preserve"><value>Peruuta tarkistus</value></data>
+  <data name="VM_CheckNowCanceled" xml:space="preserve"><value>Tarkistus peruutettu. Mitään ei kopioitu.</value></data>
+  <data name="VM_CheckNowRunning" xml:space="preserve"><value>Tarkistetaan…</value></data>
+  <data name="VM_CheckNowPassed" xml:space="preserve"><value>✔ Tarkistus läpäisty: {0:N0} nimeä ja polkua ovat kelvollisia kohteessa.</value></data>
+  <data name="VM_CheckNowFlagged" xml:space="preserve"><value>⚠ {0:N0}/{1:N0} nimestä ja polusta hylättäisiin.</value></data>
+  <data name="VM_CheckNowFailed" xml:space="preserve"><value>Tarkistus ei valmistunut: {0}</value></data>
+  <data name="Pre_RenamedFrom" xml:space="preserve"><value>Nimetty uudelleen (virheellinen nimi korjattu). Aiemmin: {0}</value></data>
+  <data name="Pre_ItemRenamed" xml:space="preserve"><value>Nimi korjattu: {0} → {1}</value></data>
+  <data name="Pre_NamesFixed" xml:space="preserve"><value>{0:N0} nimeä tai polkua oli virheellisiä kohteessa ja ne korjattiin automaattisesti; jokainen uudelleennimetty kohde kertoo, mikä sen nimi oli.</value></data>
+  <data name="Svc_TimedOut" xml:space="preserve"><value>Tämän tiedoston aikakatkaisu umpeutui (palvelu oli hidas tai rajoitti). Suorita kopiointi uudelleen yrittääksesi sitä.</value></data>
+  <data name="Svc_ScanFolderFailed" xml:space="preserve"><value>Tätä kansiota ei voitu lukea, joten sen sisältöä ei kopioitu: {0}</value></data>
+  <data name="Svc_ReplayFailedTargetRemoved" xml:space="preserve"><value>Versiohistorian kopiointi pysähtyi kesken, joten puutteellinen kopio poistettiin kohteesta: {0}</value></data>
+  <data name="Svc_ReplayFailedTargetKept" xml:space="preserve"><value>Versiohistorian kopiointi pysähtyi kesken, eikä puutteellista kopiota voitu poistaa. Poista se kohteesta ennen uutta kopiointia: {0}</value></data>
+  <data name="VM_SiteRunStart" xml:space="preserve"><value>Sivusto {0}/{1}: {2}</value></data>
+  <data name="VM_SiteRunCopying" xml:space="preserve"><value>Kopioidaan</value></data>
+  <data name="VM_SiteRunDone" xml:space="preserve"><value>Valmis</value></data>
+  <data name="VM_SiteRunFailed" xml:space="preserve"><value>Epäonnistui</value></data>
+  <data name="VM_SiteRunCancelled" xml:space="preserve"><value>Peruutettu</value></data>
+  <data name="VM_SiteRunFailedActivity" xml:space="preserve"><value>Sivusto {0} epäonnistui: {1}. Jatketaan seuraavaan sivustoon.</value></data>
+  <data name="VM_AllSites" xml:space="preserve"><value>Kaikki sivustot</value></data>
+  <data name="VM_SitesSearching" xml:space="preserve"><value>Etsitään sivustoja...</value></data>
+  <data name="VM_MinorVersionsNotRestored" xml:space="preserve"><value>Varoitus: pieniä versioita ei voitu ottaa takaisin käyttöön kohdekirjastossa kohteessa {0}. Yritetään uudelleen, kun kopiointi seuraavan kerran alkaa; siihen asti kyseisen kirjaston tallennukset luovat päälliversioita. Voit myös ottaa ne takaisin käyttöön kirjaston versioasetuksista.</value></data>
+  <data name="VM_SitesFound" xml:space="preserve"><value>{0} sivustoa löytyi. Valitse kopioitavat.</value></data>
+  <data name="VM_SitesSearchFailed" xml:space="preserve"><value>Sivustojen hakeminen epäonnistui: {0}</value></data>
+  <data name="VM_SitesWrongHost" xml:space="preserve"><value>Anna sellaisen sivuston täydellinen osoite, joka on samalla SharePoint-isännällä kuin yhdistetty lähdesivusto.</value></data>
+  <data name="VM_SiteTargetMissing" xml:space="preserve"><value>Anna kohdesivuston osoite.</value></data>
+  <data name="VM_SiteTargetSameAsSource" xml:space="preserve"><value>Kohteen on oltava eri sivusto kuin lähde.</value></data>
+  <data name="VM_SiteSummary" xml:space="preserve"><value>{0} kopioitu, {1} epäonnistui, {2} ohitettu</value></data>
+  <data name="Ui_SiteSearch" xml:space="preserve"><value>Hae sivustoja</value></data>
+  <data name="Ui_SiteFilterHint" xml:space="preserve"><value>Rajaa alla olevaa sivustoluetteloa kirjoittaessasi. Löytääksesi sivustoja, joita ei ole luettelossa, napsauta Hae sivustoja.</value></data>
+  <data name="Ui_SiteFilterWatermark" xml:space="preserve"><value>Suodata alla olevia sivustoja kirjoittamalla</value></data>
+  <data name="Ui_SiteAddByUrl" xml:space="preserve"><value>Lisää sivusto osoitteella</value></data>
+  <data name="Ui_SiteAdd" xml:space="preserve"><value>Lisää</value></data>
+  <data name="Ui_SiteNotReachable" xml:space="preserve"><value>ei tavoitettavissa</value></data>
+  <data name="Ui_SiteNotReachableTip" xml:space="preserve"><value>Sivustohaku listasi tämän sivuston, mutta sitä ei voi avata: se on voitu poistaa (haku voi listata poistetun sivuston jonkin aikaa) tai tällä tilillä ei ehkä ole siihen käyttöoikeutta. Sitä ei voi kopioida.</value></data>
+  <data name="Ui_SiteSizeUnknown" xml:space="preserve"><value>koko tuntematon</value></data>
+  <data name="Ui_SiteSizeTip" xml:space="preserve"><value>Koko sivustokokoelman käyttämä tallennustila (tiedostot, versiot ja roskakori), joten alasivusto näyttää sivustokokoelmansa koon. Se on määrä, jota varten kannattaa varautua, ei se, mitä kopiointi siirtää.</value></data>
+  <data name="Ui_SiteSelectedSize" xml:space="preserve"><value> | Tallennustila yhteensä:</value></data>
+  <data name="VM_SitesSizeMore" xml:space="preserve"><value>(+ {0} vielä latautumassa tai tuntematon)</value></data>
+  <data name="Ui_SiteSelectedCount" xml:space="preserve"><value>Valittuja sivustoja:</value></data>
+  <data name="Ui_SiteMapTitle" xml:space="preserve"><value>Kunkin sivuston kohde</value></data>
+  <data name="Ui_SiteMapHint" xml:space="preserve"><value>Jokainen lähdesivusto kopioidaan olemassa olevaan kohdesivustoon. Kohdeosoite täytettiin samasta polusta kohteessa; muuta sitä, missä sivustojen nimet eroavat, ja tarkista sitten kohteet.</value></data>
+  <data name="Ui_SiteMapCheck" xml:space="preserve"><value>Tarkista kohteet</value></data>
+  <data name="Ui_SiteColumnSource" xml:space="preserve"><value>Lähdesivusto</value></data>
+  <data name="Ui_SiteColumnTarget" xml:space="preserve"><value>Kohdesivusto</value></data>
+  <data name="Ui_SiteColumn" xml:space="preserve"><value>Sivusto</value></data>
+  <data name="Ui_SiteConnectedTag" xml:space="preserve"><value>Tämä on sivusto, jonka yhdistit, joten se kopioidaan aina.</value></data>
+  <data name="VM_SitesListSummary" xml:space="preserve"><value>{0} sivustoa: {1}</value></data>
+  <data name="VM_CrossSiteLinksTitle" xml:space="preserve"><value>Kopioitujen sivustojen väliset linkit</value></data>
+  <data name="VM_CrossSiteLinksNote" xml:space="preserve"><value>Jokainen sivusto kopioitiin erikseen. Linkki kopioidusta sivustosta toiseen osoitettiin kopioon siirtymisessä, sivujen verkko-osissa ja hakusarakkeissa. Luettelokohteiden, asiakirjojen ja Power Automate -työnkulkujen linkkejä ei muutettu.</value></data>
+  <data name="VM_LookupThreshold" xml:space="preserve"><value>{0} hakuluettelossa on yli 5 000 kohdetta, eikä niitä voi hakea tämän sarakkeen avulla (luettelonäkymän kynnysarvo), joten nämä arvot jätettiin tyhjiksi. Indeksoi sarake kohdeluettelossa ja kopioi uudelleen.</value></data>
+  <data name="Svc_Sites_ProblemSearch" xml:space="preserve"><value>haku: {0}</value></data>
+  <data name="Svc_Sites_ProblemFollowed" xml:space="preserve"><value>seuratut sivustot: {0}</value></data>
+  <data name="Svc_Sites_ProblemSubsites" xml:space="preserve"><value>alasivustot: {0}</value></data>
+  <data name="VM_SitesProblems" xml:space="preserve"><value>Jotkin lähteet epäonnistuivat: {0}</value></data>
+  <data name="VM_ReportNotesLine" xml:space="preserve"><value>{0} ongelmaa kopioinnin jälkeen (kansioiden päivämäärät, henkilöt tai käyttöoikeudet): {1}</value></data>
+  <data name="Teams_MicrosoftSaid" xml:space="preserve"><value>Microsoft sanoi: {0}</value></data>
+  <data name="Teams_ProtectedApiMessage" xml:space="preserve"><value>Microsoft estää viestien ja keskustelujen lukemisen sovelluksen käyttöoikeudella, kunnes se hyväksyy vuokraajan Teamsin suojattuihin sovellusliittymiin (pelkkä järjestelmänvalvojan suostumus ei riitä). Pyydä käyttöoikeutta lomakkeella, johon on linkki sivulla &quot;Protected APIs in Microsoft Teams&quot; osoitteessa learn.microsoft.com, odota hyväksyntää ja yritä sitten uudelleen. Tiimin kopiointi ilman sen viestejä sekä tiimien, kanavien, jäsenten ja tiedostojen luettelointi eivät sitä tarvitse.</value></data>
+  <data name="Teams_AdminAccessMessage" xml:space="preserve"><value>Microsoft Teams hylkäsi järjestelmänvalvojan lukemisen. Lähdesovellusrekisteröinti {0} tarvitsee nämä Microsoft Graph -SOVELLUKSEN käyttöoikeudet (tyyppi Application, järjestelmänvalvojan suostumus myönnetty): Group.Read.All, Team.ReadBasic.All, Channel.ReadBasic.All, TeamMember.Read.All, ChannelMember.Read.All, Files.Read.All ja User.Read.All; viestien kopiointiin myös ChannelMessage.Read.All, Chat.Read.All ja ChatMember.Read.All (nämä kolme tarvitsevat myös Microsoftin suojatun sovellusliittymän hyväksynnän). Asetuksiin tallennetun asiakassalaisuuden on kuuluttava samalle rekisteröinnille. Odota suostumuksen myöntämisen jälkeen minuutti ja yritä uudelleen.</value></data>
+  <data name="Teams_DefaultAccessMessage" xml:space="preserve"><value>Microsoft Teams hylkäsi pyynnön. Sovellusrekisteröinti tarvitsee Microsoft Graphin delegoidut käyttöoikeudet Team.ReadBasic.All, Channel.ReadBasic.All, TeamMember.Read.All ja Chat.Read, ja tiimin kopiointiin myös Team.Create, Channel.Create, ChannelMember.ReadWrite.All, TeamMember.ReadWrite.All ja TeamSettings.ReadWrite.All (järjestelmänvalvojan suostumuksella), ja sisäänkirjautuneen tilin on oltava tiimin tai kanavan jäsen. Katso lisätiedot README-tiedostosta.</value></data>
+  <data name="Teams_SecretRejected" xml:space="preserve"><value>Microsoft hylkäsi rekisteröinnille {0} tallennetun asiakassalaisuuden (AADSTS7000215). Liitä Asetuksissa salaisuuden ARVO, ei sen salaisuustunnusta (Secret ID), kyseisen rekisteröinnin asiakassalaisuuskenttään. Arvo näkyy vain salaisuutta luotaessa, joten jos et kopioinut sitä silloin, luo uusi salaisuus kohdassa Certificates &amp; secrets (ja tarkista, ettei se ole vanhentunut). Salaisuuden on kuuluttava samalle rekisteröinnille, joka on valittu kohtaan {0}.</value></data>
+  <data name="Teams_ImportAccessMessage" xml:space="preserve"><value>Microsoft Teams hylkäsi viestien tuonnin. Kohdesovellusrekisteröinti {0} tarvitsee Microsoft Graph -SOVELLUKSEN käyttöoikeudet Teamwork.Migrate.All (ja keskusteluille ChatMember.ReadWrite.All), lisättynä kohdassa API permissions tyyppinä Application, järjestelmänvalvojan suostumus myönnettynä. Ne ovat erillisiä delegoiduista käyttöoikeuksista. Asetuksiin tallennetun asiakassalaisuuden on kuuluttava samalle rekisteröinnille. Odota suostumuksen myöntämisen jälkeen minuutti ja suorita kopiointi uudelleen: se jatkuu samaan tiimiin.</value></data>
+  <data name="Teams_ImportAccessMessageShort" xml:space="preserve"><value>Microsoft Teams hylkäsi viestien tuonnin. Se tarvitsee sovelluksen käyttöoikeudet Teamwork.Migrate.All (ja keskusteluille ChatMember.ReadWrite.All) (Microsoft Graph, Application-tyyppi, järjestelmänvalvojan suostumuksella) kohdesovellusrekisteröinnille sekä kyseisen rekisteröinnin asiakassalaisuuden tallennettuna Asetuksiin. Katso lisätiedot README-tiedostosta.</value></data>
+  <data name="Teams_NoLinkReturned" xml:space="preserve"><value>(linkkiä ei palautettu)</value></data>
+  <data name="Flows_Res_SharePoint" xml:space="preserve"><value>{0} sivustoa, {1} luetteloa, {2} saraketta</value></data>
+  <data name="Flows_Res_Forms" xml:space="preserve"><value>{0} lomaketta</value></data>
+  <data name="Flows_Res_Office365" xml:space="preserve"><value>{0} sähköpostiosoitetta, {1} jaettua postilaatikkoa</value></data>
+  <data name="Flows_Res_Office365Users" xml:space="preserve"><value>käyttäjähaut (ei vuokraajakohtaisia tunnuksia)</value></data>
+  <data name="Flows_Res_Approvals" xml:space="preserve"><value>hyväksyjät ovat sähköpostiosoitteita (katso Outlook)</value></data>
+  <data name="Flows_Res_OtherFound" xml:space="preserve"><value>{0} resurssitunnusta löytyi (ei kirjoitettu uudelleen; tarkista tuonnin jälkeen)</value></data>
+  <data name="Flows_Res_OtherNone" xml:space="preserve"><value>resurssitunnuksia ei löytynyt</value></data>
+  <data name="Flows_Lookup_SiteContext" xml:space="preserve"><value>{0} ({1} sivusto: {2})</value></data>
+  <data name="Flows_Lookup_Source" xml:space="preserve"><value>Lähde</value></data>
+  <data name="Flows_Lookup_Target" xml:space="preserve"><value>Kohde</value></data>
+  <data name="Flows_Lookup_ListUnreadable" xml:space="preserve"><value>Luetteloa {0} kohteessa {1} ei voitu lukea (sitä ei ehkä ole, tai tilillä ei ole käyttöoikeutta).</value></data>
+  <data name="Flows_Lookup_ListsUnreadable" xml:space="preserve"><value>Kohteen {0} luetteloita ei voitu lukea: {1}</value></data>
+  <data name="Flows_Lookup_ColumnsUnreadable" xml:space="preserve"><value>Luettelon {0} sarakkeita kohteessa {1} ei voitu lukea: {2}</value></data>
+  <data name="Flows_Cat_GlobalColumn" xml:space="preserve"><value>Sarake (kaikkialla)</value></data>
+  <data name="Flows_Cat_Omitted" xml:space="preserve"><value>Sarake jätetty pois (ei ole kohdeluettelossa)</value></data>
+  <data name="Flows_Cat_OmittedQuery" xml:space="preserve"><value>Sarake jätetty pois, mutta sitä käytetään yhä kyselyssä (epäonnistuu, kun työnkulku suoritetaan)</value></data>
+  <data name="Flows_Cat_ValueForm" xml:space="preserve"><value>Sarakkeen arvon muoto muuttui (kohdesarake on toista tyyppiä)</value></data>
+  <data name="Flows_Cat_Unreadable" xml:space="preserve"><value>Ei kirjoitettu uudelleen (työnkulkutiedostoa ei voitu lukea)</value></data>
+  <data name="Flows_Cat_Column" xml:space="preserve"><value>Sarake</value></data>
+  <data name="Flows_Cat_NotRenamed" xml:space="preserve"><value>Sarake (ei nimetty uudelleen: uusi nimi on jo käytössä tässä vaiheessa)</value></data>
+  <data name="Flows_Cat_Site" xml:space="preserve"><value>Sivusto</value></data>
+  <data name="Flows_Cat_List" xml:space="preserve"><value>Luettelo</value></data>
+  <data name="Flows_Cat_Form" xml:space="preserve"><value>Lomake</value></data>
+  <data name="Flows_Cat_Email" xml:space="preserve"><value>Sähköpostiosoite</value></data>
+  <data name="Flows_Cat_EmailDomain" xml:space="preserve"><value>Sähköpostin verkkotunnus</value></data>
+  <data name="Flows_Cat_Text" xml:space="preserve"><value>Teksti</value></data>
+  <data name="Flows_Cat_Tenant" xml:space="preserve"><value>Vuokraaja</value></data>
+  <data name="Flows_Cat_TenantNoDashes" xml:space="preserve"><value>Vuokraaja (ei viivoja)</value></data>
+  <data name="Flows_ReportFileName" xml:space="preserve"><value>rewrite-report - {0} - {1}</value></data>
+  <data name="Flows_ReportFileNameMore" xml:space="preserve"><value>rewrite-report - {0} and {1} more - {2}</value></data>
+  <data name="Teams_Progress_Count" xml:space="preserve"><value>{0}/{1} valmis</value></data>
+  <data name="Forms_TargetPermissionMissingTip" xml:space="preserve"><value>Kohdesovellusrekisteröinnillä ei ole Microsoft Formsin delegoitua käyttöoikeutta Forms.ReadWrite, joten lomaketta ei voi kopioida kyseiseen vuokraajaan. Vastausten vienti lähteestä toimii yhä. Lisää Azure-portaalissa kohdassa API permissions Microsoft Forms (kohdasta &quot;APIs my organization uses&quot;) &gt; Delegated &gt; Forms.ReadWrite, myönnä järjestelmänvalvojan suostumus ja yhdistä uudelleen.</value></data>
+  <data name="Ui_SiteCsvInfoTip" xml:space="preserve"><value>CSV, jossa on kaksi saraketta, Source ja Target: kunkin sivuston täydellinen osoite, yksi sivusto riviä kohden (Target on valinnainen). Napsauta nähdäksesi koko muodon ja esimerkin.</value></data>
+  <data name="Ui_SiteCsvHelpTitle" xml:space="preserve"><value>Sivustojen tuonti CSV-tiedostosta</value></data>
+  <data name="Ui_SiteCsvHelpBody" xml:space="preserve"><value>Yksi rivi sivustoa kohden, kaksi saraketta:
+    Source,Target
+    {0}/sites/HR,{1}/sites/HR
+    {0}/sites/Finance,{1}/sites/Finance-New
+Source: sellaisen sivuston täydellinen osoite, joka on samalla SharePoint-isännällä kuin yhdistämäsi sivusto.
+Target: sen olemassa olevan sivuston täydellinen osoite, johon kopioidaan. Jätä tyhjäksi käyttääksesi samaa polkua kohteessa; voit muuttaa sitä taulukossa myöhemmin.
+Muuta:
+  - Otsikkorivi (Source,Target) on valinnainen, ja #-merkillä alkavat rivit ohitetaan.
+  - Sarakkeet voi erottaa pilkuilla, puolipisteillä tai sarkaimilla. Laita osoite lainausmerkkeihin, jos se sisältää pilkun.
+  - Jokainen tiedoston sivusto lisätään luetteloon ja tarkistetaan. Sivusto toisella SharePoint-isännällä ohitetaan, ja tilarivi kertoo määrän.
+Tallenna malli kirjoittaa tiedoston tällä rakenteella, josta aloittaa. Vie CSV, Tarkista kohteet -painikkeen vieressä, tallentaa nykyisen luettelon, jotta se voidaan tuoda uudelleen.</value></data>
+  <data name="Ui_SiteCsvTemplate" xml:space="preserve"><value>Tallenna malli</value></data>
+  <data name="Ui_SiteCsvTemplateTip" xml:space="preserve"><value>Tallentaa esimerkki-CSV:n (Source,Target), johon täytetään kopioitavat sivustot, ja käytä sitten Tuo CSV.</value></data>
+  <data name="Ui_SiteExportCsvTip" xml:space="preserve"><value>Tallentaa tämän lähde- ja kohdeosoitteiden luettelon CSV-tiedostona (Source,Target), jonka Tuo CSV osaa lukea uudelleen.</value></data>
+  <data name="Ui_SiteImportCsv" xml:space="preserve"><value>Tuo CSV</value></data>
+  <data name="Ui_SiteExportCsv" xml:space="preserve"><value>Vie CSV</value></data>
+  <data name="VM_SitesImported" xml:space="preserve"><value>CSV luettu: {0} sivustoa lisätty luetteloon, {1} kohdeosoitteella, {2} riviä ohitettu (ei sivusto yhdistetyllä isännällä).</value></data>
+  <data name="VM_SitesExported" xml:space="preserve"><value>Tallennettu kohteeseen {0}</value></data>
+  <data name="Ui_RetryFailed" xml:space="preserve"><value>Yritä epäonnistuneita uudelleen</value></data>
+  <data name="Ui_RetryFailedTip" xml:space="preserve"><value>Palaa Aloitus-vaiheeseen asetuksella &quot;Kopioi, jos uudempi&quot;: jo kopioitu ohitetaan ajan tasalla olevana, ja vain epäonnistunut tai puuttuva kopioidaan uudelleen.</value></data>
+  <data name="VM_ThrottleSummary" xml:space="preserve"><value>Palvelu pyysi kopiointia hidastamaan {0} kertaa tämän ajon aikana, odotusta yhteensä {1}.</value></data>
+  <data name="Ui_SiteAssess" xml:space="preserve"><value>Arvioi</value></data>
+  <data name="Ui_SiteAssessTip" xml:space="preserve"><value>Lukee valitut sivustot (mitään ei kirjoiteta) ja tallentaa CSV-tiedoston siitä, mikä voi estää niiden kopioinnin: erittäin suuret luettelot, asetukset, joita kohteen on vastattava, luettelot omilla käyttöoikeuksillaan, haku- ja hallittujen metatietojen sarakkeet sekä sarakkeet, joita ei voi luoda uudelleen.</value></data>
+  <data name="VM_AssessingSite" xml:space="preserve"><value>Arvioidaan sivustoa {0}/{1}: {2}</value></data>
+  <data name="VM_AssessmentDone" xml:space="preserve"><value>Arvio tallennettu: {0} luetteloa ja kirjastoa, {1} yli 5 000 kohteen, {2} sarakkeilla, joita ei voi luoda uudelleen. {3}</value></data>
+  <data name="VM_AssessmentFailed" xml:space="preserve"><value>Arvio epäonnistui: {0}</value></data>
+  <data name="VM_AssessmentHeader" xml:space="preserve"><value>Site,List,Type,Items,Over 5000 items,Own permissions,Versioning,Minor versions,Content approval,Require check-out,Lookup columns,Managed metadata columns,Columns that cannot be recreated,Problem reading</value></data>
+  <data name="VM_Library" xml:space="preserve"><value>Kirjasto</value></data>
+  <data name="VM_List" xml:space="preserve"><value>Luettelo</value></data>
+  <data name="Svc_Perm_GroupDescription" xml:space="preserve"><value>SharePoint Smart Copy loi tämän lähdesivustolta kopioitua käyttöoikeutta varten. Lisää sen jäsenet.</value></data>
+  <data name="Svc_Perm_GroupCreated" xml:space="preserve"><value>Ryhmää &quot;{0}&quot; ei ollut kohteessa, joten se luotiin tyhjänä. Lisää sen jäsenet siellä.</value></data>
+  <data name="Flows_Live_TurnOn" xml:space="preserve"><value>Ota kopioidut työnkulut käyttöön</value></data>
+  <data name="Flows_Live_TurnOnTip" xml:space="preserve"><value>Kopioidut työnkulut luodaan pois päältä. Kun tämä on käytössä, jokainen, jonka kaikki yhteydet sidottiin, otetaan käyttöön heti luomisen jälkeen. Työnkulku, jonka yhteys on sitomatta, pysyy pois päältä.</value></data>
+  <data name="Flows_Live_LogTurnedOn" xml:space="preserve"><value>{0}: otettu käyttöön.</value></data>
+  <data name="Flows_Live_LogNotTurnedOn" xml:space="preserve"><value>{0}: luotu, mutta sitä ei voitu ottaa käyttöön: {1}</value></data>
+  <data name="Teams_OptRemoveMe" xml:space="preserve"><value>Poista minut omistajana, kun kopiointi on valmis</value></data>
+  <data name="Teams_OptRemoveMeTip" xml:space="preserve"><value>Tiimin luominen tekee kopioinnin suorittavasta tilistä omistajan. Kun tämä on käytössä, kyseinen tili poistetaan lopuksi, jos kopioitujen jäsenten joukossa on toinen omistaja.</value></data>
+  <data name="Teams_RemoveMeWhat" xml:space="preserve"><value>kopioivan käyttäjän poistaminen omistajana</value></data>
+  <data name="Teams_RemovedMe" xml:space="preserve"><value>Kopioiva käyttäjä poistettiin uudesta tiimistä.</value></data>
+  <data name="Teams_RemoveMeKept" xml:space="preserve"><value>Kopioiva käyttäjä on yhä uuden tiimin omistaja: kukaan kopioiduista jäsenistä ei ole toinen omistaja (tai jäseniä ei kopioitu), ja tiimillä on oltava omistaja.</value></data>
+  <data name="Why_CheckSiteTargets" xml:space="preserve"><value>Napsauta Tarkista kohteet vahvistaaksesi ensin jokaisen sivuston kohteen.</value></data>
+  <data name="Svc_Meta_StampBumpedVersion" xml:space="preserve"><value>Luoja ja Muokkaaja asetettiin, mutta se muutti tiedoston version versiosta {0} versioon {1} (SharePoint lisää pienen version, kun julkaistua tiedostoa päivitetään)</value></data>
+  <data name="Svc_Mig_TargetRemovedImportFailed" xml:space="preserve"><value>Kohteessa ollut tiedosto poistettiin ennen tuontia, eikä sitä ole palautettu.</value></data>
+  <data name="Ui2_EnterTargetSiteUrlMulti" xml:space="preserve"><value>Anna ensin yhdistämäsi sivuston kohde. Muille valitsemillesi sivustoille kullekin tulee oma kohde tämän sivun luettelossa; muuta niitä siellä.</value></data>
+  <data name="Err_AdminCenterSharePoint" xml:space="preserve"><value>{0} on SharePointin hallintakeskus, ei sivusto, joten sieltä tai sinne ei ole mitään kopioitavaa. Anna sen sijaan sivuston osoite, esimerkiksi {1}.</value></data>
+  <data name="Err_AdminCenterM365" xml:space="preserve"><value>{0} on Microsoft 365 -hallintakeskus, ei SharePoint-sivusto. Anna sen sijaan sivuston osoite, esimerkiksi https://yourtenant.sharepoint.com/sites/YourSite.</value></data>
+  <data name="Ui_IdentitySteps" xml:space="preserve"><value>Vaiheet: 1. Anna kaksi sähköpostin verkkotunnusta.  2. Täytä kohteet verkkotunnusvaihdolla, tuo CSV tai lisää rivejä.  3. Tarkista kohteessa.  4. Tallenna.</value></data>
+  <data name="Ui_IdentityImportCsvTip" xml:space="preserve"><value>CSV, jossa on kaksi saraketta, Source ja Target, yksi henkilö tai ryhmä riviä kohden, esimerkiksi: sarah.chen@contoso.com,sarah.chen@fabrikam.com. Otsikkorivi on valinnainen ja #-merkillä alkavat rivit ohitetaan.</value></data>
+  <data name="Ui_IdentityOnlyAttention" xml:space="preserve"><value>Vain huomiota vaativat rivit</value></data>
+  <data name="Forms_Cp_QuestionIdsChanged" xml:space="preserve"><value>{0} kysymyksen tunnus muuttui kopiossa. Haarautuminen osoitettiin uusiin tunnuksiin, mutta Power Automate -työnkulku, joka lukee näitä kysymyksiä (body/r...), on osoitettava niihin uudelleen.</value></data>
+  <data name="Forms_Cp_NoQuestionsCopied" xml:space="preserve"><value>Yhtään kysymystä ei voitu kopioida, joten kohteen uusi lomake on tyhjä. Poista se sieltä ja yritä uudelleen.</value></data>
+  <data name="Forms_Cp_PartialNotMapped" xml:space="preserve"><value>Vain {0}/{1} kysymystä kopioitiin, joten tätä kopiota ei kirjata Flows-työkalua varten. Kopioi lomake uudelleen saadaksesi täydellisen.</value></data>
+  <data name="Forms_AddWatermark" xml:space="preserve"><value>Lisää jaettu lomake: liitä sen linkki tai tunnus</value></data>
+  <data name="Forms_AddTip" xml:space="preserve"><value>Sinulle jaettu lomake ei ole omassa luettelossasi. Liitä sen muokkaus- tai vastaussivun osoite (osaa &quot;id=...&quot; käytetään) tai lomakkeen tunnus. Lyhyet forms.office.com/r/...-linkit eivät sisällä tunnusta.</value></data>
+  <data name="Forms_AddButton" xml:space="preserve"><value>Lisää lomake</value></data>
+  <data name="Forms_AddChecking" xml:space="preserve"><value>Tarkistetaan lomaketta…</value></data>
+  <data name="Forms_AddBadLink" xml:space="preserve"><value>Lomakkeen tunnusta ei löytynyt. Liitä lomakkeen täydellinen osoite (linkki, jossa on id=...) tai itse lomakkeen tunnus; lyhyitä forms.office.com/r/...-linkkejä ei voi käyttää.</value></data>
+  <data name="Forms_AddNotFound" xml:space="preserve"><value>Lomaketta ei voitu lukea tällä tilillä. Tarkista, että se on jaettu sisäänkirjautuneelle tilille ja että linkki on täydellinen.</value></data>
+  <data name="Forms_AddedOne" xml:space="preserve"><value>Lisättiin &quot;{0}&quot; ja valittiin se.</value></data>
+  <data name="Forms_AddAlready" xml:space="preserve"><value>&quot;{0}&quot; on jo luettelossa; se on valittu.</value></data>
+  <data name="Flows_CancelledPartial" xml:space="preserve"><value>Peruutettu {0}/{1} paketin jälkeen. Jo kirjoitetut päivitetyt paketit säilytetään kansiossa {2}; muita ei muutettu.</value></data>
+  <data name="Svc_CT_ParentNotKept" xml:space="preserve"><value>Sisältötyyppi {0} luotiin ilman sen ylätyyppiä ({1}), koska SharePoint ei hyväksynyt ylätyyppiä; siltä voivat puuttua kyseisen tyypin sisäänrakennetut sarakkeet</value></data>
+  <data name="Teams_Warn_StillImporting" xml:space="preserve"><value>{0} on yhä tuontitilassa, koska kopiointi pysähtyi ennen valmistumista, joten siihen ei voi vielä lähettää viestejä. Kopioi tiimi tai keskustelu uudelleen viimeistelläksesi sen.</value></data>
+  <data name="Teams_CloseWhileCopying" xml:space="preserve"><value>Kopiointi on yhä käynnissä. Jos suljet nyt, tuotavat kanavat ja keskustelut pysyvät lukittuina (tuontitilassa), kunnes suoritat kopioinnin uudelleen. Suljetaanko silti?</value></data>
+  <data name="Teams_CancelStillImporting" xml:space="preserve"><value>Kanavat ja keskustelut, joiden viestejä tuotiin, pysyvät tuontitilassa (niihin ei voi lähettää viestejä), kunnes suoritat kopioinnin uudelleen viimeistelläksesi ne.</value></data>
+  <data name="Teams_Msg_ImportedName" xml:space="preserve"><value>Tuotu</value></data>
+  <data name="Teams_Msg_ImageNotCopied" xml:space="preserve"><value>[kuvaa ei kopioitu]</value></data>
+  <data name="Teams_Chat_HistoryNotShared" xml:space="preserve"><value>{0}: {1} jäsentä lisättiin takaisin ilman keskusteluhistoriaa (Teams ei jakaisi sitä heille), joten he eivät näe tuotuja viestejä.</value></data>
+  <data name="Teams_MapInUse" xml:space="preserve"><value>Tallennettu Teams-kopioinnin edistymistiedosto on käytössä (toisessa sovelluksen kopiossa tai toisessa ohjelmassa). Yritä hetken kuluttua uudelleen.</value></data>
+  <data name="Teams_StepTeams" xml:space="preserve"><value>Tiimit</value></data>
+  <data name="Teams_StepChats" xml:space="preserve"><value>Keskustelut</value></data>
+  <data name="Teams_NoneSelected" xml:space="preserve"><value>Tiimiä ei valittu</value></data>
+  <data name="Teams_NoChatsSelected" xml:space="preserve"><value>Keskustelua ei valittu</value></data>
+  <data name="Teams_Chats_Header" xml:space="preserve"><value>Keskustelut</value></data>
+  <data name="Teams_Chats_None" xml:space="preserve"><value>Älä kopioi keskusteluja</value></data>
+  <data name="Teams_Chats_NoneHint" xml:space="preserve"><value>Vain valitsemasi tiimit kopioidaan. Tämä on oletus.</value></data>
+  <data name="Teams_Chats_Copy" xml:space="preserve"><value>Kopioi keskustelut</value></data>
+  <data name="Teams_Chats_CopyHint" xml:space="preserve"><value>Valitse kopioitavat keskustelut. Jokaisesta tulee uusi ryhmäkeskustelu kohteessa; keskustelujen kopiointi vaatii asiakassalaisuuden kohderekisteröinnille.</value></data>
+  <data name="Teams_Chats_SelectAll" xml:space="preserve"><value>Valitse kaikki keskustelut</value></data>
+  <data name="Teams_Chats_Clear" xml:space="preserve"><value>Tyhjennä keskustelut</value></data>
+  <data name="Teams_Chats_NeedOne" xml:space="preserve"><value>Valitse vähintään yksi keskustelu tai valitse &quot;Älä kopioi keskusteluja&quot; ja palaa Takaisin valitaksesi tiimin.</value></data>
+  <data name="Teams_Chats_NothingChosen" xml:space="preserve"><value>Mitään ei ole valittu kopioitavaksi: palaa Takaisin ja valitse tiimi tai valitse Kopioi keskustelut.</value></data>
+  <data name="Teams_Choose_TeamsHeader" xml:space="preserve"><value>Kopioitavat tiimit</value></data>
+  <data name="Teams_Choose_Reload" xml:space="preserve"><value>Lataa uudelleen</value></data>
+  <data name="Teams_Choose_ReloadTip" xml:space="preserve"><value>Lukee tiimisi ja keskustelusi uudelleen.</value></data>
+  <data name="Teams_Choose_ChatsHeader" xml:space="preserve"><value>Etsi muiden ihmisten keskusteluja</value></data>
+  <data name="Teams_Choose_ChatsIntro" xml:space="preserve"><value>Keskustelu löytyy siinä olevien ihmisten kautta. Valitse ihmiset, joiden keskusteluja haluat, ja lisää sitten heidän keskustelunsa alla olevaan luetteloon.</value></data>
+  <data name="Teams_Choose_Step1" xml:space="preserve"><value>1.  Valitse ihmiset</value></data>
+  <data name="Teams_Choose_Step2" xml:space="preserve"><value>2.  Lisää heidän keskustelunsa luetteloon</value></data>
+  <data name="Teams_Choose_FindTip" xml:space="preserve"><value>Kirjoita nimen alku tai sähköpostiosoite ja napsauta sitten Etsi ihmisiä.</value></data>
+  <data name="Teams_Choose_Or" xml:space="preserve"><value>tai</value></data>
+  <data name="Teams_Choose_PeopleList" xml:space="preserve"><value>Löydetyt ihmiset</value></data>
+  <data name="Teams_Choose_PeopleSelectAll" xml:space="preserve"><value>Valitse kaikki ihmiset</value></data>
+  <data name="Teams_Choose_PeopleClear" xml:space="preserve"><value>Tyhjennä ihmiset</value></data>
 </root>

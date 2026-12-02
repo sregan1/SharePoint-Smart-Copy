@@ -1858,4 +1858,493 @@ Batal: kembali</value></data>
   <data name="Svc_Meta_EditorUnresolved" xml:space="preserve"><value>Diubah Oleh ({0}) tidak ditemukan di target: mengikuti Dibuat Oleh, bukan menjadi akun yang mengimpor</value></data>
   <data name="Svc_Meta_AuthorUnresolved" xml:space="preserve"><value>Dibuat Oleh ({0}) tidak ditemukan di target: dicatat sebagai Akun Sistem, bukan akun yang mengimpor</value></data>
   <data name="Svc_Mig_FolderPeopleMissing" xml:space="preserve"><value>ℹ {0:N0} folder (termasuk Set Dokumen) tidak memiliki email untuk Dibuat Oleh atau Diubah Oleh (akun sistem, Aplikasi SharePoint, atau akun yang dihapus): orang tersebut dicatat sebagai Akun Sistem, seperti file, bukan akun yang mengimpor</value></data>
+  <data name="Svc_Meta_DraftStampSkipped" xml:space="preserve"><value>Diubah Oleh / Tanggal Diubah tidak diatur: versi minor tidak dapat diaktifkan kembali untuk pustaka ini, dan menulisnya pada draf saat versi minor nonaktif akan memublikasikannya.</value></data>
+  <data name="Ui_FilterHeader" xml:space="preserve"><value>Salin hanya file yang cocok (opsional)</value></data>
+  <data name="Ui_FilterIntro" xml:space="preserve"><value>Setiap aturan yang Anda isi harus cocok. File yang tidak cocok tidak disertakan dalam penyalinan (log menyebutkan jumlahnya); folder yang tidak berisi file yang cocok tidak dibuat. Aturan ini tidak disimpan: hanya berlaku untuk proses ini.</value></data>
+  <data name="Ui_FilterAfter" xml:space="preserve"><value>Diubah pada atau setelah</value></data>
+  <data name="Ui_FilterBefore" xml:space="preserve"><value>Diubah pada atau sebelum</value></data>
+  <data name="Ui_FilterDateHint" xml:space="preserve"><value>mis. 31/1/2024</value></data>
+  <data name="Ui_FilterInclude" xml:space="preserve"><value>Hanya jenis ini</value></data>
+  <data name="Ui_FilterExclude" xml:space="preserve"><value>Kecualikan jenis</value></data>
+  <data name="Ui_FilterMin" xml:space="preserve"><value>Minimal (MB)</value></data>
+  <data name="Ui_FilterMax" xml:space="preserve"><value>Maksimal (MB)</value></data>
+  <data name="Ui_FilterAuthor" xml:space="preserve"><value>Dibuat oleh mengandung</value></data>
+  <data name="Flt_Summary" xml:space="preserve"><value>Hanya file yang cocok: {0}.</value></data>
+  <data name="Flt_BadDate" xml:space="preserve"><value>&quot;{0}&quot; bukan tanggal yang dikenali komputer ini, sehingga aturan itu tidak diterapkan.</value></data>
+  <data name="Flt_BadSize" xml:space="preserve"><value>&quot;{0}&quot; bukan angka megabyte, sehingga aturan itu tidak diterapkan.</value></data>
+  <data name="Flt_NotIncluded" xml:space="preserve"><value>Dikecualikan: {0} bukan salah satu jenis yang akan disalin.</value></data>
+  <data name="Flt_NoExtension" xml:space="preserve"><value>tanpa ekstensi</value></data>
+  <data name="Flt_Excluded" xml:space="preserve"><value>Dikecualikan: file {0} tidak disalin.</value></data>
+  <data name="Flt_TooOld" xml:space="preserve"><value>Dikecualikan: diubah {0}, sebelum {1}.</value></data>
+  <data name="Flt_TooNew" xml:space="preserve"><value>Dikecualikan: diubah {0}, setelah {1}.</value></data>
+  <data name="Flt_TooSmall" xml:space="preserve"><value>Dikecualikan: {0} lebih kecil dari {1}.</value></data>
+  <data name="Flt_TooBig" xml:space="preserve"><value>Dikecualikan: {0} lebih besar dari {1}.</value></data>
+  <data name="Flt_WrongAuthor" xml:space="preserve"><value>Dikecualikan: dibuat oleh {0}, bukan {1}.</value></data>
+  <data name="Flt_DescAfter" xml:space="preserve"><value>diubah pada atau setelah {0}</value></data>
+  <data name="Flt_DescBefore" xml:space="preserve"><value>diubah pada atau sebelum {0}</value></data>
+  <data name="Flt_DescInclude" xml:space="preserve"><value>hanya {0}</value></data>
+  <data name="Flt_DescExclude" xml:space="preserve"><value>bukan {0}</value></data>
+  <data name="Flt_DescMin" xml:space="preserve"><value>minimal {0}</value></data>
+  <data name="Flt_DescMax" xml:space="preserve"><value>maksimal {0}</value></data>
+  <data name="Flt_DescAuthor" xml:space="preserve"><value>dibuat oleh {0}</value></data>
+  <data name="Flt_LeftOut" xml:space="preserve"><value>{0:N0} file tidak cocok dengan filter dan dikecualikan ({1}).</value></data>
+  <data name="Ui_KeepBoth" xml:space="preserve"><value>Simpan keduanya</value></data>
+  <data name="Ui_KeepBothHelp" xml:space="preserve"><value>Jika file dengan nama yang sama sudah ada di target, file yang masuk disalin sebagai &quot;nama (1).ext&quot; (lalu (2) dan seterusnya) dan file yang ada dibiarkan. Document Set dan kontainer lain yang sudah ada diperlakukan seperti folder, sehingga file di dalamnya juga disimpan keduanya. Item daftar yang sudah ada dibiarkan.</value></data>
+  <data name="VM_StartSummaryKeepBoth" xml:space="preserve"><value>simpan keduanya (file baru diberi nomor pada namanya)</value></data>
+  <data name="VM_OverwriteKeepBoth" xml:space="preserve"><value>Simpan keduanya</value></data>
+  <data name="Res_KeptBoth" xml:space="preserve"><value>Disimpan keduanya: target sudah memiliki &quot;{0}&quot;, sehingga file ini disalin sebagai &quot;{1}&quot;.</value></data>
+  <data name="Res_KeptBothCount" xml:space="preserve"><value>{0:N0} file sudah ada di target dan disalin dengan nama baru (Simpan keduanya).</value></data>
+  <data name="Job_CliUsage" xml:space="preserve"><value>SharePointSmartCopy.exe --run-job &quot;nama tugas&quot; [--no-notify]   menjalankan tugas tersimpan tanpa jendela&apos;
+SharePointSmartCopy.exe --list-jobs                          menampilkan daftar tugas tersimpan&apos;
+Kode keluar: 0 selesai, tidak ada yang gagal; 1 selesai, beberapa item gagal atau dibatalkan; 2 tidak dapat dijalankan; 3 baris perintah tidak dipahami.</value></data>
+  <data name="Job_CliNone" xml:space="preserve"><value>Tidak ada tugas tersimpan. Simpan satu dari langkah Opsi dengan &quot;Simpan sebagai tugas&quot;.</value></data>
+  <data name="Job_CliNotFound" xml:space="preserve"><value>Tidak ada tugas tersimpan bernama &quot;{0}&quot;. Jalankan dengan --list-jobs untuk melihat namanya.</value></data>
+  <data name="Job_CliStart" xml:space="preserve"><value>Menjalankan tugas tersimpan &quot;{0}&quot;: {1}</value></data>
+  <data name="Job_CliDone" xml:space="preserve"><value>Selesai: {0:N0} disalin, {1:N0} gagal, {2:N0} dilewati, {3:N0} dibatalkan, dalam {4} menit.</value></data>
+  <data name="Job_CliNotRun" xml:space="preserve"><value>Tugas tidak dapat dijalankan: {0}</value></data>
+  <data name="Job_CliNotifyProblem" xml:space="preserve"><value>Pemberitahuan tidak dapat dikirim: {0}</value></data>
+  <data name="Job_LastResult" xml:space="preserve"><value>{0:N0} disalin, {1:N0} gagal, {2:N0} dilewati</value></data>
+  <data name="Job_LastNotRun" xml:space="preserve"><value>tidak dapat dijalankan: {0}</value></data>
+  <data name="Job_NotifyClean" xml:space="preserve"><value>Tugas penyalinan &quot;{0}&quot; selesai</value></data>
+  <data name="Job_NotifyProblems" xml:space="preserve"><value>Tugas penyalinan &quot;{0}&quot; selesai dengan masalah</value></data>
+  <data name="Job_NotifyCouldNotRun" xml:space="preserve"><value>Tugas penyalinan &quot;{0}&quot; tidak dapat dijalankan</value></data>
+  <data name="Job_NotifyBody" xml:space="preserve"><value>{0}. Disalin {1:N0}, gagal {2:N0}, dilewati {3:N0}, dibatalkan {4:N0}, dalam {5} menit. Laporan lengkap ada di aplikasi pada Riwayat.</value></data>
+  <data name="Job_NotifyBodyNotRun" xml:space="preserve"><value>{0}. Tidak dapat dijalankan: {1}</value></data>
+  <data name="Job_NotifyWebhookFailed" xml:space="preserve"><value>Webhook tidak menerima pesan: {0}.</value></data>
+  <data name="Job_NotifyMailFailed" xml:space="preserve"><value>Email tidak dapat dikirim (memerlukan izin delegasi Microsoft Graph Mail.Send): {0}.</value></data>
+  <data name="Job_ScheduleNoExe" xml:space="preserve"><value>Jalur program ini tidak dapat dibaca, sehingga tugas terjadwal tidak dapat dibuat.</value></data>
+  <data name="Job_ScheduleNoStart" xml:space="preserve"><value>Windows Task Scheduler (schtasks.exe) tidak dapat dimulai.</value></data>
+  <data name="Ui_SavedJobs" xml:space="preserve"><value>Tugas tersimpan</value></data>
+  <data name="Ui_SavedJobsIntro" xml:space="preserve"><value>Tugas tersimpan menyimpan asal dan tujuan penyalinan, apa yang dipilih, dan opsinya, sehingga dapat dibuka di sini, dijalankan di latar belakang, atau dijalankan sesuai jadwal tanpa ada yang di depan keyboard.</value></data>
+  <data name="Ui_SavedJobsNone" xml:space="preserve"><value>Belum ada tugas tersimpan. Siapkan penyalinan, lalu pada langkah Opsi klik &quot;Simpan sebagai tugas&quot;.</value></data>
+  <data name="Ui_SaveJob" xml:space="preserve"><value>Simpan sebagai tugas...</value></data>
+  <data name="Ui_SaveJobTip" xml:space="preserve"><value>Menyimpan pengaturan ini agar dapat dijalankan lagi, di latar belakang, atau sesuai jadwal.</value></data>
+  <data name="Ui_SaveJobTitle" xml:space="preserve"><value>Simpan sebagai tugas</value></data>
+  <data name="Ui_SaveJobSummary" xml:space="preserve"><value>Menyimpan: {0}, dengan opsi yang dipilih pada langkah ini.</value></data>
+  <data name="Ui_SaveJobName" xml:space="preserve"><value>Nama tugas</value></data>
+  <data name="Ui_SaveJobNeedName" xml:space="preserve"><value>Beri nama tugas.</value></data>
+  <data name="Ui_SaveJobReplace" xml:space="preserve"><value>Tugas bernama &quot;{0}&quot; sudah ada. Ganti?</value></data>
+  <data name="Ui_SaveJobNotify" xml:space="preserve"><value>Beri tahu saya saat proses tanpa pengawasan berakhir (opsional)</value></data>
+  <data name="Ui_SaveJobNotifyHelp" xml:space="preserve"><value>Alamat webhook masuk Microsoft Teams atau Slack tidak memerlukan pendaftaran apa pun. Email dikirim dari akun yang masuk dengan Microsoft Graph dan memerlukan izin delegasi opsional Mail.Send.</value></data>
+  <data name="Ui_SaveJobWebhook" xml:space="preserve"><value>Alamat webhook Teams atau Slack</value></data>
+  <data name="Ui_SaveJobEmail" xml:space="preserve"><value>Alamat email</value></data>
+  <data name="Ui_SaveJobOnlyProblems" xml:space="preserve"><value>Beri tahu saya hanya saat ada yang gagal atau tidak dapat dijalankan</value></data>
+  <data name="Ui_SaveJobBadWebhook" xml:space="preserve"><value>Alamat webhook harus diawali dengan https://.</value></data>
+  <data name="Ui_SaveJobSaved" xml:space="preserve"><value>Tugas &quot;{0}&quot; disimpan.</value></data>
+  <data name="Ui_JobOpen" xml:space="preserve"><value>Buka di wizard</value></data>
+  <data name="Ui_JobOpenTip" xml:space="preserve"><value>Menghubungkan kedua situs dan memuat pilihan serta opsi agar Anda dapat meninjaunya lalu menekan Mulai Salin.</value></data>
+  <data name="Ui_JobRunNow" xml:space="preserve"><value>Jalankan di latar belakang sekarang</value></data>
+  <data name="Ui_JobRunNowTip" xml:space="preserve"><value>Memulai tugas tanpa jendela (sama seperti baris perintah). Hasilnya ada di Riwayat.</value></data>
+  <data name="Ui_JobSchedule" xml:space="preserve"><value>Jadwalkan...</value></data>
+  <data name="Ui_JobUnschedule" xml:space="preserve"><value>Hapus jadwal</value></data>
+  <data name="Ui_JobDelete" xml:space="preserve"><value>Hapus</value></data>
+  <data name="Ui_JobDeleteConfirm" xml:space="preserve"><value>Hapus tugas tersimpan &quot;{0}&quot; (beserta jadwalnya)?</value></data>
+  <data name="Ui_JobLastRun" xml:space="preserve"><value>Terakhir dijalankan {0}: {1}</value></data>
+  <data name="Ui_JobNeverRun" xml:space="preserve"><value>Belum pernah dijalankan</value></data>
+  <data name="Ui_JobScheduled" xml:space="preserve"><value>Terjadwal</value></data>
+  <data name="Ui_JobNextRun" xml:space="preserve"><value>Terjadwal. Proses berikutnya: {0}</value></data>
+  <data name="Ui_JobStarted" xml:space="preserve"><value>&quot;{0}&quot; dimulai di latar belakang. Hasilnya akan ada di Riwayat.</value></data>
+  <data name="Ui_JobScheduleCreated" xml:space="preserve"><value>&quot;{0}&quot; dijadwalkan dengan Windows Task Scheduler.</value></data>
+  <data name="Ui_JobScheduleRemoved" xml:space="preserve"><value>Jadwal &quot;{0}&quot; dihapus.</value></data>
+  <data name="Ui_JobScheduleTitle" xml:space="preserve"><value>Jadwalkan &quot;{0}&quot;</value></data>
+  <data name="Ui_JobScheduleHelp" xml:space="preserve"><value>Windows Task Scheduler memulai tugas sebagai Anda, selama Anda masuk ke Windows. Tugas memerlukan masuk yang tidak meminta browser: lihat &quot;Ingat masuk untuk tugas terjadwal&quot; di Pengaturan.</value></data>
+  <data name="Ui_JobOnce" xml:space="preserve"><value>Sekali</value></data>
+  <data name="Ui_JobDaily" xml:space="preserve"><value>Setiap hari</value></data>
+  <data name="Ui_JobWeekly" xml:space="preserve"><value>Setiap minggu</value></data>
+  <data name="Ui_JobAtTime" xml:space="preserve"><value>Pukul</value></data>
+  <data name="Ui_JobOnDay" xml:space="preserve"><value>Pada</value></data>
+  <data name="Ui_JobOnDate" xml:space="preserve"><value>Pada</value></data>
+  <data name="Ui_JobScheduleCreate" xml:space="preserve"><value>Buat jadwal</value></data>
+  <data name="Ui_JobBadTime" xml:space="preserve"><value>&quot;{0}&quot; bukan waktu dalam sehari (misalnya 02:00).</value></data>
+  <data name="Ui_JobBadDate" xml:space="preserve"><value>&quot;{0}&quot; bukan tanggal.</value></data>
+  <data name="Ui_RememberSignIn" xml:space="preserve"><value>Ingat masuk untuk tugas terjadwal</value></data>
+  <data name="Ui_RememberSignInHelp" xml:space="preserve"><value>Menyimpan masuk Microsoft Anda di antara proses, dienkripsi untuk akun Windows Anda, sehingga tugas yang dimulai oleh Task Scheduler tidak memerlukan browser. Keluar, atau matikan opsi ini, untuk menghapusnya. Siapa pun yang dapat menjalankan program sebagai Anda dapat menggunakannya, seperti sesi tersimpan di browser.</value></data>
+  <data name="Ui_CertificateThumbprint" xml:space="preserve"><value>Thumbprint sertifikat (masuk sebagai aplikasi, tanpa pengguna)</value></data>
+  <data name="Ui_CertificateThumbprintHint" xml:space="preserve"><value>Opsional, untuk proses tanpa pengawasan. Sertifikat harus ada di penyimpanan sertifikat Windows PC ini (Personal), kunci publiknya diunggah ke pendaftaran aplikasi ini, dan pendaftaran memerlukan izin APPLICATION dengan persetujuan admin: Microsoft Graph Sites.FullControl.All dan SharePoint Sites.FullControl.All. Biarkan kosong untuk masuk sebagai orang. Forms, Flows, dan impor Teams memerlukan orang dan tidak tersedia dalam mode ini; ID tenant harus tenant yang sebenarnya (bukan &quot;common&quot;).</value></data>
+  <data name="Svc_Auth_AppOnlyNotSupported" xml:space="preserve"><value>Ini memerlukan orang yang masuk, sehingga tidak tersedia saat aplikasi masuk dengan sertifikat. Kosongkan thumbprint sertifikat di Pengaturan untuk masuk sebagai orang.</value></data>
+  <data name="Svc_Auth_AppOnlyNeedsTenant" xml:space="preserve"><value>Masuk dengan sertifikat memerlukan ID tenant direktori (bukan &quot;common&quot;). Masukkan di Pengaturan.</value></data>
+  <data name="Svc_Auth_CertNotFound" xml:space="preserve"><value>Tidak ditemukan sertifikat dengan thumbprint {0} di penyimpanan sertifikat PC ini (Personal, Current User atau Local Machine).</value></data>
+  <data name="Svc_Auth_AppOnlyName" xml:space="preserve"><value>aplikasi ({0})</value></data>
+  <data name="Job_NotifyMailNeedsPerson" xml:space="preserve"><value>Email dikirim dari orang yang masuk, sehingga tidak tersedia saat aplikasi masuk dengan sertifikat. Gunakan webhook Teams atau Slack.</value></data>
+  <data name="Ui_RunControlsHeader" xml:space="preserve"><value>Batas kecepatan dan jendela waktu (opsional)</value></data>
+  <data name="Ui_RunControlsIntro" xml:space="preserve"><value>Batasi seberapa cepat penyalinan membaca dari sumber (ini mengatur laju seluruh penyalinan), dan/atau biarkan menyalin hanya pada jam tertentu: di luar jendela, penyalinan menunggu sendiri dan berlanjut di dalamnya. File yang sedang dikirim diselesaikan. Anda juga dapat menjeda dan melanjutkan penyalinan yang berjalan. Pengaturan ini hanya berlaku untuk proses ini; tugas tersimpan menyimpannya.</value></data>
+  <data name="Ui_SpeedLimit" xml:space="preserve"><value>Batas kecepatan (MB per detik)</value></data>
+  <data name="Ui_NoLimit" xml:space="preserve"><value>tanpa batas</value></data>
+  <data name="Ui_OnlyBetween" xml:space="preserve"><value>Salin hanya antara</value></data>
+  <data name="Ui_And" xml:space="preserve"><value>dan</value></data>
+  <data name="Ui_WindowFrom" xml:space="preserve"><value>Awal jendela</value></data>
+  <data name="Ui_WindowTo" xml:space="preserve"><value>Akhir jendela</value></data>
+  <data name="Ui_PauseCopy" xml:space="preserve"><value>Jeda</value></data>
+  <data name="Ui_ResumeCopy" xml:space="preserve"><value>Lanjutkan</value></data>
+  <data name="Run_Paused" xml:space="preserve"><value>Dijeda. Tidak ada file baru yang dimulai sampai Anda mengklik Lanjutkan (file yang sedang dikirim diselesaikan).</value></data>
+  <data name="Run_WaitingForWindow" xml:space="preserve"><value>Menunggu jendela penyalinan ({0} sampai {1}). Akan berlanjut sendiri.</value></data>
+  <data name="Run_BadSpeed" xml:space="preserve"><value>&quot;{0}&quot; bukan angka megabyte per detik, sehingga tidak ada batas yang diterapkan.</value></data>
+  <data name="Run_WindowNeedsBoth" xml:space="preserve"><value>Isi kedua waktu jendela (atau tidak sama sekali).</value></data>
+  <data name="Run_BadTime" xml:space="preserve"><value>Waktu jendela harus berbentuk seperti 20:00 dan 06:00.</value></data>
+  <data name="Link_RowNote" xml:space="preserve"><value>Tautan diperbaiki: {0:N0} tautan di file ini sekarang mengarah ke salinan (lihat laporan tautan).</value></data>
+  <data name="Link_WhereColumn" xml:space="preserve"><value>kolom &quot;{0}&quot;</value></data>
+  <data name="Ui_AdvancedRepeatSection" xml:space="preserve"><value>Penyalinan berulang dan tanpa pengawasan (semua nonaktif secara default)</value></data>
+  <data name="VM_StartSummaryExtras" xml:space="preserve"><value>Juga aktif: {0}.</value></data>
+  <data name="Ui_AdvancedFilesSection" xml:space="preserve"><value>File mana, dan nama file</value></data>
+  <data name="Ui_AdvancedOptionsHint" xml:space="preserve"><value>metode penyalinan, file mana, versi, tautan, proses berulang</value></data>
+  <data name="Ui_AdvSecTransfer" xml:space="preserve"><value>Cara file ditransfer</value></data>
+  <data name="Ui_AdvSecTransferHint" xml:space="preserve"><value>Biarkan ini kecuali penyalinan lambat, terus dibatasi, atau Anda bukan Site Collection Admin di target.</value></data>
+  <data name="Ui_AdvSecFiles" xml:space="preserve"><value>File mana yang disalin</value></data>
+  <data name="Ui_AdvSecFilesHint" xml:space="preserve"><value>Persempit penyalinan ke file tertentu, atau perbaiki nama file dan folder yang akan ditolak SharePoint.</value></data>
+  <data name="Ui_AdvSecDates" xml:space="preserve"><value>Tanggal, penulis, dan nomor versi</value></data>
+  <data name="Ui_AdvSecDatesHint" xml:space="preserve"><value>Kontrol terperinci atas apa yang dipertahankan penyalinan dari sumber.</value></data>
+  <data name="Ui_AdvSecLinks" xml:space="preserve"><value>Tautan di dalam konten yang disalin</value></data>
+  <data name="Ui_AdvSecLinksHint" xml:space="preserve"><value>Tautan di file Word, Excel, atau PowerPoint yang disalin, atau item daftar, yang mengarah ke sesuatu yang juga disalin akan diubah agar mengarah ke salinannya. Sumber tidak pernah diubah.</value></data>
+  <data name="Ui_AdvSecRepeat" xml:space="preserve"><value>Penyalinan berulang dan tanpa pengawasan</value></data>
+  <data name="Ui_AdvSecRepeatHint" xml:space="preserve"><value>Untuk penyalinan yang Anda jalankan lagi, atau semalaman. Simpan pengaturan sebagai tugas (Simpan sebagai tugas) untuk menjalankannya sesuai jadwal.</value></data>
+  <data name="Ui_FixLinks" xml:space="preserve"><value>Perbarui tautan di file yang disalin agar mengarah ke salinannya</value></data>
+  <data name="Ui_FixLinksHelp" xml:space="preserve"><value>Nonaktif secara default.
+Contoh: file Word yang disalin dan bertaut ke Budget.xlsx di sumber kini bertaut ke salinan Budget.xlsx di target, sehingga tautan tetap berfungsi setelah sumber hilang.
+Yang diubah: tautan di file Word, Excel, dan PowerPoint (.docx .xlsx .pptx dan bentuk makro serta templatnya; hanya versi saat ini) dan di kolom tautan serta teks kaya pada item daftar dan file pustaka yang disalin. Hanya tautan ke sesuatu yang juga disalin yang diubah.
+Yang dibiarkan: tautan ke apa pun yang tidak disalin, tautan berbagi, tautan relatif, tautan di file .doc/.xls/.ppt lama, serta file yang ditandatangani atau dilindungi kata sandi.
+Laporan tautan mencantumkan setiap tautan yang diperiksa, menjadi apa, dan mengapa suatu tautan dibiarkan. File yang tautannya diubah tidak lagi sama persis dengan sumber, dan Verifikasi menyatakannya.</value></data>
+  <data name="Ui_ExportLinkReport" xml:space="preserve"><value>Laporan tautan</value></data>
+  <data name="Link_Summary" xml:space="preserve"><value>Tautan: {0:N0} diperbaiki, {1:N0} diperiksa dan dibiarkan apa adanya.</value></data>
+  <data name="Dlg_LinkReportMissing" xml:space="preserve"><value>File laporan tautan untuk proses ini sudah tidak ada.</value></data>
+  <data name="Svc_Ver_LinksFixedNote" xml:space="preserve"><value>Tautan di file ini sengaja diarahkan ke salinan, sehingga berbeda dari sumber. Lihat laporan tautan.</value></data>
+  <data name="Link_SharingLink" xml:space="preserve"><value>Tautan berbagi menamai itemnya dengan token, bukan alamat, sehingga tidak dapat diarahkan ke salinan. Bagikan salinannya lagi dan ganti tautannya.</value></data>
+  <data name="Link_RuleItem" xml:space="preserve"><value>file atau folder ini disalin</value></data>
+  <data name="Link_RuleFolder" xml:space="preserve"><value>berada di dalam folder yang disalin</value></data>
+  <data name="Link_RuleSite" xml:space="preserve"><value>berada di dalam situs yang disalin secara keseluruhan</value></data>
+  <data name="Link_NotCopied" xml:space="preserve"><value>Tautan mengarah ke sesuatu yang bukan bagian dari penyalinan ini, sehingga masih mengarah ke sumber.</value></data>
+  <data name="Link_SkipLegacy" xml:space="preserve"><value>File Office biner lama (.doc .xls .ppt): tautannya tidak dapat diedit dengan aman, sehingga disalin apa adanya.</value></data>
+  <data name="Link_SkipTooBig" xml:space="preserve"><value>File lebih dari 100 MB: disalin apa adanya, tautannya tidak diperiksa.</value></data>
+  <data name="Link_SkipSigned" xml:space="preserve"><value>File memiliki tanda tangan digital: mengubah tautan akan merusaknya, sehingga disalin apa adanya.</value></data>
+  <data name="Link_SkipNotZip" xml:space="preserve"><value>File dilindungi kata sandi atau rusak (bukan paket Office yang dapat dibaca): disalin apa adanya.</value></data>
+  <data name="Link_Outcome_Fixed" xml:space="preserve"><value>Diperbaiki</value></data>
+  <data name="Link_Outcome_LeftNotCopied" xml:space="preserve"><value>Dibiarkan: bukan bagian dari penyalinan ini</value></data>
+  <data name="Link_Outcome_LeftSharingLink" xml:space="preserve"><value>Dibiarkan: tautan berbagi</value></data>
+  <data name="Link_Outcome_SkippedFile" xml:space="preserve"><value>File tidak diubah</value></data>
+  <data name="Link_CsvHeader" xml:space="preserve"><value>Item,Lokasi dalam item,Hasil,Tautan asli,Tautan baru,Alasan</value></data>
+  <data name="Ui_IncrementalChanges" xml:space="preserve"><value>Salin hanya yang berubah sejak proses terakhir</value></data>
+  <data name="Ui_IncrementalChangesHelp" xml:space="preserve"><value>Untuk penyalinan yang Anda ulangi (cutover bertahap, sinkronisasi malam hari). Proses pertama menyalin semuanya seperti biasa dan menyimpan penanda perubahan dari pustaka sumber. Proses berikutnya hanya menanyakan ke SharePoint apa yang berubah setelah penanda, sehingga tidak membaca seluruh sumber lagi, dan hanya menyalin file tersebut (dengan Jika lebih baru, sehingga file yang berubah diperbarui). Penanda maju hanya saat proses selesai tanpa ada yang gagal atau dibatalkan. Tidak diterapkan di target: file yang dihapus di sumber, dan folder yang diganti namanya atau dipindahkan di sumber (log mencantumkannya). Jika Anda mengubah atau menghapus sesuatu di target, jalankan sekali tanpa opsi ini untuk menyelaraskannya kembali. Hanya untuk cakupan File.</value></data>
+  <data name="Delta_Unavailable" xml:space="preserve"><value>Pelacakan perubahan tidak dapat digunakan ({0}): semuanya dibaca.</value></data>
+  <data name="Delta_TargetGone" xml:space="preserve"><value>Folder target &quot;{0}&quot; sudah tidak ada, sehingga penanda perubahan tersimpan tidak digunakan: semuanya disalin.</value></data>
+  <data name="Delta_Restart" xml:space="preserve"><value>Penanda perubahan tersimpan tidak dapat digunakan ({0}): semuanya dibaca lagi dan penanda baru disimpan.</value></data>
+  <data name="Delta_Changes" xml:space="preserve"><value>Perubahan sejak proses terakhir ({1}): {0:N0} file untuk disalin.</value></data>
+  <data name="Delta_Deleted" xml:space="preserve"><value>{0:N0} item dihapus di sumber sejak proses terakhir. Item tersebut tidak dihapus di target.</value></data>
+  <data name="Delta_FolderMoved" xml:space="preserve"><value>Folder diganti namanya atau dipindahkan di sumber: {0}. Target mempertahankan nama lama.</value></data>
+  <data name="Delta_FolderMovedMore" xml:space="preserve"><value>{0:N0} folder lagi diganti namanya atau dipindahkan di sumber.</value></data>
+  <data name="Delta_FirstRun" xml:space="preserve"><value>Proses pertama dengan pelacakan perubahan: semuanya dibaca, dan penanda disimpan untuk proses berikutnya.</value></data>
+  <data name="Delta_NoBookmarkSaved" xml:space="preserve"><value>Tidak ada penanda perubahan yang dapat disimpan untuk pilihan ini (pelacakan perubahan tidak tersedia atau pembacaan tidak lengkap): proses berikutnya membaca semuanya lagi.</value></data>
+  <data name="Delta_BookmarkExpired" xml:space="preserve"><value>sumber menolaknya (HTTP {0})</value></data>
+  <data name="Delta_NoBookmark" xml:space="preserve"><value>sumber tidak mengembalikan penanda baru</value></data>
+  <data name="Delta_Saved" xml:space="preserve"><value>Penanda perubahan maju: proses berikutnya hanya menyalin apa yang berubah mulai dari sini.</value></data>
+  <data name="Delta_NotSaved" xml:space="preserve"><value>Penanda perubahan TIDAK maju, karena ada yang gagal atau proses dibatalkan: proses berikutnya mencantumkan perubahan itu lagi.</value></data>
+  <data name="Ui_CopySiteGroupMembers" xml:space="preserve"><value>Salin juga anggota grup, tingkat izin kustom, dan administrator situs</value></data>
+  <data name="Ui_CopySiteGroupMembersHelp" xml:space="preserve"><value>Nonaktif secara default, karena memberi orang akses. Dengan Salin izin aktif, target mendapatkan orang-orang yang ada di grup situs sumber (Owners, Members, Visitors, dan grup kustom), tingkat izin kustom yang belum dimiliki target, dan administrator koleksi situs yang sama. Orang dicocokkan dengan pemetaan pengguna. Orang yang tidak ditemukan target, grup keamanan dari tenant lain, dan klaim &quot;everyone&quot; dilewati dan dicantumkan di laporan.</value></data>
+  <data name="Perm_SetupName" xml:space="preserve"><value>Grup situs, tingkat izin, dan administrator</value></data>
+  <data name="Perm_SetupDone" xml:space="preserve"><value>Akses situs disalin: {0:N0} tingkat izin dibuat, {1:N0} anggota grup ditambahkan, {2:N0} administrator situs ditambahkan, {3:N0} dikecualikan (dicantumkan di laporan).</value></data>
+  <data name="Perm_SetupFailed" xml:space="preserve"><value>Grup situs, anggota, dan administrator tidak dapat disalin: {0}</value></data>
+  <data name="Perm_LevelsNotRead" xml:space="preserve"><value>Tingkat izin situs sumber tidak dapat dibaca.</value></data>
+  <data name="Perm_LevelFailed" xml:space="preserve"><value>Tingkat izin &quot;{0}&quot; tidak dapat dibuat (HTTP {1}: {2})</value></data>
+  <data name="Perm_GroupsNotRead" xml:space="preserve"><value>Grup situs sumber tidak dapat dibaca.</value></data>
+  <data name="Perm_GroupMissing" xml:space="preserve"><value>Grup &quot;{0}&quot; tidak dapat ditemukan atau dibuat di target.</value></data>
+  <data name="Perm_MembersNotRead" xml:space="preserve"><value>Anggota &quot;{0}&quot; tidak dapat dibaca.</value></data>
+  <data name="Perm_AdminLabel" xml:space="preserve"><value>Administrator situs</value></data>
+  <data name="Perm_NotOnTarget" xml:space="preserve"><value>tidak ditemukan di target</value></data>
+  <data name="Perm_AddFailed" xml:space="preserve"><value>tidak dapat ditambahkan, HTTP {0}</value></data>
+  <data name="Perm_AdminFailed" xml:space="preserve"><value>Administrator situs &quot;{0}&quot; tidak dapat ditambahkan (HTTP {1}: {2})</value></data>
+  <data name="Ui_CreateTargetSite" xml:space="preserve"><value>Buat situs ini</value></data>
+  <data name="Ui_CreateTargetSiteHelp" xml:space="preserve"><value>Membuat situs target dari sumber: judul, deskripsi, bahasa, dan jenisnya (terhubung grup, komunikasi, situs tim, atau subsitus). Logo, tema, pengaturan regional, dan tautan hub tidak disalin. Memerlukan hak untuk membuat situs (pengaturan tenant &quot;pengguna dapat membuat situs&quot;, atau administrator SharePoint).</value></data>
+  <data name="Prov_SourceNotRead" xml:space="preserve"><value>Detail situs sumber tidak dapat dibaca.</value></data>
+  <data name="Prov_BadAddress" xml:space="preserve"><value>&quot;{0}&quot; bukan alamat situs yang dapat dibuat.</value></data>
+  <data name="Prov_CreatingSubsite" xml:space="preserve"><value>Membuat subsitus {0}...</value></data>
+  <data name="Prov_CreatingSite" xml:space="preserve"><value>Membuat situs {0}...</value></data>
+  <data name="Prov_CreatingGroup" xml:space="preserve"><value>Membuat grup Microsoft 365 {0} dan situsnya...</value></data>
+  <data name="Prov_GroupNotCreated" xml:space="preserve"><value>Grup tidak dapat dibuat.</value></data>
+  <data name="Prov_Waiting" xml:space="preserve"><value>Menunggu situs siap ({0} dtk)...</value></data>
+  <data name="Prov_TimedOut" xml:space="preserve"><value>Situs belum siap setelah 5 menit. Periksa lagi nanti; mungkin masih akan selesai.</value></data>
+  <data name="Prov_SubsiteFailed" xml:space="preserve"><value>Subsitus tidak dapat dibuat (HTTP {0}): {1}</value></data>
+  <data name="Prov_SiteFailed" xml:space="preserve"><value>Situs tidak dapat dibuat (HTTP {0}): {1}</value></data>
+  <data name="Prov_SiteStatusError" xml:space="preserve"><value>SharePoint melaporkan kesalahan saat membuat situs (status {0}).</value></data>
+  <data name="Prov_CreateFailed" xml:space="preserve"><value>Tidak dapat membuat situs: {0}</value></data>
+  <data name="Ui_CopySiteAppearance" xml:space="preserve"><value>Salin juga logo situs dan asosiasi hub</value></data>
+  <data name="Ui_CopySiteAppearanceHelp" xml:space="preserve"><value>Mengatur logo target sama dengan sumber, dan menggabungkan target ke situs hub yang sama (hanya dalam satu tenant; memerlukan administrator SharePoint). Tema situs tidak disalin.</value></data>
+  <data name="Look_Name" xml:space="preserve"><value>Logo situs dan hub</value></data>
+  <data name="Look_NoLogo" xml:space="preserve"><value>sumber tidak memiliki logo kustom</value></data>
+  <data name="Look_LogoFailed" xml:space="preserve"><value>Logo tidak dapat disalin: {0}</value></data>
+  <data name="Look_LogoNotStored" xml:space="preserve"><value>Gambar logo tidak dapat disimpan di target.</value></data>
+  <data name="Look_GroupPhotoLeft" xml:space="preserve"><value>Gambar grup tidak diatur: {0}</value></data>
+  <data name="Look_NoHub" xml:space="preserve"><value>sumber tidak tergabung ke hub</value></data>
+  <data name="Look_SourceIsHub" xml:space="preserve"><value>sumber itu sendiri adalah situs hub</value></data>
+  <data name="Look_HubOtherTenant" xml:space="preserve"><value>hub milik tenant lain, sehingga target tidak digabungkan ke dalamnya</value></data>
+  <data name="Look_HubFailed" xml:space="preserve"><value>Hub tidak dapat digabungkan: {0}</value></data>
+  <data name="Ui_ExpandAll" xml:space="preserve"><value>Luaskan semua</value></data>
+  <data name="Ui_ExpandAllTip" xml:space="preserve"><value>Membuka setiap folder, tiga tingkat di bawah setiap pustaka. Folder yang lebih dalam terbuka saat Anda mengkliknya.</value></data>
+  <data name="Ui_CollapseAll" xml:space="preserve"><value>Ciutkan semua</value></data>
+  <data name="Ui_SiteChooseContent" xml:space="preserve"><value>Pilih apa yang akan disalin</value></data>
+  <data name="Ui_SiteChooseContentHint" xml:space="preserve"><value>Semuanya disalin kecuali Anda mempersempitnya di sini. Hapus centang pustaka atau daftar untuk mengecualikannya, atau buka pustaka dan hapus centang folder. Halaman dan pengaturan situs mengikuti opsi seperti sebelumnya. Daftar yang dirujuk oleh yang lain sebaiknya tetap dicentang, atau rujukan itu tidak akan terpecahkan.</value></data>
+  <data name="Sel_Summary" xml:space="preserve"><value> — hanya {0} dari {1} pustaka dan {3} dari {4} daftar; {2} pilihan folder atau file</value></data>
+  <data name="Sel_Active" xml:space="preserve"><value>Hanya menyalin konten yang dipilih: {0} pustaka, {1} pilihan folder atau file; daftar disalin hanya saat dipilih.</value></data>
+  <data name="VM_MinorVersionsSwitched" xml:space="preserve"><value>Versi minor dinonaktifkan sebentar lalu diaktifkan kembali di {0} pustaka pada target, sehingga file yang dipublikasikan mempertahankan label versinya.</value></data>
+  <data name="Sel_LoadFailed" xml:space="preserve"><value>Pustaka situs ini tidak dapat dibaca ({0}): {1}. Situs mungkin telah dihapus (pencarian situs masih dapat mencantumkannya untuk sementara) atau akun ini mungkin tidak memiliki akses. Hapus centangnya atau tambahkan situs lagi dengan alamatnya.</value></data>
+  <data name="Svc_PublishFailed" xml:space="preserve"><value>File disalin tetapi tidak dapat dipublikasikan: {0}</value></data>
+  <data name="Job_AlreadyRunning" xml:space="preserve"><value>Penyalinan sudah berjalan.</value></data>
+  <data name="Job_CouldNotConnect" xml:space="preserve"><value>Tidak dapat terhubung ke {0}: {1}</value></data>
+  <data name="Job_NothingSelected" xml:space="preserve"><value>Tugas tersimpan tidak memiliki pilihan.</value></data>
+  <data name="Job_TargetsNotReady" xml:space="preserve"><value>Satu atau beberapa situs target dari tugas tersimpan tidak dapat digunakan (lihat Periksa target).</value></data>
+  <data name="Job_DescSite" xml:space="preserve"><value>{0} situs: {1} ke {2}</value></data>
+  <data name="Job_DescFiles" xml:space="preserve"><value>{0} item dipilih: {1} ke {2}</value></data>
+  <data name="Ui_AutoFixNames" xml:space="preserve"><value>Perbaiki nama yang tidak valid secara otomatis</value></data>
+  <data name="Ui_AutoFixNamesHelp" xml:space="preserve"><value>SharePoint menolak beberapa nama dan jalur: spasi di awal atau akhir, nama yang diakhiri titik, karakter seperti * : &lt; &gt; ? | &quot; dan \, nama yang dicadangkan (CON, PRN, awalan ~$, _vti_), serta nama atau jalur yang terlalu panjang. Saat aktif, item tersebut disalin dengan nama yang diperbaiki (karakter ilegal menjadi _, nama panjang dipersingkat dan tetap mempertahankan ekstensinya) alih-alih dilewati, dan setiap item yang diganti namanya menyebutkan nama sebelumnya. Folder diperbaiki dengan cara yang sama, sehingga file tetap berada di folder yang benar. Saat nonaktif, item ditandai oleh pemeriksaan pra-penyalinan dan dilewati.</value></data>
+  <data name="VM_CheckNowPreview" xml:space="preserve"><value>Mulai Salin akan menyalin {0:N0} file baru, mengganti {1:N0} dan membiarkan {2:N0} apa adanya.</value></data>
+  <data name="VM_CheckNowKeptBoth" xml:space="preserve"><value>{0:N0} akan disalin dengan nama baru (Simpan keduanya).</value></data>
+  <data name="VM_CheckNowLeftOut" xml:space="preserve"><value>{0:N0} akan dikecualikan oleh filter.</value></data>
+  <data name="VM_CheckNowFixed" xml:space="preserve"><value>{0:N0} nama akan diperbaiki.</value></data>
+  <data name="Ui_KeepVersionLabels" xml:space="preserve"><value>Jangan tambahkan versi minor ekstra (pustaka dengan versi minor)</value></data>
+  <data name="Ui_KeepVersionLabelsHelp" xml:space="preserve"><value>Hanya penting saat pustaka target menggunakan versi minor (1.0, 1.1, 2.0...). Versi file selalu disalin dengan nomornya sendiri. Namun setelah penyalinan, Diubah Oleh dan Tanggal Diubah yang asli ditulis ke file, dan di pustaka dengan versi minor SharePoint menyimpan penulisan itu sebagai satu versi minor lagi, sehingga 1.0 yang dipublikasikan menjadi 1.1. Aktifkan ini untuk mencegahnya: versi minor dinonaktifkan pada pustaka target untuk penulisan itu dan diaktifkan kembali segera setelahnya, sehingga 1.0 tetap 1.0. Memerlukan mode Migration API dan Pertahankan metadata, serta izin untuk mengubah pengaturan pustaka di target (tanpa itu penyalinan berlanjut seperti sebelumnya). Saat pustaka dinonaktifkan, siapa pun yang menyimpan di dalamnya membuat versi mayor. Aktif secara default.</value></data>
+  <data name="VM_OutcomeClean" xml:space="preserve"><value> Penyalinan selesai: {0:N0} disalin, {1:N0} sudah terbaru atau dilewati.</value></data>
+  <data name="VM_OutcomeFailures" xml:space="preserve"><value> Penyalinan selesai dengan masalah: {0:N0} disalin, {1:N0} gagal, {2:N0} dilewati.</value></data>
+  <data name="VM_OutcomeCanceled" xml:space="preserve"><value> Penyalinan dibatalkan: {0:N0} disalin, {1:N0} tidak disalin, {2:N0} dilewati.</value></data>
+  <data name="Ui_ClickViewReportForDetails" xml:space="preserve"><value> Lihat laporan untuk detailnya.</value></data>
+  <data name="VM_VerdictFailures" xml:space="preserve"><value>{0} dari {1} item gagal. Coba lagi yang gagal hanya menyalin ulang item tersebut; Ekspor CSV mencantumkan alasan masing-masing.</value></data>
+  <data name="VM_VerdictCanceled" xml:space="preserve"><value>Penyalinan dibatalkan: {0} dari {1} item tidak disalin. Mulai penyalinan yang sama lagi dengan Salin jika lebih baru untuk menyelesaikannya.</value></data>
+  <data name="VM_VerdictClean" xml:space="preserve"><value>Semua {0} item disalin atau sudah terbaru.</value></data>
+  <data name="Ui_ReportGroupExport" xml:space="preserve"><value>Ekspor dan verifikasi:</value></data>
+  <data name="Ui_ReportGroupReview" xml:space="preserve"><value>Tinjau:</value></data>
+  <data name="Forms_ReportsCaption" xml:space="preserve"><value>Ekspor dan laporan:</value></data>
+  <data name="Ui_ConnectSource" xml:space="preserve"><value>Hubungkan sumber</value></data>
+  <data name="Ui_ConnectTarget" xml:space="preserve"><value>Hubungkan target</value></data>
+  <data name="Ui_CompareModeSingle" xml:space="preserve"><value>Satu pustaka atau folder terhadap yang lain</value></data>
+  <data name="Ui_CompareModeSingleTip" xml:space="preserve"><value>Pilih satu pustaka atau folder di setiap sisi. Semua isi keduanya dibandingkan.</value></data>
+  <data name="Ui_CompareModeMany" xml:space="preserve"><value>Beberapa file dan folder ke satu folder target</value></data>
+  <data name="Ui_CompareModeManyTip" xml:space="preserve"><value>Centang file dan folder di sisi sumber, lalu pilih satu folder target tempat file tersebut disalin. Setiap item yang dicentang dibandingkan dengan item bernama sama di dalam folder itu.</value></data>
+  <data name="Ui_CompareManyNone" xml:space="preserve"><value>Belum ada yang dicentang. Luaskan pustaka dan centang file serta folder untuk dibandingkan.</value></data>
+  <data name="Ui_CompareManyTicked" xml:space="preserve"><value>Dicentang: {0} item: {1}</value></data>
+  <data name="Ui_CompareManyNoTarget" xml:space="preserve"><value>Pilih folder target tempat item disalin: klik pustaka atau folder.</value></data>
+  <data name="Ui_CompareManyTarget" xml:space="preserve"><value>Setiap item yang dicentang dibandingkan dengan item bernama sama di dalam: {0}</value></data>
+  <data name="Ui_CompareNoSelection" xml:space="preserve"><value>Belum ada yang dipilih. Klik pustaka untuk membandingkan seluruhnya, atau luaskan dan klik folder untuk membandingkan folder itu saja.</value></data>
+  <data name="Ui_CompareSelectedLibrary" xml:space="preserve"><value>Pustaka terpilih: {0} (seluruh pustaka)</value></data>
+  <data name="Ui_CompareSelectedFolder" xml:space="preserve"><value>Folder terpilih: {0} (folder ini dan semua isinya)</value></data>
+  <data name="Ui_CompareHowTo" xml:space="preserve"><value>Hubungkan kedua situs, pilih apa yang akan dibandingkan, lalu klik Bandingkan dengan Laporan Excel.</value></data>
+  <data name="Ui_CompareNeedsBoth" xml:space="preserve"><value>Hubungkan sumber dan target terlebih dahulu.</value></data>
+  <data name="Flows_SaveMappingReuse" xml:space="preserve"><value>Simpan pemetaan untuk digunakan ulang…</value></data>
+  <data name="Flows_SaveMappingReuseTip" xml:space="preserve"><value>Menyimpan pilihan situs, daftar, dan kolom yang Anda buat, sehingga dapat dimuat lain kali tanpa memilih lagi.</value></data>
+  <data name="Ui_HistoryIntro" xml:space="preserve"><value>Proses penyalinan sebelumnya. Pilih proses untuk melihat hasil per file, lalu verifikasi, ekspor, atau jalankan lagi.</value></data>
+  <data name="Ui_HistoryLegend" xml:space="preserve"><value>Setiap proses menampilkan: disalin, gagal, dilewati, durasi, dan ukuran.</value></data>
+  <data name="Ui_HistorySelectedRun" xml:space="preserve"><value>Proses terpilih:</value></data>
+  <data name="Ui_HistoryVerifyTip" xml:space="preserve"><value>Membaca ulang sumber dan target dari proses terpilih dan menulis laporan Excel untuk setiap perbedaan. Pilih proses terlebih dahulu.</value></data>
+  <data name="Ui_HistoryExportTip" xml:space="preserve"><value>Menyimpan hasil proses terpilih sebagai file CSV. Pilih proses terlebih dahulu.</value></data>
+  <data name="Ui_SkipDefault" xml:space="preserve"><value>Lewati (default)</value></data>
+  <data name="Ui_OverwriteWarning" xml:space="preserve"><value>Timpa mengganti file yang sudah ada di target, termasuk riwayat versinya di sana. Gunakan Lewati atau Jika lebih baru untuk mempertahankan yang sudah ada di target.</value></data>
+  <data name="VM_StartSummary" xml:space="preserve"><value>Siap menyalin {0} dari {1} ke {2}. Jika file sudah ada: {3}.</value></data>
+  <data name="VM_StartSummaryItems" xml:space="preserve"><value>{0} item dipilih{1}</value></data>
+  <data name="VM_StartSummarySites" xml:space="preserve"><value>{0} situs</value></data>
+  <data name="VM_StartSummaryWholeSite" xml:space="preserve"><value>seluruh situs</value></data>
+  <data name="VM_StartSummaryLibraries" xml:space="preserve"><value>{0} pustaka dan daftar</value></data>
+  <data name="VM_StartSummarySkip" xml:space="preserve"><value>lewati</value></data>
+  <data name="VM_StartSummaryOverwrite" xml:space="preserve"><value>ganti</value></data>
+  <data name="VM_StartSummaryIfNewer" xml:space="preserve"><value>ganti hanya jika sumber lebih baru</value></data>
+  <data name="Ui_HistoryResultsGrid" xml:space="preserve"><value>Hasil proses terpilih</value></data>
+  <data name="Ui_PrecheckIssueGrid" xml:space="preserve"><value>Item yang ditolak pemeriksaan pra-penyalinan</value></data>
+  <data name="Ui_ColumnMappingListPicker" xml:space="preserve"><value>Daftar untuk memetakan kolom</value></data>
+  <data name="Ui_TryAgain" xml:space="preserve"><value>Coba lagi</value></data>
+  <data name="Ui_FileChipsTip" xml:space="preserve"><value>Filter ini menghitung baris file dan item. Petak di atas juga menghitung baris pustaka, daftar, dan izin, sehingga totalnya dapat lebih tinggi.</value></data>
+  <data name="Ui_RemoveRegistration" xml:space="preserve"><value>Hapus pendaftaran</value></data>
+  <data name="Settings_GeneralHeader" xml:space="preserve"><value>Umum</value></data>
+  <data name="Settings_AccountSupport" xml:space="preserve"><value>Akun dan dukungan:</value></data>
+  <data name="Settings_LanguageRestartHint" xml:space="preserve"><value>(perlu memulai ulang)</value></data>
+  <data name="Settings_ApplyOnSave" xml:space="preserve"><value>Perubahan di jendela ini diterapkan saat Anda mengklik Simpan.</value></data>
+  <data name="Svc_Perm_NothingApplicableKept" xml:space="preserve"><value>Izin tidak disalin; item tetap mewarisi izinnya karena tidak ada yang dapat diterapkan: {0}</value></data>
+  <data name="Ui_RunPrecheck" xml:space="preserve"><value>Jalankan pemeriksaan pra-penyalinan</value></data>
+  <data name="Ui_RunPrecheckTip" xml:space="preserve"><value>Memindai pilihan dan memeriksa setiap nama dan jalur di tujuan, tanpa menyalin apa pun. Mulai Salin menjalankan pemeriksaan yang sama lagi sebelum menulis.</value></data>
+  <data name="Ui_PrecheckIntroCheckOnly" xml:space="preserve"><value>{0:N0} item memiliki nama atau jalur yang akan ditolak SharePoint di tujuan. Tidak ada yang disalin. Ganti namanya di sumber, atau biarkan: penyalinan melewatinya dan menyalin yang lain.</value></data>
+  <data name="Ui_CancelCheck" xml:space="preserve"><value>Batalkan pemeriksaan</value></data>
+  <data name="VM_CheckNowCanceled" xml:space="preserve"><value>Pemeriksaan dibatalkan. Tidak ada yang disalin.</value></data>
+  <data name="VM_CheckNowRunning" xml:space="preserve"><value>Memeriksa…</value></data>
+  <data name="VM_CheckNowPassed" xml:space="preserve"><value>✔ Pemeriksaan lolos: {0:N0} nama dan jalur valid di tujuan.</value></data>
+  <data name="VM_CheckNowFlagged" xml:space="preserve"><value>⚠ {0:N0} dari {1:N0} nama dan jalur akan ditolak.</value></data>
+  <data name="VM_CheckNowFailed" xml:space="preserve"><value>Pemeriksaan tidak dapat diselesaikan: {0}</value></data>
+  <data name="Pre_RenamedFrom" xml:space="preserve"><value>Diganti nama (nama tidak valid diperbaiki). Sebelumnya: {0}</value></data>
+  <data name="Pre_ItemRenamed" xml:space="preserve"><value>Nama diperbaiki: {0} → {1}</value></data>
+  <data name="Pre_NamesFixed" xml:space="preserve"><value>{0:N0} nama atau jalur tidak valid di tujuan dan diperbaiki secara otomatis; setiap item yang diganti namanya menyebutkan nama sebelumnya.</value></data>
+  <data name="Svc_TimedOut" xml:space="preserve"><value>File ini kehabisan waktu (layanan lambat atau membatasi). Jalankan penyalinan lagi untuk mencobanya kembali.</value></data>
+  <data name="Svc_ScanFolderFailed" xml:space="preserve"><value>Folder ini tidak dapat dibaca, sehingga isinya tidak disalin: {0}</value></data>
+  <data name="Svc_ReplayFailedTargetRemoved" xml:space="preserve"><value>Penyalinan riwayat versi berhenti di tengah jalan, sehingga salinan yang tidak lengkap dihapus dari target: {0}</value></data>
+  <data name="Svc_ReplayFailedTargetKept" xml:space="preserve"><value>Penyalinan riwayat versi berhenti di tengah jalan dan salinan yang tidak lengkap tidak dapat dihapus. Hapus dari target sebelum menyalin lagi: {0}</value></data>
+  <data name="VM_SiteRunStart" xml:space="preserve"><value>Situs {0} dari {1}: {2}</value></data>
+  <data name="VM_SiteRunCopying" xml:space="preserve"><value>Menyalin</value></data>
+  <data name="VM_SiteRunDone" xml:space="preserve"><value>Selesai</value></data>
+  <data name="VM_SiteRunFailed" xml:space="preserve"><value>Gagal</value></data>
+  <data name="VM_SiteRunCancelled" xml:space="preserve"><value>Dibatalkan</value></data>
+  <data name="VM_SiteRunFailedActivity" xml:space="preserve"><value>Situs {0} gagal: {1}. Melanjutkan ke situs berikutnya.</value></data>
+  <data name="VM_AllSites" xml:space="preserve"><value>Semua situs</value></data>
+  <data name="VM_SitesSearching" xml:space="preserve"><value>Mencari situs...</value></data>
+  <data name="VM_MinorVersionsNotRestored" xml:space="preserve"><value>Peringatan: versi minor tidak dapat diaktifkan kembali untuk pustaka target di {0}. Akan dicoba lagi saat penyalinan berikutnya dimulai; sampai saat itu, penyimpanan di pustaka tersebut membuat versi mayor. Anda juga dapat mengaktifkannya kembali di pengaturan versi pustaka.</value></data>
+  <data name="VM_SitesFound" xml:space="preserve"><value>{0} situs ditemukan. Centang yang akan disalin.</value></data>
+  <data name="VM_SitesSearchFailed" xml:space="preserve"><value>Tidak dapat mencari situs: {0}</value></data>
+  <data name="VM_SitesWrongHost" xml:space="preserve"><value>Masukkan alamat lengkap situs pada host SharePoint yang sama dengan situs sumber yang terhubung.</value></data>
+  <data name="VM_SiteTargetMissing" xml:space="preserve"><value>Masukkan alamat situs target.</value></data>
+  <data name="VM_SiteTargetSameAsSource" xml:space="preserve"><value>Target harus situs yang berbeda dari sumber.</value></data>
+  <data name="VM_SiteSummary" xml:space="preserve"><value>{0} disalin, {1} gagal, {2} dilewati</value></data>
+  <data name="Ui_SiteSearch" xml:space="preserve"><value>Cari situs</value></data>
+  <data name="Ui_SiteFilterHint" xml:space="preserve"><value>Mempersempit daftar situs di bawah saat Anda mengetik. Untuk menemukan situs yang tidak tercantum, klik Cari situs.</value></data>
+  <data name="Ui_SiteFilterWatermark" xml:space="preserve"><value>Ketik untuk memfilter situs di bawah</value></data>
+  <data name="Ui_SiteAddByUrl" xml:space="preserve"><value>Tambah situs dengan alamat</value></data>
+  <data name="Ui_SiteAdd" xml:space="preserve"><value>Tambah</value></data>
+  <data name="Ui_SiteNotReachable" xml:space="preserve"><value>tidak dapat dijangkau</value></data>
+  <data name="Ui_SiteNotReachableTip" xml:space="preserve"><value>Situs ini dicantumkan oleh pencarian situs tetapi tidak dapat dibuka: mungkin telah dihapus (pencarian dapat mencantumkan situs yang dihapus untuk sementara) atau akun ini mungkin tidak memiliki akses. Situs ini tidak dapat disalin.</value></data>
+  <data name="Ui_SiteSizeUnknown" xml:space="preserve"><value>ukuran tidak diketahui</value></data>
+  <data name="Ui_SiteSizeTip" xml:space="preserve"><value>Penyimpanan yang digunakan oleh seluruh koleksi situs (file, versi, dan keranjang sampah), sehingga subsitus menampilkan ukuran koleksi situsnya. Ini adalah jumlah yang perlu direncanakan, bukan yang akan ditransfer penyalinan.</value></data>
+  <data name="Ui_SiteSelectedSize" xml:space="preserve"><value> | Total penyimpanan:</value></data>
+  <data name="VM_SitesSizeMore" xml:space="preserve"><value>(+ {0} masih dimuat atau tidak diketahui)</value></data>
+  <data name="Ui_SiteSelectedCount" xml:space="preserve"><value>Situs dipilih:</value></data>
+  <data name="Ui_SiteMapTitle" xml:space="preserve"><value>Target untuk setiap situs</value></data>
+  <data name="Ui_SiteMapHint" xml:space="preserve"><value>Setiap situs sumber disalin ke situs target yang sudah ada. Alamat target diisi dari jalur yang sama di target; ubah jika situs bernama berbeda, lalu periksa target.</value></data>
+  <data name="Ui_SiteMapCheck" xml:space="preserve"><value>Periksa target</value></data>
+  <data name="Ui_SiteColumnSource" xml:space="preserve"><value>Situs sumber</value></data>
+  <data name="Ui_SiteColumnTarget" xml:space="preserve"><value>Situs target</value></data>
+  <data name="Ui_SiteColumn" xml:space="preserve"><value>Situs</value></data>
+  <data name="Ui_SiteConnectedTag" xml:space="preserve"><value>Ini adalah situs yang Anda hubungkan, sehingga selalu disalin.</value></data>
+  <data name="VM_SitesListSummary" xml:space="preserve"><value>{0} situs: {1}</value></data>
+  <data name="VM_CrossSiteLinksTitle" xml:space="preserve"><value>Tautan antar situs yang disalin</value></data>
+  <data name="VM_CrossSiteLinksNote" xml:space="preserve"><value>Setiap situs disalin sendiri-sendiri. Tautan dari satu situs yang disalin ke situs lain diarahkan ke salinannya di navigasi, web part halaman, dan kolom lookup. Tautan di dalam item daftar, dokumen, dan alur Power Automate tidak diubah.</value></data>
+  <data name="VM_LookupThreshold" xml:space="preserve"><value>{0} daftar lookup memiliki lebih dari 5.000 item dan tidak dapat dicari menurut kolom ini (ambang batas tampilan daftar), sehingga nilai tersebut dibiarkan kosong. Indeks kolom di daftar target dan salin lagi.</value></data>
+  <data name="Svc_Sites_ProblemSearch" xml:space="preserve"><value>pencarian: {0}</value></data>
+  <data name="Svc_Sites_ProblemFollowed" xml:space="preserve"><value>situs yang diikuti: {0}</value></data>
+  <data name="Svc_Sites_ProblemSubsites" xml:space="preserve"><value>subsitus: {0}</value></data>
+  <data name="VM_SitesProblems" xml:space="preserve"><value>Beberapa sumber gagal: {0}</value></data>
+  <data name="VM_ReportNotesLine" xml:space="preserve"><value>{0} masalah setelah penyalinan (tanggal folder, orang, atau izin): {1}</value></data>
+  <data name="Teams_MicrosoftSaid" xml:space="preserve"><value>Microsoft menyatakan: {0}</value></data>
+  <data name="Teams_ProtectedApiMessage" xml:space="preserve"><value>Microsoft memblokir pembacaan pesan dan obrolan dengan izin aplikasi sampai menyetujui tenant untuk API terlindungi Teams (persetujuan admin saja tidak cukup). Minta akses dengan formulir yang ditautkan dari &quot;Protected APIs in Microsoft Teams&quot; di learn.microsoft.com, tunggu persetujuan, lalu coba lagi. Menyalin tim tanpa pesannya, serta mencantumkan tim, saluran, anggota, dan file, tidak memerlukannya.</value></data>
+  <data name="Teams_AdminAccessMessage" xml:space="preserve"><value>Microsoft Teams menolak pembacaan administrator. Pendaftaran aplikasi sumber {0} memerlukan izin APPLICATION Microsoft Graph berikut (tipe Application, persetujuan admin diberikan): Group.Read.All, Team.ReadBasic.All, Channel.ReadBasic.All, TeamMember.Read.All, ChannelMember.Read.All, Files.Read.All, dan User.Read.All; untuk menyalin pesan juga ChannelMessage.Read.All, Chat.Read.All, dan ChatMember.Read.All (ketiganya juga memerlukan persetujuan protected-API dari Microsoft). Rahasia klien yang disimpan di Pengaturan harus milik pendaftaran yang sama. Setelah memberikan persetujuan, tunggu satu menit dan coba lagi.</value></data>
+  <data name="Teams_DefaultAccessMessage" xml:space="preserve"><value>Microsoft Teams menolak permintaan. Pendaftaran aplikasi memerlukan izin delegasi Microsoft Graph Team.ReadBasic.All, Channel.ReadBasic.All, TeamMember.Read.All, dan Chat.Read, dan untuk menyalin tim juga Team.Create, Channel.Create, ChannelMember.ReadWrite.All, TeamMember.ReadWrite.All, dan TeamSettings.ReadWrite.All (dengan persetujuan admin), dan akun yang masuk harus menjadi anggota tim atau saluran. Lihat README untuk detailnya.</value></data>
+  <data name="Teams_SecretRejected" xml:space="preserve"><value>Microsoft menolak rahasia klien yang disimpan untuk pendaftaran {0} (AADSTS7000215). Di Pengaturan, tempel NILAI rahasia, bukan Secret ID-nya, ke kotak rahasia klien pendaftaran itu. Nilai hanya ditampilkan saat rahasia dibuat, jadi jika Anda tidak menyalinnya saat itu, buat rahasia baru di Certificates &amp; secrets (dan periksa bahwa belum kedaluwarsa). Rahasia harus milik pendaftaran yang sama dengan yang dipilih sebagai {0}.</value></data>
+  <data name="Teams_ImportAccessMessage" xml:space="preserve"><value>Microsoft Teams menolak impor pesan. Pendaftaran aplikasi target {0} memerlukan izin APPLICATION Microsoft Graph Teamwork.Migrate.All (dan, untuk obrolan, ChatMember.ReadWrite.All), ditambahkan di API permissions sebagai tipe Application, dengan persetujuan admin diberikan. Izin ini terpisah dari izin delegasi. Rahasia klien yang disimpan di Pengaturan harus milik pendaftaran yang sama. Setelah memberikan persetujuan, tunggu satu menit dan jalankan penyalinan lagi: penyalinan berlanjut ke tim yang sama.</value></data>
+  <data name="Teams_ImportAccessMessageShort" xml:space="preserve"><value>Microsoft Teams menolak impor pesan. Diperlukan izin aplikasi Teamwork.Migrate.All (dan, untuk obrolan, ChatMember.ReadWrite.All) (Microsoft Graph, tipe Application, dengan persetujuan admin) pada pendaftaran aplikasi target, dan rahasia klien pendaftaran itu disimpan di Pengaturan. Lihat README untuk detailnya.</value></data>
+  <data name="Teams_NoLinkReturned" xml:space="preserve"><value>(tidak ada tautan dikembalikan)</value></data>
+  <data name="Flows_Res_SharePoint" xml:space="preserve"><value>{0} situs, {1} daftar, {2} kolom</value></data>
+  <data name="Flows_Res_Forms" xml:space="preserve"><value>{0} formulir</value></data>
+  <data name="Flows_Res_Office365" xml:space="preserve"><value>{0} alamat email, {1} kotak surat bersama</value></data>
+  <data name="Flows_Res_Office365Users" xml:space="preserve"><value>pencarian pengguna (tanpa ID khusus tenant)</value></data>
+  <data name="Flows_Res_Approvals" xml:space="preserve"><value>penyetuju adalah alamat email (lihat Outlook)</value></data>
+  <data name="Flows_Res_OtherFound" xml:space="preserve"><value>{0} ID sumber daya ditemukan (tidak ditulis ulang; tinjau setelah impor)</value></data>
+  <data name="Flows_Res_OtherNone" xml:space="preserve"><value>tidak ada ID sumber daya ditemukan</value></data>
+  <data name="Flows_Lookup_SiteContext" xml:space="preserve"><value>{0} (situs {1}: {2})</value></data>
+  <data name="Flows_Lookup_Source" xml:space="preserve"><value>Sumber</value></data>
+  <data name="Flows_Lookup_Target" xml:space="preserve"><value>Target</value></data>
+  <data name="Flows_Lookup_ListUnreadable" xml:space="preserve"><value>Daftar {0} di {1} tidak dapat dibaca (mungkin tidak ada, atau akun ini tidak memiliki akses).</value></data>
+  <data name="Flows_Lookup_ListsUnreadable" xml:space="preserve"><value>Tidak dapat membaca daftar di {0}: {1}</value></data>
+  <data name="Flows_Lookup_ColumnsUnreadable" xml:space="preserve"><value>Tidak dapat membaca kolom daftar {0} di {1}: {2}</value></data>
+  <data name="Flows_Cat_GlobalColumn" xml:space="preserve"><value>Kolom (di mana saja)</value></data>
+  <data name="Flows_Cat_Omitted" xml:space="preserve"><value>Kolom dikecualikan (tidak ada di daftar target)</value></data>
+  <data name="Flows_Cat_OmittedQuery" xml:space="preserve"><value>Kolom dikecualikan tetapi masih digunakan dalam kueri (gagal saat alur berjalan)</value></data>
+  <data name="Flows_Cat_ValueForm" xml:space="preserve"><value>Bentuk nilai kolom diubah (kolom target bertipe lain)</value></data>
+  <data name="Flows_Cat_Unreadable" xml:space="preserve"><value>Tidak ditulis ulang (file alur tidak dapat dibaca)</value></data>
+  <data name="Flows_Cat_Column" xml:space="preserve"><value>Kolom</value></data>
+  <data name="Flows_Cat_NotRenamed" xml:space="preserve"><value>Kolom (tidak diganti nama: nama baru sudah digunakan di langkah ini)</value></data>
+  <data name="Flows_Cat_Site" xml:space="preserve"><value>Situs</value></data>
+  <data name="Flows_Cat_List" xml:space="preserve"><value>Daftar</value></data>
+  <data name="Flows_Cat_Form" xml:space="preserve"><value>Formulir</value></data>
+  <data name="Flows_Cat_Email" xml:space="preserve"><value>Alamat email</value></data>
+  <data name="Flows_Cat_EmailDomain" xml:space="preserve"><value>Domain email</value></data>
+  <data name="Flows_Cat_Text" xml:space="preserve"><value>Teks</value></data>
+  <data name="Flows_Cat_Tenant" xml:space="preserve"><value>Tenant</value></data>
+  <data name="Flows_Cat_TenantNoDashes" xml:space="preserve"><value>Tenant (tanpa tanda hubung)</value></data>
+  <data name="Flows_ReportFileName" xml:space="preserve"><value>laporan-penulisan-ulang - {0} - {1}</value></data>
+  <data name="Flows_ReportFileNameMore" xml:space="preserve"><value>laporan-penulisan-ulang - {0} dan {1} lainnya - {2}</value></data>
+  <data name="Teams_Progress_Count" xml:space="preserve"><value>{0} dari {1} selesai</value></data>
+  <data name="Forms_TargetPermissionMissingTip" xml:space="preserve"><value>Pendaftaran aplikasi target tidak memiliki izin delegasi Microsoft Forms Forms.ReadWrite, sehingga formulir tidak dapat disalin ke tenant itu. Mengekspor respons dari sumber tetap berfungsi. Tambahkan Microsoft Forms (di bawah &quot;APIs my organization uses&quot;) &gt; Delegated &gt; Forms.ReadWrite di bawah API permissions di portal Azure, berikan persetujuan admin, dan hubungkan lagi.</value></data>
+  <data name="Ui_SiteCsvInfoTip" xml:space="preserve"><value>CSV dengan dua kolom, Source dan Target: alamat lengkap setiap situs, satu situs per baris (Target opsional). Klik untuk format lengkap dan contoh.</value></data>
+  <data name="Ui_SiteCsvHelpTitle" xml:space="preserve"><value>Mengimpor situs dari CSV</value></data>
+  <data name="Ui_SiteCsvHelpBody" xml:space="preserve"><value>Satu baris per situs, dengan dua kolom:
+    Source,Target
+    {0}/sites/HR,{1}/sites/HR
+    {0}/sites/Finance,{1}/sites/Finance-New
+Source: alamat lengkap situs pada host SharePoint yang sama dengan situs yang Anda hubungkan.
+Target: alamat lengkap situs yang sudah ada tempat situs disalin. Biarkan kosong untuk menggunakan jalur yang sama di target; Anda dapat mengubahnya di tabel setelahnya.
+Detail lain:
+  - Baris header (Source,Target) bersifat opsional, dan baris yang diawali # diabaikan.
+  - Kolom dapat dipisahkan dengan koma, titik koma, atau tab. Beri tanda kutip pada alamat jika mengandung koma.
+  - Setiap situs dalam file ditambahkan ke daftar dan diperiksa. Situs pada host SharePoint lain dilewati, dan baris status menyebutkan jumlahnya.
+Simpan templat menulis file dengan tata letak ini sebagai awal. Ekspor CSV, di samping Periksa target, menyimpan daftar saat ini agar dapat diimpor lagi.</value></data>
+  <data name="Ui_SiteCsvTemplate" xml:space="preserve"><value>Simpan templat</value></data>
+  <data name="Ui_SiteCsvTemplateTip" xml:space="preserve"><value>Menyimpan contoh CSV (Source,Target) untuk diisi dengan situs yang akan disalin, lalu gunakan Impor CSV.</value></data>
+  <data name="Ui_SiteExportCsvTip" xml:space="preserve"><value>Menyimpan daftar alamat sumber dan target ini sebagai CSV (Source,Target) yang dapat dibaca lagi oleh Impor CSV.</value></data>
+  <data name="Ui_SiteImportCsv" xml:space="preserve"><value>Impor CSV</value></data>
+  <data name="Ui_SiteExportCsv" xml:space="preserve"><value>Ekspor CSV</value></data>
+  <data name="VM_SitesImported" xml:space="preserve"><value>CSV dibaca: {0} situs ditambahkan ke daftar, {1} dengan alamat target, {2} baris dilewati (bukan situs pada host yang terhubung).</value></data>
+  <data name="VM_SitesExported" xml:space="preserve"><value>Disimpan ke {0}</value></data>
+  <data name="Ui_RetryFailed" xml:space="preserve"><value>Coba lagi yang gagal</value></data>
+  <data name="Ui_RetryFailedTip" xml:space="preserve"><value>Kembali ke Mulai dengan &quot;Salin jika lebih baru&quot;: yang sudah disalin dilewati karena sudah terbaru, dan hanya yang gagal atau hilang yang disalin lagi.</value></data>
+  <data name="VM_ThrottleSummary" xml:space="preserve"><value>Layanan meminta penyalinan melambat sebanyak {0} kali selama proses ini, total menunggu {1}.</value></data>
+  <data name="Ui_SiteAssess" xml:space="preserve"><value>Nilai</value></data>
+  <data name="Ui_SiteAssessTip" xml:space="preserve"><value>Membaca situs yang dicentang (tidak ada yang ditulis) dan menyimpan CSV tentang apa yang dapat menghambat penyalinannya: daftar yang sangat besar, pengaturan yang harus cocok di target, daftar dengan izin sendiri, kolom lookup dan metadata terkelola, serta kolom yang tidak dapat dibuat ulang.</value></data>
+  <data name="VM_AssessingSite" xml:space="preserve"><value>Menilai situs {0} dari {1}: {2}</value></data>
+  <data name="VM_AssessmentDone" xml:space="preserve"><value>Penilaian disimpan: {0} daftar dan pustaka, {1} lebih dari 5.000 item, {2} dengan kolom yang tidak dapat dibuat ulang. {3}</value></data>
+  <data name="VM_AssessmentFailed" xml:space="preserve"><value>Penilaian gagal: {0}</value></data>
+  <data name="VM_AssessmentHeader" xml:space="preserve"><value>Situs,Daftar,Jenis,Item,Lebih dari 5000 item,Izin sendiri,Pembuatan versi,Versi minor,Persetujuan konten,Wajib check-out,Kolom lookup,Kolom metadata terkelola,Kolom yang tidak dapat dibuat ulang,Masalah membaca</value></data>
+  <data name="VM_Library" xml:space="preserve"><value>Pustaka</value></data>
+  <data name="VM_List" xml:space="preserve"><value>Daftar</value></data>
+  <data name="Svc_Perm_GroupDescription" xml:space="preserve"><value>Dibuat oleh SharePoint Smart Copy untuk izin yang disalin dari situs sumber. Tambahkan anggotanya.</value></data>
+  <data name="Svc_Perm_GroupCreated" xml:space="preserve"><value>Grup &quot;{0}&quot; tidak ada di target, sehingga dibuat kosong. Tambahkan anggotanya di sana.</value></data>
+  <data name="Flows_Live_TurnOn" xml:space="preserve"><value>Aktifkan alur yang disalin</value></data>
+  <data name="Flows_Live_TurnOnTip" xml:space="preserve"><value>Alur yang disalin dibuat dalam keadaan nonaktif. Dengan ini aktif, setiap alur yang semua koneksinya terikat diaktifkan segera setelah dibuat. Alur dengan koneksi yang belum terikat tetap nonaktif.</value></data>
+  <data name="Flows_Live_LogTurnedOn" xml:space="preserve"><value>{0}: diaktifkan.</value></data>
+  <data name="Flows_Live_LogNotTurnedOn" xml:space="preserve"><value>{0}: dibuat, tetapi tidak dapat diaktifkan: {1}</value></data>
+  <data name="Teams_OptRemoveMe" xml:space="preserve"><value>Hapus saya sebagai pemilik setelah penyalinan selesai</value></data>
+  <data name="Teams_OptRemoveMeTip" xml:space="preserve"><value>Membuat tim menjadikan akun yang menjalankan penyalinan sebagai pemilik. Dengan ini aktif, akun tersebut dihapus di akhir, asalkan anggota yang disalin mencakup pemilik lain.</value></data>
+  <data name="Teams_RemoveMeWhat" xml:space="preserve"><value>menghapus pengguna penyalin sebagai pemilik</value></data>
+  <data name="Teams_RemovedMe" xml:space="preserve"><value>Pengguna penyalin dihapus dari tim baru.</value></data>
+  <data name="Teams_RemoveMeKept" xml:space="preserve"><value>Pengguna penyalin masih menjadi pemilik tim baru: tidak ada anggota yang disalin yang menjadi pemilik lain (atau anggota tidak disalin), dan tim harus memiliki pemilik.</value></data>
+  <data name="Why_CheckSiteTargets" xml:space="preserve"><value>Klik Periksa target untuk mengonfirmasi target setiap situs terlebih dahulu.</value></data>
+  <data name="Svc_Meta_StampBumpedVersion" xml:space="preserve"><value>Dibuat Oleh / Diubah Oleh diatur, tetapi hal itu mengubah versi file dari {0} menjadi {1} (SharePoint menambahkan versi minor saat file yang dipublikasikan diperbarui)</value></data>
+  <data name="Svc_Mig_TargetRemovedImportFailed" xml:space="preserve"><value>File yang ada di target dihapus sebelum impor dan belum dipulihkan.</value></data>
+  <data name="Ui2_EnterTargetSiteUrlMulti" xml:space="preserve"><value>Masukkan tujuan untuk situs yang Anda hubungkan terlebih dahulu. Situs lain yang Anda pilih masing-masing mendapat tujuan sendiri di daftar pada halaman ini; ubah di sana.</value></data>
+  <data name="Err_AdminCenterSharePoint" xml:space="preserve"><value>{0} adalah pusat admin SharePoint, bukan situs, sehingga tidak ada yang dapat disalin dari atau ke sana. Masukkan alamat situs, misalnya {1}.</value></data>
+  <data name="Err_AdminCenterM365" xml:space="preserve"><value>{0} adalah pusat admin Microsoft 365, bukan situs SharePoint. Masukkan alamat situs, misalnya https://yourtenant.sharepoint.com/sites/YourSite.</value></data>
+  <data name="Ui_IdentitySteps" xml:space="preserve"><value>Langkah: 1. Masukkan kedua domain email.  2. Isi target dari pertukaran domain, impor CSV, atau tambahkan baris.  3. Periksa di target.  4. Simpan.</value></data>
+  <data name="Ui_IdentityImportCsvTip" xml:space="preserve"><value>CSV dengan dua kolom, Source dan Target, satu orang atau grup per baris, misalnya: sarah.chen@contoso.com,sarah.chen@fabrikam.com. Baris header bersifat opsional dan baris yang diawali # diabaikan.</value></data>
+  <data name="Ui_IdentityOnlyAttention" xml:space="preserve"><value>Hanya baris yang perlu perhatian</value></data>
+  <data name="Forms_Cp_QuestionIdsChanged" xml:space="preserve"><value>{0} pertanyaan mendapat ID berbeda pada salinan. Percabangan diarahkan ke ID baru, tetapi alur Power Automate yang membaca pertanyaan tersebut (body/r...) harus diarahkan ulang ke ID itu.</value></data>
+  <data name="Forms_Cp_NoQuestionsCopied" xml:space="preserve"><value>Tidak ada pertanyaan yang dapat disalin, sehingga formulir baru di target kosong. Hapus di sana dan coba lagi.</value></data>
+  <data name="Forms_Cp_PartialNotMapped" xml:space="preserve"><value>Hanya {0} dari {1} pertanyaan yang disalin, sehingga salinan ini tidak dicatat untuk alat Flows. Salin formulir lagi untuk mendapatkan yang lengkap.</value></data>
+  <data name="Forms_AddWatermark" xml:space="preserve"><value>Tambah formulir bersama: tempel tautan atau ID-nya</value></data>
+  <data name="Forms_AddTip" xml:space="preserve"><value>Formulir yang dibagikan kepada Anda tidak ada di daftar Anda sendiri. Tempel alamat halaman edit atau responsnya (bagian &quot;id=...&quot; digunakan), atau ID formulir. Tautan pendek forms.office.com/r/... tidak berisi ID.</value></data>
+  <data name="Forms_AddButton" xml:space="preserve"><value>Tambah formulir</value></data>
+  <data name="Forms_AddChecking" xml:space="preserve"><value>Memeriksa formulir…</value></data>
+  <data name="Forms_AddBadLink" xml:space="preserve"><value>ID formulir tidak ditemukan. Tempel alamat lengkap formulir (tautan dengan id=...) atau ID formulir itu sendiri; tautan pendek forms.office.com/r/... tidak dapat digunakan.</value></data>
+  <data name="Forms_AddNotFound" xml:space="preserve"><value>Formulir itu tidak dapat dibaca dengan akun ini. Periksa bahwa formulir dibagikan kepada akun yang masuk dan tautannya lengkap.</value></data>
+  <data name="Forms_AddedOne" xml:space="preserve"><value>&quot;{0}&quot; ditambahkan dan dipilih.</value></data>
+  <data name="Forms_AddAlready" xml:space="preserve"><value>&quot;{0}&quot; sudah ada di daftar; sudah dipilih.</value></data>
+  <data name="Flows_CancelledPartial" xml:space="preserve"><value>Dibatalkan setelah {0} dari {1} paket. Paket yang diperbarui dan sudah ditulis disimpan di {2}; yang lain tidak diubah.</value></data>
+  <data name="Svc_CT_ParentNotKept" xml:space="preserve"><value>Tipe konten {0} dibuat tanpa tipe induknya ({1}), karena SharePoint tidak menerima induk tersebut; mungkin tidak memiliki kolom bawaan tipe itu</value></data>
+  <data name="Teams_Warn_StillImporting" xml:space="preserve"><value>{0} masih dalam mode impor karena penyalinan berhenti sebelum selesai, sehingga orang belum dapat memposting di dalamnya. Salin tim atau obrolan lagi untuk menyelesaikannya.</value></data>
+  <data name="Teams_CloseWhileCopying" xml:space="preserve"><value>Penyalinan masih berjalan. Jika Anda menutup sekarang, saluran dan obrolan yang sedang diimpor tetap terkunci (dalam mode impor) sampai Anda menjalankan penyalinan lagi. Tetap tutup?</value></data>
+  <data name="Teams_CancelStillImporting" xml:space="preserve"><value>Saluran dan obrolan yang pesannya sedang diimpor tetap dalam mode impor (orang tidak dapat memposting di dalamnya) sampai Anda menjalankan penyalinan lagi untuk menyelesaikannya.</value></data>
+  <data name="Teams_Msg_ImportedName" xml:space="preserve"><value>Diimpor</value></data>
+  <data name="Teams_Msg_ImageNotCopied" xml:space="preserve"><value>[gambar tidak disalin]</value></data>
+  <data name="Teams_Chat_HistoryNotShared" xml:space="preserve"><value>{0}: {1} anggota ditambahkan kembali tanpa riwayat obrolan (Teams tidak membagikannya kepada mereka), sehingga mereka tidak dapat melihat pesan yang diimpor.</value></data>
+  <data name="Teams_MapInUse" xml:space="preserve"><value>File progres penyalinan Teams yang tersimpan sedang digunakan (oleh salinan aplikasi lain atau program lain). Coba lagi sebentar lagi.</value></data>
+  <data name="Teams_StepTeams" xml:space="preserve"><value>Tim</value></data>
+  <data name="Teams_StepChats" xml:space="preserve"><value>Obrolan</value></data>
+  <data name="Teams_NoneSelected" xml:space="preserve"><value>Tidak ada tim dipilih</value></data>
+  <data name="Teams_NoChatsSelected" xml:space="preserve"><value>Tidak ada obrolan dipilih</value></data>
+  <data name="Teams_Chats_Header" xml:space="preserve"><value>Obrolan</value></data>
+  <data name="Teams_Chats_None" xml:space="preserve"><value>Jangan salin obrolan apa pun</value></data>
+  <data name="Teams_Chats_NoneHint" xml:space="preserve"><value>Hanya tim yang Anda pilih yang disalin. Ini adalah default.</value></data>
+  <data name="Teams_Chats_Copy" xml:space="preserve"><value>Salin obrolan</value></data>
+  <data name="Teams_Chats_CopyHint" xml:space="preserve"><value>Pilih obrolan yang akan disalin. Masing-masing menjadi obrolan grup baru di target; menyalin obrolan memerlukan rahasia klien pada pendaftaran target.</value></data>
+  <data name="Teams_Chats_SelectAll" xml:space="preserve"><value>Pilih semua obrolan</value></data>
+  <data name="Teams_Chats_Clear" xml:space="preserve"><value>Hapus pilihan obrolan</value></data>
+  <data name="Teams_Chats_NeedOne" xml:space="preserve"><value>Centang setidaknya satu obrolan, atau pilih &quot;Jangan salin obrolan apa pun&quot; dan Kembali untuk memilih tim.</value></data>
+  <data name="Teams_Chats_NothingChosen" xml:space="preserve"><value>Tidak ada yang dipilih untuk disalin: Kembali dan centang tim, atau pilih Salin obrolan.</value></data>
+  <data name="Teams_Choose_TeamsHeader" xml:space="preserve"><value>Tim untuk disalin</value></data>
+  <data name="Teams_Choose_Reload" xml:space="preserve"><value>Muat ulang</value></data>
+  <data name="Teams_Choose_ReloadTip" xml:space="preserve"><value>Membaca ulang tim dan obrolan Anda.</value></data>
+  <data name="Teams_Choose_ChatsHeader" xml:space="preserve"><value>Temukan obrolan orang lain</value></data>
+  <data name="Teams_Choose_ChatsIntro" xml:space="preserve"><value>Obrolan ditemukan melalui orang-orang di dalamnya. Pilih orang yang obrolannya Anda inginkan, lalu tambahkan obrolan mereka ke daftar di bawah.</value></data>
+  <data name="Teams_Choose_Step1" xml:space="preserve"><value>1.  Pilih orang</value></data>
+  <data name="Teams_Choose_Step2" xml:space="preserve"><value>2.  Tambahkan obrolan mereka ke daftar</value></data>
+  <data name="Teams_Choose_FindTip" xml:space="preserve"><value>Ketik awal nama atau alamat email, lalu klik Cari orang.</value></data>
+  <data name="Teams_Choose_Or" xml:space="preserve"><value>atau</value></data>
+  <data name="Teams_Choose_PeopleList" xml:space="preserve"><value>Orang yang ditemukan</value></data>
+  <data name="Teams_Choose_PeopleSelectAll" xml:space="preserve"><value>Pilih semua orang</value></data>
+  <data name="Teams_Choose_PeopleClear" xml:space="preserve"><value>Hapus pilihan orang</value></data>
 </root>

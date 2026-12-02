@@ -113,9 +113,19 @@ public partial class MainViewModel : ObservableObject
             {
                 OverwriteMode.Overwrite => Loc.T("VM_StartSummaryOverwrite"),
                 OverwriteMode.IfNewer   => Loc.T("VM_StartSummaryIfNewer"),
+                OverwriteMode.KeepBoth  => Loc.T("VM_StartSummaryKeepBoth"),
                 _                       => Loc.T("VM_StartSummarySkip"),
             };
-            return Loc.T("VM_StartSummary", what, SitePair.ShortUrl(SourceUrl), SitePair.ShortUrl(TargetUrl), exists);
+            var summary = Loc.T("VM_StartSummary", what, SitePair.ShortUrl(SourceUrl), SitePair.ShortUrl(TargetUrl), exists);
+            if (BuildCopyFilter() is { } active) summary += " " + Loc.T("Flt_Summary", active.Describe());
+            // the opt-in options live under Advanced options: a set one is named here so it is never a surprise
+            var extras = new List<string>();
+            if (FixLinks) extras.Add(Loc.T("Ui_FixLinks"));
+            if (IncrementalChanges && IsFilesScope) extras.Add(Loc.T("Ui_IncrementalChanges"));
+            if (KeepVersionLabels && CanKeepVersionLabels) extras.Add(Loc.T("Ui_KeepVersionLabels"));
+            if (ParseSpeedLimit() > 0) extras.Add(Loc.T("Ui_SpeedLimit"));
+            if (!string.IsNullOrWhiteSpace(RunWindowFromText) && !string.IsNullOrWhiteSpace(RunWindowToText)) extras.Add(Loc.T("Ui_OnlyBetween") + " " + RunWindowFromText + "-" + RunWindowToText);
+            return extras.Count > 0 ? summary + " " + Loc.T("VM_StartSummaryExtras", string.Join(", ", extras)) : summary;
         }
     }
 
@@ -124,6 +134,8 @@ public partial class MainViewModel : ObservableObject
     // Called from code-behind when any source node check state changes.
     public void NotifySelectionChanged()
     {
+        foreach (var site in AvailableSites) if (site.ContentLoaded) site.RefreshContentSummary();
+        NextCommand.NotifyCanExecuteChanged();
         OnPropertyChanged(nameof(IsItemSelectionActive));
         OnPropertyChanged(nameof(ShowLibrarySummaryLine));
         OnPropertyChanged(nameof(ShowLibraryFullCopyMapping));
@@ -154,17 +166,101 @@ public partial class MainViewModel : ObservableObject
     // repeated incremental runs). Only meaningful while PreserveMetadata is on. See AppSettings.
     [ObservableProperty] private bool _reapplyFolderMetadataEveryRun = true;
     // Keep a published file at 1.0 while its original Editor/Modified are written (minor versions off on the target library for that write).
+    // Repair invalid names and paths at the destination instead of skipping those items (NameSanitizer).
+    // Point links to copied content at the copy (opt-in): LinkFixing.
+    [ObservableProperty] private bool _fixLinks;
+    // Site scope + Copy permissions: also copy group members, custom permission levels and site collection administrators.
+    [ObservableProperty] private bool _copySiteGroupMembers;
+    // Site scope: also copy the site logo and hub association.
+    [ObservableProperty] private bool _copySiteAppearance;
+    // Copy only what changed since the last run (Files scope; a first run copies everything and keeps a change bookmark of the source).
+    [ObservableProperty] private bool _incrementalChanges;
+    [ObservableProperty] private bool _autoFixNames;
+    private bool _runAutoFixNames;
     [ObservableProperty] private bool _keepVersionLabels;
     // Only the Migration API mode can use it: see SharePointService.VersionLabels.
     public bool CanKeepVersionLabels => PreserveMetadata && CopyMode == CopyMode.MigrationApi;
     partial void OnPreserveMetadataChanged(bool value) => OnPropertyChanged(nameof(CanKeepVersionLabels));
     partial void OnCopyModeChanged(CopyMode value) => OnPropertyChanged(nameof(CanKeepVersionLabels));
 
+    // ── Run controls: Pause / Resume, a speed limit, a daily time window (see CopyRunControl) ──
+    [ObservableProperty] private string _speedLimitMbText = string.Empty;
+    [ObservableProperty] private string _runWindowFromText = string.Empty;
+    [ObservableProperty] private string _runWindowToText = string.Empty;
+    [ObservableProperty] private string _runControlStatus = string.Empty;
+    [ObservableProperty] private bool _isRunPaused;
+
+    partial void OnSpeedLimitMbTextChanged(string value) { OnPropertyChanged(nameof(RunControlsProblem)); OnPropertyChanged(nameof(StartCopySummary)); }
+    partial void OnFixLinksChanged(bool value) => OnPropertyChanged(nameof(StartCopySummary));
+    partial void OnIncrementalChangesChanged(bool value) => OnPropertyChanged(nameof(StartCopySummary));
+    partial void OnKeepVersionLabelsChanged(bool value) => OnPropertyChanged(nameof(StartCopySummary));
+    partial void OnRunWindowFromTextChanged(string value) => OnPropertyChanged(nameof(RunControlsProblem));
+    partial void OnRunWindowToTextChanged(string value) => OnPropertyChanged(nameof(RunControlsProblem));
+
+    private long ParseSpeedLimit() =>
+        double.TryParse(SpeedLimitMbText, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.CurrentCulture, out var mb) && mb > 0 ? (long)(mb * 1024 * 1024) : 0;
+    private static TimeOnly? ParseTimeOfDay(string text) =>
+        TimeOnly.TryParse(text, System.Globalization.CultureInfo.CurrentCulture, out var t) ? t : null;
+
+    // A value was typed but cannot be read: said under the card instead of silently ignoring the control.
+    public string RunControlsProblem
+    {
+        get
+        {
+            if (!string.IsNullOrWhiteSpace(SpeedLimitMbText) && ParseSpeedLimit() == 0) return Loc.T("Run_BadSpeed", SpeedLimitMbText);
+            var from = !string.IsNullOrWhiteSpace(RunWindowFromText); var to = !string.IsNullOrWhiteSpace(RunWindowToText);
+            if (from != to) return Loc.T("Run_WindowNeedsBoth");
+            if (from && (ParseTimeOfDay(RunWindowFromText) == null || ParseTimeOfDay(RunWindowToText) == null)) return Loc.T("Run_BadTime");
+            return string.Empty;
+        }
+    }
+
+    private void ApplyRunControls()
+    {
+        var from = ParseTimeOfDay(RunWindowFromText); var to = ParseTimeOfDay(RunWindowToText);
+        CopyRunControl.Configure(ParseSpeedLimit(), from, to);
+        CopyRunControl.StateChanged -= OnRunControlChanged;
+        CopyRunControl.StateChanged += OnRunControlChanged;
+        OnRunControlChanged();
+    }
+
+    private void OnRunControlChanged()
+    {
+        void Update() { IsRunPaused = CopyRunControl.IsPaused; RunControlStatus = CopyRunControl.StatusText; }
+        var dispatcher = System.Windows.Application.Current?.Dispatcher;
+        if (dispatcher == null || dispatcher.CheckAccess()) Update(); else dispatcher.BeginInvoke(Update);
+    }
+
+    [CommunityToolkit.Mvvm.Input.RelayCommand]
+    private void PauseResume()
+    {
+        if (CopyRunControl.IsPaused) CopyRunControl.Resume(); else CopyRunControl.Pause();
+    }
+
+    // Called when a Files-scope copy ends: the change bookmark moves forward only when everything the run listed was copied or skipped.
+    private void CommitDeltaIfClean()
+    {
+        if (!IncrementalChanges || _copyService.PendingDeltaCount == 0) return;
+        var clean = !(_copyCts?.IsCancellationRequested ?? false) && CopyResults.All(r => r.Status is CopyStatus.Success or CopyStatus.Skipped);
+        if (clean) { var saved = _copyService.CommitDeltaStates(); if (saved > 0) PushActivity(Loc.T("Delta_Saved")); }
+        else { _copyService.DiscardDeltaStates(); PushActivity(Loc.T("Delta_NotSaved")); }
+    }
+
+    // Called when a copy ends: nothing stays paused or limited for the next one.
+    private void EndRunControls() { CopyRunControl.Reset(); LinkFixing.End(); OnRunControlChanged(); }
+
     // Before a copy starts: the option for this run, the size reads of the site picker stopped (they would compete with the copy for
     // SharePoint's request budget), and any library an earlier run left switched to major-only turned back on.
     private async Task PrepareVersionLabelsForRunAsync()
     {
+        _runAutoFixNames = AutoFixNames;   // what this run uses: saved with its report so Verify compares the repaired names
         SpService.KeepVersionLabels = KeepVersionLabels && CanKeepVersionLabels;
+        ApplyRunControls();
+        // Incremental changes lists only changed files, so a file that already exists must be allowed to update: "Skip" would ignore every change.
+        if (IncrementalChanges && IsFilesScope && OverwriteMode == Models.OverwriteMode.Skip) OverwriteMode = Models.OverwriteMode.IfNewer;
+        LinkFixing.Begin(FixLinks);                                  // "Fix links": a clean map and log for this run
+        LinkFixing.Map.SetSourceHost(SourceUrl);
+        RefreshLinkReportState();
         CancelSiteSizeReads();
         try { await SpService.RestorePendingMinorVersionsAsync(); }
         catch (Exception) { /* a stale entry (a deleted site, another tenant) must never stop a copy from starting */ }
@@ -344,31 +440,13 @@ public partial class MainViewModel : ObservableObject
         }
     }
 
-    // Resumes a file-selection run from History (typically one that was interrupted): reconnects both
-    // sites, rebuilds the copy jobs from the run's saved roots, switches to "Copy if newer", and lands
-    // on the Options step so the user can review and press Next. Files the earlier run already copied
-    // are skipped by the Copy-if-newer check, so only what is missing or changed is transferred.
-    // Returns false (after setting a status message) if a site could not be connected.
-    public async Task<bool> ResumeFromReportAsync(SavedReportSummary report)
+    // The copy jobs of saved roots (a History entry's, or a saved job's), connected to the sites now open in the wizard.
+    private async Task<List<CopyJob>> BuildJobsFromRootsAsync(IEnumerable<SavedReportRoot> roots)
     {
-        if (IsCopying || report.Roots.Count == 0) return false;
-
-        // Start from a clean wizard so nothing from an earlier run in this window leaks in.
-        IsCopyComplete = false;
-        ColumnMappings.Clear();
-        CopyScope = CopyScope.Files;
-        SourceUrl = report.SourceUrl;
-        TargetUrl = report.TargetUrl;
-
-        await ConnectSourceCommand.ExecuteAsync(null);
-        if (!SourceConnected) { CurrentStep = 0; return false; }
-        await ConnectTargetCommand.ExecuteAsync(null);
-        if (!TargetConnected) { CurrentStep = 2; return false; }
-
         var sourceSite = SourceUrl.TrimEnd('/');
         var targetSite = TargetUrl.TrimEnd('/');
         var jobs = new List<CopyJob>();
-        foreach (var root in report.Roots)
+        foreach (var root in roots)
         {
             var libraryRelUrl = await SpService.GetLibraryServerRelativeUrlAsync(root.TargetDriveId) ?? string.Empty;
             var libraryName   = libraryRelUrl.TrimEnd('/').Split('/').LastOrDefault() ?? string.Empty;
@@ -395,7 +473,31 @@ public partial class MainViewModel : ObservableObject
                 IsLibrary                      = root.IsLibrary,
             });
         }
+        return jobs;
+    }
 
+    // Resumes a file-selection run from History (typically one that was interrupted): reconnects both
+    // sites, rebuilds the copy jobs from the run's saved roots, switches to "Copy if newer", and lands
+    // on the Options step so the user can review and press Next. Files the earlier run already copied
+    // are skipped by the Copy-if-newer check, so only what is missing or changed is transferred.
+    // Returns false (after setting a status message) if a site could not be connected.
+    public async Task<bool> ResumeFromReportAsync(SavedReportSummary report)
+    {
+        if (IsCopying || report.Roots.Count == 0) return false;
+
+        // Start from a clean wizard so nothing from an earlier run in this window leaks in.
+        IsCopyComplete = false;
+        ColumnMappings.Clear();
+        CopyScope = CopyScope.Files;
+        SourceUrl = report.SourceUrl;
+        TargetUrl = report.TargetUrl;
+
+        await ConnectSourceCommand.ExecuteAsync(null);
+        if (!SourceConnected) { CurrentStep = 0; return false; }
+        await ConnectTargetCommand.ExecuteAsync(null);
+        if (!TargetConnected) { CurrentStep = 2; return false; }
+
+        var jobs = await BuildJobsFromRootsAsync(report.Roots);
         CopyJobs.Clear();
         foreach (var job in jobs) CopyJobs.Add(job);
         OverwriteMode = Models.OverwriteMode.IfNewer;

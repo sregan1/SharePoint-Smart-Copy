@@ -55,6 +55,18 @@ public sealed record CopyRunOptions
     // The "Run pre-copy check" button: scan the source and check the destination names and paths, report what is flagged, and stop before
     // anything is written. The rows added to the results collection are throw-away (the caller passes its own collection).
     public bool PrecheckOnly { get; init; }
+    // "Fix invalid names automatically": names and paths the pre-copy check would refuse are repaired (see NameSanitizer) instead of
+    // being skipped, and every rename is written on the item's row.
+    public bool AutoFixNames { get; init; }
+    // "Copy only what changed since the last run" (Files scope): the first run copies as usual and saves a change bookmark of the source library;
+    // later runs read only what changed after it. See DeltaState.
+    public bool Incremental { get; init; }
+    // "Only copy files that match": files that do not match are left out (counted in the log), and so are folders nothing is copied into.
+    public CopyFilter? Filter { get; init; }
+    // How many names the fix changed, reported when the scan ends (the "Run pre-copy check" button shows it).
+    public IProgress<int>? OnNamesFixed { get; init; }
+    // With PrecheckOnly: the counts of what the copy would do (see CopyPreview).
+    public IProgress<CopyPreview>? OnPreview { get; init; }
     // Reported once the scan is done: how many files and folders were checked, and how many were flagged.
     // Drives the "Pre-copy check passed" status line, so a clean check is visible without interrupting the copy.
     public IProgress<(int Checked, int Flagged)>? OnPrecheckDone { get; init; }

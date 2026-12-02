@@ -26,6 +26,10 @@ public interface ISiteRunHost
     bool CopyLookupDependencies { get; }
     bool RemapPageWebPartUrls { get; }
     bool PreserveMetadata { get; }
+    bool AutoFixNames { get; }
+    bool CopySiteGroupMembers { get; }
+    bool CopySiteAppearance { get; }
+    CopyFilter? Filter { get; }
     bool ReapplyFolderMetadataEveryRun { get; }
     bool UpdateExistingStructure { get; }
     ObservableCollection<ColumnMapping> ColumnMappings { get; }
@@ -94,6 +98,10 @@ public sealed class SiteRunService(
     private bool CopyLookupDependencies => _host.CopyLookupDependencies;
     private bool RemapPageWebPartUrls => _host.RemapPageWebPartUrls;
     private bool PreserveMetadata => _host.PreserveMetadata;
+    private bool AutoFixNames => _host.AutoFixNames;
+    private bool CopySiteGroupMembers => _host.CopySiteGroupMembers;
+    private bool CopySiteAppearance => _host.CopySiteAppearance;
+    private CopyFilter? Filter => _host.Filter;
     private bool ReapplyFolderMetadataEveryRun => _host.ReapplyFolderMetadataEveryRun;
     private bool UpdateExistingStructure => _host.UpdateExistingStructure;
     private ObservableCollection<ColumnMapping> ColumnMappings => _host.ColumnMappings;
@@ -159,6 +167,8 @@ public sealed class SiteRunService(
     private async Task CopyPairAsync(SitePair pair)
     {
         _pair = pair;
+        // "Fix links": everything under a site copied as a whole keeps its path, so links into it map by the site.
+        if (LinkFixing.Enabled) LinkFixing.Map.AddSite(SourceUrl.TrimEnd('/'), TargetUrl.TrimEnd('/'));
             // A new instance per pair: the previous pair's folder-metadata pass is still running in the background, holding its own copy of
             // the target's role definitions and its user/group id caches. Re-initializing a shared instance would swap those underneath it,
             // so it could grant ids that belong to people on the other site.
@@ -167,6 +177,18 @@ public sealed class SiteRunService(
             // For Site scope, also copy the web-level permissions.
             if (CopyPermissions)
             {
+                // Site scope, opt-in: custom permission levels first (the role assignments below name them), group members and site
+                // administrators after the groups exist.
+                SitePermissionSetupService? setup = null;
+                var levelsCreated = 0;
+                var levelFailures = new List<string>();
+                if (IsSiteScope && CopySiteGroupMembers)
+                {
+                    setup = new SitePermissionSetupService(SpService);
+                    try { (levelsCreated, levelFailures) = await setup.CopyPermissionLevelsAsync(SourceUrl.TrimEnd('/'), TargetUrl.TrimEnd('/'), _copyCts.Token); }
+                    catch (OperationCanceledException) { throw; }
+                    catch (Exception ex) { levelFailures = [ex.Message]; }
+                }
                 try { await _permissionCopyService.InitializeAsync(TargetUrl.TrimEnd('/'), _copyCts.Token); }
                 catch { /* non-fatal — proceed without permission copy */ }
 
@@ -184,6 +206,18 @@ public sealed class SiteRunService(
                     }
                     catch (OperationCanceledException) { throw; }
                     catch { /* non-fatal */ }
+                    if (setup != null)
+                    {
+                        try
+                        {
+                            var outcome = await setup.CopyGroupMembersAndAdminsAsync(SourceUrl.TrimEnd('/'), TargetUrl.TrimEnd('/'), levelsCreated, levelFailures, _copyCts.Token);
+                            AddPermissionResult(new PermissionCopyResult(Loc.T("Perm_SetupName"), outcome.Applied, outcome.Left,
+                                outcome.Failed.Count > 0 ? string.Join("; ", outcome.Failed.Take(5)) : null, outcome.Failed), TargetUrl.TrimEnd('/'));
+                            PushActivity(Loc.T("Perm_SetupDone", outcome.LevelsCreated, outcome.MembersAdded, outcome.AdminsAdded, outcome.Left.Count));
+                        }
+                        catch (OperationCanceledException) { throw; }
+                        catch (Exception ex) { PushActivity(Loc.T("Perm_SetupFailed", ex.Message)); }
+                    }
                 }
             }
 
@@ -215,6 +249,27 @@ public sealed class SiteRunService(
                 }
             }
 
+            if (IsSiteScope && CopySiteAppearance)
+            {
+                var lookResult = new CopyResult
+                {
+                    FileName   = Loc.T("Look_Name"),
+                    SourcePath = SourceUrl.TrimEnd('/'),
+                    TargetPath = TargetUrl.TrimEnd('/'),
+                    Status     = CopyStatus.Copying,
+                };
+                System.Windows.Application.Current.Dispatcher.Invoke(() => CopyResults.Add(lookResult));
+                try
+                {
+                    var look = await new SiteAppearanceService(SpService).CopyAsync(SourceUrl.TrimEnd('/'), TargetUrl.TrimEnd('/'), _copyCts.Token);
+                    var notes = look.Failed.Concat(look.Left).ToList();
+                    lookResult.Status       = look.Failed.Count > 0 && look.Applied == 0 ? CopyStatus.Failed : CopyStatus.Success;
+                    lookResult.ErrorMessage = notes.Count > 0 ? string.Join("; ", notes.Take(5)) : null;
+                }
+                catch (OperationCanceledException) { throw; }
+                catch (Exception ex) { lookResult.Status = CopyStatus.Failed; lookResult.ErrorMessage = ex.Message; }
+            }
+
             List<LibraryDefinition> definitions;
             var listDefinitions = new List<(LibraryDefinition Def, int BaseTemplate, SharePointNode? SourceNode)>();
             if (IsSiteScope)
@@ -222,6 +277,12 @@ public sealed class SiteRunService(
                 StatusMessage = Loc.T("VM_ReadingSiteStructure");
                 definitions   = await _libraryCopyService.ReadAllLibraryDefinitionsAsync(
                     SourceSiteId, SourceUrl.TrimEnd('/'));
+                // "Choose what to copy": only the chosen libraries (a library that is not chosen is left out with its structure).
+                if (_pair.Selection is { } chosen)
+                {
+                    definitions = [.. definitions.Where(d => chosen.Includes(d.Title))];
+                    PushActivity(Loc.T("Sel_Active", definitions.Count, chosen.ChoiceCount));
+                }
             }
             else
             {
@@ -337,6 +398,7 @@ public sealed class SiteRunService(
                     foreach (var (srcListId, listTitle, baseTemplate) in await SpService.GetCustomListsAsync(SourceUrl.TrimEnd('/')))
                     {
                         _copyCts.Token.ThrowIfCancellationRequested();
+                        if (_pair.Selection is { } chosenLists && !chosenLists.IncludesList(listTitle)) continue;   // "Choose what to copy": a list that is not chosen
                         try
                         {
                             var def = await _libraryCopyService.ReadListDefinitionAsync(
@@ -484,6 +546,7 @@ public sealed class SiteRunService(
                                     IsFolder                       = true,
                                     IsLibrary                      = true,
                                     ColumnMappings                 = [.. ColumnMappings],
+                                    IncludeOnlyPaths               = _pair.Selection?.PathsFor(def.Title),
                                 }
                             };
 
@@ -528,6 +591,8 @@ public sealed class SiteRunService(
                                     BulkFieldCache        = _bulkFieldCache,
                                     PreserveMetadata      = PreserveMetadata,
                                     ReapplyFolderMetadata = ReapplyFolderMetadataEveryRun,
+                                    AutoFixNames          = AutoFixNames,
+                                    Filter                = Filter,
                                     CopyPermissions       = CopyPermissions,
                                     PermissionService     = CopyPermissions ? _permissionCopyService : null,
                                     PermissionFlags       = libPermFlags,
@@ -600,6 +665,7 @@ public sealed class SiteRunService(
                                     IsFolder                       = true,
                                     IsLibrary                      = true,
                                     ColumnMappings                 = [.. ColumnMappings],
+                                    IncludeOnlyPaths               = _pair.Selection?.PathsFor(def.Title),
                                 }
                             };
 
@@ -643,6 +709,8 @@ public sealed class SiteRunService(
                                     BulkFieldCache        = _bulkFieldCache,
                                     PreserveMetadata      = PreserveMetadata,
                                     ReapplyFolderMetadata = ReapplyFolderMetadataEveryRun,
+                                    AutoFixNames          = AutoFixNames,
+                                    Filter                = Filter,
                                     CopyPermissions       = CopyPermissions,
                                     PermissionService     = CopyPermissions ? _permissionCopyService : null,
                                     PermissionFlags       = existLibPermFlags,
@@ -913,6 +981,8 @@ public sealed class SiteRunService(
                                     RemapPageWebPartUrls  = RemapPageWebPartUrls,
                                     PreserveMetadata      = PreserveMetadata,
                                     ReapplyFolderMetadata = ReapplyFolderMetadataEveryRun,
+                                    AutoFixNames          = AutoFixNames,
+                                    Filter                = Filter,
                                     CopyCustomColumns     = EffectiveCopyCustomColumns,
                                     ColumnMappings        = [.. ColumnMappings],
                                     BulkFieldCache        = pageBulkCache,
@@ -1209,6 +1279,17 @@ public sealed class SiteRunService(
 
         // A source item (or one of its versions) with target column names: a direct internal-name match first, then the
         // display name, after the mapping dialog's skip / rename decisions.
+        var linkItemLabel = string.Empty;   // "Fix links": which item the values being mapped belong to (for the link report)
+        object FixFieldLinks(SpColumnDef col, object v)
+        {
+            if (!LinkFixing.Enabled) return v;
+            var where = Loc.T("Link_WhereColumn", col.DisplayName);
+            if (v is HyperlinkFieldValue link)
+                return LinkFixing.FixUrl(link.Url, linkItemLabel, where) is { } newUrl ? link with { Url = newUrl } : v;
+            if (col.FieldType == SupportedFieldType.Note && v is string html) return LinkFixing.FixHtml(html, linkItemLabel, where);
+            return v;
+        }
+
         Dictionary<string, object?> MapToTarget(Dictionary<string, object?> source)
         {
             var result = new Dictionary<string, object?>();
@@ -1233,7 +1314,7 @@ public sealed class SiteRunService(
                         targetKey = tc.InternalName;
                 }
                 if (targetKey == null) continue;
-                result[targetKey] = v;
+                result[targetKey] = FixFieldLinks(col, v);
             }
             return result;
         }
@@ -1245,6 +1326,7 @@ public sealed class SiteRunService(
             var itemTitle = item.TryGetValue("Title", out var titleVal) ? titleVal?.ToString() : null;
             var itemId    = item.TryGetValue("Id",    out var iidVal)   ? iidVal?.ToString()   : "?";
             var rowLabel  = itemTitle ?? Loc.T("VM_ItemLabel", itemId);
+            linkItemLabel = $"{(!string.IsNullOrEmpty(destinationTitle) ? destinationTitle : def.Title)}: {rowLabel}";
 
             var itemResult = new CopyResult
             {
@@ -1282,7 +1364,7 @@ public sealed class SiteRunService(
                 string? resolvedTargetItemId = existing?.Id;
                 if (existing != null)
                 {
-                    if (OverwriteMode == Models.OverwriteMode.Skip)
+                    if (OverwriteMode is Models.OverwriteMode.Skip or Models.OverwriteMode.KeepBoth)
                     {
                         itemResult.Status       = CopyStatus.Skipped;
                         itemResult.ErrorMessage = Loc.T("VM_AlreadyExists");

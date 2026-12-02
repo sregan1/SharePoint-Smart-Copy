@@ -2754,7 +2754,7 @@ public class MigrationJobService(SharePointService spService)
                         await using (content.Content)
                         {
                             ms.Position = ms.Length; // append point (0 on a fresh/reset stream)
-                            await content.Content.CopyToAsync(ms, ct);
+                            await CopyRunControl.CopyThrottledAsync(content.Content, ms, ct);
                         }
                         ms.Position = 0;
                         slots[idx] = ms;
@@ -2826,6 +2826,19 @@ public class MigrationJobService(SharePointService spService)
         var folderRelPath = string.IsNullOrEmpty(job.TargetSubFolderPath)
             ? ""
             : job.TargetSubFolderPath.TrimStart('/');
+
+        // "Fix links": the current (last) version of an Office file gets its links to copied content pointed at the copy, before the package
+        // is built, so the manifest's size and hash are those of the rewritten file. Older versions keep the links they had.
+        if (slots.Length > 0 && slots[^1] is { } current && current is not FileStream && LinkFixing.IsCandidateFile(job.SourceName))
+        {
+            var (rewritten, linksFixed) = await LinkFixing.FixOfficeAsync(current, job.SourceName, job.TargetDisplayPath, job.VerifyKey, ct);
+            if (rewritten != null)
+            {
+                slots[^1] = rewritten;
+                await current.DisposeAsync();
+                if (linksFixed > 0) result.ErrorMessage ??= Loc.T("Link_RowNote", linksFixed);
+            }
+        }
 
         return new DownloadedFile(job, result, folderRelPath, existingFileId,
             metadata, versions, slots, customFields);

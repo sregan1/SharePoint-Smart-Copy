@@ -155,6 +155,10 @@
                     <TextBox FlowDirection="LeftToRight" Text="{Binding TenantId, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{loc:Loc Ui_TenantId}"/>
                     <TextBlock Text="{loc:Loc Ui_UseCommonForMultiTenant}" TextWrapping="Wrap"
                                Foreground="{DynamicResource TextTertiaryBrush}" FontSize="11" Margin="0,4,0,0"/>
+                    <TextBlock Text="{loc:Loc Ui_CertificateThumbprint}" Style="{StaticResource FieldLabel}" Margin="0,10,0,0"/>
+                    <TextBox FlowDirection="LeftToRight" Text="{Binding CertificateThumbprint, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{loc:Loc Ui_CertificateThumbprint}"/>
+                    <TextBlock Text="{loc:Loc Ui_CertificateThumbprintHint}" TextWrapping="Wrap"
+                               Foreground="{DynamicResource TextTertiaryBrush}" FontSize="11" Margin="0,4,0,0"/>
                     <TextBlock Text="{loc:Loc Ui_ClientSecretTeams}" Style="{StaticResource FieldLabel}" Margin="0,10,0,0"/>
                     <PasswordBox x:Name="SecretBox" FlowDirection="LeftToRight" PasswordChanged="SecretBox_PasswordChanged" AutomationProperties.Name="{loc:Loc Ui_ClientSecretTeams}"/>
                     <StackPanel x:Name="SecretSavedHint" Orientation="Horizontal" Visibility="Collapsed" Margin="0,4,0,0">
@@ -180,6 +184,11 @@
             <CheckBox x:Name="PrefixFilenamesCheckBox"
                       Content="{loc:Loc Ui_PrefixDefaultReportFilenamesWith}"
                       FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
+            <CheckBox x:Name="RememberSignInCheckBox" Margin="0,8,0,0"
+                      Content="{loc:Loc Ui_RememberSignIn}"
+                      FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
+            <TextBlock Text="{loc:Loc Ui_RememberSignInHelp}" TextWrapping="Wrap" FontSize="11" Margin="22,2,0,0"
+                       Foreground="{DynamicResource TextTertiaryBrush}"/>
             <!-- Multi-tenant mode: the registration the target side signs in with. The source side uses the
                  registration selected in the list above. -->
             <StackPanel x:Name="TargetRegistrationPanel" Orientation="Horizontal" Margin="0,8,0,0">

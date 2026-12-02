@@ -34,6 +34,10 @@ public partial class SharePointService
         public bool RestoreScheduled;
         public bool Abandoned;           // replaced at the start of a new run: its background restore stops
     }
+    // Libraries whose minor versions were switched off at least once in this run (for the note at the end of the run).
+    private readonly ConcurrentDictionary<string, byte> _switchedLibraries = new();
+    public int TakeSwitchedLibraryCount() { var n = _switchedLibraries.Count; _switchedLibraries.Clear(); return n; }
+
     private readonly ConcurrentDictionary<string, VersionGate> _versionGates = new(StringComparer.OrdinalIgnoreCase);
 
     private static readonly string PendingRestorePath = Path.Combine(
@@ -254,7 +258,7 @@ public partial class SharePointService
                             {
                                 SavePending(siteUrl, listId, true, gate.DraftLimit, gate.DraftVisibility);
                                 var (ok, denied, _) = await ToggleMinorVersionsAsync(siteUrl, listId, false);
-                                if (ok) gate.Off = true;
+                                if (ok) { gate.Off = true; _switchedLibraries.TryAdd(siteUrl.TrimEnd('/') + " " + listId, 0); }
                                 else
                                 {
                                     // the library is still in its normal mode: this published file is stamped as before (its version may change)

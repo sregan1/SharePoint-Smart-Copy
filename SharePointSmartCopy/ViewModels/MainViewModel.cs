@@ -80,6 +80,11 @@ public partial class MainViewModel : ObservableObject
         PreserveMetadata    = Settings.PreserveMetadata;
         ReapplyFolderMetadataEveryRun = Settings.ReapplyFolderMetadataEveryRun;
         KeepVersionLabels   = Settings.KeepVersionLabels;
+        AutoFixNames        = Settings.AutoFixNames;
+        FixLinks            = Settings.FixLinks;
+        CopySiteGroupMembers = Settings.CopySiteGroupMembers;
+        CopySiteAppearance = Settings.CopySiteAppearance;
+        IncrementalChanges  = Settings.IncrementalChanges;
         CopyNavigation      = Settings.CopyNavigation;
         CopyLookupDependencies = Settings.CopyLookupDependencies;
         CopyTermSets        = Settings.CopyTermSets;
@@ -112,6 +117,10 @@ public partial class MainViewModel : ObservableObject
         // Every input that can change whether Next is enabled already raises this; piggyback on it so
         // the "why is Next disabled" text stays in step without a second list of dependencies.
         NextCommand.CanExecuteChanged += (_, _) => { OnPropertyChanged(nameof(NextBlockedReason)); OnPropertyChanged(nameof(StartCopySummary)); OnPropertyChanged(nameof(SitePairsChecked)); };
+        // "Run pre-copy check" depends on the same things (the step, the selection, a run in progress): a RelayCommand does not re-ask by itself,
+        // so without this the button kept the answer it had when the wizard was on an earlier step, and stayed disabled.
+        NextCommand.CanExecuteChanged += (_, _) => RunPrecheckCommand.NotifyCanExecuteChanged();
+        CopyJobs.CollectionChanged += (_, _) => RunPrecheckCommand.NotifyCanExecuteChanged();
     }
 
     // ── Settings ──────────────────────────────────────────────────────────────

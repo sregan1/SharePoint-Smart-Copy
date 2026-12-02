@@ -15,11 +15,17 @@ public partial class SitePair : ObservableObject
     // Empty = not checked yet; otherwise a short message ("OK" text is empty, an error says why the target cannot be used).
     [ObservableProperty] private string _targetProblem = string.Empty;
     [ObservableProperty] private bool _targetResolved;
+    // The target was looked up and does not exist: the row offers "Create" (SiteProvisioningService).
+    [ObservableProperty] private bool _canCreateTarget;
+    [ObservableProperty] private bool _isCreatingTarget;
 
     // The user typed this row's target (so a later suggestion must not overwrite it).
     [ObservableProperty] private bool _isTargetEdited;
     // The connected source site: its target is the connected target site, not editable here.
     [ObservableProperty] private bool _isConnectedPair;
+
+    // Site scope: null = the whole site; otherwise only these libraries, whole or limited to chosen folders and files.
+    public ContentSelection? Selection { get; set; }
 
     // Outcome while and after a run (shown per site in the results).
     [ObservableProperty] private string _runStatus = string.Empty;

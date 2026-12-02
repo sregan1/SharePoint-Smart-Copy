@@ -1858,4 +1858,493 @@ Avbryt: gå tillbaka</value></data>
   <data name="Svc_Meta_EditorUnresolved" xml:space="preserve"><value>Ändrad av ({0}) hittades inte på målet: den följer Skapad av i stället för att bli det importerande kontot</value></data>
   <data name="Svc_Meta_AuthorUnresolved" xml:space="preserve"><value>Skapad av ({0}) hittades inte på målet: den anges som systemkontot i stället för det importerande kontot</value></data>
   <data name="Svc_Mig_FolderPeopleMissing" xml:space="preserve"><value>ℹ {0:N0} mapp(ar) (inklusive dokumentuppsättningar) saknade e-postadress för Skapad av och/eller Ändrad av (ett systemkonto, SharePoint-app eller ett borttaget konto): varje sådan person anges som systemkontot, precis som för filer, i stället för det importerande kontot</value></data>
+  <data name="Svc_Meta_DraftStampSkipped" xml:space="preserve"><value>Ändrad av / Ändrad datum angavs inte: delversioner kunde inte slås på igen för det här biblioteket, och om de skrevs på ett utkast medan de är avstängda skulle det ha publicerats.</value></data>
+  <data name="Ui_FilterHeader" xml:space="preserve"><value>Kopiera bara filer som matchar (valfritt)</value></data>
+  <data name="Ui_FilterIntro" xml:space="preserve"><value>Varje regel du fyller i måste matcha. Filer som inte matchar utelämnas från kopieringen (loggen anger hur många). Mappar som ingen matchande fil hamnar i skapas inte. Reglerna sparas inte: de gäller bara den här körningen.</value></data>
+  <data name="Ui_FilterAfter" xml:space="preserve"><value>Ändrad den eller efter</value></data>
+  <data name="Ui_FilterBefore" xml:space="preserve"><value>Ändrad den eller före</value></data>
+  <data name="Ui_FilterDateHint" xml:space="preserve"><value>t.ex. 2024-01-31</value></data>
+  <data name="Ui_FilterInclude" xml:space="preserve"><value>Endast dessa typer</value></data>
+  <data name="Ui_FilterExclude" xml:space="preserve"><value>Utelämna typer</value></data>
+  <data name="Ui_FilterMin" xml:space="preserve"><value>Minst (MB)</value></data>
+  <data name="Ui_FilterMax" xml:space="preserve"><value>Högst (MB)</value></data>
+  <data name="Ui_FilterAuthor" xml:space="preserve"><value>Skapad av innehåller</value></data>
+  <data name="Flt_Summary" xml:space="preserve"><value>Endast filer som matchar: {0}.</value></data>
+  <data name="Flt_BadDate" xml:space="preserve"><value>&quot;{0}&quot; är inget datum som den här datorn förstår, så regeln tillämpas inte.</value></data>
+  <data name="Flt_BadSize" xml:space="preserve"><value>&quot;{0}&quot; är inte ett antal megabyte, så regeln tillämpas inte.</value></data>
+  <data name="Flt_NotIncluded" xml:space="preserve"><value>Utelämnad: {0} är inte en av de typer som ska kopieras.</value></data>
+  <data name="Flt_NoExtension" xml:space="preserve"><value>inget filnamnstillägg</value></data>
+  <data name="Flt_Excluded" xml:space="preserve"><value>Utelämnad: {0}-filer kopieras inte.</value></data>
+  <data name="Flt_TooOld" xml:space="preserve"><value>Utelämnad: ändrad {0}, före {1}.</value></data>
+  <data name="Flt_TooNew" xml:space="preserve"><value>Utelämnad: ändrad {0}, efter {1}.</value></data>
+  <data name="Flt_TooSmall" xml:space="preserve"><value>Utelämnad: {0} är mindre än {1}.</value></data>
+  <data name="Flt_TooBig" xml:space="preserve"><value>Utelämnad: {0} är större än {1}.</value></data>
+  <data name="Flt_WrongAuthor" xml:space="preserve"><value>Utelämnad: skapad av {0}, inte {1}.</value></data>
+  <data name="Flt_DescAfter" xml:space="preserve"><value>ändrad den eller efter {0}</value></data>
+  <data name="Flt_DescBefore" xml:space="preserve"><value>ändrad den eller före {0}</value></data>
+  <data name="Flt_DescInclude" xml:space="preserve"><value>endast {0}</value></data>
+  <data name="Flt_DescExclude" xml:space="preserve"><value>inte {0}</value></data>
+  <data name="Flt_DescMin" xml:space="preserve"><value>minst {0}</value></data>
+  <data name="Flt_DescMax" xml:space="preserve"><value>högst {0}</value></data>
+  <data name="Flt_DescAuthor" xml:space="preserve"><value>skapad av {0}</value></data>
+  <data name="Flt_LeftOut" xml:space="preserve"><value>{0:N0} fil(er) matchade inte filtret och utelämnades ({1}).</value></data>
+  <data name="Ui_KeepBoth" xml:space="preserve"><value>Behåll båda</value></data>
+  <data name="Ui_KeepBothHelp" xml:space="preserve"><value>När en fil med samma namn redan finns på målet kopieras den inkommande filen som &quot;namn (1).ext&quot; (sedan (2) och så vidare) och den befintliga lämnas orörd. Dokumentuppsättningar och andra behållare som redan finns genomsöks som mappar, så deras filer behålls åt båda hållen. Listobjekt som redan finns lämnas orörda.</value></data>
+  <data name="VM_StartSummaryKeepBoth" xml:space="preserve"><value>behåll båda (den nya filen får ett nummer i namnet)</value></data>
+  <data name="VM_OverwriteKeepBoth" xml:space="preserve"><value>Behåll båda</value></data>
+  <data name="Res_KeptBoth" xml:space="preserve"><value>Behöll båda: målet hade redan &quot;{0}&quot;, så den här filen kopierades som &quot;{1}&quot;.</value></data>
+  <data name="Res_KeptBothCount" xml:space="preserve"><value>{0:N0} fil(er) fanns redan på målet och kopierades under ett nytt namn (Behåll båda).</value></data>
+  <data name="Job_CliUsage" xml:space="preserve"><value>SharePointSmartCopy.exe --run-job &quot;jobbnamn&quot; [--no-notify]   kör ett sparat jobb utan fönster&apos;
+SharePointSmartCopy.exe --list-jobs                          visar de sparade jobben&apos;
+Avslutskoder: 0 klart, inget misslyckades; 1 klart, vissa objekt misslyckades eller avbröts; 2 kunde inte köras; 3 kommandoraden förstods inte.</value></data>
+  <data name="Job_CliNone" xml:space="preserve"><value>Det finns inga sparade jobb. Spara ett från steget Alternativ med &quot;Spara som jobb&quot;.</value></data>
+  <data name="Job_CliNotFound" xml:space="preserve"><value>Det finns inget sparat jobb med namnet &quot;{0}&quot;. Kör med --list-jobs för att se namnen.</value></data>
+  <data name="Job_CliStart" xml:space="preserve"><value>Kör sparat jobb &quot;{0}&quot;: {1}</value></data>
+  <data name="Job_CliDone" xml:space="preserve"><value>Klart: {0:N0} kopierade, {1:N0} misslyckades, {2:N0} hoppades över, {3:N0} avbröts, på {4} minut(er).</value></data>
+  <data name="Job_CliNotRun" xml:space="preserve"><value>Jobbet kunde inte köras: {0}</value></data>
+  <data name="Job_CliNotifyProblem" xml:space="preserve"><value>Aviseringen kunde inte skickas: {0}</value></data>
+  <data name="Job_LastResult" xml:space="preserve"><value>{0:N0} kopierade, {1:N0} misslyckades, {2:N0} hoppades över</value></data>
+  <data name="Job_LastNotRun" xml:space="preserve"><value>kunde inte köras: {0}</value></data>
+  <data name="Job_NotifyClean" xml:space="preserve"><value>Kopieringsjobbet &quot;{0}&quot; är klart</value></data>
+  <data name="Job_NotifyProblems" xml:space="preserve"><value>Kopieringsjobbet &quot;{0}&quot; är klart med problem</value></data>
+  <data name="Job_NotifyCouldNotRun" xml:space="preserve"><value>Kopieringsjobbet &quot;{0}&quot; kunde inte köras</value></data>
+  <data name="Job_NotifyBody" xml:space="preserve"><value>{0}. Kopierade {1:N0}, misslyckades {2:N0}, hoppade över {3:N0}, avbröts {4:N0}, på {5} minut(er). Den fullständiga rapporten finns i appen under Historik.</value></data>
+  <data name="Job_NotifyBodyNotRun" xml:space="preserve"><value>{0}. Det kunde inte köras: {1}</value></data>
+  <data name="Job_NotifyWebhookFailed" xml:space="preserve"><value>Webhooken godtog inte meddelandet: {0}.</value></data>
+  <data name="Job_NotifyMailFailed" xml:space="preserve"><value>E-postmeddelandet kunde inte skickas (det kräver den delegerade Microsoft Graph-behörigheten Mail.Send): {0}.</value></data>
+  <data name="Job_ScheduleNoExe" xml:space="preserve"><value>Sökvägen till det här programmet kunde inte läsas, så ingen aktivitet kan skapas.</value></data>
+  <data name="Job_ScheduleNoStart" xml:space="preserve"><value>Aktivitetshanteraren i Windows (schtasks.exe) kunde inte startas.</value></data>
+  <data name="Ui_SavedJobs" xml:space="preserve"><value>Sparade jobb</value></data>
+  <data name="Ui_SavedJobsIntro" xml:space="preserve"><value>Ett sparat jobb behåller varifrån och vart du kopierar, vad som är markerat och alternativen, så att det kan öppnas här, köras i bakgrunden eller enligt schema utan att någon sitter vid tangentbordet.</value></data>
+  <data name="Ui_SavedJobsNone" xml:space="preserve"><value>Inga sparade jobb ännu. Ställ in en kopiering och klicka på &quot;Spara som jobb&quot; i steget Alternativ.</value></data>
+  <data name="Ui_SaveJob" xml:space="preserve"><value>Spara som jobb...</value></data>
+  <data name="Ui_SaveJobTip" xml:space="preserve"><value>Behåller den här inställningen så att den kan köras igen, i bakgrunden eller enligt schema.</value></data>
+  <data name="Ui_SaveJobTitle" xml:space="preserve"><value>Spara som jobb</value></data>
+  <data name="Ui_SaveJobSummary" xml:space="preserve"><value>Sparar: {0}, med alternativen som valts i det här steget.</value></data>
+  <data name="Ui_SaveJobName" xml:space="preserve"><value>Jobbnamn</value></data>
+  <data name="Ui_SaveJobNeedName" xml:space="preserve"><value>Ge jobbet ett namn.</value></data>
+  <data name="Ui_SaveJobReplace" xml:space="preserve"><value>Ett jobb med namnet &quot;{0}&quot; finns redan. Vill du ersätta det?</value></data>
+  <data name="Ui_SaveJobNotify" xml:space="preserve"><value>Meddela mig när en obevakad körning slutar (valfritt)</value></data>
+  <data name="Ui_SaveJobNotifyHelp" xml:space="preserve"><value>En inkommande webhook-adress för Microsoft Teams eller Slack kräver ingen registrering. E-post skickas från det inloggade kontot med Microsoft Graph och kräver den valfria delegerade behörigheten Mail.Send.</value></data>
+  <data name="Ui_SaveJobWebhook" xml:space="preserve"><value>Webhook-adress för Teams eller Slack</value></data>
+  <data name="Ui_SaveJobEmail" xml:space="preserve"><value>E-postadress</value></data>
+  <data name="Ui_SaveJobOnlyProblems" xml:space="preserve"><value>Meddela mig bara när något misslyckades eller inte kunde köras</value></data>
+  <data name="Ui_SaveJobBadWebhook" xml:space="preserve"><value>Webhook-adressen måste börja med https://.</value></data>
+  <data name="Ui_SaveJobSaved" xml:space="preserve"><value>Sparade jobbet &quot;{0}&quot;.</value></data>
+  <data name="Ui_JobOpen" xml:space="preserve"><value>Öppna i guiden</value></data>
+  <data name="Ui_JobOpenTip" xml:space="preserve"><value>Ansluter båda webbplatserna och läser in markeringen och alternativen så att du kan granska dem och klicka på Starta kopiering.</value></data>
+  <data name="Ui_JobRunNow" xml:space="preserve"><value>Kör i bakgrunden nu</value></data>
+  <data name="Ui_JobRunNowTip" xml:space="preserve"><value>Startar jobbet utan fönster (samma som kommandoraden). Resultatet finns under Historik.</value></data>
+  <data name="Ui_JobSchedule" xml:space="preserve"><value>Schemalägg...</value></data>
+  <data name="Ui_JobUnschedule" xml:space="preserve"><value>Ta bort schema</value></data>
+  <data name="Ui_JobDelete" xml:space="preserve"><value>Ta bort</value></data>
+  <data name="Ui_JobDeleteConfirm" xml:space="preserve"><value>Vill du ta bort det sparade jobbet &quot;{0}&quot; (och dess schema)?</value></data>
+  <data name="Ui_JobLastRun" xml:space="preserve"><value>Senaste körning {0}: {1}</value></data>
+  <data name="Ui_JobNeverRun" xml:space="preserve"><value>Inte körd ännu</value></data>
+  <data name="Ui_JobScheduled" xml:space="preserve"><value>Schemalagd</value></data>
+  <data name="Ui_JobNextRun" xml:space="preserve"><value>Schemalagd. Nästa körning: {0}</value></data>
+  <data name="Ui_JobStarted" xml:space="preserve"><value>Startade &quot;{0}&quot; i bakgrunden. Resultatet finns under Historik.</value></data>
+  <data name="Ui_JobScheduleCreated" xml:space="preserve"><value>Schemalade &quot;{0}&quot; med Aktivitetshanteraren i Windows.</value></data>
+  <data name="Ui_JobScheduleRemoved" xml:space="preserve"><value>Tog bort schemat för &quot;{0}&quot;.</value></data>
+  <data name="Ui_JobScheduleTitle" xml:space="preserve"><value>Schemalägg &quot;{0}&quot;</value></data>
+  <data name="Ui_JobScheduleHelp" xml:space="preserve"><value>Aktivitetshanteraren i Windows startar jobbet som du, medan du är inloggad i Windows. Det kräver en inloggning som inte frågar efter en webbläsare: se &quot;Kom ihåg inloggning för schemalagda jobb&quot; i Inställningar.</value></data>
+  <data name="Ui_JobOnce" xml:space="preserve"><value>En gång</value></data>
+  <data name="Ui_JobDaily" xml:space="preserve"><value>Varje dag</value></data>
+  <data name="Ui_JobWeekly" xml:space="preserve"><value>Varje vecka</value></data>
+  <data name="Ui_JobAtTime" xml:space="preserve"><value>Klockan</value></data>
+  <data name="Ui_JobOnDay" xml:space="preserve"><value>På</value></data>
+  <data name="Ui_JobOnDate" xml:space="preserve"><value>Den</value></data>
+  <data name="Ui_JobScheduleCreate" xml:space="preserve"><value>Skapa schema</value></data>
+  <data name="Ui_JobBadTime" xml:space="preserve"><value>&quot;{0}&quot; är inte en tid på dygnet (till exempel 02:00).</value></data>
+  <data name="Ui_JobBadDate" xml:space="preserve"><value>&quot;{0}&quot; är inte ett datum.</value></data>
+  <data name="Ui_RememberSignIn" xml:space="preserve"><value>Kom ihåg inloggning för schemalagda jobb</value></data>
+  <data name="Ui_RememberSignInHelp" xml:space="preserve"><value>Behåller din Microsoft-inloggning mellan körningar, krypterad för ditt Windows-konto, så att ett jobb som startas av Aktivitetshanteraren inte behöver en webbläsare. Logga ut, eller stäng av det här, för att ta bort den. Alla som kan köra program som du kan använda den, precis som en webbläsares sparade session.</value></data>
+  <data name="Ui_CertificateThumbprint" xml:space="preserve"><value>Certifikatets tumavtryck (logga in som appen, ingen användare)</value></data>
+  <data name="Ui_CertificateThumbprintHint" xml:space="preserve"><value>Valfritt, för obevakade körningar. Certifikatet måste finnas i den här datorns certifikatarkiv i Windows (Personligt), dess offentliga nyckel måste vara uppladdad till den här appregistreringen, och registreringen behöver PROGRAMbehörigheter med administratörsmedgivande: Microsoft Graph Sites.FullControl.All och SharePoint Sites.FullControl.All. Lämna tomt för att logga in som en person. Forms, Flows och Teams-importen kräver en person och är inte tillgängliga i det här läget. Klientorganisations-ID måste vara en riktig klientorganisation (inte &quot;common&quot;).</value></data>
+  <data name="Svc_Auth_AppOnlyNotSupported" xml:space="preserve"><value>Det här kräver en inloggad person, så det är inte tillgängligt när appen loggar in med ett certifikat. Rensa certifikatets tumavtryck i Inställningar för att logga in som en person.</value></data>
+  <data name="Svc_Auth_AppOnlyNeedsTenant" xml:space="preserve"><value>Inloggning med certifikat kräver klientorganisations-ID för katalogen (inte &quot;common&quot;). Ange det i Inställningar.</value></data>
+  <data name="Svc_Auth_CertNotFound" xml:space="preserve"><value>Inget certifikat med tumavtrycket {0} hittades i den här datorns certifikatarkiv (Personligt, Aktuell användare eller Lokal dator).</value></data>
+  <data name="Svc_Auth_AppOnlyName" xml:space="preserve"><value>appen ({0})</value></data>
+  <data name="Job_NotifyMailNeedsPerson" xml:space="preserve"><value>E-post skickas från en inloggad person, så det är inte tillgängligt när appen loggar in med ett certifikat. Använd i stället en webhook för Teams eller Slack.</value></data>
+  <data name="Ui_RunControlsHeader" xml:space="preserve"><value>Hastighetsgräns och tidsfönster (valfritt)</value></data>
+  <data name="Ui_RunControlsIntro" xml:space="preserve"><value>Begränsa hur snabbt kopieringen läser från källan (det styr hela kopieringen) och/eller låt den bara kopiera vissa timmar: utanför fönstret väntar kopieringen av sig själv och fortsätter inom det. En fil som redan skickas blir klar. Du kan också pausa och återuppta en pågående kopiering. De här inställningarna gäller bara den här körningen. Ett sparat jobb behåller dem.</value></data>
+  <data name="Ui_SpeedLimit" xml:space="preserve"><value>Hastighetsgräns (MB per sekund)</value></data>
+  <data name="Ui_NoLimit" xml:space="preserve"><value>ingen</value></data>
+  <data name="Ui_OnlyBetween" xml:space="preserve"><value>Kopiera bara mellan</value></data>
+  <data name="Ui_And" xml:space="preserve"><value>och</value></data>
+  <data name="Ui_WindowFrom" xml:space="preserve"><value>Fönstrets start</value></data>
+  <data name="Ui_WindowTo" xml:space="preserve"><value>Fönstrets slut</value></data>
+  <data name="Ui_PauseCopy" xml:space="preserve"><value>Pausa</value></data>
+  <data name="Ui_ResumeCopy" xml:space="preserve"><value>Återuppta</value></data>
+  <data name="Run_Paused" xml:space="preserve"><value>Pausad. Ingen ny fil startas förrän du klickar på Återuppta (en fil som skickas blir klar).</value></data>
+  <data name="Run_WaitingForWindow" xml:space="preserve"><value>Väntar på kopieringsfönstret ({0} till {1}). Det fortsätter av sig själv.</value></data>
+  <data name="Run_BadSpeed" xml:space="preserve"><value>&quot;{0}&quot; är inte ett antal megabyte per sekund, så ingen gräns tillämpas.</value></data>
+  <data name="Run_WindowNeedsBoth" xml:space="preserve"><value>Fyll i båda tiderna för fönstret (eller ingen).</value></data>
+  <data name="Run_BadTime" xml:space="preserve"><value>Fönstrets tider måste se ut som 20:00 och 06:00.</value></data>
+  <data name="Link_RowNote" xml:space="preserve"><value>Länkar korrigerade: {0:N0} länk(ar) i den här filen pekar nu på kopian (se länkrapporten).</value></data>
+  <data name="Link_WhereColumn" xml:space="preserve"><value>kolumn &quot;{0}&quot;</value></data>
+  <data name="Ui_AdvancedRepeatSection" xml:space="preserve"><value>Upprepade och obevakade kopieringar (alla avstängda som standard)</value></data>
+  <data name="VM_StartSummaryExtras" xml:space="preserve"><value>Även på: {0}.</value></data>
+  <data name="Ui_AdvancedFilesSection" xml:space="preserve"><value>Vilka filer, och deras namn</value></data>
+  <data name="Ui_AdvancedOptionsHint" xml:space="preserve"><value>kopieringsmetod, vilka filer, versioner, länkar, upprepade körningar</value></data>
+  <data name="Ui_AdvSecTransfer" xml:space="preserve"><value>Hur filer överförs</value></data>
+  <data name="Ui_AdvSecTransferHint" xml:space="preserve"><value>Rör inte de här om inte en kopiering är långsam, ständigt begränsas eller du inte är webbplatssamlingsadministratör på målet.</value></data>
+  <data name="Ui_AdvSecFiles" xml:space="preserve"><value>Vilka filer som kopieras</value></data>
+  <data name="Ui_AdvSecFilesHint" xml:space="preserve"><value>Avgränsa kopieringen till vissa filer, eller reparera fil- och mappnamn som SharePoint skulle avvisa.</value></data>
+  <data name="Ui_AdvSecDates" xml:space="preserve"><value>Datum, författare och versionsnummer</value></data>
+  <data name="Ui_AdvSecDatesHint" xml:space="preserve"><value>Finjustering av vad kopieringen behåller från källan.</value></data>
+  <data name="Ui_AdvSecLinks" xml:space="preserve"><value>Länkar i kopierat innehåll</value></data>
+  <data name="Ui_AdvSecLinksHint" xml:space="preserve"><value>En länk i en kopierad Word-, Excel- eller PowerPoint-fil, eller i ett listobjekt, som pekar på något som den här kopieringen också kopierade ändras så att den pekar på kopian. Källan ändras aldrig.</value></data>
+  <data name="Ui_AdvSecRepeat" xml:space="preserve"><value>Upprepade och obevakade kopieringar</value></data>
+  <data name="Ui_AdvSecRepeatHint" xml:space="preserve"><value>För en kopiering som du kör igen, eller över natten. Spara inställningen som ett jobb (Spara som jobb) för att köra den enligt schema.</value></data>
+  <data name="Ui_FixLinks" xml:space="preserve"><value>Uppdatera länkar i kopierade filer så att de pekar på kopiorna</value></data>
+  <data name="Ui_FixLinksHelp" xml:space="preserve"><value>Av som standard.
+Exempel: en kopierad Word-fil som länkade till Budget.xlsx på källan länkar nu till kopian av Budget.xlsx på målet, så länken fungerar även när källan är borta.
+Ändrar: länkar i Word-, Excel- och PowerPoint-filer (.docx .xlsx .pptx och deras makro- och mallformer, endast aktuell version) och i länk- och rich text-kolumner i listobjekt och i kopierade biblioteksfiler. Endast länkar till sådant som den här kopieringen också kopierade ändras.
+Lämnas som de är: länkar till allt som inte kopierats, delningslänkar, relativa länkar, länkar i äldre .doc/.xls/.ppt-filer samt signerade eller lösenordsskyddade filer.
+En länkrapport visar varje länk som granskats, vad den blev och varför en länk lämnades. En fil vars länkar ändrats stämmer inte längre exakt med källan, och Verifiera säger det.</value></data>
+  <data name="Ui_ExportLinkReport" xml:space="preserve"><value>Länkrapport</value></data>
+  <data name="Link_Summary" xml:space="preserve"><value>Länkar: {0:N0} korrigerade, {1:N0} granskade och lämnade som de var.</value></data>
+  <data name="Dlg_LinkReportMissing" xml:space="preserve"><value>Länkrapportfilen för den här körningen finns inte längre.</value></data>
+  <data name="Svc_Ver_LinksFixedNote" xml:space="preserve"><value>Länkar i den här filen pekades medvetet om till kopian, så den skiljer sig från källan. Se länkrapporten.</value></data>
+  <data name="Link_SharingLink" xml:space="preserve"><value>En delningslänk identifierar sitt objekt med en token, inte en adress, så den kan inte peka på kopian. Dela kopian igen och ersätt länken.</value></data>
+  <data name="Link_RuleItem" xml:space="preserve"><value>exakt den här filen eller mappen kopierades</value></data>
+  <data name="Link_RuleFolder" xml:space="preserve"><value>den ligger i en mapp som kopierades</value></data>
+  <data name="Link_RuleSite" xml:space="preserve"><value>den ligger i en webbplats som kopierades i sin helhet</value></data>
+  <data name="Link_NotCopied" xml:space="preserve"><value>Länken pekar på något som inte ingår i den här kopieringen, så den pekar fortfarande på källan.</value></data>
+  <data name="Link_SkipLegacy" xml:space="preserve"><value>En gammal binär Office-fil (.doc .xls .ppt): dess länkar kan inte redigeras säkert, så den kopierades som den är.</value></data>
+  <data name="Link_SkipTooBig" xml:space="preserve"><value>Filen är över 100 MB: den kopierades som den är och dess länkar granskades inte.</value></data>
+  <data name="Link_SkipSigned" xml:space="preserve"><value>Filen har en digital signatur: att ändra en länk skulle bryta den, så den kopierades som den är.</value></data>
+  <data name="Link_SkipNotZip" xml:space="preserve"><value>Filen är lösenordsskyddad eller skadad (den är inget läsbart Office-paket): den kopierades som den är.</value></data>
+  <data name="Link_Outcome_Fixed" xml:space="preserve"><value>Korrigerad</value></data>
+  <data name="Link_Outcome_LeftNotCopied" xml:space="preserve"><value>Lämnad: ingår inte i den här kopieringen</value></data>
+  <data name="Link_Outcome_LeftSharingLink" xml:space="preserve"><value>Lämnad: delningslänk</value></data>
+  <data name="Link_Outcome_SkippedFile" xml:space="preserve"><value>Filen ändrades inte</value></data>
+  <data name="Link_CsvHeader" xml:space="preserve"><value>Objekt,Plats i objektet,Resultat,Ursprunglig länk,Ny länk,Orsak</value></data>
+  <data name="Ui_IncrementalChanges" xml:space="preserve"><value>Kopiera bara det som ändrats sedan senaste körningen</value></data>
+  <data name="Ui_IncrementalChangesHelp" xml:space="preserve"><value>För en kopiering som du upprepar (en stegvis övergång, en nattlig synkronisering). Den första körningen kopierar allt som vanligt och behåller ett ändringsbokmärke för källbiblioteket. Senare körningar frågar SharePoint bara vad som ändrats efter bokmärket, så de läser inte hela källan igen, och kopierar bara de filerna (med Om nyare, så att ändrade filer uppdateras). Bokmärket flyttas bara framåt när en körning slutar utan att något misslyckats eller avbrutits. Tillämpas inte på målet: filer som tagits bort på källan, och mappar som bytt namn eller flyttats på källan (loggen listar dem). Om du ändrar eller tar bort saker på målet, kör en gång utan det här alternativet för att få det i fas igen. Endast omfånget Filer.</value></data>
+  <data name="Delta_Unavailable" xml:space="preserve"><value>Ändringsspårning kunde inte användas ({0}): allt läses.</value></data>
+  <data name="Delta_TargetGone" xml:space="preserve"><value>Målmappen &quot;{0}&quot; finns inte längre, så det sparade ändringsbokmärket används inte: allt kopieras.</value></data>
+  <data name="Delta_Restart" xml:space="preserve"><value>Det sparade ändringsbokmärket kunde inte användas ({0}): allt läses igen och ett nytt bokmärke behålls.</value></data>
+  <data name="Delta_Changes" xml:space="preserve"><value>Ändringar sedan senaste körningen ({1}): {0:N0} fil(er) att kopiera.</value></data>
+  <data name="Delta_Deleted" xml:space="preserve"><value>{0:N0} objekt togs bort på källan sedan senaste körningen. De tas inte bort på målet.</value></data>
+  <data name="Delta_FolderMoved" xml:space="preserve"><value>En mapp bytte namn eller flyttades på källan: {0}. Målet behåller det gamla namnet.</value></data>
+  <data name="Delta_FolderMovedMore" xml:space="preserve"><value>{0:N0} mapp(ar) till bytte namn eller flyttades på källan.</value></data>
+  <data name="Delta_FirstRun" xml:space="preserve"><value>Första körningen med ändringsspårning: allt lästes och ett bokmärke behålls till nästa körning.</value></data>
+  <data name="Delta_NoBookmarkSaved" xml:space="preserve"><value>Inget ändringsbokmärke kunde behållas för den här markeringen (ändringsspårning var inte tillgänglig eller läsningen var ofullständig): nästa körning läser allt igen.</value></data>
+  <data name="Delta_BookmarkExpired" xml:space="preserve"><value>källan avvisade det (HTTP {0})</value></data>
+  <data name="Delta_NoBookmark" xml:space="preserve"><value>källan returnerade inget nytt bokmärke</value></data>
+  <data name="Delta_Saved" xml:space="preserve"><value>Ändringsbokmärket flyttades framåt: nästa körning kopierar bara det som ändras härifrån.</value></data>
+  <data name="Delta_NotSaved" xml:space="preserve"><value>Ändringsbokmärket flyttades INTE framåt, eftersom något misslyckades eller körningen avbröts: nästa körning listar de ändringarna igen.</value></data>
+  <data name="Ui_CopySiteGroupMembers" xml:space="preserve"><value>Kopiera även gruppmedlemmar, anpassade behörighetsnivåer och webbplatsadministratörer</value></data>
+  <data name="Ui_CopySiteGroupMembersHelp" xml:space="preserve"><value>Av som standard, eftersom det ger människor åtkomst. Med Kopiera behörigheter på får målet de personer som finns i källwebbplatsens grupper (Ägare, Medlemmar, Besökare och anpassade grupper), de anpassade behörighetsnivåer som målet saknar och samma webbplatssamlingsadministratörer. Personer matchas med användarmappningen. En person som målet inte hittar, en säkerhetsgrupp från en annan klientorganisation och anspråk för &quot;alla&quot; hoppas över och listas i rapporten.</value></data>
+  <data name="Perm_SetupName" xml:space="preserve"><value>Webbplatsgrupper, behörighetsnivåer och administratörer</value></data>
+  <data name="Perm_SetupDone" xml:space="preserve"><value>Webbplatsåtkomst kopierad: {0:N0} behörighetsnivå(er) skapade, {1:N0} gruppmedlem(mar) tillagda, {2:N0} webbplatsadministratör(er) tillagda, {3:N0} utelämnade (listas i rapporten).</value></data>
+  <data name="Perm_SetupFailed" xml:space="preserve"><value>Webbplatsgrupper, medlemmar och administratörer kunde inte kopieras: {0}</value></data>
+  <data name="Perm_LevelsNotRead" xml:space="preserve"><value>Källwebbplatsens behörighetsnivåer kunde inte läsas.</value></data>
+  <data name="Perm_LevelFailed" xml:space="preserve"><value>Behörighetsnivån &quot;{0}&quot; kunde inte skapas (HTTP {1}: {2})</value></data>
+  <data name="Perm_GroupsNotRead" xml:space="preserve"><value>Källwebbplatsens grupper kunde inte läsas.</value></data>
+  <data name="Perm_GroupMissing" xml:space="preserve"><value>Gruppen &quot;{0}&quot; kunde inte hittas eller skapas på målet.</value></data>
+  <data name="Perm_MembersNotRead" xml:space="preserve"><value>Medlemmarna i &quot;{0}&quot; kunde inte läsas.</value></data>
+  <data name="Perm_AdminLabel" xml:space="preserve"><value>Webbplatsadministratör</value></data>
+  <data name="Perm_NotOnTarget" xml:space="preserve"><value>hittades inte på målet</value></data>
+  <data name="Perm_AddFailed" xml:space="preserve"><value>kunde inte läggas till, HTTP {0}</value></data>
+  <data name="Perm_AdminFailed" xml:space="preserve"><value>Webbplatsadministratören &quot;{0}&quot; kunde inte läggas till (HTTP {1}: {2})</value></data>
+  <data name="Ui_CreateTargetSite" xml:space="preserve"><value>Skapa den här webbplatsen</value></data>
+  <data name="Ui_CreateTargetSiteHelp" xml:space="preserve"><value>Skapar målwebbplatsen utifrån källan: dess titel, beskrivning, språk och typ (gruppansluten, kommunikationswebbplats, teamwebbplats eller underwebbplats). Logotyp, tema, regionala inställningar och hubblänk kopieras inte. Kräver rätt att skapa webbplatser (klientorganisationsinställningen &quot;användare kan skapa webbplatser&quot;, eller en SharePoint-administratör).</value></data>
+  <data name="Prov_SourceNotRead" xml:space="preserve"><value>Källwebbplatsens information kunde inte läsas.</value></data>
+  <data name="Prov_BadAddress" xml:space="preserve"><value>&quot;{0}&quot; är inte en webbplatsadress som kan skapas.</value></data>
+  <data name="Prov_CreatingSubsite" xml:space="preserve"><value>Skapar underwebbplatsen {0}...</value></data>
+  <data name="Prov_CreatingSite" xml:space="preserve"><value>Skapar webbplatsen {0}...</value></data>
+  <data name="Prov_CreatingGroup" xml:space="preserve"><value>Skapar Microsoft 365-gruppen {0} och dess webbplats...</value></data>
+  <data name="Prov_GroupNotCreated" xml:space="preserve"><value>Gruppen kunde inte skapas.</value></data>
+  <data name="Prov_Waiting" xml:space="preserve"><value>Väntar på att webbplatsen ska bli klar ({0} s)...</value></data>
+  <data name="Prov_TimedOut" xml:space="preserve"><value>Webbplatsen var inte klar efter 5 minuter. Kontrollera igen senare. Den kan fortfarande bli klar.</value></data>
+  <data name="Prov_SubsiteFailed" xml:space="preserve"><value>Underwebbplatsen kunde inte skapas (HTTP {0}): {1}</value></data>
+  <data name="Prov_SiteFailed" xml:space="preserve"><value>Webbplatsen kunde inte skapas (HTTP {0}): {1}</value></data>
+  <data name="Prov_SiteStatusError" xml:space="preserve"><value>SharePoint rapporterade ett fel när webbplatsen skapades (status {0}).</value></data>
+  <data name="Prov_CreateFailed" xml:space="preserve"><value>Det gick inte att skapa webbplatsen: {0}</value></data>
+  <data name="Ui_CopySiteAppearance" xml:space="preserve"><value>Kopiera även webbplatsens logotyp och hubbtillhörighet</value></data>
+  <data name="Ui_CopySiteAppearanceHelp" xml:space="preserve"><value>Ställer in målets logotyp till källans och ansluter målet till samma hubbwebbplats (endast inom en klientorganisation, kräver en SharePoint-administratör). Webbplatsens tema kopieras inte.</value></data>
+  <data name="Look_Name" xml:space="preserve"><value>Webbplatslogotyp och hubb</value></data>
+  <data name="Look_NoLogo" xml:space="preserve"><value>källan har ingen anpassad logotyp</value></data>
+  <data name="Look_LogoFailed" xml:space="preserve"><value>Logotypen kunde inte kopieras: {0}</value></data>
+  <data name="Look_LogoNotStored" xml:space="preserve"><value>Logotypbilden kunde inte lagras på målet.</value></data>
+  <data name="Look_GroupPhotoLeft" xml:space="preserve"><value>Gruppbilden angavs inte: {0}</value></data>
+  <data name="Look_NoHub" xml:space="preserve"><value>källan är inte ansluten till någon hubb</value></data>
+  <data name="Look_SourceIsHub" xml:space="preserve"><value>källan är själv en hubbwebbplats</value></data>
+  <data name="Look_HubOtherTenant" xml:space="preserve"><value>hubben tillhör en annan klientorganisation, så målet anslöts inte till den</value></data>
+  <data name="Look_HubFailed" xml:space="preserve"><value>Hubben kunde inte anslutas: {0}</value></data>
+  <data name="Ui_ExpandAll" xml:space="preserve"><value>Expandera alla</value></data>
+  <data name="Ui_ExpandAllTip" xml:space="preserve"><value>Öppnar varje mapp, tre nivåer under varje bibliotek. Djupare mappar öppnas när du klickar på dem.</value></data>
+  <data name="Ui_CollapseAll" xml:space="preserve"><value>Dölj alla</value></data>
+  <data name="Ui_SiteChooseContent" xml:space="preserve"><value>Välj vad som ska kopieras</value></data>
+  <data name="Ui_SiteChooseContentHint" xml:space="preserve"><value>Allt kopieras om du inte begränsar det här. Avmarkera ett bibliotek eller en lista för att utelämna det, eller öppna ett bibliotek och avmarkera mappar. Sidor och webbplatsinställningar följer alternativen som tidigare. En lista som andra slår upp i bör förbli markerad, annars går de uppslagen inte att lösa.</value></data>
+  <data name="Sel_Summary" xml:space="preserve"><value> — bara {0} av {1} bibliotek och {3} av {4} listor; {2} mapp- eller filval</value></data>
+  <data name="Sel_Active" xml:space="preserve"><value>Kopierar bara det valda innehållet: {0} bibliotek, {1} mapp- eller filval. Listor kopieras bara när de valts.</value></data>
+  <data name="VM_MinorVersionsSwitched" xml:space="preserve"><value>Delversioner stängdes av en kort stund och slogs på igen i {0} bibliotek på målet, så att publicerade filer behöll sina versionsetiketter.</value></data>
+  <data name="Sel_LoadFailed" xml:space="preserve"><value>Den här webbplatsens bibliotek kunde inte läsas ({0}): {1}. Webbplatsen kan ha tagits bort (webbplatssökningen kan fortfarande lista den en stund) eller så saknar det här kontot åtkomst till den. Avmarkera den eller lägg till webbplatsen igen med dess adress.</value></data>
+  <data name="Svc_PublishFailed" xml:space="preserve"><value>Filen kopierades men kunde inte publiceras: {0}</value></data>
+  <data name="Job_AlreadyRunning" xml:space="preserve"><value>En kopiering pågår redan.</value></data>
+  <data name="Job_CouldNotConnect" xml:space="preserve"><value>Det gick inte att ansluta till {0}: {1}</value></data>
+  <data name="Job_NothingSelected" xml:space="preserve"><value>Det sparade jobbet har inget markerat.</value></data>
+  <data name="Job_TargetsNotReady" xml:space="preserve"><value>En eller flera målwebbplatser för det sparade jobbet kunde inte användas (se Kontrollera mål).</value></data>
+  <data name="Job_DescSite" xml:space="preserve"><value>{0} webbplats(er): {1} till {2}</value></data>
+  <data name="Job_DescFiles" xml:space="preserve"><value>{0} markerat/markerade objekt: {1} till {2}</value></data>
+  <data name="Ui_AutoFixNames" xml:space="preserve"><value>Åtgärda ogiltiga namn automatiskt</value></data>
+  <data name="Ui_AutoFixNamesHelp" xml:space="preserve"><value>SharePoint avvisar vissa namn och sökvägar: blanksteg i början eller slutet, ett namn som slutar med punkt, tecken som * : &lt; &gt; ? | &quot; och \, reserverade namn (CON, PRN, prefixet ~$, _vti_), samt namn eller sökvägar som är för långa. När det är på kopieras de objekten under ett reparerat namn (otillåtna tecken blir _, långa namn kortas och behåller sitt filnamnstillägg) i stället för att hoppas över, och varje omdöpt objekt anger vad det hette. Mappar repareras på samma sätt, så filerna hamnar i rätt mapp. När det är av flaggas de av kontrollen före kopiering och hoppas över.</value></data>
+  <data name="VM_CheckNowPreview" xml:space="preserve"><value>Starta kopiering skulle kopiera {0:N0} nya fil(er), ersätta {1:N0} och lämna {2:N0} som de är.</value></data>
+  <data name="VM_CheckNowKeptBoth" xml:space="preserve"><value>{0:N0} skulle kopieras under ett nytt namn (Behåll båda).</value></data>
+  <data name="VM_CheckNowLeftOut" xml:space="preserve"><value>{0:N0} skulle utelämnas av filtret.</value></data>
+  <data name="VM_CheckNowFixed" xml:space="preserve"><value>{0:N0} namn skulle åtgärdas.</value></data>
+  <data name="Ui_KeepVersionLabels" xml:space="preserve"><value>Lägg inte till en extra delversion (bibliotek med delversioner)</value></data>
+  <data name="Ui_KeepVersionLabelsHelp" xml:space="preserve"><value>Spelar bara roll när målbiblioteket använder delversioner (1.0, 1.1, 2.0...). Filversioner kopieras alltid med sina egna nummer. Men efter kopieringen skrivs den ursprungliga Ändrad av och Ändrad datum på filen, och i ett bibliotek med delversioner sparar SharePoint den skrivningen som ytterligare en delversion, så att en publicerad 1.0 blir 1.1. Slå på det här för att förhindra det: delversioner stängs av i målbiblioteket för den skrivningen och slås på igen direkt efteråt, så 1.0 förblir 1.0. Kräver läget Migration API och Bevara metadata, samt behörighet att ändra biblioteksinställningar på målet (utan den fortsätter kopieringen som tidigare). Medan ett bibliotek är avstängt skapar alla andra som sparar i det en huvudversion. På som standard.</value></data>
+  <data name="VM_OutcomeClean" xml:space="preserve"><value> Kopieringen är klar: {0:N0} kopierade, {1:N0} redan uppdaterade eller överhoppade.</value></data>
+  <data name="VM_OutcomeFailures" xml:space="preserve"><value> Kopieringen slutade med problem: {0:N0} kopierade, {1:N0} misslyckades, {2:N0} hoppades över.</value></data>
+  <data name="VM_OutcomeCanceled" xml:space="preserve"><value> Kopieringen avbröts: {0:N0} kopierade, {1:N0} inte kopierade, {2:N0} hoppades över.</value></data>
+  <data name="Ui_ClickViewReportForDetails" xml:space="preserve"><value> Visa rapporten för detaljer.</value></data>
+  <data name="VM_VerdictFailures" xml:space="preserve"><value>{0} av {1} objekt misslyckades. Försök igen med misslyckade kopierar bara dem igen. Exportera CSV listar orsaken för varje.</value></data>
+  <data name="VM_VerdictCanceled" xml:space="preserve"><value>Kopieringen avbröts: {0} av {1} objekt kopierades inte. Starta samma kopiering igen med Kopiera om nyare för att slutföra den.</value></data>
+  <data name="VM_VerdictClean" xml:space="preserve"><value>Alla {0} objekt kopierades eller var redan uppdaterade.</value></data>
+  <data name="Ui_ReportGroupExport" xml:space="preserve"><value>Exportera och verifiera:</value></data>
+  <data name="Ui_ReportGroupReview" xml:space="preserve"><value>Granska:</value></data>
+  <data name="Forms_ReportsCaption" xml:space="preserve"><value>Exportera och rapporter:</value></data>
+  <data name="Ui_ConnectSource" xml:space="preserve"><value>Anslut källa</value></data>
+  <data name="Ui_ConnectTarget" xml:space="preserve"><value>Anslut mål</value></data>
+  <data name="Ui_CompareModeSingle" xml:space="preserve"><value>Ett bibliotek eller en mapp mot en annan</value></data>
+  <data name="Ui_CompareModeSingleTip" xml:space="preserve"><value>Välj ett bibliotek eller en mapp på varje sida. Allt i de två jämförs.</value></data>
+  <data name="Ui_CompareModeMany" xml:space="preserve"><value>Flera filer och mappar till en målmapp</value></data>
+  <data name="Ui_CompareModeManyTip" xml:space="preserve"><value>Markera filerna och mapparna på källsidan och välj sedan den målmapp de kopierades till. Varje markerat objekt jämförs med objektet med samma namn i den mappen.</value></data>
+  <data name="Ui_CompareManyNone" xml:space="preserve"><value>Inget markerat ännu. Expandera ett bibliotek och markera filerna och mapparna som ska jämföras.</value></data>
+  <data name="Ui_CompareManyTicked" xml:space="preserve"><value>Markerade: {0} objekt: {1}</value></data>
+  <data name="Ui_CompareManyNoTarget" xml:space="preserve"><value>Välj målmappen som objekten kopierades till: klicka på ett bibliotek eller en mapp.</value></data>
+  <data name="Ui_CompareManyTarget" xml:space="preserve"><value>Varje markerat objekt jämförs med objektet med samma namn i: {0}</value></data>
+  <data name="Ui_CompareNoSelection" xml:space="preserve"><value>Inget markerat ännu. Klicka på ett bibliotek för att jämföra hela det, eller expandera det och klicka på en mapp för att jämföra bara den mappen.</value></data>
+  <data name="Ui_CompareSelectedLibrary" xml:space="preserve"><value>Markerat bibliotek: {0} (hela biblioteket)</value></data>
+  <data name="Ui_CompareSelectedFolder" xml:space="preserve"><value>Markerad mapp: {0} (den här mappen och allt i den)</value></data>
+  <data name="Ui_CompareHowTo" xml:space="preserve"><value>Anslut båda webbplatserna, välj vad som ska jämföras och klicka sedan på Jämför med Excel-rapport.</value></data>
+  <data name="Ui_CompareNeedsBoth" xml:space="preserve"><value>Anslut först både källan och målet.</value></data>
+  <data name="Flows_SaveMappingReuse" xml:space="preserve"><value>Spara mappning för återanvändning…</value></data>
+  <data name="Flows_SaveMappingReuseTip" xml:space="preserve"><value>Sparar de val av webbplats, lista och kolumn som du gjort, så att du kan läsa in dem nästa gång i stället för att välja igen.</value></data>
+  <data name="Ui_HistoryIntro" xml:space="preserve"><value>Tidigare kopieringskörningar. Markera en körning för att se dess resultat fil för fil, och verifiera, exportera eller kör den sedan igen.</value></data>
+  <data name="Ui_HistoryLegend" xml:space="preserve"><value>Varje körning visar: kopierade, misslyckade, överhoppade, varaktighet och storlek.</value></data>
+  <data name="Ui_HistorySelectedRun" xml:space="preserve"><value>Markerad körning:</value></data>
+  <data name="Ui_HistoryVerifyTip" xml:space="preserve"><value>Läser källan och målet för den markerade körningen igen och skriver en Excel-rapport över varje skillnad. Markera först en körning.</value></data>
+  <data name="Ui_HistoryExportTip" xml:space="preserve"><value>Sparar den markerade körningens resultat som en CSV-fil. Markera först en körning.</value></data>
+  <data name="Ui_SkipDefault" xml:space="preserve"><value>Hoppa över (standard)</value></data>
+  <data name="Ui_OverwriteWarning" xml:space="preserve"><value>Skriv över ersätter filer som redan finns på målet, inklusive deras versionshistorik där. Använd Hoppa över eller Om nyare för att behålla det som redan finns på målet.</value></data>
+  <data name="VM_StartSummary" xml:space="preserve"><value>Redo att kopiera {0} från {1} till {2}. Om en fil redan finns: {3}.</value></data>
+  <data name="VM_StartSummaryItems" xml:space="preserve"><value>{0} markerat/markerade objekt{1}</value></data>
+  <data name="VM_StartSummarySites" xml:space="preserve"><value>{0} webbplatser</value></data>
+  <data name="VM_StartSummaryWholeSite" xml:space="preserve"><value>hela webbplatsen</value></data>
+  <data name="VM_StartSummaryLibraries" xml:space="preserve"><value>{0} bibliotek och lista/listor</value></data>
+  <data name="VM_StartSummarySkip" xml:space="preserve"><value>hoppa över den</value></data>
+  <data name="VM_StartSummaryOverwrite" xml:space="preserve"><value>ersätt den</value></data>
+  <data name="VM_StartSummaryIfNewer" xml:space="preserve"><value>ersätt den bara om källan är nyare</value></data>
+  <data name="Ui_HistoryResultsGrid" xml:space="preserve"><value>Resultat för den markerade körningen</value></data>
+  <data name="Ui_PrecheckIssueGrid" xml:space="preserve"><value>Objekt som kontrollen före kopiering avvisade</value></data>
+  <data name="Ui_ColumnMappingListPicker" xml:space="preserve"><value>Lista att mappa kolumner för</value></data>
+  <data name="Ui_TryAgain" xml:space="preserve"><value>Försök igen</value></data>
+  <data name="Ui_FileChipsTip" xml:space="preserve"><value>De här filtren räknar fil- och objektrader. Brickorna ovan räknar även bibliotek-, list- och behörighetsrader, så deras summor kan vara högre.</value></data>
+  <data name="Ui_RemoveRegistration" xml:space="preserve"><value>Ta bort registrering</value></data>
+  <data name="Settings_GeneralHeader" xml:space="preserve"><value>Allmänt</value></data>
+  <data name="Settings_AccountSupport" xml:space="preserve"><value>Konto och support:</value></data>
+  <data name="Settings_LanguageRestartHint" xml:space="preserve"><value>(kräver omstart)</value></data>
+  <data name="Settings_ApplyOnSave" xml:space="preserve"><value>Ändringar i det här fönstret tillämpas när du klickar på Spara.</value></data>
+  <data name="Svc_Perm_NothingApplicableKept" xml:space="preserve"><value>Behörigheter kopierades inte. Objektet fortsätter att ärva sina behörigheter eftersom inga kunde tillämpas: {0}</value></data>
+  <data name="Ui_RunPrecheck" xml:space="preserve"><value>Kör kontroll före kopiering</value></data>
+  <data name="Ui_RunPrecheckTip" xml:space="preserve"><value>Genomsöker markeringen och kontrollerar varje namn och sökväg på målet, utan att kopiera något. Starta kopiering kör samma kontroll igen innan något skrivs.</value></data>
+  <data name="Ui_PrecheckIntroCheckOnly" xml:space="preserve"><value>{0:N0} objekt har ett namn eller en sökväg som SharePoint skulle avvisa på målet. Inget kopierades. Byt namn på dem på källan, eller lämna dem: en kopiering hoppar över dem och kopierar allt annat.</value></data>
+  <data name="Ui_CancelCheck" xml:space="preserve"><value>Avbryt kontroll</value></data>
+  <data name="VM_CheckNowCanceled" xml:space="preserve"><value>Kontrollen avbröts. Inget kopierades.</value></data>
+  <data name="VM_CheckNowRunning" xml:space="preserve"><value>Kontrollerar…</value></data>
+  <data name="VM_CheckNowPassed" xml:space="preserve"><value>✔ Kontrollen godkändes: {0:N0} namn och sökvägar är giltiga på målet.</value></data>
+  <data name="VM_CheckNowFlagged" xml:space="preserve"><value>⚠ {0:N0} av {1:N0} namn och sökvägar skulle avvisas.</value></data>
+  <data name="VM_CheckNowFailed" xml:space="preserve"><value>Kontrollen kunde inte slutföras: {0}</value></data>
+  <data name="Pre_RenamedFrom" xml:space="preserve"><value>Omdöpt (ogiltigt namn åtgärdat). Hette: {0}</value></data>
+  <data name="Pre_ItemRenamed" xml:space="preserve"><value>Namn åtgärdat: {0} → {1}</value></data>
+  <data name="Pre_NamesFixed" xml:space="preserve"><value>{0:N0} namn eller sökvägar var ogiltiga på målet och åtgärdades automatiskt. Varje omdöpt objekt anger vad det hette.</value></data>
+  <data name="Svc_TimedOut" xml:space="preserve"><value>Tidsgränsen för den här filen överskreds (tjänsten var långsam eller begränsade). Kör kopieringen igen för att försöka på nytt.</value></data>
+  <data name="Svc_ScanFolderFailed" xml:space="preserve"><value>Den här mappen kunde inte läsas, så dess innehåll kopierades inte: {0}</value></data>
+  <data name="Svc_ReplayFailedTargetRemoved" xml:space="preserve"><value>Kopieringen av versionshistoriken avbröts halvvägs, så den ofullständiga kopian togs bort från målet: {0}</value></data>
+  <data name="Svc_ReplayFailedTargetKept" xml:space="preserve"><value>Kopieringen av versionshistoriken avbröts halvvägs och den ofullständiga kopian kunde inte tas bort. Ta bort den från målet innan du kopierar igen: {0}</value></data>
+  <data name="VM_SiteRunStart" xml:space="preserve"><value>Webbplats {0} av {1}: {2}</value></data>
+  <data name="VM_SiteRunCopying" xml:space="preserve"><value>Kopierar</value></data>
+  <data name="VM_SiteRunDone" xml:space="preserve"><value>Klar</value></data>
+  <data name="VM_SiteRunFailed" xml:space="preserve"><value>Misslyckades</value></data>
+  <data name="VM_SiteRunCancelled" xml:space="preserve"><value>Avbruten</value></data>
+  <data name="VM_SiteRunFailedActivity" xml:space="preserve"><value>Webbplats {0} misslyckades: {1}. Fortsätter med nästa webbplats.</value></data>
+  <data name="VM_AllSites" xml:space="preserve"><value>Alla webbplatser</value></data>
+  <data name="VM_SitesSearching" xml:space="preserve"><value>Söker efter webbplatser...</value></data>
+  <data name="VM_MinorVersionsNotRestored" xml:space="preserve"><value>Varning: delversioner kunde inte slås på igen för målbiblioteket på {0}. Det görs om nästa gång en kopiering startar. Tills dess skapar sparningar i det biblioteket huvudversioner. Du kan också slå på dem igen i bibliotekets versionsinställningar.</value></data>
+  <data name="VM_SitesFound" xml:space="preserve"><value>{0} webbplats(er) hittades. Markera de som ska kopieras.</value></data>
+  <data name="VM_SitesSearchFailed" xml:space="preserve"><value>Det gick inte att söka efter webbplatser: {0}</value></data>
+  <data name="VM_SitesWrongHost" xml:space="preserve"><value>Ange den fullständiga adressen till en webbplats på samma SharePoint-värd som den anslutna källwebbplatsen.</value></data>
+  <data name="VM_SiteTargetMissing" xml:space="preserve"><value>Ange målwebbplatsens adress.</value></data>
+  <data name="VM_SiteTargetSameAsSource" xml:space="preserve"><value>Målet måste vara en annan webbplats än källan.</value></data>
+  <data name="VM_SiteSummary" xml:space="preserve"><value>{0} kopierade, {1} misslyckades, {2} hoppades över</value></data>
+  <data name="Ui_SiteSearch" xml:space="preserve"><value>Sök webbplatser</value></data>
+  <data name="Ui_SiteFilterHint" xml:space="preserve"><value>Begränsar listan med webbplatser nedan medan du skriver. Klicka på Sök webbplatser för att hitta webbplatser som inte listas.</value></data>
+  <data name="Ui_SiteFilterWatermark" xml:space="preserve"><value>Skriv för att filtrera webbplatserna nedan</value></data>
+  <data name="Ui_SiteAddByUrl" xml:space="preserve"><value>Lägg till en webbplats med adress</value></data>
+  <data name="Ui_SiteAdd" xml:space="preserve"><value>Lägg till</value></data>
+  <data name="Ui_SiteNotReachable" xml:space="preserve"><value>kan inte nås</value></data>
+  <data name="Ui_SiteNotReachableTip" xml:space="preserve"><value>Den här webbplatsen listades av webbplatssökningen men kan inte öppnas: den kan ha tagits bort (sökningen kan lista en borttagen webbplats en stund) eller så saknar det här kontot åtkomst till den. Den kan inte kopieras.</value></data>
+  <data name="Ui_SiteSizeUnknown" xml:space="preserve"><value>storlek okänd</value></data>
+  <data name="Ui_SiteSizeTip" xml:space="preserve"><value>Lagring som används av hela webbplatssamlingen (filer, versioner och papperskorgen), så en underwebbplats visar storleken på sin webbplatssamling. Det är den mängd du bör planera för, inte vad en kopiering överför.</value></data>
+  <data name="Ui_SiteSelectedSize" xml:space="preserve"><value> | Total lagring:</value></data>
+  <data name="VM_SitesSizeMore" xml:space="preserve"><value>(+ {0} läses fortfarande in eller är okända)</value></data>
+  <data name="Ui_SiteSelectedCount" xml:space="preserve"><value>Markerade webbplatser:</value></data>
+  <data name="Ui_SiteMapTitle" xml:space="preserve"><value>Mål för varje webbplats</value></data>
+  <data name="Ui_SiteMapHint" xml:space="preserve"><value>Varje källwebbplats kopieras till en befintlig målwebbplats. Målets adress fylldes i från samma sökväg på målet. Ändra den där webbplatserna har olika namn och kontrollera sedan målen.</value></data>
+  <data name="Ui_SiteMapCheck" xml:space="preserve"><value>Kontrollera mål</value></data>
+  <data name="Ui_SiteColumnSource" xml:space="preserve"><value>Källwebbplats</value></data>
+  <data name="Ui_SiteColumnTarget" xml:space="preserve"><value>Målwebbplats</value></data>
+  <data name="Ui_SiteColumn" xml:space="preserve"><value>Webbplats</value></data>
+  <data name="Ui_SiteConnectedTag" xml:space="preserve"><value>Det här är webbplatsen du anslöt, så den kopieras alltid.</value></data>
+  <data name="VM_SitesListSummary" xml:space="preserve"><value>{0} webbplatser: {1}</value></data>
+  <data name="VM_CrossSiteLinksTitle" xml:space="preserve"><value>Länkar mellan de kopierade webbplatserna</value></data>
+  <data name="VM_CrossSiteLinksNote" xml:space="preserve"><value>Varje webbplats kopierades för sig. En länk från en kopierad webbplats till en annan pekades om till kopian i navigeringen, i sidornas webbdelar och i uppslagskolumner. Länkar i listobjekt, dokument och Power Automate-flöden ändrades inte.</value></data>
+  <data name="VM_LookupThreshold" xml:space="preserve"><value>{0} uppslagslista/uppslagslistor har fler än 5 000 objekt och kan inte sökas med den här kolumnen (tröskelvärdet för listvyn), så de värdena lämnades tomma. Indexera kolumnen i mållistan och kopiera igen.</value></data>
+  <data name="Svc_Sites_ProblemSearch" xml:space="preserve"><value>sökning: {0}</value></data>
+  <data name="Svc_Sites_ProblemFollowed" xml:space="preserve"><value>följda webbplatser: {0}</value></data>
+  <data name="Svc_Sites_ProblemSubsites" xml:space="preserve"><value>underwebbplatser: {0}</value></data>
+  <data name="VM_SitesProblems" xml:space="preserve"><value>Vissa källor misslyckades: {0}</value></data>
+  <data name="VM_ReportNotesLine" xml:space="preserve"><value>{0} problem efter kopieringen (mappdatum, personer eller behörigheter): {1}</value></data>
+  <data name="Teams_MicrosoftSaid" xml:space="preserve"><value>Microsoft sa: {0}</value></data>
+  <data name="Teams_ProtectedApiMessage" xml:space="preserve"><value>Microsoft blockerar läsning av meddelanden och chattar med en programbehörighet tills det godkänner klientorganisationen för sina skyddade API:er för Teams (administratörsmedgivande räcker inte). Begär åtkomst med formuläret som länkas från &quot;Protected APIs in Microsoft Teams&quot; på learn.microsoft.com, vänta på godkännandet och försök sedan igen. Att kopiera ett team utan dess meddelanden, och att lista team, kanaler, medlemmar och filer, kräver det inte.</value></data>
+  <data name="Teams_AdminAccessMessage" xml:space="preserve"><value>Microsoft Teams nekade administratörsläsningen. Källappregistreringen {0} behöver dessa Microsoft Graph-PROGRAMbehörigheter (typ Program, administratörsmedgivande beviljat): Group.Read.All, Team.ReadBasic.All, Channel.ReadBasic.All, TeamMember.Read.All, ChannelMember.Read.All, Files.Read.All och User.Read.All. För att kopiera meddelanden även ChannelMessage.Read.All, Chat.Read.All och ChatMember.Read.All (de tre kräver också Microsofts godkännande för skyddade API:er). Klienthemligheten som sparats i Inställningar måste tillhöra samma registrering. Vänta en minut efter att medgivande har beviljats och försök sedan igen.</value></data>
+  <data name="Teams_DefaultAccessMessage" xml:space="preserve"><value>Microsoft Teams nekade begäran. Appregistreringen behöver de delegerade Microsoft Graph-behörigheterna Team.ReadBasic.All, Channel.ReadBasic.All, TeamMember.Read.All och Chat.Read, och för att kopiera ett team även Team.Create, Channel.Create, ChannelMember.ReadWrite.All, TeamMember.ReadWrite.All och TeamSettings.ReadWrite.All (med administratörsmedgivande), och det inloggade kontot måste vara medlem i teamet eller kanalen. Se README för mer information.</value></data>
+  <data name="Teams_SecretRejected" xml:space="preserve"><value>Microsoft avvisade klienthemligheten som sparats för registreringen {0} (AADSTS7000215). Klistra in hemlighetens VÄRDE, inte dess hemlighets-ID, i den registreringens ruta för klienthemlighet i Inställningar. Värdet visas bara när hemligheten skapas, så om du inte kopierade det då, skapa en ny hemlighet under Certificates &amp; secrets (och kontrollera att den inte har gått ut). Hemligheten måste tillhöra samma registrering som valts som {0}.</value></data>
+  <data name="Teams_ImportAccessMessage" xml:space="preserve"><value>Microsoft Teams nekade meddelandeimporten. Målappregistreringen {0} behöver Microsoft Graph-PROGRAMbehörigheterna Teamwork.Migrate.All (och, för chattar, ChatMember.ReadWrite.All), tillagda under API permissions som typ Program, med administratörsmedgivande beviljat. De är separata från de delegerade behörigheterna. Klienthemligheten som sparats i Inställningar måste tillhöra samma registrering. Vänta en minut efter att medgivande har beviljats och kör sedan kopieringen igen: den fortsätter i samma team.</value></data>
+  <data name="Teams_ImportAccessMessageShort" xml:space="preserve"><value>Microsoft Teams nekade meddelandeimporten. Den kräver programbehörigheterna Teamwork.Migrate.All (och, för chattar, ChatMember.ReadWrite.All) (Microsoft Graph, typen Program, med administratörsmedgivande) på målappregistreringen, och den registreringens klienthemlighet sparad i Inställningar. Se README för mer information.</value></data>
+  <data name="Teams_NoLinkReturned" xml:space="preserve"><value>(ingen länk returnerades)</value></data>
+  <data name="Flows_Res_SharePoint" xml:space="preserve"><value>{0} webbplatser, {1} listor, {2} kolumner</value></data>
+  <data name="Flows_Res_Forms" xml:space="preserve"><value>{0} formulär</value></data>
+  <data name="Flows_Res_Office365" xml:space="preserve"><value>{0} e-postadresser, {1} delade postlådor</value></data>
+  <data name="Flows_Res_Office365Users" xml:space="preserve"><value>användaruppslag (inga klientorganisationsspecifika ID:n)</value></data>
+  <data name="Flows_Res_Approvals" xml:space="preserve"><value>godkännare är e-postadresser (se Outlook)</value></data>
+  <data name="Flows_Res_OtherFound" xml:space="preserve"><value>{0} resurs-ID:n hittades (skrivs inte om, granska efter importen)</value></data>
+  <data name="Flows_Res_OtherNone" xml:space="preserve"><value>inga resurs-ID:n hittades</value></data>
+  <data name="Flows_Lookup_SiteContext" xml:space="preserve"><value>{0} ({1} webbplats: {2})</value></data>
+  <data name="Flows_Lookup_Source" xml:space="preserve"><value>Källa</value></data>
+  <data name="Flows_Lookup_Target" xml:space="preserve"><value>Mål</value></data>
+  <data name="Flows_Lookup_ListUnreadable" xml:space="preserve"><value>Listan {0} på {1} kunde inte läsas (den kanske inte finns, eller så saknar det här kontot åtkomst).</value></data>
+  <data name="Flows_Lookup_ListsUnreadable" xml:space="preserve"><value>Det gick inte att läsa listorna på {0}: {1}</value></data>
+  <data name="Flows_Lookup_ColumnsUnreadable" xml:space="preserve"><value>Det gick inte att läsa kolumnerna i listan {0} på {1}: {2}</value></data>
+  <data name="Flows_Cat_GlobalColumn" xml:space="preserve"><value>Kolumn (var som helst)</value></data>
+  <data name="Flows_Cat_Omitted" xml:space="preserve"><value>Kolumn utelämnad (finns inte i mållistan)</value></data>
+  <data name="Flows_Cat_OmittedQuery" xml:space="preserve"><value>Kolumn utelämnad men används fortfarande i en fråga (misslyckas när flödet körs)</value></data>
+  <data name="Flows_Cat_ValueForm" xml:space="preserve"><value>Kolumnens värdeform ändrad (målkolumnen har en annan typ)</value></data>
+  <data name="Flows_Cat_Unreadable" xml:space="preserve"><value>Skrivs inte om (flödesfilen kunde inte läsas)</value></data>
+  <data name="Flows_Cat_Column" xml:space="preserve"><value>Kolumn</value></data>
+  <data name="Flows_Cat_NotRenamed" xml:space="preserve"><value>Kolumn (inte omdöpt: det nya namnet används redan i det här steget)</value></data>
+  <data name="Flows_Cat_Site" xml:space="preserve"><value>Webbplats</value></data>
+  <data name="Flows_Cat_List" xml:space="preserve"><value>Lista</value></data>
+  <data name="Flows_Cat_Form" xml:space="preserve"><value>Formulär</value></data>
+  <data name="Flows_Cat_Email" xml:space="preserve"><value>E-postadress</value></data>
+  <data name="Flows_Cat_EmailDomain" xml:space="preserve"><value>E-postdomän</value></data>
+  <data name="Flows_Cat_Text" xml:space="preserve"><value>Text</value></data>
+  <data name="Flows_Cat_Tenant" xml:space="preserve"><value>Klientorganisation</value></data>
+  <data name="Flows_Cat_TenantNoDashes" xml:space="preserve"><value>Klientorganisation (utan bindestreck)</value></data>
+  <data name="Flows_ReportFileName" xml:space="preserve"><value>omskrivningsrapport - {0} - {1}</value></data>
+  <data name="Flows_ReportFileNameMore" xml:space="preserve"><value>omskrivningsrapport - {0} och {1} till - {2}</value></data>
+  <data name="Teams_Progress_Count" xml:space="preserve"><value>{0} av {1} klara</value></data>
+  <data name="Forms_TargetPermissionMissingTip" xml:space="preserve"><value>Målappregistreringen har inte den delegerade Microsoft Forms-behörigheten Forms.ReadWrite, så ett formulär kan inte kopieras till den klientorganisationen. Att exportera svar från källan fungerar fortfarande. Lägg till Microsoft Forms (under &quot;APIs my organization uses&quot;) &gt; Delegated &gt; Forms.ReadWrite under API permissions i Azure-portalen, bevilja administratörsmedgivande och anslut igen.</value></data>
+  <data name="Ui_SiteCsvInfoTip" xml:space="preserve"><value>CSV med två kolumner, Källa och Mål: den fullständiga adressen till varje webbplats, en webbplats per rad (Mål är valfritt). Klicka för det fullständiga formatet och ett exempel.</value></data>
+  <data name="Ui_SiteCsvHelpTitle" xml:space="preserve"><value>Importera webbplatser från en CSV</value></data>
+  <data name="Ui_SiteCsvHelpBody" xml:space="preserve"><value>En rad per webbplats, med två kolumner:
+    Source,Target
+    {0}/sites/HR,{1}/sites/HR
+    {0}/sites/Finance,{1}/sites/Finance-New
+Source: den fullständiga adressen till en webbplats på samma SharePoint-värd som webbplatsen du anslöt.
+Target: den fullständiga adressen till den befintliga webbplats den kopieras till. Lämna tomt för att använda samma sökväg på målet. Du kan ändra den i tabellen efteråt.
+Övriga detaljer:
+  - Rubrikraden (Source,Target) är valfri, och rader som börjar med # ignoreras.
+  - Kolumner kan separeras med kommatecken, semikolon eller tabbtecken. Sätt en adress inom citattecken om den innehåller ett kommatecken.
+  - Varje webbplats i filen läggs till i listan och kontrolleras. En webbplats på en annan SharePoint-värd hoppas över, och statusraden anger hur många.
+Spara mall skriver en fil med den här layouten att utgå från. Exportera CSV, bredvid Kontrollera mål, sparar den aktuella listan så att den kan importeras igen.</value></data>
+  <data name="Ui_SiteCsvTemplate" xml:space="preserve"><value>Spara mall</value></data>
+  <data name="Ui_SiteCsvTemplateTip" xml:space="preserve"><value>Sparar en exempel-CSV (Source,Target) att fylla i med webbplatserna som ska kopieras, och använd sedan Importera CSV.</value></data>
+  <data name="Ui_SiteExportCsvTip" xml:space="preserve"><value>Sparar den här listan med käll- och måladressresser som en CSV (Source,Target) som Importera CSV kan läsa igen.</value></data>
+  <data name="Ui_SiteImportCsv" xml:space="preserve"><value>Importera CSV</value></data>
+  <data name="Ui_SiteExportCsv" xml:space="preserve"><value>Exportera CSV</value></data>
+  <data name="VM_SitesImported" xml:space="preserve"><value>CSV läst: {0} webbplats(er) lades till i listan, {1} med en måladress, {2} rad(er) hoppades över (inte en webbplats på den anslutna värden).</value></data>
+  <data name="VM_SitesExported" xml:space="preserve"><value>Sparad i {0}</value></data>
+  <data name="Ui_RetryFailed" xml:space="preserve"><value>Försök igen med misslyckade</value></data>
+  <data name="Ui_RetryFailedTip" xml:space="preserve"><value>Går tillbaka till Start med &quot;Kopiera om nyare&quot;: det som kopierats hoppas över som uppdaterat, och bara det som misslyckades eller saknas kopieras igen.</value></data>
+  <data name="VM_ThrottleSummary" xml:space="preserve"><value>Tjänsten bad kopieringen sakta ner {0} gång(er) under den här körningen, totalt {1} väntan.</value></data>
+  <data name="Ui_SiteAssess" xml:space="preserve"><value>Bedöm</value></data>
+  <data name="Ui_SiteAssessTip" xml:space="preserve"><value>Läser de markerade webbplatserna (inget skrivs) och sparar en CSV över vad som kan stå i vägen för att kopiera dem: mycket stora listor, inställningar som målet måste matcha, listor med egna behörigheter, uppslags- och hanterade metadatakolumner samt kolumner som inte kan återskapas.</value></data>
+  <data name="VM_AssessingSite" xml:space="preserve"><value>Bedömer webbplats {0} av {1}: {2}</value></data>
+  <data name="VM_AssessmentDone" xml:space="preserve"><value>Bedömningen sparad: {0} lista/listor och bibliotek, {1} över 5 000 objekt, {2} med kolumner som inte kan återskapas. {3}</value></data>
+  <data name="VM_AssessmentFailed" xml:space="preserve"><value>Bedömningen misslyckades: {0}</value></data>
+  <data name="VM_AssessmentHeader" xml:space="preserve"><value>Webbplats,Lista,Typ,Objekt,Över 5000 objekt,Egna behörigheter,Versionshantering,Delversioner,Innehållsgodkännande,Kräv utcheckning,Uppslagskolumner,Hanterade metadatakolumner,Kolumner som inte kan återskapas,Läsproblem</value></data>
+  <data name="VM_Library" xml:space="preserve"><value>Bibliotek</value></data>
+  <data name="VM_List" xml:space="preserve"><value>Lista</value></data>
+  <data name="Svc_Perm_GroupDescription" xml:space="preserve"><value>Skapad av SharePoint Smart Copy för en behörighet som kopierats från källwebbplatsen. Lägg till dess medlemmar.</value></data>
+  <data name="Svc_Perm_GroupCreated" xml:space="preserve"><value>Gruppen &quot;{0}&quot; fanns inte på målet, så den skapades tom. Lägg till dess medlemmar där.</value></data>
+  <data name="Flows_Live_TurnOn" xml:space="preserve"><value>Slå på de kopierade flödena</value></data>
+  <data name="Flows_Live_TurnOnTip" xml:space="preserve"><value>Kopierade flöden skapas avstängda. Med det här på slås varje flöde vars anslutningar alla har bundits på direkt efter att det skapats. Ett flöde med en obunden anslutning förblir avstängt.</value></data>
+  <data name="Flows_Live_LogTurnedOn" xml:space="preserve"><value>{0}: påslaget.</value></data>
+  <data name="Flows_Live_LogNotTurnedOn" xml:space="preserve"><value>{0}: skapat, men det kunde inte slås på: {1}</value></data>
+  <data name="Teams_OptRemoveMe" xml:space="preserve"><value>Ta bort mig som ägare när kopieringen är klar</value></data>
+  <data name="Teams_OptRemoveMeTip" xml:space="preserve"><value>Att skapa ett team gör kontot som kör kopieringen till ägare. Med det här på tas det kontot bort i slutet, förutsatt att de kopierade medlemmarna inkluderar en annan ägare.</value></data>
+  <data name="Teams_RemoveMeWhat" xml:space="preserve"><value>ta bort den kopierande användaren som ägare</value></data>
+  <data name="Teams_RemovedMe" xml:space="preserve"><value>Den kopierande användaren togs bort från det nya teamet.</value></data>
+  <data name="Teams_RemoveMeKept" xml:space="preserve"><value>Den kopierande användaren är fortfarande ägare till det nya teamet: ingen av de kopierade medlemmarna är en annan ägare (eller så kopierades inte medlemmar), och ett team måste ha en ägare.</value></data>
+  <data name="Why_CheckSiteTargets" xml:space="preserve"><value>Klicka på Kontrollera mål för att först bekräfta målet för varje webbplats.</value></data>
+  <data name="Svc_Meta_StampBumpedVersion" xml:space="preserve"><value>Skapad av / Ändrad av angavs, men det ändrade filens version från {0} till {1} (SharePoint lägger till en delversion när en publicerad fil uppdateras)</value></data>
+  <data name="Svc_Mig_TargetRemovedImportFailed" xml:space="preserve"><value>Den befintliga filen på målet togs bort före importen och har inte återställts.</value></data>
+  <data name="Ui2_EnterTargetSiteUrlMulti" xml:space="preserve"><value>Ange målet för webbplatsen du anslöt först. De andra webbplatserna du valde får var sitt mål i listan på den här sidan. Ändra något av dem där.</value></data>
+  <data name="Err_AdminCenterSharePoint" xml:space="preserve"><value>{0} är SharePoints administrationscenter, inte en webbplats, så det finns inget att kopiera från eller till där. Ange i stället adressen till en webbplats, till exempel {1}.</value></data>
+  <data name="Err_AdminCenterM365" xml:space="preserve"><value>{0} är administrationscentret för Microsoft 365, inte en SharePoint-webbplats. Ange i stället adressen till en webbplats, till exempel https://yourtenant.sharepoint.com/sites/YourSite.</value></data>
+  <data name="Ui_IdentitySteps" xml:space="preserve"><value>Steg: 1. Ange de två e-postdomänerna.  2. Fyll i mål från domänbytet, importera en CSV eller lägg till rader.  3. Kontrollera i målet.  4. Spara.</value></data>
+  <data name="Ui_IdentityImportCsvTip" xml:space="preserve"><value>En CSV med två kolumner, Källa och Mål, en person eller grupp per rad, till exempel: sarah.chen@contoso.com,sarah.chen@fabrikam.com. Rubrikraden är valfri och rader som börjar med # ignoreras.</value></data>
+  <data name="Ui_IdentityOnlyAttention" xml:space="preserve"><value>Endast rader som behöver uppmärksamhet</value></data>
+  <data name="Forms_Cp_QuestionIdsChanged" xml:space="preserve"><value>{0} fråga/frågor fick ett annat ID vid kopieringen. Förgreningen pekades om till de nya ID:na, men ett Power Automate-flöde som läser de frågorna (body/r...) måste pekas om till dem igen.</value></data>
+  <data name="Forms_Cp_NoQuestionsCopied" xml:space="preserve"><value>Ingen fråga kunde kopieras, så det nya formuläret på målet är tomt. Ta bort det där och försök igen.</value></data>
+  <data name="Forms_Cp_PartialNotMapped" xml:space="preserve"><value>Bara {0} av {1} frågor kopierades, så den här kopian registreras inte för verktyget Flows. Kopiera formuläret igen för att få en fullständig kopia.</value></data>
+  <data name="Forms_AddWatermark" xml:space="preserve"><value>Lägg till ett delat formulär: klistra in dess länk eller ID</value></data>
+  <data name="Forms_AddTip" xml:space="preserve"><value>Ett formulär som delats med dig finns inte i din egen lista. Klistra in adressen till dess redigerings- eller svarssida (delen &quot;id=...&quot; används) eller formulärets ID. Korta länkar av typen forms.office.com/r/... innehåller inte ID:t.</value></data>
+  <data name="Forms_AddButton" xml:space="preserve"><value>Lägg till formulär</value></data>
+  <data name="Forms_AddChecking" xml:space="preserve"><value>Kontrollerar formuläret…</value></data>
+  <data name="Forms_AddBadLink" xml:space="preserve"><value>Inget formulär-ID hittades. Klistra in formulärets fullständiga adress (en länk med id=...) eller själva formulär-ID:t. Korta länkar av typen forms.office.com/r/... kan inte användas.</value></data>
+  <data name="Forms_AddNotFound" xml:space="preserve"><value>Det formuläret kunde inte läsas med det här kontot. Kontrollera att det delas med det inloggade kontot och att länken är fullständig.</value></data>
+  <data name="Forms_AddedOne" xml:space="preserve"><value>Lade till &quot;{0}&quot; och markerade det.</value></data>
+  <data name="Forms_AddAlready" xml:space="preserve"><value>&quot;{0}&quot; finns redan i listan. Det är markerat.</value></data>
+  <data name="Flows_CancelledPartial" xml:space="preserve"><value>Avbröts efter {0} av {1} paket. De uppdaterade paketen som redan skrivits behålls i {2}. De andra ändrades inte.</value></data>
+  <data name="Svc_CT_ParentNotKept" xml:space="preserve"><value>Innehållstypen {0} skapades utan sin överordnade typ ({1}), eftersom SharePoint inte godtog den överordnade typen. Den kan sakna den typens inbyggda kolumner</value></data>
+  <data name="Teams_Warn_StillImporting" xml:space="preserve"><value>{0} är fortfarande i importläge eftersom kopieringen avbröts innan den blev klar, så personer kan inte skriva i det ännu. Kopiera teamet eller chatten igen för att slutföra det.</value></data>
+  <data name="Teams_CloseWhileCopying" xml:space="preserve"><value>En kopiering pågår fortfarande. Om du stänger nu förblir kanalerna och chattarna som importeras låsta (i importläge) tills du kör kopieringen igen. Stäng ändå?</value></data>
+  <data name="Teams_CancelStillImporting" xml:space="preserve"><value>Kanaler och chattar vars meddelanden importerades förblir i importläge (personer kan inte skriva i dem) tills du kör kopieringen igen för att slutföra dem.</value></data>
+  <data name="Teams_Msg_ImportedName" xml:space="preserve"><value>Importerad</value></data>
+  <data name="Teams_Msg_ImageNotCopied" xml:space="preserve"><value>[bilden kopierades inte]</value></data>
+  <data name="Teams_Chat_HistoryNotShared" xml:space="preserve"><value>{0}: {1} medlem(mar) lades tillbaka utan chatthistoriken (Teams ville inte dela den med dem), så de kan inte se de importerade meddelandena.</value></data>
+  <data name="Teams_MapInUse" xml:space="preserve"><value>Den sparade förloppsfilen för Teams-kopieringen används (av en annan kopia av appen eller ett annat program). Försök igen om en stund.</value></data>
+  <data name="Teams_StepTeams" xml:space="preserve"><value>Teams</value></data>
+  <data name="Teams_StepChats" xml:space="preserve"><value>Chattar</value></data>
+  <data name="Teams_NoneSelected" xml:space="preserve"><value>Inget team markerat</value></data>
+  <data name="Teams_NoChatsSelected" xml:space="preserve"><value>Ingen chatt markerad</value></data>
+  <data name="Teams_Chats_Header" xml:space="preserve"><value>Chattar</value></data>
+  <data name="Teams_Chats_None" xml:space="preserve"><value>Kopiera inga chattar</value></data>
+  <data name="Teams_Chats_NoneHint" xml:space="preserve"><value>Bara teamen du valde kopieras. Det här är standard.</value></data>
+  <data name="Teams_Chats_Copy" xml:space="preserve"><value>Kopiera chattar</value></data>
+  <data name="Teams_Chats_CopyHint" xml:space="preserve"><value>Välj chattarna som ska kopieras. Var och en blir en ny gruppchatt på målet. Att kopiera chattar kräver en klienthemlighet på målregistreringen.</value></data>
+  <data name="Teams_Chats_SelectAll" xml:space="preserve"><value>Markera alla chattar</value></data>
+  <data name="Teams_Chats_Clear" xml:space="preserve"><value>Rensa chattar</value></data>
+  <data name="Teams_Chats_NeedOne" xml:space="preserve"><value>Markera minst en chatt, eller välj &quot;Kopiera inga chattar&quot; och gå tillbaka för att välja ett team.</value></data>
+  <data name="Teams_Chats_NothingChosen" xml:space="preserve"><value>Inget är valt att kopiera: gå tillbaka och markera ett team, eller välj Kopiera chattar.</value></data>
+  <data name="Teams_Choose_TeamsHeader" xml:space="preserve"><value>Team att kopiera</value></data>
+  <data name="Teams_Choose_Reload" xml:space="preserve"><value>Läs in igen</value></data>
+  <data name="Teams_Choose_ReloadTip" xml:space="preserve"><value>Läser dina team och chattar igen.</value></data>
+  <data name="Teams_Choose_ChatsHeader" xml:space="preserve"><value>Hitta andra personers chattar</value></data>
+  <data name="Teams_Choose_ChatsIntro" xml:space="preserve"><value>En chatt hittas via personerna i den. Välj de personer vars chattar du vill ha och lägg sedan till deras chattar i listan nedan.</value></data>
+  <data name="Teams_Choose_Step1" xml:space="preserve"><value>1.  Välj personerna</value></data>
+  <data name="Teams_Choose_Step2" xml:space="preserve"><value>2.  Lägg till deras chattar i listan</value></data>
+  <data name="Teams_Choose_FindTip" xml:space="preserve"><value>Skriv början av ett namn eller en e-postadress och klicka sedan på Hitta personer.</value></data>
+  <data name="Teams_Choose_Or" xml:space="preserve"><value>eller</value></data>
+  <data name="Teams_Choose_PeopleList" xml:space="preserve"><value>Hittade personer</value></data>
+  <data name="Teams_Choose_PeopleSelectAll" xml:space="preserve"><value>Markera alla personer</value></data>
+  <data name="Teams_Choose_PeopleClear" xml:space="preserve"><value>Rensa personer</value></data>
 </root>

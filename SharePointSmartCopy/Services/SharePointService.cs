@@ -213,6 +213,9 @@ public partial class SharePointService
         HookThrottleTracker();
     }
 
+    // For services that make their own Graph calls (site creation).
+    public GraphServiceClient GraphClient => Graph;
+
     private GraphServiceClient Graph => _graphClient
         ?? throw new InvalidOperationException(Loc.T("Svc_Sp_NotInitializedPleaseSign"));
 

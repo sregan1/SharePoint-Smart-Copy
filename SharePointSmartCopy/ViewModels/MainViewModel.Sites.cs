@@ -23,7 +23,56 @@ public partial class SiteChoice : ObservableObject
     [ObservableProperty] private bool _sizeUnknown;
     partial void OnStorageBytesChanged(long? value) => OnPropertyChanged(nameof(SizeText));
     partial void OnSizeUnknownChanged(bool value) => OnPropertyChanged(nameof(SizeText));
-    public string SizeText => StorageBytes is { } b ? SizeFormatter.FormatBytes(b) : SizeUnknown ? Loc.T("Ui_SiteSizeUnknown") : "\u2026";
+    // "Choose what to copy": the site's libraries as a tree, loaded when the row is opened. Not loaded = the whole site is copied.
+    public ObservableCollection<SharePointNode> Libraries { get; } = [];
+    [ObservableProperty] private bool _contentLoaded;
+    [ObservableProperty] private bool _isLoadingContent;
+    [ObservableProperty] private string _contentError = string.Empty;
+    // "Only 2 of 5 libraries..." once the choice is narrower than the whole site; empty otherwise.
+    [ObservableProperty] private string _contentSummary = string.Empty;
+    // The tree was opened and nothing is left ticked: the site would copy none of its libraries and lists. Blocks Next on the Browse step.
+    [ObservableProperty] private bool _nothingSelected;
+
+    // null = the whole site; otherwise the libraries and folders ticked in the tree.
+    public ContentSelection? BuildSelection()
+    {
+        if (!ContentLoaded) return null;
+        var sel = new ContentSelection();
+        var restricted = false;
+        var lists = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var lib in Libraries)
+        {
+            // a custom list is all or nothing here (its items are not picked in the site tree)
+            if (lib.IsCustomList) { if (lib.IsChecked != false) lists.Add(lib.Name); else restricted = true; continue; }
+            if (lib.IsChecked == true) { sel.Libraries[lib.Name] = null; continue; }
+            restricted = true;
+            var paths = lib.GetCheckedNodes().Where(n => !ReferenceEquals(n, lib)).Select(RelativePath).ToList();
+            if (paths.Count > 0) sel.Libraries[lib.Name] = paths;
+        }
+        if (!restricted) return null;
+        sel.ListTitles = lists;
+        return sel;
+    }
+
+    private static string RelativePath(SharePointNode node)
+    {
+        var parts = new List<string>();
+        for (var n = node; n.Parent != null; n = n.Parent) parts.Insert(0, n.Name);
+        return string.Join("/", parts);
+    }
+
+    public void RefreshContentSummary()
+    {
+        var sel = BuildSelection();
+        NothingSelected = sel != null && sel.Libraries.Count == 0 && (sel.ListTitles?.Count ?? 0) == 0;
+        ContentSummary = sel == null ? string.Empty : Loc.T("Sel_Summary", sel.Libraries.Count, Libraries.Count(l => !l.IsCustomList), sel.ChoiceCount,
+            sel.ListTitles?.Count ?? 0, Libraries.Count(l => l.IsCustomList));
+    }
+
+    // The site search listed it but it cannot be opened (deleted and still indexed, or no access): it cannot be picked.
+    [ObservableProperty] private bool _isUnreachable;
+    partial void OnIsUnreachableChanged(bool value) => OnPropertyChanged(nameof(SizeText));
+    public string SizeText => IsUnreachable ? Loc.T("Ui_SiteNotReachable") : StorageBytes is { } b ? SizeFormatter.FormatBytes(b) : SizeUnknown ? Loc.T("Ui_SiteSizeUnknown") : "\u2026";
 }
 
 // Partial class MainViewModel: Sites. Choosing several source sites for one Site-scope run and mapping each to a target site.
@@ -99,12 +148,32 @@ public partial class MainViewModel
                 if (ct.IsCancellationRequested || !AvailableSites.Contains(choice)) return;   // canceled, or removed while it waited its turn
                 var bytes = await SpService.GetSiteStorageBytesAsync(choice.Url, ct);
                 if (ct.IsCancellationRequested) return;
-                if (bytes != null) choice.StorageBytes = bytes; else choice.SizeUnknown = true;
+                if (bytes != null) choice.StorageBytes = bytes;
+                else
+                {
+                    choice.SizeUnknown = true;
+                    await MarkIfUnreachableAsync(choice);
+                }
             }
             finally { _siteSizeGate.Release(); }
         }
         catch (OperationCanceledException) { }
         catch (Exception) { choice.SizeUnknown = true; }
+    }
+
+    // A site whose size could not be read is opened once to see whether it is there at all. One that is not found (deleted but still in the
+    // site search) is marked "not reachable", unticked and cannot be picked; any other failure leaves it as it was.
+    private async Task MarkIfUnreachableAsync(SiteChoice choice)
+    {
+        if (choice.IsConnectedSource) return;
+        try { await SpService.GetSiteIdAsync(choice.Url.TrimEnd('/')); }
+        catch (Exception ex) when (ex is Microsoft.Graph.Models.ODataErrors.ODataError { ResponseStatusCode: 404 }
+            || ex.Message.Contains(Loc.T("Svc_Sp_CouldNotFindSite", string.Empty).Trim(), StringComparison.OrdinalIgnoreCase))
+        {
+            choice.IsChecked = false;
+            choice.IsUnreachable = true;
+        }
+        catch (Exception) { }
     }
 
     // The multi-site mapping is shown on the Target step only when more than the connected site is picked.
@@ -397,7 +466,7 @@ public partial class MainViewModel
     [RelayCommand]
     private void SelectAllSites()
     {
-        foreach (var s in AvailableSites.Cast<SiteChoice>().Where(s => AvailableSitesView.Filter?.Invoke(s) ?? true)) s.IsChecked = true;
+        foreach (var s in AvailableSites.Cast<SiteChoice>().Where(s => !s.IsUnreachable && (AvailableSitesView.Filter?.Invoke(s) ?? true))) s.IsChecked = true;
     }
 
     [RelayCommand]
@@ -434,17 +503,18 @@ public partial class MainViewModel
                     {
                         edited.TargetResolved = false;
                         edited.TargetProblem = string.Empty;
-                        if (!_settingPairTarget && !edited.IsConnectedPair) edited.IsTargetEdited = true;
+                        if (!_settingPairTarget) edited.IsTargetEdited = true;
                     }
                     if (e.PropertyName == nameof(SitePair.TargetResolved)) NextCommand.NotifyCanExecuteChanged();
                 };
             }
-            pair!.SourceTitle = s.Title;
+            pair!.Selection = SelectionFor(s);
+            pair.SourceTitle = s.Title;
             pair.IsConnectedPair = isConnected;
             _settingPairTarget = true;
             try
             {
-                if (isConnected) { if (!pair.TargetUrl.Equals(TargetUrl.Trim().TrimEnd('/'), StringComparison.OrdinalIgnoreCase)) pair.TargetUrl = TargetUrl.Trim().TrimEnd('/'); }
+                if (isConnected) { if ((isNew || !pair.IsTargetEdited) && !pair.TargetUrl.Equals(TargetUrl.Trim().TrimEnd('/'), StringComparison.OrdinalIgnoreCase)) pair.TargetUrl = TargetUrl.Trim().TrimEnd('/'); }
                 else if (isNew || (!pair.IsTargetEdited && string.IsNullOrWhiteSpace(pair.TargetUrl))) pair.TargetUrl = SuggestTargetUrl(s.Url);
                 if (!isConnected && (isNew || !pair.IsTargetEdited) && _csvTargets.TryGetValue(s.Url, out var fromCsv))
                 {
@@ -489,7 +559,7 @@ public partial class MainViewModel
         {
             foreach (var pair in SitePairs)
             {
-                if (pair.IsConnectedPair) pair.TargetUrl = TargetUrl.Trim().TrimEnd('/');
+                if (pair.IsConnectedPair) { pair.TargetUrl = TargetUrl.Trim().TrimEnd('/'); pair.IsTargetEdited = false; }   // a newly connected target replaces a typed one
                 else if (!pair.IsTargetEdited) pair.TargetUrl = SuggestTargetUrl(pair.SourceUrl);
             }
         }
@@ -506,6 +576,52 @@ public partial class MainViewModel
         return $"{tgt.Scheme}://{tgt.Host}{src.AbsolutePath.TrimEnd('/')}";
     }
 
+    // Selections from a saved job, for sites whose tree has not been opened this session.
+    private readonly Dictionary<string, ContentSelection> _restoredSelections = new(StringComparer.OrdinalIgnoreCase);
+
+    // What to copy of this site: what is ticked in its tree if the tree was opened, else the selection saved with a job, else everything.
+    private ContentSelection? SelectionFor(SiteChoice choice) =>
+        choice.ContentLoaded ? choice.BuildSelection() : _restoredSelections.TryGetValue(choice.Url.TrimEnd('/'), out var saved) ? saved : null;
+
+    // A site that is ticked but has nothing chosen in its tree would copy none of its libraries and lists.
+    private bool SiteWithNothingChosen() => AvailableSites.Any(site => (site.IsChecked || site.IsConnectedSource) && site.ContentLoaded && site.NothingSelected);
+
+    // The "Select all" / "Deselect all" links of one site's tree.
+    public void SetSiteContentChecked(SiteChoice choice, bool value)
+    {
+        foreach (var node in choice.Libraries) node.SetCheckedDeep(value);
+        NotifySelectionChanged();
+    }
+
+    // Opens the "Choose what to copy" tree of one site: its libraries, all ticked (= the whole site) until the user narrows them.
+    public async Task LoadSiteContentAsync(SiteChoice choice)
+    {
+        if (choice.ContentLoaded || choice.IsLoadingContent) return;
+        choice.IsLoadingContent = true;
+        choice.ContentError = string.Empty;
+        try
+        {
+            var siteId = choice.IsConnectedSource && !string.IsNullOrEmpty(SourceSiteId) ? SourceSiteId : await SpService.GetSiteIdAsync(choice.Url.TrimEnd('/'));
+            var libs = await SpService.GetLibrariesAsync(siteId, choice.Url.TrimEnd('/'));
+            var customLists = await SpService.GetCustomListsAsync(choice.Url.TrimEnd('/'));
+            System.Windows.Application.Current.Dispatcher.Invoke(() =>
+            {
+                choice.Libraries.Clear();
+                foreach (var lib in libs) { lib.IsChecked = true; choice.Libraries.Add(lib); }
+                foreach (var (id, title, baseTemplate) in customLists)
+                    choice.Libraries.Add(new SharePointNode
+                    {
+                        Id = id, Name = title, DriveId = string.Empty, SiteId = siteId, SiteUrl = choice.Url.TrimEnd('/'), Type = NodeType.Library,
+                        HasChildren = false, IsCustomList = true, ListBaseTemplate = baseTemplate, IsChecked = true,
+                    });
+                choice.ContentLoaded = true;
+            });
+            _restoredSelections.Remove(choice.Url.TrimEnd('/'));   // the user takes over from a saved selection
+        }
+        catch (Exception ex) { choice.ContentError = Loc.T("Sel_LoadFailed", choice.Url, ex.Message.TrimEnd('.', ' ')); }
+        finally { choice.IsLoadingContent = false; }
+    }
+
     // Resolves every pair's source and target site (an unresolvable target turns the row red and keeps Next disabled).
     [RelayCommand]
     private async Task CheckSitePairsAsync()
@@ -516,6 +632,8 @@ public partial class MainViewModel
             foreach (var pair in SitePairs)
             {
                 pair.TargetProblem = string.Empty;
+                pair.CanCreateTarget = false;
+                var lookingUpTarget = false;
                 try
                 {
                     pair.SourceSiteId = await SpService.GetSiteIdAsync(pair.SourceUrl);
@@ -533,6 +651,7 @@ public partial class MainViewModel
                     }
                     // Routing is by SharePoint host: make sure each target's host uses the target sign-in (multi-tenant).
                     if (IsMultiTenant) Router.RegisterHost(tgt, TargetAuthService);
+                    lookingUpTarget = true;
                     var resolvedId = await SpService.GetSiteIdAsync(tgt);
                     // The target box may have been edited while this lookup ran: that id belongs to the old address, so do not approve it.
                     if (!string.Equals(NormalizeSiteUrl(pair.TargetUrl).TrimEnd('/'), tgt, StringComparison.OrdinalIgnoreCase)) continue;
@@ -543,10 +662,40 @@ public partial class MainViewModel
                 {
                     pair.TargetResolved = false;
                     pair.TargetProblem = ex.Message;
+                    // A target that is simply not there can be created from the source.
+                    pair.CanCreateTarget = lookingUpTarget && (ex is Microsoft.Graph.Models.ODataErrors.ODataError { ResponseStatusCode: 404 }
+                        || ex.Message.Contains(Loc.T("Svc_Sp_CouldNotFindSite", string.Empty).Trim(), StringComparison.OrdinalIgnoreCase));
                 }
             }
         }
         finally { IsCheckingSitePairs = false; NextCommand.NotifyCanExecuteChanged(); }
+    }
+
+    // "Create" on a row whose target does not exist: makes the site from the source's title, kind, language and description, then checks again.
+    [RelayCommand]
+    private async Task CreateSitePairTargetAsync(SitePair? pair)
+    {
+        if (pair == null || pair.IsCreatingTarget) return;
+        pair.IsCreatingTarget = true;
+        pair.TargetProblem = string.Empty;
+        try
+        {
+            var prov = new SiteProvisioningService(SpService);
+            var info = await prov.ReadSourceAsync(pair.SourceUrl, CancellationToken.None);
+            var progress = new Progress<string>(m => pair.TargetProblem = m);
+            var result = await prov.CreateAsync(info, NormalizeSiteUrl(pair.TargetUrl).TrimEnd('/'), progress, CancellationToken.None);
+            if (!result.Created) { pair.TargetProblem = Loc.T("Prov_CreateFailed", result.Problem ?? string.Empty); return; }
+            if (!string.IsNullOrEmpty(result.Url) && !string.Equals(result.Url.TrimEnd('/'), pair.TargetUrl.TrimEnd('/'), StringComparison.OrdinalIgnoreCase))
+            {
+                _settingPairTarget = true;
+                try { pair.TargetUrl = result.Url.TrimEnd('/'); }
+                finally { _settingPairTarget = false; }
+            }
+            pair.CanCreateTarget = false;
+        }
+        catch (Exception ex) { pair.TargetProblem = Loc.T("Prov_CreateFailed", ex.Message); return; }
+        finally { pair.IsCreatingTarget = false; }
+        await CheckSitePairsAsync();
     }
 
     // Every mapped target must be resolved before a multi-site run can start.

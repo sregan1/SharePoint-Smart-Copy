@@ -1858,4 +1858,493 @@
   <data name="Svc_Meta_EditorUnresolved" xml:space="preserve"><value>在目的地找不到修改者({0}):其沿用建立者,而不是成為匯入帳戶</value></data>
   <data name="Svc_Meta_AuthorUnresolved" xml:space="preserve"><value>在目的地找不到建立者({0}):其記為系統帳戶,而不是匯入帳戶</value></data>
   <data name="Svc_Mig_FolderPeopleMissing" xml:space="preserve"><value>ℹ {0:N0} 個資料夾(包括文件集)的建立者和/或修改者沒有電子郵件(系統帳戶、SharePoint 應用程式或已刪除的帳戶):每個此類人員與檔案一樣記為系統帳戶,而不是匯入帳戶</value></data>
+  <data name="Svc_Meta_DraftStampSkipped" xml:space="preserve"><value>未設定「修改者 / 修改日期」:此文件庫無法重新開啟次要版本,而在次要版本關閉時對草稿寫入這些值會使其被發佈。</value></data>
+  <data name="Ui_FilterHeader" xml:space="preserve"><value>僅複製符合條件的檔案 (選用)</value></data>
+  <data name="Ui_FilterIntro" xml:space="preserve"><value>您填寫的每項規則都必須符合。不符合的檔案不會納入複製 (記錄會說明數量);沒有任何符合檔案的資料夾不會建立。這些規則不會儲存,僅適用於本次執行。</value></data>
+  <data name="Ui_FilterAfter" xml:space="preserve"><value>修改日期不早於</value></data>
+  <data name="Ui_FilterBefore" xml:space="preserve"><value>修改日期不晚於</value></data>
+  <data name="Ui_FilterDateHint" xml:space="preserve"><value>例如 1/31/2024</value></data>
+  <data name="Ui_FilterInclude" xml:space="preserve"><value>僅限這些類型</value></data>
+  <data name="Ui_FilterExclude" xml:space="preserve"><value>排除這些類型</value></data>
+  <data name="Ui_FilterMin" xml:space="preserve"><value>至少 (MB)</value></data>
+  <data name="Ui_FilterMax" xml:space="preserve"><value>至多 (MB)</value></data>
+  <data name="Ui_FilterAuthor" xml:space="preserve"><value>建立者包含</value></data>
+  <data name="Flt_Summary" xml:space="preserve"><value>僅符合條件的檔案:{0}。</value></data>
+  <data name="Flt_BadDate" xml:space="preserve"><value>「{0}」不是此電腦可辨識的日期,因此不套用該規則。</value></data>
+  <data name="Flt_BadSize" xml:space="preserve"><value>「{0}」不是以 MB 為單位的數字,因此不套用該規則。</value></data>
+  <data name="Flt_NotIncluded" xml:space="preserve"><value>已排除:{0} 不在要複製的類型內。</value></data>
+  <data name="Flt_NoExtension" xml:space="preserve"><value>無副檔名</value></data>
+  <data name="Flt_Excluded" xml:space="preserve"><value>已排除:不複製 {0} 檔案。</value></data>
+  <data name="Flt_TooOld" xml:space="preserve"><value>已排除:修改日期為 {0},早於 {1}。</value></data>
+  <data name="Flt_TooNew" xml:space="preserve"><value>已排除:修改日期為 {0},晚於 {1}。</value></data>
+  <data name="Flt_TooSmall" xml:space="preserve"><value>已排除:{0} 小於 {1}。</value></data>
+  <data name="Flt_TooBig" xml:space="preserve"><value>已排除:{0} 大於 {1}。</value></data>
+  <data name="Flt_WrongAuthor" xml:space="preserve"><value>已排除:建立者為 {0},而非 {1}。</value></data>
+  <data name="Flt_DescAfter" xml:space="preserve"><value>修改日期不早於 {0}</value></data>
+  <data name="Flt_DescBefore" xml:space="preserve"><value>修改日期不晚於 {0}</value></data>
+  <data name="Flt_DescInclude" xml:space="preserve"><value>僅限 {0}</value></data>
+  <data name="Flt_DescExclude" xml:space="preserve"><value>不含 {0}</value></data>
+  <data name="Flt_DescMin" xml:space="preserve"><value>至少 {0}</value></data>
+  <data name="Flt_DescMax" xml:space="preserve"><value>至多 {0}</value></data>
+  <data name="Flt_DescAuthor" xml:space="preserve"><value>建立者為 {0}</value></data>
+  <data name="Flt_LeftOut" xml:space="preserve"><value>{0:N0} 個檔案不符合篩選條件而被排除 ({1})。</value></data>
+  <data name="Ui_KeepBoth" xml:space="preserve"><value>兩者都保留</value></data>
+  <data name="Ui_KeepBothHelp" xml:space="preserve"><value>當目標已有同名檔案時,傳入的檔案會以「name (1).ext」的名稱複製 (之後為 (2),依此類推),現有檔案維持不變。已存在的文件集和其他容器會像資料夾一樣逐層處理,因此其中的檔案也會兩者都保留。已存在的清單項目不會變動。</value></data>
+  <data name="VM_StartSummaryKeepBoth" xml:space="preserve"><value>兩者都保留 (新檔案的名稱會加上編號)</value></data>
+  <data name="VM_OverwriteKeepBoth" xml:space="preserve"><value>兩者都保留</value></data>
+  <data name="Res_KeptBoth" xml:space="preserve"><value>已兩者都保留:目標已有「{0}」,因此此檔案以「{1}」複製。</value></data>
+  <data name="Res_KeptBothCount" xml:space="preserve"><value>{0:N0} 個檔案在目標已存在,已以新名稱複製 (兩者都保留)。</value></data>
+  <data name="Job_CliUsage" xml:space="preserve"><value>SharePointSmartCopy.exe --run-job &quot;job name&quot; [--no-notify]   在無視窗模式下執行已儲存的作業&apos;
+SharePointSmartCopy.exe --list-jobs                          列出已儲存的作業&apos;
+結束代碼:0 完成且無失敗;1 完成但部分項目失敗或已取消;2 無法執行;3 無法理解命令列。</value></data>
+  <data name="Job_CliNone" xml:space="preserve"><value>沒有已儲存的作業。請在「選項」步驟中使用「另存為作業」儲存一個。</value></data>
+  <data name="Job_CliNotFound" xml:space="preserve"><value>沒有名為「{0}」的已儲存作業。請以 --list-jobs 執行以查看名稱。</value></data>
+  <data name="Job_CliStart" xml:space="preserve"><value>正在執行已儲存的作業「{0}」:{1}</value></data>
+  <data name="Job_CliDone" xml:space="preserve"><value>完成:已複製 {0:N0}、失敗 {1:N0}、已略過 {2:N0}、已取消 {3:N0},耗時 {4} 分鐘。</value></data>
+  <data name="Job_CliNotRun" xml:space="preserve"><value>作業無法執行:{0}</value></data>
+  <data name="Job_CliNotifyProblem" xml:space="preserve"><value>無法傳送通知:{0}</value></data>
+  <data name="Job_LastResult" xml:space="preserve"><value>已複製 {0:N0}、失敗 {1:N0}、已略過 {2:N0}</value></data>
+  <data name="Job_LastNotRun" xml:space="preserve"><value>無法執行:{0}</value></data>
+  <data name="Job_NotifyClean" xml:space="preserve"><value>複製作業「{0}」已完成</value></data>
+  <data name="Job_NotifyProblems" xml:space="preserve"><value>複製作業「{0}」已完成,但有問題</value></data>
+  <data name="Job_NotifyCouldNotRun" xml:space="preserve"><value>複製作業「{0}」無法執行</value></data>
+  <data name="Job_NotifyBody" xml:space="preserve"><value>{0}。已複製 {1:N0}、失敗 {2:N0}、已略過 {3:N0}、已取消 {4:N0},耗時 {5} 分鐘。完整報告位於應用程式的「記錄」中。</value></data>
+  <data name="Job_NotifyBodyNotRun" xml:space="preserve"><value>{0}。無法執行:{1}</value></data>
+  <data name="Job_NotifyWebhookFailed" xml:space="preserve"><value>Webhook 未接受此訊息:{0}。</value></data>
+  <data name="Job_NotifyMailFailed" xml:space="preserve"><value>無法傳送電子郵件 (需要 Microsoft Graph 委派權限 Mail.Send):{0}。</value></data>
+  <data name="Job_ScheduleNoExe" xml:space="preserve"><value>無法讀取此程式的路徑,因此無法建立工作。</value></data>
+  <data name="Job_ScheduleNoStart" xml:space="preserve"><value>無法啟動 Windows 工作排程器 (schtasks.exe)。</value></data>
+  <data name="Ui_SavedJobs" xml:space="preserve"><value>已儲存的作業</value></data>
+  <data name="Ui_SavedJobsIntro" xml:space="preserve"><value>已儲存的作業會保留複製的來源與目標、所選項目及選項,因此可在此開啟、在背景執行,或依排程執行而無需任何人操作。</value></data>
+  <data name="Ui_SavedJobsNone" xml:space="preserve"><value>尚無已儲存的作業。請設定一次複製,然後在「選項」步驟中按一下「另存為作業」。</value></data>
+  <data name="Ui_SaveJob" xml:space="preserve"><value>另存為作業...</value></data>
+  <data name="Ui_SaveJobTip" xml:space="preserve"><value>保留此設定,以便再次執行、在背景執行或依排程執行。</value></data>
+  <data name="Ui_SaveJobTitle" xml:space="preserve"><value>另存為作業</value></data>
+  <data name="Ui_SaveJobSummary" xml:space="preserve"><value>儲存:{0},以及此步驟中選擇的選項。</value></data>
+  <data name="Ui_SaveJobName" xml:space="preserve"><value>作業名稱</value></data>
+  <data name="Ui_SaveJobNeedName" xml:space="preserve"><value>請為作業命名。</value></data>
+  <data name="Ui_SaveJobReplace" xml:space="preserve"><value>名為「{0}」的作業已存在。要取代它嗎?</value></data>
+  <data name="Ui_SaveJobNotify" xml:space="preserve"><value>無人值守的執行結束時通知我 (選用)</value></data>
+  <data name="Ui_SaveJobNotifyHelp" xml:space="preserve"><value>Microsoft Teams 或 Slack 傳入 Webhook 位址無需註冊任何項目。電子郵件由登入的帳戶透過 Microsoft Graph 傳送,需要選用的委派權限 Mail.Send。</value></data>
+  <data name="Ui_SaveJobWebhook" xml:space="preserve"><value>Teams 或 Slack Webhook 位址</value></data>
+  <data name="Ui_SaveJobEmail" xml:space="preserve"><value>電子郵件地址</value></data>
+  <data name="Ui_SaveJobOnlyProblems" xml:space="preserve"><value>僅在發生失敗或無法執行時通知我</value></data>
+  <data name="Ui_SaveJobBadWebhook" xml:space="preserve"><value>Webhook 位址必須以 https:// 開頭。</value></data>
+  <data name="Ui_SaveJobSaved" xml:space="preserve"><value>已儲存作業「{0}」。</value></data>
+  <data name="Ui_JobOpen" xml:space="preserve"><value>在精靈中開啟</value></data>
+  <data name="Ui_JobOpenTip" xml:space="preserve"><value>連線兩個網站並載入所選項目與選項,讓您檢閱後按「開始複製」。</value></data>
+  <data name="Ui_JobRunNow" xml:space="preserve"><value>立即在背景執行</value></data>
+  <data name="Ui_JobRunNowTip" xml:space="preserve"><value>在無視窗模式下啟動作業 (與命令列相同)。結果會顯示在「記錄」中。</value></data>
+  <data name="Ui_JobSchedule" xml:space="preserve"><value>排程...</value></data>
+  <data name="Ui_JobUnschedule" xml:space="preserve"><value>移除排程</value></data>
+  <data name="Ui_JobDelete" xml:space="preserve"><value>刪除</value></data>
+  <data name="Ui_JobDeleteConfirm" xml:space="preserve"><value>要刪除已儲存的作業「{0}」(及其排程) 嗎?</value></data>
+  <data name="Ui_JobLastRun" xml:space="preserve"><value>上次執行 {0}:{1}</value></data>
+  <data name="Ui_JobNeverRun" xml:space="preserve"><value>尚未執行</value></data>
+  <data name="Ui_JobScheduled" xml:space="preserve"><value>已排程</value></data>
+  <data name="Ui_JobNextRun" xml:space="preserve"><value>已排程。下次執行:{0}</value></data>
+  <data name="Ui_JobStarted" xml:space="preserve"><value>已在背景啟動「{0}」。結果將顯示在「記錄」中。</value></data>
+  <data name="Ui_JobScheduleCreated" xml:space="preserve"><value>已使用 Windows 工作排程器排程「{0}」。</value></data>
+  <data name="Ui_JobScheduleRemoved" xml:space="preserve"><value>已移除「{0}」的排程。</value></data>
+  <data name="Ui_JobScheduleTitle" xml:space="preserve"><value>排程「{0}」</value></data>
+  <data name="Ui_JobScheduleHelp" xml:space="preserve"><value>Windows 工作排程器會在您登入 Windows 期間,以您的身分啟動作業。這需要不會開啟瀏覽器的登入:請參閱「設定」中的「記住登入以供排程作業使用」。</value></data>
+  <data name="Ui_JobOnce" xml:space="preserve"><value>一次</value></data>
+  <data name="Ui_JobDaily" xml:space="preserve"><value>每天</value></data>
+  <data name="Ui_JobWeekly" xml:space="preserve"><value>每週</value></data>
+  <data name="Ui_JobAtTime" xml:space="preserve"><value>於</value></data>
+  <data name="Ui_JobOnDay" xml:space="preserve"><value>於</value></data>
+  <data name="Ui_JobOnDate" xml:space="preserve"><value>於</value></data>
+  <data name="Ui_JobScheduleCreate" xml:space="preserve"><value>建立排程</value></data>
+  <data name="Ui_JobBadTime" xml:space="preserve"><value>「{0}」不是有效的時間 (例如 02:00)。</value></data>
+  <data name="Ui_JobBadDate" xml:space="preserve"><value>「{0}」不是有效的日期。</value></data>
+  <data name="Ui_RememberSignIn" xml:space="preserve"><value>記住登入以供排程作業使用</value></data>
+  <data name="Ui_RememberSignInHelp" xml:space="preserve"><value>在執行之間保留您的 Microsoft 登入 (以您的 Windows 帳戶加密),讓工作排程器啟動的作業無需瀏覽器。登出或關閉此選項即可將其刪除。任何能以您的身分執行程式的人都可以使用它,如同瀏覽器儲存的工作階段。</value></data>
+  <data name="Ui_CertificateThumbprint" xml:space="preserve"><value>憑證指紋 (以應用程式身分登入,無使用者)</value></data>
+  <data name="Ui_CertificateThumbprintHint" xml:space="preserve"><value>選用,適用於無人值守的執行。憑證必須位於此電腦的 Windows 憑證存放區 (個人),其公開金鑰已上傳至此應用程式註冊,且註冊需要具備系統管理員同意的應用程式 (APPLICATION) 權限:Microsoft Graph Sites.FullControl.All 與 SharePoint Sites.FullControl.All。留空則以使用者身分登入。表單、流程和 Teams 匯入需要使用者身分,在此模式下無法使用;租用戶識別碼必須是真實的租用戶 (不可為「common」)。</value></data>
+  <data name="Svc_Auth_AppOnlyNotSupported" xml:space="preserve"><value>此功能需要已登入的使用者,因此在應用程式以憑證登入時無法使用。請在「設定」中清除憑證指紋,以使用者身分登入。</value></data>
+  <data name="Svc_Auth_AppOnlyNeedsTenant" xml:space="preserve"><value>以憑證登入需要目錄的租用戶識別碼 (不可為「common」)。請在「設定」中輸入。</value></data>
+  <data name="Svc_Auth_CertNotFound" xml:space="preserve"><value>在此電腦的憑證存放區 (個人、目前使用者或本機電腦) 中找不到指紋為 {0} 的憑證。</value></data>
+  <data name="Svc_Auth_AppOnlyName" xml:space="preserve"><value>應用程式 ({0})</value></data>
+  <data name="Job_NotifyMailNeedsPerson" xml:space="preserve"><value>電子郵件由已登入的使用者傳送,因此在應用程式以憑證登入時無法使用。請改用 Teams 或 Slack Webhook。</value></data>
+  <data name="Ui_RunControlsHeader" xml:space="preserve"><value>速度限制與時間範圍 (選用)</value></data>
+  <data name="Ui_RunControlsIntro" xml:space="preserve"><value>限制複製從來源讀取的速度 (整個複製都會受到調節),和/或僅在特定時段複製:在時段之外,複製會自行等待,並在時段內繼續。已在傳送的檔案會完成傳送。您也可以暫停和繼續執行中的複製。這些設定僅適用於本次執行;已儲存的作業會保留它們。</value></data>
+  <data name="Ui_SpeedLimit" xml:space="preserve"><value>速度限制 (每秒 MB)</value></data>
+  <data name="Ui_NoLimit" xml:space="preserve"><value>無</value></data>
+  <data name="Ui_OnlyBetween" xml:space="preserve"><value>僅在此時段複製</value></data>
+  <data name="Ui_And" xml:space="preserve"><value>至</value></data>
+  <data name="Ui_WindowFrom" xml:space="preserve"><value>時段開始</value></data>
+  <data name="Ui_WindowTo" xml:space="preserve"><value>時段結束</value></data>
+  <data name="Ui_PauseCopy" xml:space="preserve"><value>暫停</value></data>
+  <data name="Ui_ResumeCopy" xml:space="preserve"><value>繼續</value></data>
+  <data name="Run_Paused" xml:space="preserve"><value>已暫停。在您按一下「繼續」之前不會開始新的檔案 (已在傳送的檔案會完成)。</value></data>
+  <data name="Run_WaitingForWindow" xml:space="preserve"><value>等待複製時段 ({0} 至 {1})。複製會自行繼續。</value></data>
+  <data name="Run_BadSpeed" xml:space="preserve"><value>「{0}」不是每秒 MB 的數字,因此不套用限制。</value></data>
+  <data name="Run_WindowNeedsBoth" xml:space="preserve"><value>請填寫時段的兩個時間 (或都不填)。</value></data>
+  <data name="Run_BadTime" xml:space="preserve"><value>時段時間的格式必須類似 20:00 和 06:00。</value></data>
+  <data name="Link_RowNote" xml:space="preserve"><value>已修正連結:此檔案中的 {0:N0} 個連結現在指向複本 (請參閱連結報告)。</value></data>
+  <data name="Link_WhereColumn" xml:space="preserve"><value>欄「{0}」</value></data>
+  <data name="Ui_AdvancedRepeatSection" xml:space="preserve"><value>重複與無人值守的複製 (預設全部關閉)</value></data>
+  <data name="VM_StartSummaryExtras" xml:space="preserve"><value>同時啟用:{0}。</value></data>
+  <data name="Ui_AdvancedFilesSection" xml:space="preserve"><value>哪些檔案及其名稱</value></data>
+  <data name="Ui_AdvancedOptionsHint" xml:space="preserve"><value>複製方法、哪些檔案、版本、連結、重複執行</value></data>
+  <data name="Ui_AdvSecTransfer" xml:space="preserve"><value>檔案傳輸方式</value></data>
+  <data name="Ui_AdvSecTransferHint" xml:space="preserve"><value>除非複製很慢、一直被節流,或您不是目標的網站集合管理員,否則請保持原樣。</value></data>
+  <data name="Ui_AdvSecFiles" xml:space="preserve"><value>要複製哪些檔案</value></data>
+  <data name="Ui_AdvSecFilesHint" xml:space="preserve"><value>將複製範圍縮小到特定檔案,或修復 SharePoint 會拒絕的檔案與資料夾名稱。</value></data>
+  <data name="Ui_AdvSecDates" xml:space="preserve"><value>日期、作者與版本號碼</value></data>
+  <data name="Ui_AdvSecDatesHint" xml:space="preserve"><value>精細控制複製要保留來源的哪些內容。</value></data>
+  <data name="Ui_AdvSecLinks" xml:space="preserve"><value>複製內容中的連結</value></data>
+  <data name="Ui_AdvSecLinksHint" xml:space="preserve"><value>已複製的 Word、Excel 或 PowerPoint 檔案或清單項目中的連結,若指向同樣已被此次複製的項目,會改為指向複本。來源絕不會被更動。</value></data>
+  <data name="Ui_AdvSecRepeat" xml:space="preserve"><value>重複與無人值守的複製</value></data>
+  <data name="Ui_AdvSecRepeatHint" xml:space="preserve"><value>適用於您會再次執行或在夜間執行的複製。將設定儲存為作業 (另存為作業),即可依排程執行。</value></data>
+  <data name="Ui_FixLinks" xml:space="preserve"><value>更新已複製檔案中的連結,使其指向複本</value></data>
+  <data name="Ui_FixLinksHelp" xml:space="preserve"><value>預設關閉。
+範例:已複製的 Word 檔案原本連結到來源上的 Budget.xlsx,現在會連結到目標上 Budget.xlsx 的複本,因此即使來源消失,連結仍然有效。
+會更改:Word、Excel 和 PowerPoint 檔案 (.docx .xlsx .pptx 及其巨集與範本格式;僅限目前版本) 中的連結,以及清單項目和已複製文件庫檔案的連結與 RTF 欄中的連結。只會更改指向同樣已被此次複製之項目的連結。
+維持原樣:指向未複製項目的連結、共用連結、相對連結、較舊 .doc/.xls/.ppt 檔案中的連結,以及已簽署或受密碼保護的檔案。
+連結報告會列出它檢查過的每個連結、其結果,以及連結被保留的原因。連結已被更改的檔案將與來源不完全相符,驗證時會如此指出。</value></data>
+  <data name="Ui_ExportLinkReport" xml:space="preserve"><value>連結報告</value></data>
+  <data name="Link_Summary" xml:space="preserve"><value>連結:已修正 {0:N0} 個,已檢查並保留原樣 {1:N0} 個。</value></data>
+  <data name="Dlg_LinkReportMissing" xml:space="preserve"><value>此次執行的連結報告檔案已不存在。</value></data>
+  <data name="Svc_Ver_LinksFixedNote" xml:space="preserve"><value>此檔案中的連結已刻意改為指向複本,因此與來源不同。請參閱連結報告。</value></data>
+  <data name="Link_SharingLink" xml:space="preserve"><value>共用連結以權杖而非位址來標示其項目,因此無法改為指向複本。請重新共用複本並取代該連結。</value></data>
+  <data name="Link_RuleItem" xml:space="preserve"><value>已複製這個確切的檔案或資料夾</value></data>
+  <data name="Link_RuleFolder" xml:space="preserve"><value>它位於已複製的資料夾內</value></data>
+  <data name="Link_RuleSite" xml:space="preserve"><value>它位於已整體複製的網站內</value></data>
+  <data name="Link_NotCopied" xml:space="preserve"><value>此連結指向不屬於此次複製的項目,因此仍指向來源。</value></data>
+  <data name="Link_SkipLegacy" xml:space="preserve"><value>舊版二進位 Office 檔案 (.doc .xls .ppt):無法安全地編輯其連結,因此依原樣複製。</value></data>
+  <data name="Link_SkipTooBig" xml:space="preserve"><value>檔案超過 100 MB:依原樣複製,未檢查其連結。</value></data>
+  <data name="Link_SkipSigned" xml:space="preserve"><value>檔案帶有數位簽章:更改連結會使其失效,因此依原樣複製。</value></data>
+  <data name="Link_SkipNotZip" xml:space="preserve"><value>檔案受密碼保護或已損毀 (不是可讀取的 Office 封裝):依原樣複製。</value></data>
+  <data name="Link_Outcome_Fixed" xml:space="preserve"><value>已修正</value></data>
+  <data name="Link_Outcome_LeftNotCopied" xml:space="preserve"><value>保留:不屬於此次複製</value></data>
+  <data name="Link_Outcome_LeftSharingLink" xml:space="preserve"><value>保留:共用連結</value></data>
+  <data name="Link_Outcome_SkippedFile" xml:space="preserve"><value>檔案未更改</value></data>
+  <data name="Link_CsvHeader" xml:space="preserve"><value>Item,Where in the item,Result,Original link,New link,Reason</value></data>
+  <data name="Ui_IncrementalChanges" xml:space="preserve"><value>僅複製自上次執行以來變更的內容</value></data>
+  <data name="Ui_IncrementalChangesHelp" xml:space="preserve"><value>適用於您重複進行的複製 (分階段切換、夜間同步)。第一次執行會照常複製所有內容,並保留來源文件庫的變更書籤。之後的執行只會向 SharePoint 詢問書籤之後的變更,因此不會再次讀取整個來源,並僅複製那些檔案 (搭配「若較新則複製」,讓變更的檔案更新)。只有在執行完成且沒有失敗或取消時,書籤才會向前移動。不會套用到目標的項目:來源已刪除的檔案,以及來源已重新命名或移動的資料夾 (記錄會列出它們)。如果您在目標變更或刪除了項目,請先不使用此選項執行一次,使其恢復一致。僅適用於檔案範圍。</value></data>
+  <data name="Delta_Unavailable" xml:space="preserve"><value>無法使用變更追蹤 ({0}):將讀取所有內容。</value></data>
+  <data name="Delta_TargetGone" xml:space="preserve"><value>目標資料夾「{0}」已不存在,因此不使用已儲存的變更書籤:將複製所有內容。</value></data>
+  <data name="Delta_Restart" xml:space="preserve"><value>無法使用已儲存的變更書籤 ({0}):將再次讀取所有內容,並保留新的書籤。</value></data>
+  <data name="Delta_Changes" xml:space="preserve"><value>自上次執行以來的變更 ({1}):要複製 {0:N0} 個檔案。</value></data>
+  <data name="Delta_Deleted" xml:space="preserve"><value>自上次執行以來,來源已刪除 {0:N0} 個項目。它們不會在目標被刪除。</value></data>
+  <data name="Delta_FolderMoved" xml:space="preserve"><value>來源的資料夾已重新命名或移動:{0}。目標保留舊名稱。</value></data>
+  <data name="Delta_FolderMovedMore" xml:space="preserve"><value>來源另有 {0:N0} 個資料夾已重新命名或移動。</value></data>
+  <data name="Delta_FirstRun" xml:space="preserve"><value>首次使用變更追蹤的執行:已讀取所有內容,並為下次執行保留書籤。</value></data>
+  <data name="Delta_NoBookmarkSaved" xml:space="preserve"><value>無法為此選取項目保留變更書籤 (變更追蹤無法使用,或讀取不完整):下次執行將再次讀取所有內容。</value></data>
+  <data name="Delta_BookmarkExpired" xml:space="preserve"><value>來源拒絕了它 (HTTP {0})</value></data>
+  <data name="Delta_NoBookmark" xml:space="preserve"><value>來源未傳回新的書籤</value></data>
+  <data name="Delta_Saved" xml:space="preserve"><value>變更書籤已向前移動:下次執行只會複製從此之後的變更。</value></data>
+  <data name="Delta_NotSaved" xml:space="preserve"><value>變更書籤「未」向前移動,因為有項目失敗或執行已取消:下次執行會再次列出那些變更。</value></data>
+  <data name="Ui_CopySiteGroupMembers" xml:space="preserve"><value>同時複製群組成員、自訂權限等級和網站管理員</value></data>
+  <data name="Ui_CopySiteGroupMembersHelp" xml:space="preserve"><value>預設關閉,因為這會給予人員存取權。在開啟「複製權限」的情況下,目標會取得來源網站群組 (擁有者、成員、訪客和自訂群組) 中的人員、目標沒有的自訂權限等級,以及相同的網站集合管理員。人員會依使用者對應進行比對。目標找不到的人員、來自其他租用戶的安全性群組,以及「所有人」宣告都會被略過,並列於報告中。</value></data>
+  <data name="Perm_SetupName" xml:space="preserve"><value>網站群組、權限等級與管理員</value></data>
+  <data name="Perm_SetupDone" xml:space="preserve"><value>網站存取權已複製:已建立 {0:N0} 個權限等級、已新增 {1:N0} 位群組成員、已新增 {2:N0} 位網站管理員、{3:N0} 個已排除 (列於報告)。</value></data>
+  <data name="Perm_SetupFailed" xml:space="preserve"><value>無法複製網站群組、成員與管理員:{0}</value></data>
+  <data name="Perm_LevelsNotRead" xml:space="preserve"><value>無法讀取來源網站的權限等級。</value></data>
+  <data name="Perm_LevelFailed" xml:space="preserve"><value>無法建立權限等級「{0}」(HTTP {1}:{2})</value></data>
+  <data name="Perm_GroupsNotRead" xml:space="preserve"><value>無法讀取來源網站的群組。</value></data>
+  <data name="Perm_GroupMissing" xml:space="preserve"><value>在目標找不到或無法建立群組「{0}」。</value></data>
+  <data name="Perm_MembersNotRead" xml:space="preserve"><value>無法讀取「{0}」的成員。</value></data>
+  <data name="Perm_AdminLabel" xml:space="preserve"><value>網站管理員</value></data>
+  <data name="Perm_NotOnTarget" xml:space="preserve"><value>在目標找不到</value></data>
+  <data name="Perm_AddFailed" xml:space="preserve"><value>無法新增,HTTP {0}</value></data>
+  <data name="Perm_AdminFailed" xml:space="preserve"><value>無法新增網站管理員「{0}」(HTTP {1}:{2})</value></data>
+  <data name="Ui_CreateTargetSite" xml:space="preserve"><value>建立此網站</value></data>
+  <data name="Ui_CreateTargetSiteHelp" xml:space="preserve"><value>依來源建立目標網站:其標題、描述、語言和類型 (群組連線、通訊、團隊網站或子網站)。不會複製標誌、主題、地區設定和中樞連結。需要建立網站的權限 (租用戶設定「使用者可以建立網站」,或 SharePoint 系統管理員)。</value></data>
+  <data name="Prov_SourceNotRead" xml:space="preserve"><value>無法讀取來源網站的詳細資料。</value></data>
+  <data name="Prov_BadAddress" xml:space="preserve"><value>「{0}」不是可建立的網站位址。</value></data>
+  <data name="Prov_CreatingSubsite" xml:space="preserve"><value>正在建立子網站 {0}...</value></data>
+  <data name="Prov_CreatingSite" xml:space="preserve"><value>正在建立網站 {0}...</value></data>
+  <data name="Prov_CreatingGroup" xml:space="preserve"><value>正在建立 Microsoft 365 群組 {0} 及其網站...</value></data>
+  <data name="Prov_GroupNotCreated" xml:space="preserve"><value>無法建立群組。</value></data>
+  <data name="Prov_Waiting" xml:space="preserve"><value>正在等待網站就緒 ({0} 秒)...</value></data>
+  <data name="Prov_TimedOut" xml:space="preserve"><value>網站在 5 分鐘後仍未就緒。請稍後再檢查;它可能仍會完成。</value></data>
+  <data name="Prov_SubsiteFailed" xml:space="preserve"><value>無法建立子網站 (HTTP {0}):{1}</value></data>
+  <data name="Prov_SiteFailed" xml:space="preserve"><value>無法建立網站 (HTTP {0}):{1}</value></data>
+  <data name="Prov_SiteStatusError" xml:space="preserve"><value>SharePoint 回報建立網站時發生錯誤 (狀態 {0})。</value></data>
+  <data name="Prov_CreateFailed" xml:space="preserve"><value>無法建立網站:{0}</value></data>
+  <data name="Ui_CopySiteAppearance" xml:space="preserve"><value>同時複製網站標誌與中樞關聯</value></data>
+  <data name="Ui_CopySiteAppearanceHelp" xml:space="preserve"><value>將目標的標誌設為與來源相同,並使目標加入相同的中樞網站 (僅限同一租用戶內;需要 SharePoint 系統管理員)。不會複製網站主題。</value></data>
+  <data name="Look_Name" xml:space="preserve"><value>網站標誌與中樞</value></data>
+  <data name="Look_NoLogo" xml:space="preserve"><value>來源沒有自訂標誌</value></data>
+  <data name="Look_LogoFailed" xml:space="preserve"><value>無法複製標誌:{0}</value></data>
+  <data name="Look_LogoNotStored" xml:space="preserve"><value>無法將標誌影像儲存到目標。</value></data>
+  <data name="Look_GroupPhotoLeft" xml:space="preserve"><value>未設定群組圖片:{0}</value></data>
+  <data name="Look_NoHub" xml:space="preserve"><value>來源未加入中樞</value></data>
+  <data name="Look_SourceIsHub" xml:space="preserve"><value>來源本身就是中樞網站</value></data>
+  <data name="Look_HubOtherTenant" xml:space="preserve"><value>中樞屬於另一個租用戶,因此目標未加入該中樞</value></data>
+  <data name="Look_HubFailed" xml:space="preserve"><value>無法加入中樞:{0}</value></data>
+  <data name="Ui_ExpandAll" xml:space="preserve"><value>全部展開</value></data>
+  <data name="Ui_ExpandAllTip" xml:space="preserve"><value>開啟每個資料夾,每個文件庫往下三層。更深的資料夾會在您按一下時開啟。</value></data>
+  <data name="Ui_CollapseAll" xml:space="preserve"><value>全部摺疊</value></data>
+  <data name="Ui_SiteChooseContent" xml:space="preserve"><value>選擇要複製的內容</value></data>
+  <data name="Ui_SiteChooseContentHint" xml:space="preserve"><value>除非您在此縮小範圍,否則會複製所有內容。取消勾選文件庫或清單即可將其排除,或開啟文件庫並取消勾選資料夾。頁面與網站設定仍依選項照舊處理。被其他項目查閱的清單應保持勾選,否則那些查閱將無法解析。</value></data>
+  <data name="Sel_Summary" xml:space="preserve"><value> — 僅 {0} / {1} 個文件庫及 {3} / {4} 個清單;{2} 個資料夾或檔案選擇</value></data>
+  <data name="Sel_Active" xml:space="preserve"><value>僅複製所選內容:{0} 個文件庫、{1} 個資料夾或檔案選擇;清單僅在被選取時才會複製。</value></data>
+  <data name="VM_MinorVersionsSwitched" xml:space="preserve"><value>目標上的 {0} 個文件庫已暫時關閉次要版本並隨即重新開啟,因此已發佈的檔案保留了其版本標籤。</value></data>
+  <data name="Sel_LoadFailed" xml:space="preserve"><value>無法讀取此網站的文件庫 ({0}):{1}。此網站可能已被刪除 (網站搜尋仍可能列出它一段時間),或此帳戶可能沒有存取權。請取消勾選,或以位址重新新增此網站。</value></data>
+  <data name="Svc_PublishFailed" xml:space="preserve"><value>檔案已複製但無法發佈:{0}</value></data>
+  <data name="Job_AlreadyRunning" xml:space="preserve"><value>已有複製正在執行。</value></data>
+  <data name="Job_CouldNotConnect" xml:space="preserve"><value>無法連線到 {0}:{1}</value></data>
+  <data name="Job_NothingSelected" xml:space="preserve"><value>已儲存的作業未選取任何項目。</value></data>
+  <data name="Job_TargetsNotReady" xml:space="preserve"><value>已儲存作業的一個或多個目標網站無法使用 (請參閱「檢查目標」)。</value></data>
+  <data name="Job_DescSite" xml:space="preserve"><value>{0} 個網站:{1} 至 {2}</value></data>
+  <data name="Job_DescFiles" xml:space="preserve"><value>{0} 個所選項目:{1} 至 {2}</value></data>
+  <data name="Ui_AutoFixNames" xml:space="preserve"><value>自動修正無效的名稱</value></data>
+  <data name="Ui_AutoFixNamesHelp" xml:space="preserve"><value>SharePoint 會拒絕某些名稱和路徑:開頭或結尾的空格、以句點結尾的名稱、* : &lt; &gt; ? | &quot; 和 \ 等字元、保留名稱 (CON、PRN、~$ 前置詞、_vti_),以及過長的名稱或路徑。開啟時,這些項目會以修復後的名稱複製 (不合法字元變成 _,過長的名稱會被縮短並保留副檔名),而不是被略過,且每個被重新命名的項目都會註明原名。資料夾以相同方式修復,因此檔案仍會位於正確的資料夾。關閉時,它們會被複製前檢查標示並略過。</value></data>
+  <data name="VM_CheckNowPreview" xml:space="preserve"><value>「開始複製」將複製 {0:N0} 個新檔案、取代 {1:N0} 個,並保留 {2:N0} 個不變。</value></data>
+  <data name="VM_CheckNowKeptBoth" xml:space="preserve"><value>{0:N0} 個將以新名稱複製 (兩者都保留)。</value></data>
+  <data name="VM_CheckNowLeftOut" xml:space="preserve"><value>{0:N0} 個將被篩選條件排除。</value></data>
+  <data name="VM_CheckNowFixed" xml:space="preserve"><value>將修正 {0:N0} 個名稱。</value></data>
+  <data name="Ui_KeepVersionLabels" xml:space="preserve"><value>不要額外新增次要版本 (具有次要版本的文件庫)</value></data>
+  <data name="Ui_KeepVersionLabelsHelp" xml:space="preserve"><value>僅在目標文件庫使用次要版本 (1.0、1.1、2.0...) 時才有影響。檔案版本一律以其自身的號碼複製。但複製後,原始的「修改者」和「修改日期」會寫入檔案,而在具有次要版本的文件庫中,SharePoint 會將該次寫入儲存為多一個次要版本,因此已發佈的 1.0 最後會變成 1.1。開啟此選項可防止這種情況:該次寫入期間會關閉目標文件庫的次要版本,並隨即重新開啟,因此 1.0 仍為 1.0。需要 Migration API 模式和「保留中繼資料」,以及變更目標文件庫設定的權限 (沒有的話,複製會照原方式繼續)。文件庫關閉期間,其他任何人在其中儲存都會建立主要版本。預設開啟。</value></data>
+  <data name="VM_OutcomeClean" xml:space="preserve"><value> 複製完成:已複製 {0:N0},{1:N0} 個已是最新或已略過。</value></data>
+  <data name="VM_OutcomeFailures" xml:space="preserve"><value> 複製已完成,但有問題:已複製 {0:N0}、失敗 {1:N0}、已略過 {2:N0}。</value></data>
+  <data name="VM_OutcomeCanceled" xml:space="preserve"><value> 複製已取消:已複製 {0:N0}、未複製 {1:N0}、已略過 {2:N0}。</value></data>
+  <data name="Ui_ClickViewReportForDetails" xml:space="preserve"><value> 請檢視報告以了解詳細資料。</value></data>
+  <data name="VM_VerdictFailures" xml:space="preserve"><value>{1} 個項目中有 {0} 個失敗。「重試失敗項目」只會再次複製那些項目;「匯出 CSV」會列出每個項目的原因。</value></data>
+  <data name="VM_VerdictCanceled" xml:space="preserve"><value>複製已取消:{1} 個項目中有 {0} 個未複製。請以「若較新則複製」再次開始相同的複製以完成它。</value></data>
+  <data name="VM_VerdictClean" xml:space="preserve"><value>所有 {0} 個項目都已複製或已是最新。</value></data>
+  <data name="Ui_ReportGroupExport" xml:space="preserve"><value>匯出與驗證:</value></data>
+  <data name="Ui_ReportGroupReview" xml:space="preserve"><value>檢閱:</value></data>
+  <data name="Forms_ReportsCaption" xml:space="preserve"><value>匯出與報告:</value></data>
+  <data name="Ui_ConnectSource" xml:space="preserve"><value>連線來源</value></data>
+  <data name="Ui_ConnectTarget" xml:space="preserve"><value>連線目標</value></data>
+  <data name="Ui_CompareModeSingle" xml:space="preserve"><value>一個文件庫或資料夾與另一個比較</value></data>
+  <data name="Ui_CompareModeSingleTip" xml:space="preserve"><value>在兩側各選取一個文件庫或資料夾。兩者內的所有內容都會進行比較。</value></data>
+  <data name="Ui_CompareModeMany" xml:space="preserve"><value>多個檔案與資料夾複製到一個目標資料夾</value></data>
+  <data name="Ui_CompareModeManyTip" xml:space="preserve"><value>在來源端勾選檔案與資料夾,然後選取它們被複製到的那個目標資料夾。每個勾選的項目會與該資料夾內同名的項目進行比較。</value></data>
+  <data name="Ui_CompareManyNone" xml:space="preserve"><value>尚未勾選任何項目。請展開文件庫並勾選要比較的檔案與資料夾。</value></data>
+  <data name="Ui_CompareManyTicked" xml:space="preserve"><value>已勾選:{0} 個項目:{1}</value></data>
+  <data name="Ui_CompareManyNoTarget" xml:space="preserve"><value>請選取項目被複製到的目標資料夾:按一下文件庫或資料夾。</value></data>
+  <data name="Ui_CompareManyTarget" xml:space="preserve"><value>每個勾選的項目會與下列位置內同名的項目進行比較:{0}</value></data>
+  <data name="Ui_CompareNoSelection" xml:space="preserve"><value>尚未選取任何項目。按一下文件庫以比較其全部內容,或展開後按一下資料夾以僅比較該資料夾。</value></data>
+  <data name="Ui_CompareSelectedLibrary" xml:space="preserve"><value>已選取文件庫:{0} (整個文件庫)</value></data>
+  <data name="Ui_CompareSelectedFolder" xml:space="preserve"><value>已選取資料夾:{0} (此資料夾及其中所有內容)</value></data>
+  <data name="Ui_CompareHowTo" xml:space="preserve"><value>連線兩個網站,選擇要比較的內容,然後按一下「以 Excel 報告比較」。</value></data>
+  <data name="Ui_CompareNeedsBoth" xml:space="preserve"><value>請先連線來源與目標。</value></data>
+  <data name="Flows_SaveMappingReuse" xml:space="preserve"><value>儲存對應以供重複使用…</value></data>
+  <data name="Flows_SaveMappingReuseTip" xml:space="preserve"><value>儲存您所做的網站、清單與欄選擇,以便下次載入而無需重新選擇。</value></data>
+  <data name="Ui_HistoryIntro" xml:space="preserve"><value>先前的複製執行。選取一次執行以查看逐檔結果,然後驗證、匯出或再次執行。</value></data>
+  <data name="Ui_HistoryLegend" xml:space="preserve"><value>每次執行會顯示:已複製、失敗、已略過、持續時間與大小。</value></data>
+  <data name="Ui_HistorySelectedRun" xml:space="preserve"><value>所選的執行:</value></data>
+  <data name="Ui_HistoryVerifyTip" xml:space="preserve"><value>再次讀取所選執行的來源與目標,並將每項差異寫成 Excel 報告。請先選取一次執行。</value></data>
+  <data name="Ui_HistoryExportTip" xml:space="preserve"><value>將所選執行的結果儲存為 CSV 檔案。請先選取一次執行。</value></data>
+  <data name="Ui_SkipDefault" xml:space="preserve"><value>略過 (預設)</value></data>
+  <data name="Ui_OverwriteWarning" xml:space="preserve"><value>「覆寫」會取代目標上已存在的檔案,包括其在該處的版本記錄。使用「略過」或「若較新」可保留目標上現有的內容。</value></data>
+  <data name="VM_StartSummary" xml:space="preserve"><value>準備將 {0} 從 {1} 複製到 {2}。若檔案已存在:{3}。</value></data>
+  <data name="VM_StartSummaryItems" xml:space="preserve"><value>{0} 個所選項目{1}</value></data>
+  <data name="VM_StartSummarySites" xml:space="preserve"><value>{0} 個網站</value></data>
+  <data name="VM_StartSummaryWholeSite" xml:space="preserve"><value>整個網站</value></data>
+  <data name="VM_StartSummaryLibraries" xml:space="preserve"><value>{0} 個文件庫與清單</value></data>
+  <data name="VM_StartSummarySkip" xml:space="preserve"><value>略過</value></data>
+  <data name="VM_StartSummaryOverwrite" xml:space="preserve"><value>取代</value></data>
+  <data name="VM_StartSummaryIfNewer" xml:space="preserve"><value>僅在來源較新時取代</value></data>
+  <data name="Ui_HistoryResultsGrid" xml:space="preserve"><value>所選執行的結果</value></data>
+  <data name="Ui_PrecheckIssueGrid" xml:space="preserve"><value>複製前檢查拒絕的項目</value></data>
+  <data name="Ui_ColumnMappingListPicker" xml:space="preserve"><value>要對應欄的清單</value></data>
+  <data name="Ui_TryAgain" xml:space="preserve"><value>重試</value></data>
+  <data name="Ui_FileChipsTip" xml:space="preserve"><value>這些篩選器計算檔案與項目的列數。上方的磚格也會計算文件庫、清單與權限的列數,因此其總數可能較高。</value></data>
+  <data name="Ui_RemoveRegistration" xml:space="preserve"><value>移除註冊</value></data>
+  <data name="Settings_GeneralHeader" xml:space="preserve"><value>一般</value></data>
+  <data name="Settings_AccountSupport" xml:space="preserve"><value>帳戶與支援:</value></data>
+  <data name="Settings_LanguageRestartHint" xml:space="preserve"><value>(需要重新啟動)</value></data>
+  <data name="Settings_ApplyOnSave" xml:space="preserve"><value>此視窗中的變更會在您按一下「儲存」時套用。</value></data>
+  <data name="Svc_Perm_NothingApplicableKept" xml:space="preserve"><value>未複製權限;因為沒有任何權限可套用,此項目會繼續繼承其權限:{0}</value></data>
+  <data name="Ui_RunPrecheck" xml:space="preserve"><value>執行複製前檢查</value></data>
+  <data name="Ui_RunPrecheckTip" xml:space="preserve"><value>掃描所選內容並檢查目的地的每個名稱與路徑,不會複製任何內容。「開始複製」會在寫入前再次執行相同的檢查。</value></data>
+  <data name="Ui_PrecheckIntroCheckOnly" xml:space="preserve"><value>{0:N0} 個項目的名稱或路徑會被 SharePoint 在目的地拒絕。未複製任何內容。請在來源重新命名它們,或保持原樣:複製會略過它們並複製其他所有內容。</value></data>
+  <data name="Ui_CancelCheck" xml:space="preserve"><value>取消檢查</value></data>
+  <data name="VM_CheckNowCanceled" xml:space="preserve"><value>檢查已取消。未複製任何內容。</value></data>
+  <data name="VM_CheckNowRunning" xml:space="preserve"><value>正在檢查…</value></data>
+  <data name="VM_CheckNowPassed" xml:space="preserve"><value>✔ 檢查通過:{0:N0} 個名稱與路徑在目的地皆有效。</value></data>
+  <data name="VM_CheckNowFlagged" xml:space="preserve"><value>⚠ {1:N0} 個名稱與路徑中有 {0:N0} 個會被拒絕。</value></data>
+  <data name="VM_CheckNowFailed" xml:space="preserve"><value>檢查無法完成:{0}</value></data>
+  <data name="Pre_RenamedFrom" xml:space="preserve"><value>已重新命名 (已修正無效名稱)。原名:{0}</value></data>
+  <data name="Pre_ItemRenamed" xml:space="preserve"><value>名稱已修正:{0} → {1}</value></data>
+  <data name="Pre_NamesFixed" xml:space="preserve"><value>{0:N0} 個名稱或路徑在目的地無效,已自動修正;每個被重新命名的項目都會註明原名。</value></data>
+  <data name="Svc_TimedOut" xml:space="preserve"><value>此檔案逾時 (服務速度緩慢或正在節流)。請再次執行複製以重試。</value></data>
+  <data name="Svc_ScanFolderFailed" xml:space="preserve"><value>無法讀取此資料夾,因此未複製其內容:{0}</value></data>
+  <data name="Svc_ReplayFailedTargetRemoved" xml:space="preserve"><value>複製版本記錄時中途停止,因此已從目標移除不完整的複本:{0}</value></data>
+  <data name="Svc_ReplayFailedTargetKept" xml:space="preserve"><value>複製版本記錄時中途停止,且無法移除不完整的複本。請先從目標刪除它再重新複製:{0}</value></data>
+  <data name="VM_SiteRunStart" xml:space="preserve"><value>網站 {0} / {1}:{2}</value></data>
+  <data name="VM_SiteRunCopying" xml:space="preserve"><value>複製中</value></data>
+  <data name="VM_SiteRunDone" xml:space="preserve"><value>完成</value></data>
+  <data name="VM_SiteRunFailed" xml:space="preserve"><value>失敗</value></data>
+  <data name="VM_SiteRunCancelled" xml:space="preserve"><value>已取消</value></data>
+  <data name="VM_SiteRunFailedActivity" xml:space="preserve"><value>網站 {0} 失敗:{1}。繼續處理下一個網站。</value></data>
+  <data name="VM_AllSites" xml:space="preserve"><value>所有網站</value></data>
+  <data name="VM_SitesSearching" xml:space="preserve"><value>正在搜尋網站...</value></data>
+  <data name="VM_MinorVersionsNotRestored" xml:space="preserve"><value>警告:無法為 {0} 上的目標文件庫重新開啟次要版本。下次開始複製時會重試;在那之前,在該文件庫中儲存會建立主要版本。您也可以在文件庫的版本設定中將其重新開啟。</value></data>
+  <data name="VM_SitesFound" xml:space="preserve"><value>找到 {0} 個網站。請勾選要複製的網站。</value></data>
+  <data name="VM_SitesSearchFailed" xml:space="preserve"><value>無法搜尋網站:{0}</value></data>
+  <data name="VM_SitesWrongHost" xml:space="preserve"><value>請輸入與已連線來源網站位於相同 SharePoint 主機上之網站的完整位址。</value></data>
+  <data name="VM_SiteTargetMissing" xml:space="preserve"><value>請輸入目標網站位址。</value></data>
+  <data name="VM_SiteTargetSameAsSource" xml:space="preserve"><value>目標必須是與來源不同的網站。</value></data>
+  <data name="VM_SiteSummary" xml:space="preserve"><value>已複製 {0}、失敗 {1}、已略過 {2}</value></data>
+  <data name="Ui_SiteSearch" xml:space="preserve"><value>搜尋網站</value></data>
+  <data name="Ui_SiteFilterHint" xml:space="preserve"><value>隨著您輸入,縮小下方網站清單的範圍。若要尋找未列出的網站,請按一下「搜尋網站」。</value></data>
+  <data name="Ui_SiteFilterWatermark" xml:space="preserve"><value>輸入以篩選下方的網站</value></data>
+  <data name="Ui_SiteAddByUrl" xml:space="preserve"><value>以位址新增網站</value></data>
+  <data name="Ui_SiteAdd" xml:space="preserve"><value>新增</value></data>
+  <data name="Ui_SiteNotReachable" xml:space="preserve"><value>無法連線</value></data>
+  <data name="Ui_SiteNotReachableTip" xml:space="preserve"><value>此網站由網站搜尋列出,但無法開啟:它可能已被刪除 (搜尋可能會在一段時間內列出已刪除的網站),或此帳戶可能沒有存取權。無法複製。</value></data>
+  <data name="Ui_SiteSizeUnknown" xml:space="preserve"><value>大小未知</value></data>
+  <data name="Ui_SiteSizeTip" xml:space="preserve"><value>整個網站集合使用的儲存空間 (檔案、版本與資源回收筒),因此子網站會顯示其網站集合的大小。這是需要規劃的容量,而非複製將傳輸的量。</value></data>
+  <data name="Ui_SiteSelectedSize" xml:space="preserve"><value> | 儲存空間總計:</value></data>
+  <data name="VM_SitesSizeMore" xml:space="preserve"><value>(另有 {0} 個仍在載入或未知)</value></data>
+  <data name="Ui_SiteSelectedCount" xml:space="preserve"><value>已選取的網站:</value></data>
+  <data name="Ui_SiteMapTitle" xml:space="preserve"><value>每個網站的目標</value></data>
+  <data name="Ui_SiteMapHint" xml:space="preserve"><value>每個來源網站都會複製到一個現有的目標網站。目標位址已依目標上的相同路徑填入;若網站名稱不同,請在該處變更,然後檢查目標。</value></data>
+  <data name="Ui_SiteMapCheck" xml:space="preserve"><value>檢查目標</value></data>
+  <data name="Ui_SiteColumnSource" xml:space="preserve"><value>來源網站</value></data>
+  <data name="Ui_SiteColumnTarget" xml:space="preserve"><value>目標網站</value></data>
+  <data name="Ui_SiteColumn" xml:space="preserve"><value>網站</value></data>
+  <data name="Ui_SiteConnectedTag" xml:space="preserve"><value>這是您連線的網站,因此一律會複製。</value></data>
+  <data name="VM_SitesListSummary" xml:space="preserve"><value>{0} 個網站:{1}</value></data>
+  <data name="VM_CrossSiteLinksTitle" xml:space="preserve"><value>已複製網站之間的連結</value></data>
+  <data name="VM_CrossSiteLinksNote" xml:space="preserve"><value>每個網站都是各自複製的。從一個已複製網站連到另一個的連結,在導覽、頁面 Web 組件和查閱欄中已改為指向複本。清單項目、文件和 Power Automate 流程中的連結未更改。</value></data>
+  <data name="VM_LookupThreshold" xml:space="preserve"><value>{0} 個查閱清單的項目超過 5,000 個,無法透過此欄搜尋 (清單檢視臨界值),因此那些值已留空。請在目標清單上為該欄建立索引,然後再次複製。</value></data>
+  <data name="Svc_Sites_ProblemSearch" xml:space="preserve"><value>搜尋:{0}</value></data>
+  <data name="Svc_Sites_ProblemFollowed" xml:space="preserve"><value>追蹤的網站:{0}</value></data>
+  <data name="Svc_Sites_ProblemSubsites" xml:space="preserve"><value>子網站:{0}</value></data>
+  <data name="VM_SitesProblems" xml:space="preserve"><value>部分來源失敗:{0}</value></data>
+  <data name="VM_ReportNotesLine" xml:space="preserve"><value>複製後有 {0} 個問題 (資料夾日期、人員或權限):{1}</value></data>
+  <data name="Teams_MicrosoftSaid" xml:space="preserve"><value>Microsoft 表示:{0}</value></data>
+  <data name="Teams_ProtectedApiMessage" xml:space="preserve"><value>在 Microsoft 核准租用戶使用其 Teams 受保護的 API 之前,Microsoft 會封鎖以應用程式權限讀取訊息與聊天 (僅有系統管理員同意是不夠的)。請使用 learn.microsoft.com 上「Protected APIs in Microsoft Teams」所連結的表單申請存取權,等待核准後再試一次。複製不含訊息的團隊,以及列出團隊、頻道、成員與檔案,都不需要它。</value></data>
+  <data name="Teams_AdminAccessMessage" xml:space="preserve"><value>Microsoft Teams 拒絕了系統管理員讀取。來源應用程式註冊 {0} 需要這些 Microsoft Graph 應用程式 (APPLICATION) 權限 (類型為應用程式,已授與系統管理員同意):Group.Read.All、Team.ReadBasic.All、Channel.ReadBasic.All、TeamMember.Read.All、ChannelMember.Read.All、Files.Read.All 和 User.Read.All;若要複製訊息,還需要 ChannelMessage.Read.All、Chat.Read.All 和 ChatMember.Read.All (這三項還需要 Microsoft 的受保護 API 核准)。「設定」中儲存的用戶端密碼必須屬於同一個註冊。授與同意後,請等待一分鐘再試一次。</value></data>
+  <data name="Teams_DefaultAccessMessage" xml:space="preserve"><value>Microsoft Teams 拒絕了此要求。應用程式註冊需要委派的 Microsoft Graph 權限 Team.ReadBasic.All、Channel.ReadBasic.All、TeamMember.Read.All 和 Chat.Read;若要複製團隊,還需要 Team.Create、Channel.Create、ChannelMember.ReadWrite.All、TeamMember.ReadWrite.All 和 TeamSettings.ReadWrite.All (需系統管理員同意),且登入的帳戶必須是該團隊或頻道的成員。詳細資訊請參閱 README。</value></data>
+  <data name="Teams_SecretRejected" xml:space="preserve"><value>Microsoft 拒絕了為 {0} 註冊儲存的用戶端密碼 (AADSTS7000215)。請在「設定」中,將密碼的「值」(而非密碼識別碼) 貼到該註冊的用戶端密碼方塊。值只會在建立密碼時顯示,因此若您當時未複製,請在「憑證與密碼」下建立新的密碼 (並確認它尚未過期)。密碼必須屬於被選為 {0} 的同一個註冊。</value></data>
+  <data name="Teams_ImportAccessMessage" xml:space="preserve"><value>Microsoft Teams 拒絕了訊息匯入。目標應用程式註冊 {0} 需要 Microsoft Graph 應用程式 (APPLICATION) 權限 Teamwork.Migrate.All (若要匯入聊天,還需要 ChatMember.ReadWrite.All),在「API 權限」下新增為應用程式類型,並已授與系統管理員同意。這些與委派權限是分開的。「設定」中儲存的用戶端密碼必須屬於同一個註冊。授與同意後,請等待一分鐘再執行複製:它會繼續複製到同一個團隊。</value></data>
+  <data name="Teams_ImportAccessMessageShort" xml:space="preserve"><value>Microsoft Teams 拒絕了訊息匯入。目標應用程式註冊需要應用程式權限 Teamwork.Migrate.All (若要匯入聊天,還需要 ChatMember.ReadWrite.All) (Microsoft Graph,應用程式類型,需系統管理員同意),並在「設定」中儲存該註冊的用戶端密碼。詳細資訊請參閱 README。</value></data>
+  <data name="Teams_NoLinkReturned" xml:space="preserve"><value>(未傳回連結)</value></data>
+  <data name="Flows_Res_SharePoint" xml:space="preserve"><value>{0} 個網站、{1} 個清單、{2} 個欄</value></data>
+  <data name="Flows_Res_Forms" xml:space="preserve"><value>{0} 個表單</value></data>
+  <data name="Flows_Res_Office365" xml:space="preserve"><value>{0} 個電子郵件地址、{1} 個共用信箱</value></data>
+  <data name="Flows_Res_Office365Users" xml:space="preserve"><value>使用者查閱 (無租用戶特定的識別碼)</value></data>
+  <data name="Flows_Res_Approvals" xml:space="preserve"><value>核准者為電子郵件地址 (請參閱 Outlook)</value></data>
+  <data name="Flows_Res_OtherFound" xml:space="preserve"><value>找到 {0} 個資源識別碼 (未重寫;請在匯入後檢閱)</value></data>
+  <data name="Flows_Res_OtherNone" xml:space="preserve"><value>未找到資源識別碼</value></data>
+  <data name="Flows_Lookup_SiteContext" xml:space="preserve"><value>{0} ({1} 網站:{2})</value></data>
+  <data name="Flows_Lookup_Source" xml:space="preserve"><value>來源</value></data>
+  <data name="Flows_Lookup_Target" xml:space="preserve"><value>目標</value></data>
+  <data name="Flows_Lookup_ListUnreadable" xml:space="preserve"><value>無法讀取 {1} 上的清單 {0} (它可能不存在,或此帳戶可能沒有存取權)。</value></data>
+  <data name="Flows_Lookup_ListsUnreadable" xml:space="preserve"><value>無法讀取 {0} 上的清單:{1}</value></data>
+  <data name="Flows_Lookup_ColumnsUnreadable" xml:space="preserve"><value>無法讀取 {1} 上清單 {0} 的欄:{2}</value></data>
+  <data name="Flows_Cat_GlobalColumn" xml:space="preserve"><value>欄 (任何位置)</value></data>
+  <data name="Flows_Cat_Omitted" xml:space="preserve"><value>已排除欄 (不在目標清單上)</value></data>
+  <data name="Flows_Cat_OmittedQuery" xml:space="preserve"><value>已排除欄但仍用於查詢 (流程執行時會失敗)</value></data>
+  <data name="Flows_Cat_ValueForm" xml:space="preserve"><value>欄值形式已變更 (目標欄為其他類型)</value></data>
+  <data name="Flows_Cat_Unreadable" xml:space="preserve"><value>未重寫 (無法讀取流程檔案)</value></data>
+  <data name="Flows_Cat_Column" xml:space="preserve"><value>欄</value></data>
+  <data name="Flows_Cat_NotRenamed" xml:space="preserve"><value>欄 (未重新命名:新名稱已在此步驟中使用)</value></data>
+  <data name="Flows_Cat_Site" xml:space="preserve"><value>網站</value></data>
+  <data name="Flows_Cat_List" xml:space="preserve"><value>清單</value></data>
+  <data name="Flows_Cat_Form" xml:space="preserve"><value>表單</value></data>
+  <data name="Flows_Cat_Email" xml:space="preserve"><value>電子郵件地址</value></data>
+  <data name="Flows_Cat_EmailDomain" xml:space="preserve"><value>電子郵件網域</value></data>
+  <data name="Flows_Cat_Text" xml:space="preserve"><value>文字</value></data>
+  <data name="Flows_Cat_Tenant" xml:space="preserve"><value>租用戶</value></data>
+  <data name="Flows_Cat_TenantNoDashes" xml:space="preserve"><value>租用戶 (無連字號)</value></data>
+  <data name="Flows_ReportFileName" xml:space="preserve"><value>rewrite-report - {0} - {1}</value></data>
+  <data name="Flows_ReportFileNameMore" xml:space="preserve"><value>rewrite-report - {0} and {1} more - {2}</value></data>
+  <data name="Teams_Progress_Count" xml:space="preserve"><value>已完成 {0} / {1}</value></data>
+  <data name="Forms_TargetPermissionMissingTip" xml:space="preserve"><value>目標應用程式註冊沒有委派的 Microsoft Forms 權限 Forms.ReadWrite,因此無法將表單複製到該租用戶。從來源匯出回應仍可運作。請在 Azure 入口網站的「API 權限」下新增 Microsoft Forms (位於「我的組織使用的 API」) &gt; 委派 &gt; Forms.ReadWrite,授與系統管理員同意,然後重新連線。</value></data>
+  <data name="Ui_SiteCsvInfoTip" xml:space="preserve"><value>含兩欄的 CSV,Source 與 Target:每個網站的完整位址,每行一個網站 (Target 為選用)。按一下以查看完整格式與範例。</value></data>
+  <data name="Ui_SiteCsvHelpTitle" xml:space="preserve"><value>從 CSV 匯入網站</value></data>
+  <data name="Ui_SiteCsvHelpBody" xml:space="preserve"><value>每個網站一行,含兩欄:
+    Source,Target
+    {0}/sites/HR,{1}/sites/HR
+    {0}/sites/Finance,{1}/sites/Finance-New
+Source:與您連線的網站位於相同 SharePoint 主機上之網站的完整位址。
+Target:要複製到的現有網站的完整位址。留空則使用目標上的相同路徑;之後可在表格中變更。
+其他詳細資料:
+  - 標題行 (Source,Target) 為選用,以 # 開頭的行會被忽略。
+  - 欄可以用逗號、分號或定位字元分隔。若位址含有逗號,請以引號括住。
+  - 檔案中的每個網站都會加入清單並接受檢查。位於其他 SharePoint 主機的網站會被略過,狀態列會說明數量。
+「儲存範本」會寫入具有此版面配置的檔案作為起點。「檢查目標」旁的「匯出 CSV」會儲存目前的清單,以便再次匯入。</value></data>
+  <data name="Ui_SiteCsvTemplate" xml:space="preserve"><value>儲存範本</value></data>
+  <data name="Ui_SiteCsvTemplateTip" xml:space="preserve"><value>儲存範例 CSV (Source,Target) 以填入要複製的網站,然後使用「匯入 CSV」。</value></data>
+  <data name="Ui_SiteExportCsvTip" xml:space="preserve"><value>將此來源與目標位址清單儲存為「匯入 CSV」可再次讀取的 CSV (Source,Target)。</value></data>
+  <data name="Ui_SiteImportCsv" xml:space="preserve"><value>匯入 CSV</value></data>
+  <data name="Ui_SiteExportCsv" xml:space="preserve"><value>匯出 CSV</value></data>
+  <data name="VM_SitesImported" xml:space="preserve"><value>已讀取 CSV:{0} 個網站已加入清單,{1} 個含目標位址,{2} 行已略過 (不是已連線主機上的網站)。</value></data>
+  <data name="VM_SitesExported" xml:space="preserve"><value>已儲存到 {0}</value></data>
+  <data name="Ui_RetryFailed" xml:space="preserve"><value>重試失敗項目</value></data>
+  <data name="Ui_RetryFailedTip" xml:space="preserve"><value>以「若較新則複製」回到開始:已複製的項目會因已是最新而略過,僅再次複製失敗或缺少的項目。</value></data>
+  <data name="VM_ThrottleSummary" xml:space="preserve"><value>在此次執行中,服務要求複製放慢 {0} 次,共等待 {1}。</value></data>
+  <data name="Ui_SiteAssess" xml:space="preserve"><value>評估</value></data>
+  <data name="Ui_SiteAssessTip" xml:space="preserve"><value>讀取已勾選的網站 (不寫入任何內容),並儲存一份 CSV,列出可能妨礙複製的項目:非常大的清單、目標必須相符的設定、具有自己權限的清單、查閱與受控中繼資料欄,以及無法重新建立的欄。</value></data>
+  <data name="VM_AssessingSite" xml:space="preserve"><value>正在評估網站 {0} / {1}:{2}</value></data>
+  <data name="VM_AssessmentDone" xml:space="preserve"><value>評估已儲存:{0} 個清單與文件庫、{1} 個超過 5,000 個項目、{2} 個含有無法重新建立的欄。{3}</value></data>
+  <data name="VM_AssessmentFailed" xml:space="preserve"><value>評估失敗:{0}</value></data>
+  <data name="VM_AssessmentHeader" xml:space="preserve"><value>Site,List,Type,Items,Over 5000 items,Own permissions,Versioning,Minor versions,Content approval,Require check-out,Lookup columns,Managed metadata columns,Columns that cannot be recreated,Problem reading</value></data>
+  <data name="VM_Library" xml:space="preserve"><value>文件庫</value></data>
+  <data name="VM_List" xml:space="preserve"><value>清單</value></data>
+  <data name="Svc_Perm_GroupDescription" xml:space="preserve"><value>由 SharePoint Smart Copy 為從來源網站複製的權限所建立。請新增其成員。</value></data>
+  <data name="Svc_Perm_GroupCreated" xml:space="preserve"><value>目標上不存在群組「{0}」,因此已建立空群組。請在該處新增其成員。</value></data>
+  <data name="Flows_Live_TurnOn" xml:space="preserve"><value>開啟已複製的流程</value></data>
+  <data name="Flows_Live_TurnOnTip" xml:space="preserve"><value>已複製的流程會以關閉狀態建立。開啟此選項後,所有連線都已繫結的流程會在建立後立即開啟。有未繫結連線的流程會保持關閉。</value></data>
+  <data name="Flows_Live_LogTurnedOn" xml:space="preserve"><value>{0}:已開啟。</value></data>
+  <data name="Flows_Live_LogNotTurnedOn" xml:space="preserve"><value>{0}:已建立,但無法開啟:{1}</value></data>
+  <data name="Teams_OptRemoveMe" xml:space="preserve"><value>複製完成後將我從擁有者中移除</value></data>
+  <data name="Teams_OptRemoveMeTip" xml:space="preserve"><value>建立團隊會使執行複製的帳戶成為擁有者。開啟此選項後,只要複製的成員中包含另一位擁有者,該帳戶會在結束時被移除。</value></data>
+  <data name="Teams_RemoveMeWhat" xml:space="preserve"><value>將執行複製的使用者從擁有者中移除</value></data>
+  <data name="Teams_RemovedMe" xml:space="preserve"><value>已將執行複製的使用者從新團隊中移除。</value></data>
+  <data name="Teams_RemoveMeKept" xml:space="preserve"><value>執行複製的使用者仍是新團隊的擁有者:複製的成員中沒有其他擁有者 (或未複製成員),而團隊必須保有一位擁有者。</value></data>
+  <data name="Why_CheckSiteTargets" xml:space="preserve"><value>請先按一下「檢查目標」,確認每個網站的目標。</value></data>
+  <data name="Svc_Meta_StampBumpedVersion" xml:space="preserve"><value>已設定「建立者 / 修改者」,但此舉使檔案的版本從 {0} 變為 {1} (更新已發佈的檔案時,SharePoint 會新增次要版本)</value></data>
+  <data name="Svc_Mig_TargetRemovedImportFailed" xml:space="preserve"><value>目標上的現有檔案已在匯入前被移除,且尚未還原。</value></data>
+  <data name="Ui2_EnterTargetSiteUrlMulti" xml:space="preserve"><value>請先為您連線的網站輸入目的地。您選取的其他網站各自在此頁面的清單中有自己的目的地;請在該處變更。</value></data>
+  <data name="Err_AdminCenterSharePoint" xml:space="preserve"><value>{0} 是 SharePoint 管理中心,不是網站,因此無法在那裡複製或複製到那裡。請改為輸入網站的位址,例如 {1}。</value></data>
+  <data name="Err_AdminCenterM365" xml:space="preserve"><value>{0} 是 Microsoft 365 系統管理中心,不是 SharePoint 網站。請改為輸入網站的位址,例如 https://yourtenant.sharepoint.com/sites/YourSite。</value></data>
+  <data name="Ui_IdentitySteps" xml:space="preserve"><value>步驟:1. 輸入兩個電子郵件網域。  2. 以網域替換填入目標、匯入 CSV,或新增資料列。  3. 在目標中檢查。  4. 儲存。</value></data>
+  <data name="Ui_IdentityImportCsvTip" xml:space="preserve"><value>含兩欄的 CSV,Source 與 Target,每行一個人員或群組,例如:sarah.chen@contoso.com,sarah.chen@fabrikam.com。標題行為選用,以 # 開頭的行會被忽略。</value></data>
+  <data name="Ui_IdentityOnlyAttention" xml:space="preserve"><value>僅顯示需要注意的資料列</value></data>
+  <data name="Forms_Cp_QuestionIdsChanged" xml:space="preserve"><value>{0} 個問題在複本上取得不同的識別碼。分支已指向新的識別碼,但讀取這些問題的 Power Automate 流程 (body/r...) 必須重新指向它們。</value></data>
+  <data name="Forms_Cp_NoQuestionsCopied" xml:space="preserve"><value>無法複製任何問題,因此目標上的新表單是空的。請在該處刪除它並重試。</value></data>
+  <data name="Forms_Cp_PartialNotMapped" xml:space="preserve"><value>{1} 個問題中只複製了 {0} 個,因此此次複製未記錄供「流程」工具使用。請再次複製表單以取得完整的複本。</value></data>
+  <data name="Forms_AddWatermark" xml:space="preserve"><value>新增共用的表單:貼上其連結或識別碼</value></data>
+  <data name="Forms_AddTip" xml:space="preserve"><value>與您共用的表單不在您自己的清單中。請貼上其編輯頁面或回應頁面的位址 (會使用「id=...」的部分),或表單識別碼。簡短的 forms.office.com/r/... 連結不含識別碼。</value></data>
+  <data name="Forms_AddButton" xml:space="preserve"><value>新增表單</value></data>
+  <data name="Forms_AddChecking" xml:space="preserve"><value>正在檢查表單…</value></data>
+  <data name="Forms_AddBadLink" xml:space="preserve"><value>找不到表單識別碼。請貼上表單的完整位址 (含 id=... 的連結) 或表單識別碼本身;無法使用簡短的 forms.office.com/r/... 連結。</value></data>
+  <data name="Forms_AddNotFound" xml:space="preserve"><value>無法以此帳戶讀取該表單。請確認它已與登入的帳戶共用,且連結完整。</value></data>
+  <data name="Forms_AddedOne" xml:space="preserve"><value>已新增「{0}」並選取它。</value></data>
+  <data name="Forms_AddAlready" xml:space="preserve"><value>「{0}」已在清單中;已選取。</value></data>
+  <data name="Flows_CancelledPartial" xml:space="preserve"><value>已在 {1} 個封裝中的 {0} 個之後取消。已寫入的更新封裝保留在 {2};其他封裝未變更。</value></data>
+  <data name="Svc_CT_ParentNotKept" xml:space="preserve"><value>內容類型 {0} 已在沒有其父類型 ({1}) 的情況下建立,因為 SharePoint 未接受該父類型;它可能缺少該類型的內建欄</value></data>
+  <data name="Teams_Warn_StillImporting" xml:space="preserve"><value>{0} 仍處於匯入模式,因為複製在完成前停止,所以人員尚無法在其中張貼。請再次複製團隊或聊天以完成它。</value></data>
+  <data name="Teams_CloseWhileCopying" xml:space="preserve"><value>複製仍在執行中。若您現在關閉,正在匯入的頻道與聊天會保持鎖定 (匯入模式),直到您再次執行複製。仍要關閉嗎?</value></data>
+  <data name="Teams_CancelStillImporting" xml:space="preserve"><value>正在匯入訊息的頻道與聊天會保持匯入模式 (人員無法在其中張貼),直到您再次執行複製以完成它們。</value></data>
+  <data name="Teams_Msg_ImportedName" xml:space="preserve"><value>已匯入</value></data>
+  <data name="Teams_Msg_ImageNotCopied" xml:space="preserve"><value>[影像未複製]</value></data>
+  <data name="Teams_Chat_HistoryNotShared" xml:space="preserve"><value>{0}:{1} 位成員已在沒有聊天記錄的情況下重新加入 (Teams 不會與他們共用),因此他們看不到已匯入的訊息。</value></data>
+  <data name="Teams_MapInUse" xml:space="preserve"><value>已儲存的 Teams 複製進度檔案正在使用中 (被此應用程式的另一個執行個體或其他程式使用)。請稍候再試。</value></data>
+  <data name="Teams_StepTeams" xml:space="preserve"><value>團隊</value></data>
+  <data name="Teams_StepChats" xml:space="preserve"><value>聊天</value></data>
+  <data name="Teams_NoneSelected" xml:space="preserve"><value>未選取團隊</value></data>
+  <data name="Teams_NoChatsSelected" xml:space="preserve"><value>未選取聊天</value></data>
+  <data name="Teams_Chats_Header" xml:space="preserve"><value>聊天</value></data>
+  <data name="Teams_Chats_None" xml:space="preserve"><value>不要複製任何聊天</value></data>
+  <data name="Teams_Chats_NoneHint" xml:space="preserve"><value>僅複製您選擇的團隊。這是預設值。</value></data>
+  <data name="Teams_Chats_Copy" xml:space="preserve"><value>複製聊天</value></data>
+  <data name="Teams_Chats_CopyHint" xml:space="preserve"><value>選擇要複製的聊天。每個都會成為目標中的新群組聊天;複製聊天需要目標註冊的用戶端密碼。</value></data>
+  <data name="Teams_Chats_SelectAll" xml:space="preserve"><value>選取所有聊天</value></data>
+  <data name="Teams_Chats_Clear" xml:space="preserve"><value>清除聊天</value></data>
+  <data name="Teams_Chats_NeedOne" xml:space="preserve"><value>請勾選至少一個聊天,或選擇「不要複製任何聊天」並回到上一步選取團隊。</value></data>
+  <data name="Teams_Chats_NothingChosen" xml:space="preserve"><value>未選擇任何要複製的項目:請回到上一步勾選團隊,或選擇「複製聊天」。</value></data>
+  <data name="Teams_Choose_TeamsHeader" xml:space="preserve"><value>要複製的團隊</value></data>
+  <data name="Teams_Choose_Reload" xml:space="preserve"><value>重新載入</value></data>
+  <data name="Teams_Choose_ReloadTip" xml:space="preserve"><value>再次讀取您的團隊與聊天。</value></data>
+  <data name="Teams_Choose_ChatsHeader" xml:space="preserve"><value>尋找其他人的聊天</value></data>
+  <data name="Teams_Choose_ChatsIntro" xml:space="preserve"><value>聊天是透過其中的人員找到的。選擇您想要其聊天的人員,然後將他們的聊天新增到下方清單。</value></data>
+  <data name="Teams_Choose_Step1" xml:space="preserve"><value>1.  選擇人員</value></data>
+  <data name="Teams_Choose_Step2" xml:space="preserve"><value>2.  將他們的聊天新增到清單</value></data>
+  <data name="Teams_Choose_FindTip" xml:space="preserve"><value>輸入姓名的開頭或電子郵件地址,然後按一下「尋找人員」。</value></data>
+  <data name="Teams_Choose_Or" xml:space="preserve"><value>或</value></data>
+  <data name="Teams_Choose_PeopleList" xml:space="preserve"><value>找到的人員</value></data>
+  <data name="Teams_Choose_PeopleSelectAll" xml:space="preserve"><value>選取所有人員</value></data>
+  <data name="Teams_Choose_PeopleClear" xml:space="preserve"><value>清除人員</value></data>
 </root>

@@ -32,7 +32,11 @@ public sealed class VerificationReportService(SharePointService spService)
         // Opt-in "Deep verify Office files" (see Docs/DEEP-VERIFY-PLAN.md). Callers must pass the
         // LIVE checkbox state here, not a settings re-read — this is the only gate for the whole
         // feature. Every candidate is deep-verified when this is on — no count cap or time budget.
-        bool deepVerifyOffice = false)
+        bool deepVerifyOffice = false,
+        // The run repaired invalid names (NameSanitizer): the target holds the repaired names, so the source is compared under them.
+        bool autoFixNames = false,
+        // The files the run changed on purpose ("Fix links to copied content"): the same labels the source scan uses.
+        IReadOnlyCollection<string>? linkFixedFiles = null)
     {
         int softStart = Math.Min(maxParallel, 8);
         using var controller = new AdaptiveParallelismController(maxParallel, softStart);
@@ -107,12 +111,13 @@ public sealed class VerificationReportService(SharePointService spService)
             // TargetSubFolderPath with no wrapper name. NavigatePath is what we resolve-then-scan
             // from; BasePath is what the results get labeled with — matching the source side's
             // SourceName/"" labeling so the two scans' relative paths actually align for the join.
+            string Repaired(string p) => autoFixNames ? NameSanitizer.FixFolderPath(p) : p;
             var targetRoots = roots
                 .Select(r => new TargetRoot(
                     r.TargetDriveId,
                     r.TargetParentItemId,
-                    r.IsLibrary ? r.TargetSubFolderPath : CombinePath(r.TargetSubFolderPath, r.SourceName),
-                    r.IsLibrary ? "" : r.SourceName,
+                    Repaired(r.IsLibrary ? r.TargetSubFolderPath : CombinePath(r.TargetSubFolderPath, r.SourceName)),
+                    Repaired(r.IsLibrary ? "" : r.SourceName),
                     r.IsFolder,
                     r.IsLibrary))
                 .Distinct()
@@ -124,8 +129,22 @@ public sealed class VerificationReportService(SharePointService spService)
 
             var sourceFiles = await sourceTask;
             var targetFiles = await targetTask;
+            if (autoFixNames)
+                // Same repair the copy applied, name by name, so a renamed file is matched to its copy instead of showing as missing.
+                // (A name shortened because the whole path was too long is not reproduced here.)
+                sourceFiles = sourceFiles.Select(f => f with { RelativePath = NameSanitizer.FixFolderPath(f.RelativePath), Name = NameSanitizer.FixSegment(f.Name) }).ToList();
             progress?.Report(new ScanProgress(sourceCount, targetCount)); // final tally, bypassing the throttle
             var (comparison, deepCandidates) = Merge(sourceFiles, targetFiles);
+            if (linkFixedFiles is { Count: > 0 })
+            {
+                var fixedKeys = new HashSet<string>(linkFixedFiles.Select(k => autoFixNames ? NameSanitizer.FixFolderPath(k) : k), StringComparer.OrdinalIgnoreCase);
+                foreach (var row in comparison.Where(r => fixedKeys.Contains(r.RelativePath) && r.Status is ComparisonStatus.ContentMismatch or ComparisonStatus.DateMismatch))
+                {
+                    row.Status = ComparisonStatus.Unverified;
+                    row.Note = Loc.T("Svc_Ver_LinksFixedNote");
+                }
+                deepCandidates.RemoveAll(c => fixedKeys.Contains(c.Row.RelativePath));
+            }
 
             if (deepVerifyOffice && deepCandidates.Count > 0)
                 await RunDeepVerifyPassAsync(deepCandidates, controller, maxParallel, activityLog, ct);

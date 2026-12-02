@@ -141,7 +141,8 @@ public partial class MainViewModel : ObservableObject
             StatusMessage = Loc.T("VM_VerifyRescanning", verifyLow);
             var roots  = VerificationRoot.FromCopyJobs(CopyJobs);
             var result = await _verificationReportService.RunAsync(
-                roots, MaxParallelCopies, onActivity, onScanned, _verifyCts.Token, deepVerify);
+                roots, MaxParallelCopies, onActivity, onScanned, _verifyCts.Token, deepVerify, autoFixNames: _runAutoFixNames,
+                linkFixedFiles: LinkFixing.All.Where(c => c.Outcome == LinkOutcome.Fixed && c.VerifyKey.Length > 0).Select(c => c.VerifyKey).Distinct(StringComparer.OrdinalIgnoreCase).ToList());
             StatusMessage = Loc.T("VM_VerifyWriting", verifyLow);
             // Off the UI thread: ClosedXML SaveAs is CPU-heavy on 100k+ row runs.
             await Task.Run(() => ExcelReportWriter.Write(dlg.FileName, result));
@@ -252,6 +253,11 @@ public partial class MainViewModel : ObservableObject
                     Settings.PreserveMetadata     = PreserveMetadata;
                     Settings.ReapplyFolderMetadataEveryRun = ReapplyFolderMetadataEveryRun;
                     Settings.KeepVersionLabels    = KeepVersionLabels;
+                    Settings.AutoFixNames         = AutoFixNames;
+                    Settings.FixLinks             = FixLinks;
+                    Settings.CopySiteGroupMembers = CopySiteGroupMembers;
+                    Settings.CopySiteAppearance = CopySiteAppearance;
+                    Settings.IncrementalChanges   = IncrementalChanges;
                     Settings.CopyNavigation       = CopyNavigation;
                     Settings.CopyLookupDependencies = CopyLookupDependencies;
                     Settings.CopyTermSets         = CopyTermSets;
@@ -280,7 +286,7 @@ public partial class MainViewModel : ObservableObject
     {
         0 => SourceConnected,
         1 => IsSiteScope
-               ? SourceConnected
+               ? SourceConnected && !SiteWithNothingChosen()
                : SourceLibraries.Any(l => l.GetCheckedNodes().Any()),
         2 => TargetConnected && SitePairsReady() &&
              (NeedsTargetFolder ? SelectedTargetFolder != null : true) &&
@@ -362,6 +368,7 @@ public partial class MainViewModel : ObservableObject
             SourceUrl   = SourceUrl,
             TargetUrl   = TargetUrl,
             CopyMode    = CopyMode,
+            AutoFixNames = _runAutoFixNames,
             Roots       = BuildSavedRoots(),
             Interrupted = true,
         });
@@ -419,8 +426,18 @@ public partial class MainViewModel : ObservableObject
         }
     }
 
+    // The outcome in numbers, for the completion line on the progress page (the sentence above is written for the report page's buttons).
+    public string CopyOutcomeText => FailedCount > 0
+        ? Loc.T("VM_OutcomeFailures", SuccessCount, FailedCount, SkippedCount)
+        : CancelledCount > 0
+            ? Loc.T("VM_OutcomeCanceled", SuccessCount, CancelledCount, SkippedCount)
+            : Loc.T("VM_OutcomeClean", SuccessCount, SkippedCount);
+    public string CopyOutcomeGlyph => FailedCount > 0 || CancelledCount > 0 ? "" : "";
+
     private void NotifyReportVerdict()
     {
+        OnPropertyChanged(nameof(CopyOutcomeText));
+        OnPropertyChanged(nameof(CopyOutcomeGlyph));
         OnPropertyChanged(nameof(ReportHasFailures));
         OnPropertyChanged(nameof(ReportWasCanceled));
         OnPropertyChanged(nameof(ReportIsClean));
@@ -494,6 +511,11 @@ public partial class MainViewModel : ObservableObject
                 TotalCount     = TotalCount,
                 TotalSize      = HasKnownTotalSize ? _bytesFinalTally : 0,
                 CopyMode     = CopyMode,
+                AutoFixNames = _runAutoFixNames,
+                LinksFixed   = LinkFixing.FixedCount,
+                LinksLeft    = LinkFixing.LeftCount,
+                LinkFixedFiles = LinkFixing.All.Where(c => c.Outcome == LinkOutcome.Fixed && c.VerifyKey.Length > 0).Select(c => c.VerifyKey).Distinct(StringComparer.OrdinalIgnoreCase).ToList(),
+                HasLinkReport = LinkFixing.All.Count > 0,
                 Items        = CopyResults.Select(ToSavedItem).ToList(),
                 Sites        = _runSitePairs.Select(p => new SavedReportSite { Label = p.Label, SourceUrl = p.SourceUrl, TargetUrl = p.TargetUrl, Status = p.RunStatus, Summary = p.Summary }).ToList(),
                 Roots        = BuildSavedRoots(),
@@ -503,6 +525,9 @@ public partial class MainViewModel : ObservableObject
                 ThrottleSummary = _lastThrottleSummary,
             };
             // The full report supersedes the journal — but only once it is really on disk.
+            if (report.HasLinkReport) ReportHistoryService.SaveLinkReport(report.Id, LinkFixing.CsvLines());
+            _lastLinkReportRunId = report.Id;
+            RefreshLinkReportState();
             if (ReportHistoryService.Save(report)) EndRunJournal(complete: true);
         }
         catch { /* non-critical */ }
