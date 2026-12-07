@@ -1582,7 +1582,28 @@ public partial class SharePointService
     public async Task<FileMetadata?> GetFolderOwnMetadataAsync(string siteUrl, string folderUniqueId)
     {
         var m = await GetFolderCurrentMetadataAsync(siteUrl, folderUniqueId);
-        if (m == null) return null;
+        if (m == null)
+        {
+            // The read with Author/Editor expanded is refused for some folders ("The $expand query is not valid for field 'Author'", HTTP 400).
+            // The dates alone are enough to keep the manifest from stamping its placeholder date on the folder.
+            try
+            {
+                using var resp = await SendSharePointRequestAsync(token =>
+                {
+                    var r = new HttpRequestMessage(HttpMethod.Get, $"{siteUrl.TrimEnd('/')}/_api/web/GetFolderById('{folderUniqueId}')/ListItemAllFields?$select=Id,Created,Modified");
+                    r.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+                    r.Headers.Accept.ParseAdd("application/json;odata=nometadata");
+                    return r;
+                }, siteUrl);
+                if (!resp.IsSuccessStatusCode) return null;
+                using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
+                DateTimeOffset? Date(string name) => doc.RootElement.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String &&
+                    DateTimeOffset.TryParse(v.GetString(), System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var dt) ? dt : null;
+                var cr = Date("Created"); var mo = Date("Modified");
+                return cr == null && mo == null ? null : new FileMetadata { CreatedDateTime = cr, ModifiedDateTime = mo };
+            }
+            catch (Exception) { return null; }
+        }
         var (_, authorEmail, editorEmail, created, modified, colorTag, colorHex, _, _) = m.Value;
         return new FileMetadata
         {

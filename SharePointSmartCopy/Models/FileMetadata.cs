@@ -18,5 +18,9 @@ public class FileMetadata
     // A FOLDER's custom content type name (a Document Set or other folder-based type); null for the plain Folder type.
     public string?         ContentTypeName  { get; init; }
 
+    // Content approval of the source item (0 approved, 1 rejected, 2 pending, 3 draft) and the approver's comment; set only when the target library uses content approval.
+    public int?            ModerationStatus   { get; set; }
+    public string?         ModerationComments { get; set; }
+
     public Dictionary<string, object?> CustomFields { get; init; } = [];
 }

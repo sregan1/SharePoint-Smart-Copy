@@ -26,6 +26,7 @@ public partial class SharePointService
         public int Active;
         public bool Off;
         public bool? MinorEnabled;       // null = not read yet
+        public bool Moderated;           // content approval is on: switching minor versions off makes a write create a NEW major version that needs approval
         public int? DraftLimit;          // MajorWithMinorVersionsLimit, sent again on restore
         public int? DraftVisibility;     // DraftVersionVisibility, sent again on restore
         public bool Denied;              // the setting cannot be changed here (no permission, or it kept failing): stamp as before
@@ -116,14 +117,128 @@ public partial class SharePointService
         return (false, false, false);
     }
 
+    // Content approval: a library that uses it needs each file's source approval status carried over (the import marks everything approved otherwise).
+    private readonly ConcurrentDictionary<string, bool> _moderatedByList = new(StringComparer.OrdinalIgnoreCase);
+
+    public async Task<bool> IsModeratedAsync(string siteUrl, string listId)
+    {
+        var key = $"{siteUrl.TrimEnd('/')}|{listId}";
+        if (_moderatedByList.TryGetValue(key, out var cached)) return cached;
+        try
+        {
+            using var resp = await SendSharePointRequestAsync(token =>
+            {
+                var r = new HttpRequestMessage(HttpMethod.Get, $"{siteUrl.TrimEnd('/')}/_api/web/lists('{listId}')?$select=EnableModeration");
+                r.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+                r.Headers.Accept.ParseAdd("application/json;odata=nometadata");
+                return r;
+            }, siteUrl);
+            if (!resp.IsSuccessStatusCode) return false;
+            using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
+            var on = doc.RootElement.TryGetProperty("EnableModeration", out var e) && e.ValueKind == JsonValueKind.True;
+            if (on) _moderatedByList[key] = on;   // only "on" is remembered: a structure copy turns it on at the end of the run
+            return on;
+        }
+        catch (Exception) { return false; }
+    }
+
+    // When the source library uses content approval, reads the source item's approval status and comment into the metadata (one REST call per
+    // file, only in that case). Never throws: without it the file arrives as before (approved).
+    public async Task LoadModerationAsync(string srcDriveId, string srcItemId, string tgtDriveId, string tgtParentItemId, SharePointSmartCopy.Models.FileMetadata metadata, CancellationToken ct = default)
+    {
+        try
+        {
+            // The SOURCE library decides: a structure copy turns content approval on at the target only at the end of the run, so the target
+            // does not use it yet while the files are copied.
+            var src = await GetSharePointIdsAsync(srcDriveId, srcItemId, ct);
+            if (src == null || !await IsModeratedAsync(src.Value.siteUrl, src.Value.listId)) return;
+            var siteUrl = src.Value.siteUrl;
+            using var resp = await SendSharePointRequestAsync(token =>
+            {
+                var r = new HttpRequestMessage(HttpMethod.Get, $"{siteUrl.TrimEnd('/')}/_api/web/lists('{src.Value.listId}')/items({src.Value.listItemId})?$select=OData__ModerationStatus,OData__ModerationComments");
+                r.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+                r.Headers.Accept.ParseAdd("application/json;odata=nometadata");
+                return r;
+            }, siteUrl, cancellationToken: ct);
+            if (!resp.IsSuccessStatusCode) return;
+            using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync(ct));
+            var root = doc.RootElement;
+            if (root.TryGetProperty("OData__ModerationStatus", out var st) && st.ValueKind == JsonValueKind.Number && st.TryGetInt32(out var status)) metadata.ModerationStatus = status;
+            if (root.TryGetProperty("OData__ModerationComments", out var c) && c.ValueKind == JsonValueKind.String) metadata.ModerationComments = c.GetString();
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
+        catch (Exception) { /* the file arrives approved, as before */ }
+    }
+
+    // Approval statuses that could not be put on a copied file yet because the target library does not use content approval yet (a structure copy
+    // turns it on after the content is copied): written by FlushModerationAsync, which LibraryCopyService.ApplyPendingSettingsAsync calls.
+    private static readonly ConcurrentQueue<(string SiteUrl, string ListId, string Path, int Status, string? Comments)> _pendingModeration = new();
+
+    public void QueueModeration(string siteUrl, string listId, string serverRelativeUrl, int status, string? comments)
+        => _pendingModeration.Enqueue((siteUrl, listId, serverRelativeUrl, status, comments));
+
+    public async Task<List<string>> FlushModerationAsync(CancellationToken ct = default)
+    {
+        var notes = new List<string>();
+        var failures = 0;
+        while (_pendingModeration.TryDequeue(out var p))
+        {
+            var err = await SetModerationByPathAsync(p.SiteUrl, p.ListId, p.Path, p.Status, p.Comments, ct);
+            if (err != null && ++failures <= 3) notes.Add($"{p.Path}: {err}");
+        }
+        if (failures > 3) notes.Add($"… and {failures - 3} more files whose approval status could not be set");
+        return notes;
+    }
+
+    // Puts a content-approval status (1 rejected, 2 pending) and the approver's comment on a copied file. A system update: no new version.
+    public async Task<string?> SetModerationByPathAsync(string siteUrl, string listId, string serverRelativeUrl, int status, string? comments, CancellationToken ct = default)
+    {
+        try
+        {
+            using var idResp = await SendSharePointRequestAsync(token =>
+            {
+                var r = new HttpRequestMessage(HttpMethod.Get, $"{siteUrl.TrimEnd('/')}/_api/web/GetFileByServerRelativePath({ServerRelativePathArg(serverRelativeUrl)})/ListItemAllFields?{ServerRelativePathAliasQuery(serverRelativeUrl)}&$select=Id");
+                r.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+                r.Headers.Accept.ParseAdd("application/json;odata=nometadata");
+                return r;
+            }, siteUrl, cancellationToken: ct);
+            if (!idResp.IsSuccessStatusCode) return $"Approval status: could not find the item (HTTP {(int)idResp.StatusCode})";
+            using var idDoc = JsonDocument.Parse(await idResp.Content.ReadAsStringAsync(ct));
+            if (!idDoc.RootElement.TryGetProperty("Id", out var idEl)) return null;
+
+            var values = new List<object> { new { FieldName = "_ModerationStatus", FieldValue = status.ToString() } };
+            if (!string.IsNullOrEmpty(comments)) values.Add(new { FieldName = "_ModerationComments", FieldValue = comments });
+            var payload = JsonSerializer.Serialize(new { formValues = values, bNewDocumentUpdate = false });
+            using var resp = await SendSharePointRequestAsync(token =>
+            {
+                var r = new HttpRequestMessage(HttpMethod.Post, $"{siteUrl.TrimEnd('/')}/_api/web/lists('{listId}')/items({idEl.GetInt32()})/ValidateUpdateListItem");
+                r.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+                r.Headers.Accept.ParseAdd("application/json;odata=nometadata");
+                r.Content = new StringContent(payload, Encoding.UTF8, "application/json");
+                return r;
+            }, siteUrl, cancellationToken: ct);
+            var body = await resp.Content.ReadAsStringAsync(ct);
+            if (!resp.IsSuccessStatusCode) return $"Approval status: HTTP {(int)resp.StatusCode} — {body[..Math.Min(body.Length, 300)]}";
+            using var doc = JsonDocument.Parse(body);
+            if (doc.RootElement.TryGetProperty("value", out var arr))
+                foreach (var el in arr.EnumerateArray())
+                    if (el.TryGetProperty("HasException", out var he) && he.ValueKind == JsonValueKind.True &&
+                        el.TryGetProperty("FieldName", out var fn) && fn.GetString() is "_ModerationStatus" or "_ModerationComments")
+                        return $"Approval status: {fn.GetString()} refused — {(el.TryGetProperty("ErrorMessage", out var em) ? em.GetString() : "")}";
+            return null;
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
+        catch (Exception ex) when (ex is HttpRequestException or JsonException) { return "Approval status: " + ex.Message; }
+    }
+
     // The library's versioning settings; null when they cannot be read (the answer is not cached, the next stamp asks again).
-    private async Task<(bool MinorEnabled, int? Limit, int? Visibility)?> ReadVersioningAsync(string siteUrl, string listId)
+    private async Task<(bool MinorEnabled, int? Limit, int? Visibility, bool Moderated)?> ReadVersioningAsync(string siteUrl, string listId)
     {
         try
         {
             using var resp = await SendSharePointRequestAsync(token =>
             {
-                var r = new HttpRequestMessage(HttpMethod.Get, $"{siteUrl.TrimEnd('/')}/_api/web/lists('{listId}')?$select=EnableMinorVersions,MajorWithMinorVersionsLimit,DraftVersionVisibility");
+                var r = new HttpRequestMessage(HttpMethod.Get, $"{siteUrl.TrimEnd('/')}/_api/web/lists('{listId}')?$select=EnableMinorVersions,MajorWithMinorVersionsLimit,DraftVersionVisibility,EnableModeration");
                 r.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
                 r.Headers.Accept.ParseAdd("application/json;odata=nometadata");
                 return r;
@@ -133,7 +248,8 @@ public partial class SharePointService
             var root = doc.RootElement;
             if (!root.TryGetProperty("EnableMinorVersions", out var e)) return null;
             int? Int(string name) => root.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.Number && v.TryGetInt32(out var n) ? n : null;
-            return (e.ValueKind == JsonValueKind.True, Int("MajorWithMinorVersionsLimit"), Int("DraftVersionVisibility"));
+            return (e.ValueKind == JsonValueKind.True, Int("MajorWithMinorVersionsLimit"), Int("DraftVersionVisibility"),
+                root.TryGetProperty("EnableModeration", out var mod) && mod.ValueKind == JsonValueKind.True);
         }
         catch (Exception) { return null; }
     }
@@ -223,11 +339,12 @@ public partial class SharePointService
         {
             if (gate.MinorEnabled == null && !gate.Off)
             {
-                if (await ReadVersioningAsync(siteUrl, listId) is { } v) { gate.MinorEnabled = v.MinorEnabled; gate.DraftLimit = v.Limit; gate.DraftVisibility = v.Visibility; }
+                if (await ReadVersioningAsync(siteUrl, listId) is { } v) { gate.MinorEnabled = v.MinorEnabled; gate.DraftLimit = v.Limit; gate.DraftVisibility = v.Visibility; gate.Moderated = v.Moderated; }
             }
         }
         finally { gate.Mutex.Release(); }
-        if (gate.MinorEnabled != true || gate.Denied) return await write();   // not read yet (null): this stamp goes ahead, the next asks again
+        if (gate.MinorEnabled != true || gate.Denied || gate.Moderated) return await write();   // a moderated library is left as it is: turning minor versions off there turns every approved file into a new pending major version
+        // (MinorEnabled null = not read yet: this stamp goes ahead, the next asks again)
 
         var published = await IsPublishedFileAsync(siteUrl, listId, itemNo);
         if (published == null) return await write();

@@ -62,7 +62,8 @@ public partial class SharePointService
         }
         if (deltaLink == null) { result.MustRestart = true; result.RestartReason = Loc.T("Delta_NoBookmark"); return []; }
 
-        var nodes = previous.Nodes.ToDictionary(n => n.Id, StringComparer.Ordinal);
+        // tolerate duplicate ids in a bookmark saved by an older version (last one wins)
+        var nodes = previous.Nodes.GroupBy(n => n.Id, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.Last(), StringComparer.Ordinal);
         var byId = changed.Where(c => c.Id != null).GroupBy(c => c.Id!).ToDictionary(g => g.Key, g => g.Last(), StringComparer.Ordinal);
         var pathCache = new Dictionary<string, string?>(StringComparer.Ordinal);
 

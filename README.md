@@ -24,6 +24,8 @@ A free and open source Windows desktop application for copying files, libraries,
 | **Forms — choose forms and copy them to the target** | **Forms — results with per-form warnings** |
 | ![Flows — lists and columns matched to the target](SharePointSmartCopy/Docs/screenshots/20_flows_lists.png) | ![Flows — report with items to review](SharePointSmartCopy/Docs/screenshots/23_flows_report.png) |
 | **Flows — match lists and columns** | **Flows — what was written and what to review** |
+| ![Teams — choose teams and channels](SharePointSmartCopy/Docs/screenshots/25_teams_teams.png) | ![Teams — copy results](SharePointSmartCopy/Docs/screenshots/30_teams_results.png) |
+| **Teams — pick teams, channels and chats** | **Teams — results for teams and chats** |
 
 ---
 

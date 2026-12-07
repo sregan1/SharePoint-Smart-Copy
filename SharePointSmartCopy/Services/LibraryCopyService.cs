@@ -621,6 +621,8 @@ public class LibraryCopyService(SharePointService spService)
             }
             if (failed.Count > 0) notes.Add($"{title[(title.IndexOf('|') + 1)..]}: {Loc.T("Svc_Set_Failed", string.Join(", ", failed))}");
         }
+        // approval statuses of pending and rejected files, which need content approval to be on
+        notes.AddRange(await spService.FlushModerationAsync());
         return notes;
     }
 

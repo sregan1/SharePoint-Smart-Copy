@@ -2,7 +2,7 @@
 
 *Copy files and folders between SharePoint Online sites*
 
-**Version 4.3.0  ·  December 2026**
+**Version 4.3.1  ·  December 2026**
 
 ---
 
@@ -586,12 +586,33 @@ After importing a package into Power Automate, **recreate each connection and re
 **Other tools → Teams** opens a seven-step wizard (Connect, Teams, Chats, Options, Review, Copy, Results), the same shape as Forms.
 
 1. **Connect** — sign in to the source tenant and, in different-tenant mode, to the target tenant. Each side has its own **Sign in** button; while the browser sign-in is open you can click **Cancel** to stop waiting, then **Retry**, and a sign-in that fails or is canceled leaves the other side as it was. **Sign in as someone else** switches the account. A side that is already signed in on the main window shows as connected. Next stays disabled until every side needed is signed in.
+
+   ![The Teams Connect step with both tenants signed in](SharePointSmartCopy/Docs/screenshots/24_teams_connect.png)
+
 2. **Teams** — your teams (each channel marked standard, private or shared, with its member count and whether its files folder is reachable) load automatically. **Tick the teams** to copy: several together (**Select all** ticks every team, **Clear** unticks them). Under each team its channels are ticked too: **untick a channel to leave it out** (General is always copied, because every team has one). **Reload** reads the lists again. Tick no team to copy only chats.
+
+   ![The Teams step with channels ticked](SharePointSmartCopy/Docs/screenshots/25_teams_teams.png)
+
 3. **Chats** — chats are optional and **"Don't copy any chats" is the default**. Choose **Copy chats** to tick the signed-in account's own chats; with a client secret saved for the source registration the **administrator view** is the default instead (tick **Only show my own teams and chats** on the Connect step to list just your account's, which needs no secret): in two numbered steps, choose people (type a name or email and click **Find people**, or **Show all people**, which typing then narrows), then **Add their chats**. More than five people ask for confirmation first, and the button becomes **Stop** while the chats are read; a chat between two of the chosen people is listed once. **Select all chats** and **Clear chats** work on the chat list. Meeting chats can't be copied. Reading other people's chats needs Microsoft's protected-API approval, which the tool explains when it is missing.
+
+   ![The Teams Chats step in the administrator view](SharePointSmartCopy/Docs/screenshots/26_teams_chats.png)
+
 4. **Options** — the name pattern for the copies and what to copy: settings, members and owners, files, and messages. **Remove me as owner when the copy is done** takes the account that ran the copy out of the new team at the end, provided the copied members include another owner. The pattern uses `{name}` for the original team's name, so `{name} (copy)` makes "Sales (copy)" from "Sales". With several teams the pattern must contain `{name}`. For a chat: nothing to choose.
+
+   ![The Teams Options step](SharePointSmartCopy/Docs/screenshots/27_teams_options.png)
+
 5. **Review** — a summary of what will be copied, and a table of every team with the name its copy will get. The table also shows how many of each team's channels will be copied. Change any name in the table: names must not be empty or the same as each other. A copy with the same name as an earlier copy continues that copy; a different name creates a new team. Between two tenants this step also checks who from the source teams has an account in the target, found by email through the same identity mapping the SharePoint copies use, and lists each person once however many teams they are in. Anyone with no match is left out; click **Map people…** to map them now.
+
+   ![The Teams Review step with the names of the copies and the people check](SharePointSmartCopy/Docs/screenshots/28_teams_review.png)
+
 6. **Copy** — a live log with **Cancel**. Several teams are copied two at a time, then the chats one after another, each into its own new group chat, and a team that fails does not stop the others (a permission problem, which would hit every team the same way, stops starting new ones). Cancel stops after the teams running. Copying again with more channels ticked continues into the same team and adds just those channels.
+
+   ![The Teams Copy step with its live log](SharePointSmartCopy/Docs/screenshots/29_teams_copy.png)
+
 7. **Results** — laid out like the Files report: a banner for the outcome (green, amber for warnings, red for failures, gray if canceled) with the tenant and owner, number tiles (Teams copied out of the batch, channels, members, files and messages, plus failed, left out and duration), and a status line for each part of each team with every warning. A single team has **Open in Teams**; for several, each team's link is on its Team line. **Copy report** puts the full text on the clipboard. **Copy another** goes back to step 2.
+
+   ![The Teams Results step with a warning](SharePointSmartCopy/Docs/screenshots/30_teams_results.png)
+
 
 **What is copied.** A team's settings, members and owners, every channel (standard, private and shared, each with its own member list), each channel's files with their version history and dates, and, if you choose, each channel's messages and replies with their original time and author. Inline images come along. A chat is copied, with its messages, into a new group chat with the same people. The imported history is visible to the chat's original (mapped) people; the account that ran the copy sees it only if it was one of them.
 

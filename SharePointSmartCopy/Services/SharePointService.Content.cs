@@ -187,6 +187,77 @@ public partial class SharePointService
         return SortVersions(all);
     }
 
+    // Graph's version lastModifiedBy is not always the "Modified By" of the version history: it shows the other account after a same-site copy
+    // by someone else, and the app (without an email) for content created by an app, a flow or an earlier migration tool. SharePoint's own
+    // version list carries what people see, so each older version's editor is read from there (matched by version label) and replaces the
+    // Graph value. Versions SharePoint has no email for keep the Graph value. One REST call per file with more than one version; never throws.
+    private readonly SemaphoreSlim _versionEditorGate = new(4);
+
+    public async Task EnrichVersionEditorsAsync(string driveId, string itemId, List<DriveItemVersion> versions, CancellationToken ct = default)
+    {
+        if (versions.Count < 2) return;
+        try
+        {
+            var ids = await GetSharePointIdsAsync(driveId, itemId, ct);
+            if (ids == null) return;
+            var (siteUrl, listId, listItemId) = ids.Value;
+
+            var editors = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            await _versionEditorGate.WaitAsync(ct);
+            try
+            {
+                string? next = $"{siteUrl.TrimEnd('/')}/_api/web/lists('{listId}')/items({listItemId})/versions";
+                while (next != null)
+                {
+                    var url = next;
+                    using var resp = await SendSharePointRequestAsync(token =>
+                    {
+                        var r = new HttpRequestMessage(HttpMethod.Get, url);
+                        r.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+                        r.Headers.Accept.ParseAdd("application/json;odata=nometadata");
+                        return r;
+                    }, siteUrl, cancellationToken: ct);
+                    if (!resp.IsSuccessStatusCode) return;
+                    using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync(ct));
+                    if (doc.RootElement.TryGetProperty("value", out var arr))
+                        foreach (var el in arr.EnumerateArray())
+                        {
+                            if (!el.TryGetProperty("VersionLabel", out var lbl) || lbl.ValueKind != JsonValueKind.String) continue;
+                            if (!el.TryGetProperty("Editor", out var ed) || ed.ValueKind != JsonValueKind.Object) continue;
+                            // a FieldUserValue carries Email; some accounts come back without one (then the Graph value stays)
+                            var mail = ed.TryGetProperty("Email", out var em) && em.ValueKind == JsonValueKind.String ? em.GetString() : null;
+                            if (!string.IsNullOrWhiteSpace(mail) && mail.Contains('@')) editors[NormalizeVersionLabel(lbl.GetString()!)] = mail;
+                        }
+                    next = doc.RootElement.TryGetProperty("odata.nextLink", out var nl) && nl.ValueKind == JsonValueKind.String ? nl.GetString() : null;
+                }
+            }
+            finally { _versionEditorGate.Release(); }
+
+            if (editors.Count == 0) return;
+            foreach (var v in versions)
+            {
+                if (v.Id == null || !editors.TryGetValue(NormalizeVersionLabel(v.Id), out var email)) continue;
+                v.LastModifiedBy = new IdentitySet
+                {
+                    User = new Microsoft.Graph.Models.Identity
+                    {
+                        Id = v.LastModifiedBy?.User?.Id,
+                        AdditionalData = new Dictionary<string, object?> { ["email"] = email },
+                    }
+                };
+            }
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
+        catch (Exception) { /* keep the Graph people */ }
+    }
+
+    // "3", "3.0" and "3.0 " are the same label.
+    private static string NormalizeVersionLabel(string label)
+    {
+        label = label.Trim();
+        return label.Contains('.') ? label : label + ".0";
+    }
+
     // ── Graph $batch metadata + versions ─────────────────────────────────────
 
     private const string GraphBaseUrl = "https://graph.microsoft.com/v1.0";

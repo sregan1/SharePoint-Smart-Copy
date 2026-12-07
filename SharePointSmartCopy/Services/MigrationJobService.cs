@@ -2189,15 +2189,28 @@ public class MigrationJobService(SharePointService spService)
             if (selfReferentialPaths.Count > 0)
             {
                 var metaLock = new object();
+                var selfReferentialFailed = new List<string>();
                 await Parallel.ForEachAsync(selfReferentialPaths,
                     new ParallelOptions { MaxDegreeOfParallelism = 6, CancellationToken = cancellationToken },
                     async (path, ct) =>
                     {
                         var guid = path.Length == 0 ? rootFolderGuid! : folderGuids[path];
-                        var meta = await spService.GetFolderOwnMetadataAsync(targetSiteUrl, guid);
+                        // A failed or throttled read must not leave the manifest's placeholder date on a folder that already exists
+                        // at the target (a delta run, or a copy into an existing folder), so it is retried before giving up.
+                        FileMetadata? meta = null;
+                        for (int attempt = 1; attempt <= 3 && !ct.IsCancellationRequested; attempt++)
+                        {
+                            meta = await spService.GetFolderOwnMetadataAsync(targetSiteUrl, guid);
+                            if (meta?.CreatedDateTime != null && meta.ModifiedDateTime != null) break;
+                            if (attempt < 3) await Task.Delay(attempt * 1000, ct);
+                        }
                         if (meta != null)
                             lock (metaLock) effectiveFolderMetadata[path] = meta;
+                        else
+                            lock (metaLock) selfReferentialFailed.Add(path.Length == 0 ? "/" : path);
                     });
+                if (selfReferentialFailed.Count > 0)
+                    activityLog?.Report(Loc.T("Svc_Mig_FolderDatesUnread", selfReferentialFailed.Count, string.Join(" | ", selfReferentialFailed.Take(3))));
             }
 
             // Deferred overwrite deletes. Every source download, encryption and blob upload for this
@@ -2663,9 +2676,12 @@ public class MigrationJobService(SharePointService spService)
             metadata    = metaTask.Result;
             allVersions = versionsTask.Result;
         }
+        await spService.LoadModerationAsync(job.SourceDriveId, job.SourceItemId, job.TargetDriveId, job.TargetParentItemId, metadata, ct);
+        if (metadata.ModerationStatus is 1 or 2 || (metadata.ModerationStatus == 0 && !string.IsNullOrEmpty(metadata.ModerationComments))) { result.PostImportModerationStatus = metadata.ModerationStatus; result.PostImportModerationComments = metadata.ModerationComments; }
         var versions    = maxVersions > 0 && allVersions.Count > maxVersions
             ? allVersions.TakeLast(maxVersions).ToList()
             : allVersions;
+        await spService.EnrichVersionEditorsAsync(job.SourceDriveId, job.SourceItemId, versions, ct);
 
         // The import takes a file's creator and Created date from its FIRST version, so a file whose Created By differs from that version's
         // editor (content an earlier migration tool moved) needs a stamp afterwards, and so does one with a person that has no email.

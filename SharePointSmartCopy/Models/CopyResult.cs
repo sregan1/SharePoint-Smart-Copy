@@ -25,6 +25,9 @@ public partial class CopyResult : ObservableObject
     // no email, or a Created By that differs from the first version's editor), so they can be stamped after the import. Not saved with the history.
     [System.Text.Json.Serialization.JsonIgnore]
     public FileMetadata? PostImportMetadata { get; set; }
+    // The source file's content approval when it is pending (2) or rejected (1) and its comment: applied to the target file after the import.
+    public int? PostImportModerationStatus { get; set; }
+    public string? PostImportModerationComments { get; set; }
 
     public static string UpToDate => SharePointSmartCopy.Localization.Loc.T("Res_UpToDate");
 

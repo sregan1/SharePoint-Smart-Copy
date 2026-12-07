@@ -600,6 +600,17 @@ public partial class SharePointService
         return current;
     }
 
+    // True when the folder has no children at all (used to notice a library-root target that was emptied since the last delta run).
+    internal async Task<bool> IsFolderEmptyAsync(string driveId, string itemId, CancellationToken ct = default)
+    {
+        var page = await Graph.Drives[driveId].Items[itemId].Children.GetAsync(cfg =>
+        {
+            cfg.QueryParameters.Top = 1;
+            cfg.QueryParameters.Select = ["id"];
+        }, ct);
+        return page?.Value == null || page.Value.Count == 0;
+    }
+
     // Fetches a single item directly (no recursion) for verification of a plain single-file root.
     internal async Task<ScannedFile?> GetFileForVerificationAsync(string driveId, string itemId, string relativePath)
     {

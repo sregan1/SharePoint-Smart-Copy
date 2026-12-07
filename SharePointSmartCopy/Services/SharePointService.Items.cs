@@ -19,6 +19,19 @@ namespace SharePointSmartCopy.Services;
 // Partial class SharePointService: Items. The shared fields, constructor and core setup live in SharePointService.cs.
 public partial class SharePointService
 {
+
+    // Best effort: the upload address of a session is pre-authorized, so it needs no token. Never throws and never waits long.
+    private static async Task CancelUploadSessionAsync(string? uploadUrl)
+    {
+        if (string.IsNullOrEmpty(uploadUrl)) return;
+        try
+        {
+            using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(15) };
+            using var resp = await http.DeleteAsync(uploadUrl);
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException) { /* the placeholder then expires with the session */ }
+    }
+
     // ── Upload ────────────────────────────────────────────────────────────────
 
     // Fetches all file children of a folder in one paginated pass.
@@ -549,13 +562,28 @@ public partial class SharePointService
         var uploadTask = new Microsoft.Graph.LargeFileUploadTask<DriveItem>(
             session!, content, 32 * 320 * 1024, Graph.RequestAdapter);
 
-        var uploadResult = await uploadTask.UploadAsync(new Progress<long>(uploaded =>
+        // An upload session that is abandoned (the run was canceled, or a slice failed for good) leaves an empty placeholder file at the
+        // target until the session expires; a later run then fails on it with 409 "name already exists" and the file is never completed.
+        // So the session is canceled (DELETE on its upload address) whenever the upload does not finish.
+        UploadResult<DriveItem> uploadResult;
+        try
         {
-            if (size > 0) progress?.Report((int)(uploaded * 100 / size));
-        }), cancellationToken: ct);
+            uploadResult = await uploadTask.UploadAsync(new Progress<long>(uploaded =>
+            {
+                if (size > 0) progress?.Report((int)(uploaded * 100 / size));
+            }), cancellationToken: ct);
+        }
+        catch
+        {
+            await CancelUploadSessionAsync(session!.UploadUrl);
+            throw;
+        }
 
         if (!uploadResult.UploadSucceeded)
+        {
+            await CancelUploadSessionAsync(session!.UploadUrl);
             throw new Exception(Loc.T("Svc_Sp_LargeFileUploadFailed"));
+        }
 
         progress?.Report(100);
         return uploadResult.ItemResponse?.Id ?? string.Empty;

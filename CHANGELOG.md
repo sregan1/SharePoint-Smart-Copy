@@ -4,6 +4,21 @@ All notable changes to SharePoint Smart Copy are documented here.
 
 ---
 
+## 4.3.1 — 2026-12-07
+
+### Fixed
+
+- **"Copy only what changed" after the target library was emptied** — when the target is a library root and everything in it has been deleted, the next run now reads the whole source again (and says so in the log) instead of finishing with 0 files copied and moving the bookmark on. Before, only a missing target folder was noticed.
+- **An empty folder in the first run broke every later "Copy only what changed" run** — the scan reports an empty folder twice, so the saved bookmark held the same item twice and the next run stopped right after "Scanning source". The bookmark is now saved without duplicates, and a bookmark saved by an earlier version with duplicates is read correctly, so it needs no editing.
+- **Folders that already exist at the target showed 2000-01-01 as Created and Modified** after a delta run in Migration API mode, or after copying a folder into an existing target folder. The copy reads such a folder's current dates so the import restates them; that read was refused by SharePoint for some folders (HTTP 400, "The $expand query is not valid for field 'Author'") and the placeholder date was written. It now falls back to a read of the dates alone, and a folder whose dates still cannot be read is named in the log.
+- **Libraries with content approval** — in Migration API mode, pending and rejected files arrived as drafts, the approver's comment was lost, and (with "Don't add an extra minor version" on) every approved file got a new pending major version, so it showed up in the approvers' queue. Now:
+  - a library that uses content approval is left as it is by "Don't add an extra minor version" (the option does not switch minor versions off there);
+  - the approval status (approved, pending, rejected, draft) and the approver's comment of each source file are carried to the target. Pending and rejected statuses are written once content approval is on at the target; for a library or site copy that is at the end of the run, when the held-back list settings are applied. Costs one extra read per file, only when the source library uses content approval. Enhanced REST mode does not carry the status yet.
+- **Who saved an older version** — the person of each older version came from Microsoft Graph, which is not always what the version history shows: after a "Copy to" within the same site it can be the account that saved last, and for content made by an app, a flow or an earlier migration tool it has no email, so the current editor was put on every version. The person of each older version is now read from SharePoint's own version list (SharePoint REST, one extra read per file with more than one version, at most four at a time). A version SharePoint gives no email for keeps the Graph value, as before.
+- **A large file whose upload was interrupted blocked the next run** — a cancelled or failed upload left an empty placeholder file at the target, so the rerun failed with "name already exists" (HTTP 409) for that file. The unfinished upload is now cancelled, which removes the placeholder, so a resumed copy writes the file normally.
+
+---
+
 ## 4.3.0 — 2026-12-02
 
 ### Added

@@ -534,6 +534,18 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
                 activityLog?.Report(Loc.T("Delta_TargetGone", targetFolder));
                 previous = null;
             }
+            // A library-root target cannot go missing, but it can be emptied: the last run copied files, so an empty target means a full read.
+            else if (previous != null && targetFolder.Length == 0 && previous.Nodes.Count > 0)
+            {
+                bool targetEmpty;
+                try { targetEmpty = await spService.IsFolderEmptyAsync(copyJob.TargetDriveId, copyJob.TargetParentItemId, ct); }
+                catch (Exception ex) when (ex is not OperationCanceledException) { targetEmpty = false; }
+                if (targetEmpty)
+                {
+                    activityLog?.Report(Loc.T("Delta_TargetGone", "/"));
+                    previous = null;
+                }
+            }
             List<SharePointService.SourceFileEntry>? changes = null;
             var read = new DeltaReadResult();
             if (previous != null)
@@ -571,8 +583,10 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
             var idByPath = new Dictionary<string, string>(StringComparer.Ordinal) { [string.Empty] = rootId };
             foreach (var f in seen.Where(x => x.Folder)) idByPath[f.Path] = f.Id;
             var nodes = new List<DeltaNode>(seen.Count);
+            var seenIds = new HashSet<string>(StringComparer.Ordinal);
             foreach (var (id, path, folder) in seen)
             {
+                if (!seenIds.Add(id)) continue;   // an empty folder is scanned twice (folder entry + empty-folder entry)
                 var slash = path.LastIndexOf('/');
                 var parentPath = slash < 0 ? string.Empty : path[..slash];
                 if (!idByPath.TryGetValue(parentPath, out var parentId)) continue;   // inside a container the walk did not open: not tracked
@@ -1414,6 +1428,36 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
                     });
                 }
             }
+            // A pending or rejected source file arrives as a draft (the import takes no approval status): put its status and the approver's
+            // comment on the target file afterwards. Only files from a library that uses content approval are listed here.
+            var moderationCandidates = allTasks.Where(t => t.result.Status == CopyStatus.Success && t.result.PostImportModerationStatus != null).ToList();
+            if (moderationCandidates.Count > 0)
+            {
+                var modListIds = new System.Collections.Concurrent.ConcurrentDictionary<string, Task<string>>();
+                await Parallel.ForEachAsync(moderationCandidates,
+                    new ParallelOptions { MaxDegreeOfParallelism = 8, CancellationToken = cancellationToken },
+                    async (t, ct) =>
+                {
+                    var (job, result) = t;
+                    try
+                    {
+                        var sub = job.TargetSubFolderPath?.Trim('/');
+                        var rel = string.IsNullOrEmpty(sub)
+                            ? $"{job.TargetLibraryServerRelativeUrl}/{job.SourceName}"
+                            : $"{job.TargetLibraryServerRelativeUrl.TrimEnd('/')}/{sub}/{job.SourceName}";
+                        var listId = await modListIds.GetOrAdd($"{job.TargetSiteUrl}|{job.TargetLibraryServerRelativeUrl}",
+                            _ => spService.GetListIdByServerRelativeUrlAsync(job.TargetSiteUrl, job.TargetLibraryServerRelativeUrl));
+                        if (await spService.IsModeratedAsync(job.TargetSiteUrl, listId))
+                        {
+                            var err = await spService.SetModerationByPathAsync(job.TargetSiteUrl, listId, rel, result.PostImportModerationStatus!.Value, result.PostImportModerationComments, ct);
+                            if (err != null) result.ErrorMessage ??= err;
+                        }
+                        else spService.QueueModeration(job.TargetSiteUrl, listId, rel, result.PostImportModerationStatus!.Value, result.PostImportModerationComments);
+                    }
+                    catch (OperationCanceledException) { throw; }
+                    catch (Exception ex) { result.ErrorMessage ??= ex.Message; }
+                });
+            }
         }
         else
         {
@@ -1986,6 +2030,7 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
         var versions    = maxVersions > 0 && allVersions.Count > maxVersions
             ? allVersions.TakeLast(maxVersions).ToList()
             : allVersions;
+        await spService.EnrichVersionEditorsAsync(job.SourceDriveId, job.SourceItemId, versions, ct);
         result.VersionsTotal      = versions.Count;
         result.VersionsBytesTotal = versions.Sum(v => v.Size ?? metadata.Size ?? job.SourceSize ?? 0);
 

@@ -57,7 +57,9 @@ public class MigrationPackageBuilder
         DateTimeOffset Created,
         string? CreatedByEmail,
         List<VersionEntry> Versions,
-        Dictionary<string, string>? CustomFieldValues = null)
+        Dictionary<string, string>? CustomFieldValues = null,
+        int? ModerationStatus = null,
+        string? ModerationComments = null)
     {
         // Set true if this file's blob upload failed. BuildManifest skips failed entries so the
         // manifest never references blobs that weren't fully uploaded. Uploads now run in parallel
@@ -206,7 +208,9 @@ public class MigrationPackageBuilder
             Created:            fileMetadata.CreatedDateTime ?? DateTimeOffset.UtcNow,
             CreatedByEmail:     fileMetadata.CreatedByEmail,
             Versions:           entries,
-            CustomFieldValues:  customFields));
+            CustomFieldValues:  customFields,
+            ModerationStatus:   fileMetadata.ModerationStatus,
+            ModerationComments: fileMetadata.ModerationComments));
     }
 
     private int GetUserId(string? email)
@@ -410,6 +414,8 @@ public class MigrationPackageBuilder
                 E("Field", new XAttribute("Name", "Created_x0020_Date"), new XAttribute("Value", FormatDate(file.Created))),
                 E("Field", new XAttribute("Name", "Last_x0020_Modified"),new XAttribute("Value", FormatDate(currentVersion.LastModified))),
             };
+            if (!string.IsNullOrEmpty(file.ModerationComments))
+                fields.Add(E("Field", new XAttribute("Name", "_ModerationComments"), new XAttribute("Value", file.ModerationComments)));
             if (file.CustomFieldValues != null)
                 foreach (var (name, value) in file.CustomFieldValues)
                     fields.Add(E("Field", new XAttribute("Name", name), new XAttribute("Value", value)));
@@ -645,7 +651,7 @@ public class MigrationPackageBuilder
                     new XAttribute("Level", "1"),
                     new XAttribute("WorkflowVersion", "1"),
                     new XAttribute("ThreadIndex", "0"),
-                    new XAttribute("ModerationStatus", "Approved"),
+                    new XAttribute("ModerationStatus", file.ModerationStatus switch { 1 => "Denied", 2 => "Pending", 3 => "Draft", _ => "Approved" }),
                     new XAttribute("Name", file.FileName),
                     new XAttribute("DocId", file.FileId),
                     new XAttribute("ParentListId", listId),
