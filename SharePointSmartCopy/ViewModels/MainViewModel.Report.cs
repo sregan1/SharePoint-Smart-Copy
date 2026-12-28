@@ -318,7 +318,9 @@ public partial class MainViewModel : ObservableObject
     private void ResaveReportIfFolderIssues()
     {
         bool any; lock (_folderIssues) any = _folderIssues.Count > 0;
-        if (any && IsCopyComplete) SaveReport();
+        if (!any) return;
+        OnPropertyChanged(nameof(ReportVerdictText));
+        if (IsCopyComplete) SaveReport();
     }
 
     private RunJournal? _journal;
@@ -350,6 +352,7 @@ public partial class MainViewModel : ObservableObject
         SourceName          = j.SourceName,
         IsFolder            = j.IsFolder,
         IsLibrary           = j.IsLibrary,
+        IsPage              = j.IsPage,
         TargetDriveId       = j.TargetDriveId,
         TargetParentItemId  = j.TargetParentItemId,
         TargetSubFolderPath = j.TargetSubFolderPath,
@@ -410,9 +413,9 @@ public partial class MainViewModel : ObservableObject
 
     // ── The verdict banner at the top of the report ───────────────────────────
 
-    public bool ReportHasFailures => IsCopyComplete && FailedCount > 0;
-    public bool ReportWasCanceled => IsCopyComplete && FailedCount == 0 && CancelledCount > 0;
-    public bool ReportIsClean     => IsCopyComplete && FailedCount == 0 && CancelledCount == 0;
+    public bool ReportHasFailures => IsCopyComplete && (FailedCount > 0 || RunError != null);
+    public bool ReportWasCanceled => IsCopyComplete && FailedCount == 0 && RunError == null && CancelledCount > 0;
+    public bool ReportIsClean     => IsCopyComplete && RunError == null && FailedCount == 0 && CancelledCount == 0;
 
     // One sentence that says how the run ended and what to do about it.
     public string ReportVerdictText
@@ -420,19 +423,24 @@ public partial class MainViewModel : ObservableObject
         get
         {
             var total = SuccessCount + FailedCount + SkippedCount + CancelledCount;
-            return FailedCount > 0    ? Loc.T("VM_VerdictFailures", FailedCount, total)
+            return RunError != null   ? Loc.T("VM_VerdictRunError", RunError)
+                 : FailedCount > 0    ? Loc.T("VM_VerdictFailures", FailedCount, total)
                  : CancelledCount > 0 ? Loc.T("VM_VerdictCanceled", CancelledCount, total)
+                 : FolderIssuesSnapshot() is { Count: > 0 } notes
+                                      ? Loc.T("VM_VerdictClean", total) + "  " + Loc.T("VM_ReportNotesLine", notes.Count, notes[0].Length > 140 ? notes[0][..140] + "..." : notes[0])
                  : Loc.T("VM_VerdictClean", total);
         }
     }
 
     // The outcome in numbers, for the completion line on the progress page (the sentence above is written for the report page's buttons).
-    public string CopyOutcomeText => FailedCount > 0
+    public string CopyOutcomeText => RunError != null
+        ? Loc.T("VM_OutcomeRunError", SuccessCount, FailedCount, SkippedCount)
+        : FailedCount > 0
         ? Loc.T("VM_OutcomeFailures", SuccessCount, FailedCount, SkippedCount)
         : CancelledCount > 0
             ? Loc.T("VM_OutcomeCanceled", SuccessCount, CancelledCount, SkippedCount)
             : Loc.T("VM_OutcomeClean", SuccessCount, SkippedCount);
-    public string CopyOutcomeGlyph => FailedCount > 0 || CancelledCount > 0 ? "" : "";
+    public string CopyOutcomeGlyph => RunError != null || FailedCount > 0 || CancelledCount > 0 ? "" : "";
 
     private void NotifyReportVerdict()
     {
@@ -448,7 +456,7 @@ public partial class MainViewModel : ObservableObject
 
     // Shown on the report when something failed. It goes back to the Start step with "Copy if newer" chosen: everything that was copied is
     // then skipped as up to date, so only what failed (or is missing) is copied again, into the same target.
-    public bool ShowRetryFailed => IsCopyComplete && !IsUpdatingMetadata && !IsDemoMode && FailedCount > 0;
+    public bool ShowRetryFailed => IsCopyComplete && !IsUpdatingMetadata && !IsDemoMode && (FailedCount > 0 || RunError != null);
 
     [RelayCommand]
     private void RetryFailed()
@@ -491,6 +499,64 @@ public partial class MainViewModel : ObservableObject
 
     private List<string> FolderIssuesSnapshot() { lock (_folderIssues) return [.. _folderIssues]; }
 
+    // "Copy only what changed": what was deleted, renamed or moved at the source since the last run, one row each. The target is not changed.
+    private string _sourceChangesText = string.Empty;
+    private void AddSourceChanges()
+    {
+        var changes = _copyService.TakeSourceChanges();
+        if (changes.Count == 0) return;
+        // what the copy of the old path is called at the target, written like the other rows' target paths
+        static string OldTarget(CopyJob job, string folder, string path)
+        {
+            if (job.TargetLibraryServerRelativeUrl is not { Length: > 0 } library) return $"{job.TargetDisplayPath.TrimEnd('/')}/{path}";
+            var origin = Uri.TryCreate(job.TargetSiteUrl, UriKind.Absolute, out var u) ? u.GetLeftPart(UriPartial.Authority) : string.Empty;
+            return origin + "/" + string.Join('/', new[] { library, folder, path }.Select(p => p.Trim('/')).Where(p => p.Length > 0));
+        }
+        foreach (var (job, folder, change) in changes)
+        {
+            var newest = change.NewPath.Length > 0 ? change.NewPath : change.OldPath;
+            CopyResults.Add(new CopyResult
+            {
+                FileName          = newest[(newest.LastIndexOf('/') + 1)..],
+                SourcePath        = job.SourceDisplayPath.TrimEnd('/') + "/" + newest,
+                TargetPath        = OldTarget(job, folder, change.OldPath),
+                SourceSize        = 0,
+                Status            = CopyStatus.Skipped,
+                IsLibraryCreation = true,
+                ErrorMessage      = change.Kind switch
+                {
+                    SourceChangeKind.Deleted  => Loc.T("Delta_RowDeleted"),
+                    SourceChangeKind.MovedOut => Loc.T("Delta_RowMovedOut"),
+                    _                         => Loc.T("Delta_RowRenamed", change.OldPath),
+                },
+            });
+        }
+        _sourceChangesText = Loc.T("Delta_RowsSummary", changes.Count(c => c.Change.Kind == SourceChangeKind.Deleted), changes.Count(c => c.Change.Kind != SourceChangeKind.Deleted));
+        PushActivity(_sourceChangesText);
+        OnFolderIssue(_sourceChangesText);   // a note on the report and in History
+    }
+
+    // One line per run in the audit log (a report that is saved again adds none).
+    private string _auditedRun = string.Empty;
+    private void WriteAudit(SavedReport report)
+    {
+        if (_auditedRun == report.Id) return;
+        _auditedRun = report.Id;
+        var many = report.Sites.Count > 1;
+        var problem = AuditLog.Write(new AuditLog.Entry
+        {
+            RunId = report.Id, Started = report.Timestamp, Duration = report.Duration, Kind = CopyScope.ToString(),
+            SourceAccount = SignedInUser, TargetAccount = IsMultiTenant ? TargetSignedInUser : SignedInUser,
+            Source  = many ? string.Join(" ", report.Sites.Select(s => s.SourceUrl)) : report.SourceUrl,
+            Target  = many ? string.Join(" ", report.Sites.Select(s => s.TargetUrl)) : report.TargetUrl,
+            Options = $"Mode={report.CopyMode}; Existing={OverwriteMode}; Versions={CopyVersions}; Permissions={CopyPermissions}; OnlyChanges={IncrementalChanges && IsFilesScope}",
+            Copied  = report.SuccessCount, Failed = report.FailedCount, Skipped = report.SkippedCount, Canceled = report.CancelledCount, Problem = report.RunError,
+        });
+        if (problem == null) return;
+        PushActivity(problem);
+        OnFolderIssue(problem);
+    }
+
     private void SaveReport()
     {
         try
@@ -508,6 +574,7 @@ public partial class MainViewModel : ObservableObject
                 FailedCount    = FailedCount,
                 SkippedCount   = SkippedCount,
                 CancelledCount = CancelledCount,
+                RunError       = RunError ?? string.Empty,
                 TotalCount     = TotalCount,
                 TotalSize      = HasKnownTotalSize ? _bytesFinalTally : 0,
                 CopyMode     = CopyMode,
@@ -521,9 +588,11 @@ public partial class MainViewModel : ObservableObject
                 Roots        = BuildSavedRoots(),
                 // Kept with the run so History can offer "Map unresolved users" later, not just this screen.
                 UnresolvedUsers = [.. SpService.Unresolved.Snapshot()],
-                Notes = FolderIssuesSnapshot(),
                 ThrottleSummary = _lastThrottleSummary,
             };
+            WriteAudit(report);
+            // The run error first, so History shows it on the run's own line.
+            report.Notes = RunError == null ? FolderIssuesSnapshot() : [Loc.T("VM_VerdictRunError", RunError), .. FolderIssuesSnapshot()];
             // The full report supersedes the journal — but only once it is really on disk.
             if (report.HasLinkReport) ReportHistoryService.SaveLinkReport(report.Id, LinkFixing.CsvLines());
             _lastLinkReportRunId = report.Id;

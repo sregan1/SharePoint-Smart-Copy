@@ -157,10 +157,22 @@ public sealed class SiteAppearanceService(SharePointService sp)
         catch (Exception ex) when (ex is HttpRequestException or InvalidOperationException) { return (0, ex.Message); }
     }
 
+    // For a logo kept outside the source tenant (a CDN or a public website): no sign-in is attached, ever.
+    private static readonly HttpClient PublicHttp = new() { Timeout = TimeSpan.FromSeconds(60) };
+
     private async Task<(int Status, byte[] Bytes, string ContentType)> GetBytesAsync(string siteUrl, string absoluteUrl, CancellationToken ct)
     {
         try
         {
+            // The address comes from the site's own settings, so it can point anywhere. Our SharePoint token is good for the whole
+            // tenant: it goes only to the source site's own host, over https.
+            var address = new Uri(absoluteUrl);
+            if (address.Scheme != Uri.UriSchemeHttps) return (0, [], string.Empty);
+            if (!string.Equals(address.Host, new Uri(siteUrl).Host, StringComparison.OrdinalIgnoreCase))
+            {
+                using var pub = await PublicHttp.GetAsync(address, ct);
+                return ((int)pub.StatusCode, await pub.Content.ReadAsByteArrayAsync(ct), pub.Content.Headers.ContentType?.MediaType ?? string.Empty);
+            }
             using var resp = await sp.SendSharePointRequestAsync(token =>
             {
                 var r = new HttpRequestMessage(HttpMethod.Get, absoluteUrl);
@@ -169,6 +181,7 @@ public sealed class SiteAppearanceService(SharePointService sp)
             }, siteUrl, cancellationToken: ct);
             return ((int)resp.StatusCode, await resp.Content.ReadAsByteArrayAsync(ct), resp.Content.Headers.ContentType?.MediaType ?? string.Empty);
         }
-        catch (Exception ex) when (ex is HttpRequestException or InvalidOperationException) { return (0, [], ex.Message); }
+        catch (Exception ex) when (ex is HttpRequestException or InvalidOperationException || (ex is OperationCanceledException && !ct.IsCancellationRequested))
+        { return (0, [], ex.Message); }
     }
 }

@@ -171,7 +171,7 @@
   <data name="Ui_DeepVerifyOfficeFiles" xml:space="preserve"><value>تحقق عميق من ملفات Office</value></data>
   <data name="Ui_DownloadsBothCopiesOfEach" xml:space="preserve"><value>ينزّل نسختي كل ملف Office غير متطابق ويقارن محتواه الداخلي، متجاهلًا أجزاء البيانات الوصفية التي يعيد SharePoint كتابتها عند الرفع (معرّف المستند والخصائص المخصصة وغيرها). أبطأ — استخدمه عندما يلزم إثبات أن اختلاف التجزئة أو التاريخ حقيقي أو غير ضار.</value></data>
   <data name="Ui_TargetPath" xml:space="preserve"><value>مسار الهدف</value></data>
-  <data name="Ui_Back" xml:space="preserve"><value>← رجوع</value></data>
+  <data name="Ui_Back" xml:space="preserve"><value>→ رجوع</value></data>
   <data name="Ui_StartNewCopy" xml:space="preserve"><value>بدء نسخ جديد</value></data>
   <data name="Ui_ColumnMappings" xml:space="preserve"><value>تعيينات الأعمدة</value></data>
   <data name="Ui_SourceColumn" xml:space="preserve"><value>عمود المصدر</value></data>
@@ -211,21 +211,21 @@
   <data name="Settings_LanguageRestart" xml:space="preserve"><value>يسري التغيير عند التشغيل التالي للتطبيق.</value></data>
   <data name="VM_StatusPending" xml:space="preserve"><value>⏳ قيد الانتظار</value></data>
   <data name="VM_StatusProcessing" xml:space="preserve"><value>⟳ جارٍ المعالجة…</value></data>
-  <data name="VM_StatusFailed" xml:space="preserve"><value>❌ فشل</value></data>
-  <data name="VM_StatusSkipped" xml:space="preserve"><value>⏭ تم التخطي</value></data>
+  <data name="VM_StatusFailed" xml:space="preserve"><value>✗ فشل</value></data>
+  <data name="VM_StatusSkipped" xml:space="preserve"><value>↷ تم التخطي</value></data>
   <data name="VM_StatusCancelledSymbol" xml:space="preserve"><value>⊘ تم الإلغاء</value></data>
-  <data name="VM_StatusSuccess" xml:space="preserve"><value>✅ نجح</value></data>
+  <data name="VM_StatusSuccess" xml:space="preserve"><value>✓ نجح</value></data>
   <data name="VM_Dash" xml:space="preserve"><value>—</value></data>
-  <data name="VM_StatusApplied" xml:space="preserve"><value>✅ تم التطبيق</value></data>
+  <data name="VM_StatusApplied" xml:space="preserve"><value>✓ تم التطبيق</value></data>
   <data name="VM_StatusWarning" xml:space="preserve"><value>⚠ تحذير</value></data>
-  <data name="VM_StatusCancelledBlocked" xml:space="preserve"><value>🚫 تم الإلغاء</value></data>
+  <data name="VM_StatusCancelledBlocked" xml:space="preserve"><value>⊘ تم الإلغاء</value></data>
   <data name="VM_DurationHMS" xml:space="preserve"><value>{0}س {1}د {2}ث</value></data>
   <data name="VM_DurationMS" xml:space="preserve"><value>{0}د {1}ث</value></data>
   <data name="VM_DurationS" xml:space="preserve"><value>{0}ث</value></data>
-  <data name="VM_SummaryWithCancelled" xml:space="preserve"><value>✅ {0}   ❌ {1}   ⏭ {2}   🚫 {3}   ⏱ {4}{5}</value></data>
-  <data name="VM_Summary" xml:space="preserve"><value>✅ {0}   ❌ {1}   ⏭ {2}   ⏱ {3}{4}</value></data>
+  <data name="VM_SummaryWithCancelled" xml:space="preserve"><value>✓ {0}   ✗ {1}   ↷ {2}   ⊘ {3}   ⏱ {4}{5}</value></data>
+  <data name="VM_Summary" xml:space="preserve"><value>✓ {0}   ✗ {1}   ↷ {2}   ⏱ {3}{4}</value></data>
   <data name="VM_Unnamed" xml:space="preserve"><value>(بدون اسم)</value></data>
-  <data name="VM_SourceConnectedAs" xml:space="preserve"><value>✅ متصل باسم {0}</value></data>
+  <data name="VM_SourceConnectedAs" xml:space="preserve"><value>✓ متصل باسم {0}</value></data>
   <data name="VM_DemoCheckedOut" xml:space="preserve"><value>الملف مسحوب للتحرير في المصدر</value></data>
   <data name="VM_DemoSizeLimit" xml:space="preserve"><value>الملف يتجاوز حد الرفع البالغ 250 GB</value></data>
   <data name="VM_ThrottleRetryAttempt" xml:space="preserve"><value>SharePoint يقيّد الطلبات — إعادة المحاولة خلال {0:N0} ث (المحاولة {1}/{2})…</value></data>
@@ -233,7 +233,7 @@
   <data name="VM_ParallelismReduced" xml:space="preserve"><value>تم تقليل التوازي إلى {0} مسار (حماية من التقييد)…</value></data>
   <data name="VM_ParallelismRestored" xml:space="preserve"><value>تمت استعادة التوازي إلى {0} مسار.</value></data>
   <data name="VM_Connecting" xml:space="preserve"><value>جارٍ الاتصال…</value></data>
-  <data name="VM_ErrorPrefix" xml:space="preserve"><value>❌ {0}</value></data>
+  <data name="VM_ErrorPrefix" xml:space="preserve"><value>✗ {0}</value></data>
   <data name="VM_LoadingLibraries" xml:space="preserve"><value>جارٍ تحميل المكتبات…</value></data>
   <data name="VM_ErrorLoadingLibraries" xml:space="preserve"><value>خطأ في تحميل المكتبات: {0}</value></data>
   <data name="VM_LoadingSitePages" xml:space="preserve"><value>جارٍ تحميل صفحات الموقع…</value></data>
@@ -241,9 +241,9 @@
   <data name="VM_ErrorLoadingSitePages" xml:space="preserve"><value>خطأ في تحميل صفحات الموقع: {0}</value></data>
   <data name="VM_ItemNumber" xml:space="preserve"><value>(العنصر {0})</value></data>
   <data name="VM_ErrorLoadingFolder" xml:space="preserve"><value>خطأ في تحميل المجلد: {0}</value></data>
-  <data name="VM_Connected" xml:space="preserve"><value>✅ متصل</value></data>
+  <data name="VM_Connected" xml:space="preserve"><value>✓ متصل</value></data>
   <data name="VM_CreateNewList" xml:space="preserve"><value>[ إنشاء قائمة جديدة ]</value></data>
-  <data name="VM_ConnectedConsentNote" xml:space="preserve"><value>✅ متصل · ملاحظة: مطلوب موافقة إضافية للبيانات الوصفية — أعد الاتصال لمنحها</value></data>
+  <data name="VM_ConnectedConsentNote" xml:space="preserve"><value>✓ متصل · ملاحظة: مطلوب موافقة إضافية للبيانات الوصفية — أعد الاتصال لمنحها</value></data>
   <data name="VM_ConfigureMappingsCount" xml:space="preserve"><value>تكوين التعيينات ({0} أعمدة)</value></data>
   <data name="VM_ConfigureMappings" xml:space="preserve"><value>تكوين التعيينات</value></data>
   <data name="VM_ConfigureMappingsUnmatched" xml:space="preserve"><value>تكوين التعيينات  ⚠ {0} من {1} غير مطابق</value></data>
@@ -319,7 +319,7 @@
   <data name="VM_VerifyScanProgress" xml:space="preserve"><value>{0}… تم العثور على {1:N0} ملف مصدر، {2:N0} ملف هدف</value></data>
   <data name="VM_VerifyRescanning" xml:space="preserve"><value>إعادة فحص المصدر والهدف من أجل {0}…</value></data>
   <data name="VM_VerifyWriting" xml:space="preserve"><value>جارٍ كتابة مصنف {0}…</value></data>
-  <data name="VM_VerifyComplete" xml:space="preserve"><value>✔ اكتمل {0}: {1:N0} متطابق، {2:N0} اختلاف في المحتوى، {3:N0} اختلاف في التاريخ، {4:N0} في المصدر فقط، {5:N0} في الهدف فقط</value></data>
+  <data name="VM_VerifyComplete" xml:space="preserve"><value>✓ اكتمل {0}: {1:N0} متطابق، {2:N0} اختلاف في المحتوى، {3:N0} اختلاف في التاريخ، {4:N0} في المصدر فقط، {5:N0} في الهدف فقط</value></data>
   <data name="VM_VerifyUnverified" xml:space="preserve"><value>، {0:N0} غير موثَّق (لا توجد إشارة قابلة للمقارنة)</value></data>
   <data name="VM_VerifyReportWritten" xml:space="preserve"><value>تم إنشاء تقرير {0}: {1}</value></data>
   <data name="VM_VerifyScanErrors" xml:space="preserve"><value>⚠ تعذّر فحص {0} جذر — راجع علامة تبويب أخطاء الفحص</value></data>
@@ -328,9 +328,9 @@
   <data name="VM_VerifyErrorWarn" xml:space="preserve"><value>⚠ خطأ في {0}: {1}</value></data>
   <data name="Dlg_ColLoadWarn" xml:space="preserve"><value>⚠ {0}</value></data>
   <data name="Dlg_NoMappableColumns" xml:space="preserve"><value>ℹ لم يتم العثور على أعمدة قابلة للتعيين. الأنواع المدعومة: Text وNote وNumber وBoolean وDate وChoice وMulti-choice وPerson وManaged Metadata.</value></data>
-  <data name="Dlg_ColStatusCreateSkip" xml:space="preserve"><value>✅ سيتم إنشاء {0}    ⚠ تم تخطي {1}</value></data>
-  <data name="Dlg_ColStatusMapCreateSkip" xml:space="preserve"><value>✅ تم تعيين {0}    + سيتم إنشاء {1}    ⚠ تم تخطي {2}</value></data>
-  <data name="Dlg_ColStatusMapSkip" xml:space="preserve"><value>✅ تم تعيين {0}    ⚠ تم تخطي {1}</value></data>
+  <data name="Dlg_ColStatusCreateSkip" xml:space="preserve"><value>✓ سيتم إنشاء {0}    ⚠ تم تخطي {1}</value></data>
+  <data name="Dlg_ColStatusMapCreateSkip" xml:space="preserve"><value>✓ تم تعيين {0}    + سيتم إنشاء {1}    ⚠ تم تخطي {2}</value></data>
+  <data name="Dlg_ColStatusMapSkip" xml:space="preserve"><value>✓ تم تعيين {0}    ⚠ تم تخطي {1}</value></data>
   <data name="Dlg_ColHeaderLibrary" xml:space="preserve"><value>اختر الأعمدة التي سيتم إنشاؤها في المكتبة الهدف الجديدة. لن يتم إنشاء الأعمدة المضبوطة على 'تخطي'.</value></data>
   <data name="Dlg_ColHeaderFiles" xml:space="preserve"><value>عيّن أعمدة المصدر إلى أعمدة الهدف، أو اختر 'إنشاء في الهدف' لإضافة عمود مفقود إلى مكتبة الوجهة. سيتم تخطي الأعمدة غير المطابقة ما لم تحدد هدفًا لها. استخدم المطابقة التلقائية لمطابقة الأعمدة حسب الاسم تلقائيًا.</value></data>
   <data name="Dlg_ColAction" xml:space="preserve"><value>الإجراء</value></data>
@@ -339,7 +339,7 @@
   <data name="Dlg_SkipThisColumn" xml:space="preserve"><value>── تخطي هذا العمود ──</value></data>
   <data name="Dlg_ColTargetColumn" xml:space="preserve"><value>عمود الهدف</value></data>
   <data name="Dlg_Connecting" xml:space="preserve"><value>جارٍ الاتصال…</value></data>
-  <data name="Dlg_Connected" xml:space="preserve"><value>✅ متصل</value></data>
+  <data name="Dlg_Connected" xml:space="preserve"><value>✓ متصل</value></data>
   <data name="Dlg_FilterXlsx" xml:space="preserve"><value>مصنف Excel (*.xlsx)|*.xlsx</value></data>
   <data name="Dlg_Scanning" xml:space="preserve"><value>جارٍ الفحص…</value></data>
   <data name="Dlg_DeepComparison" xml:space="preserve"><value>مقارنة عميقة</value></data>
@@ -366,7 +366,7 @@
 
 {0}</value></data>
   <data name="Dlg_ErrorTitle" xml:space="preserve"><value>خطأ</value></data>
-  <data name="Dlg_ConnectFailed" xml:space="preserve"><value>❌ {0}</value></data>
+  <data name="Dlg_ConnectFailed" xml:space="preserve"><value>✗ {0}</value></data>
   <data name="Svc_Sheet_Overview" xml:space="preserve"><value>نظرة عامة</value></data>
   <data name="Svc_Sheet_Source" xml:space="preserve"><value>المصدر</value></data>
   <data name="Svc_Sheet_Target" xml:space="preserve"><value>الهدف</value></data>
@@ -460,7 +460,7 @@
   <data name="Svc_ScanConcUp" xml:space="preserve"><value>⬆ تزامن الفحص: {0}/{1} (استعادة)</value></data>
   <data name="Svc_ScanningSource" xml:space="preserve"><value>جارٍ فحص المصدر بحثًا عن الملفات المراد نسخها...</value></data>
   <data name="Svc_NativeCopying" xml:space="preserve"><value>جارٍ نسخ المجلد الخاص '{0}' بشكل أصلي (للحفاظ على ارتباط دفتر الملاحظات/الحزمة)...</value></data>
-  <data name="Svc_SkippedExists" xml:space="preserve"><value>⏭ تم تخطي '{0}' — موجود بالفعل في الهدف</value></data>
+  <data name="Svc_SkippedExists" xml:space="preserve"><value>↷ تم تخطي '{0}' — موجود بالفعل في الهدف</value></data>
   <data name="Svc_NativeDone" xml:space="preserve"><value>✓ اكتمل النسخ الأصلي لـ '{0}'</value></data>
   <data name="Svc_NativeFailedErr" xml:space="preserve"><value>⚠ فشل النسخ الأصلي لـ '{0}': {1}</value></data>
   <data name="Svc_ScanProgress" xml:space="preserve"><value>جارٍ فحص المصدر: تم العثور حتى الآن على {0:N0} ملف...</value></data>
@@ -675,7 +675,7 @@
   <data name="Ui2_CustomColumnsAuto" xml:space="preserve"><value>يتم نسخ جميع قيم الأعمدة المخصصة تلقائيًا.</value></data>
   <data name="Ui2_FoldersEnumerated" xml:space="preserve"><value>يتم تعداد المجلدات بشكل متكرر أثناء النسخ.</value></data>
   <data name="Ui2_FilesItemsEnumerated" xml:space="preserve"><value>يتم تعداد الملفات في كل مكتبة والعناصر في كل قائمة وقت النسخ.</value></data>
-  <data name="Ui2_AppRegsIntro" xml:space="preserve"><value>خزّن تسجيل تطبيق Azure AD واحدًا أو أكثر. التسجيل المحدد عند النقر فوق حفظ يصبح التسجيل النشط. يحتاج كل تطبيق إلى الأذونات المفوَّضة Sites.ReadWrite.All وFiles.ReadWrite.All مع موافقة المسؤول.</value></data>
+  <data name="Ui2_AppRegsIntro" xml:space="preserve"><value>خزّن تسجيل تطبيق Azure AD واحدًا أو أكثر. يحتاج كل تطبيق إلى الأذونات المفوَّضة Sites.ReadWrite.All وFiles.ReadWrite.All (Microsoft Graph) مع موافقة المسؤول.</value></data>
   <data name="Ui2_AppRegsSetup" xml:space="preserve"><value>الإعداد: portal.azure.com ← Azure Active Directory ← App registrations ← New registration. أضف عنوان URI لإعادة التوجيه من نوع Mobile/Desktop هو http://localhost. ضمن API permissions، أضف أذونات Graph المفوَّضة: Sites.ReadWrite.All + Files.ReadWrite.All، ثم امنح موافقة المسؤول.</value></data>
   <data name="Ui2_NoMappableColumnsDetail" xml:space="preserve"><value>لا تحتوي مكتبة المصدر على أعمدة مخصصة من نوع مدعوم. الأنواع المدعومة: Text وNote وNumber وBoolean وDate وChoice وMulti-choice وPerson وManaged Metadata. أعمدة البحث غير مدعومة.</value></data>
   <data name="Ui_ProgressItems" xml:space="preserve"><value>{0} من {1} عنصر تمت معالجته</value></data>
@@ -692,7 +692,7 @@
   <data name="Svc_Sp_MigrationJobStalled" xml:space="preserve"><value>لم يُبلغ SharePoint عن أي تقدم في هذا الاستيراد لمدة {0} دقيقة، لذا تم التخلي عنه. تم وضع علامة فشل على ملفاته؛ أعد تشغيل النسخ لإعادة محاولتها.</value></data>
   <data name="Ui_SingleTenant" xml:space="preserve"><value>مستأجر واحد</value></data>
   <data name="Ui_MultiTenant" xml:space="preserve"><value>عدة مستأجرين</value></data>
-  <data name="Ui_MultiTenantHint" xml:space="preserve"><value>النسخ بين مستأجرَي Microsoft 365 مختلفين. تسجّل الدخول بشكل منفصل إلى المصدر وإلى الهدف. اختر تسجيل تطبيق الهدف في الإعدادات.</value></data>
+  <data name="Ui_MultiTenantHint" xml:space="preserve"><value>النسخ بين مستأجرَي Microsoft 365 مختلفين. تسجّل الدخول بشكل منفصل إلى المصدر وإلى الهدف.</value></data>
   <data name="Ui_TargetRegistration" xml:space="preserve"><value>تسجيل الهدف:</value></data>
   <data name="Ui_TargetRegistrationHint" xml:space="preserve"><value>وضع عدة مستأجرين: تسجيل التطبيق المستخدم لتسجيل الدخول إلى مستأجر الهدف. يعيد &quot;مثل المصدر&quot; استخدام تسجيل المصدر، ويجب حينها أن يكون تطبيقًا متعدد المستأجرين.</value></data>
   <data name="Ui_ResumeRun" xml:space="preserve"><value>استئناف / تشغيل مرة أخرى</value></data>
@@ -1458,7 +1458,7 @@
   <data name="Forms_LogCopied" xml:space="preserve"><value>تم نسخ السجل إلى الحافظة.</value></data>
   <data name="Forms_LogCopyFailed" xml:space="preserve"><value>تعذر نسخ السجل لأن برنامجًا آخر يستخدم الحافظة. حاول مرة أخرى.</value></data>
   <data name="Forms_LogName" xml:space="preserve"><value>سجل النسخ</value></data>
-  <data name="Forms_NextRewriteFlows" xml:space="preserve"><value>التالي: إذا كانت هناك تدفقات تستخدم هذه النماذج، فافتح &quot;إعادة كتابة التدفقات للهدف&quot; من النافذة الرئيسية. تقرأ الأداة معرّفات النماذج التي حفظتها عملية النسخ هذه وتوجّه كل تدفق إلى النموذج الجديد.</value></data>
+  <data name="Forms_NextRewriteFlows" xml:space="preserve"><value>التالي: إذا كانت هناك تدفقات تستخدم هذه النماذج، فافتح "التدفقات" من النافذة الرئيسية. تقرأ الأداة معرّفات النماذج التي حفظتها عملية النسخ هذه وتوجّه كل تدفق إلى النموذج الجديد.</value></data>
   <data name="Forms_NoFormsTitle" xml:space="preserve"><value>لم يتم العثور على نماذج</value></data>
   <data name="Forms_NotCopiedNote" xml:space="preserve"><value>ما يتم نسخه: الأسئلة والتفرعات والإعدادات والمظهر. وما لا يتم نسخه: الردود (استخدم &quot;تصدير الردود…&quot; في الخطوة الأولى لحفظها في Excel) والمتعاونون ومن تمت مشاركة النموذج معهم. كل نسخة هي نموذج جديد يملكه حساب الهدف، وقد تحتاج الصور إلى إضافتها مرة أخرى.</value></data>
   <data name="Forms_ResultSuccessOne" xml:space="preserve"><value>اكتمل النسخ: تم نسخ النموذج</value></data>
@@ -1771,7 +1771,7 @@
   <data name="Teams_Res_RowChannels" xml:space="preserve"><value>تم إنشاء {0}، {1} موجودة مسبقًا.</value></data>
   <data name="Teams_Res_RowChat" xml:space="preserve"><value>تم إنشاء المحادثة الجماعية "{0}" في المستأجر {1}، ومالكها {2}.</value></data>
   <data name="Teams_Res_RowFiles" xml:space="preserve"><value>تم نسخ {0}، وفشل {1}.</value></data>
-  <data name="Teams_Res_RowLeftOut" xml:space="preserve"><value>لا توجد مطابقة لـ {0} في الهدف وتم استبعاده. عيّنه ضمن الإعدادات &gt; تعيين الهوية، ثم شغّل النسخ مرة أخرى.</value></data>
+  <data name="Teams_Res_RowLeftOut" xml:space="preserve"><value>لا توجد مطابقة لـ {0} في الهدف وتم استبعاده. عيّنه ضمن تعيين الهوية، ثم شغّل النسخ مرة أخرى.</value></data>
   <data name="Teams_Res_RowMembers" xml:space="preserve"><value>تمت إضافة {0}.</value></data>
   <data name="Teams_Res_RowMessages" xml:space="preserve"><value>تم استيراد {0}، {1} موجودة مسبقًا، فشلت {2}، ونُشرت {3} باسم المستخدم الذي ينسخ لعدم وجود مطابقة للمؤلف.</value></data>
   <data name="Teams_Res_RowTeam" xml:space="preserve"><value>تم إنشاء "{0}" في المستأجر {1}، ومالكه {2}.</value></data>
@@ -1815,7 +1815,7 @@
   <data name="Teams_SummaryMessages" xml:space="preserve"><value>الرسائل: {0} مستوردة، {1} موجودة مسبقًا، {2} فشلت؛ {3} نُشرت باسمك لعدم وجود مطابقة للمؤلف في الهدف.</value></data>
   <data name="Teams_Target" xml:space="preserve"><value>ستُنشأ النسخة في الحساب الذي سجّلت الدخول به ({0}).</value></data>
   <data name="Teams_TargetOtherTenant" xml:space="preserve"><value>ستُنشأ النسخة في مستأجر الهدف، باسم {0}. تتم مطابقة الأشخاص مع حسابات الهدف عبر بريدهم الإلكتروني، باستخدام تعيين الهوية لديك.</value></data>
-  <data name="Teams_UnresolvedPeople" xml:space="preserve"><value>لا توجد مطابقة في الهدف لـ {0} شخص وتم استبعادهم. عيّنهم ضمن الإعدادات &gt; تعيين الهوية وشغّل النسخ مرة أخرى:</value></data>
+  <data name="Teams_UnresolvedPeople" xml:space="preserve"><value>لا توجد مطابقة في الهدف لـ {0} شخص وتم استبعادهم. عيّنهم ضمن تعيين الهوية وشغّل النسخ مرة أخرى:</value></data>
   <data name="Teams_Warn_Channel" xml:space="preserve"><value>لم تُنشأ القناة {0}: {1}</value></data>
   <data name="Teams_Warn_ChannelMembers" xml:space="preserve"><value>تعذرت قراءة أعضاء {0}: {1}</value></data>
   <data name="Teams_Warn_FilesFailed" xml:space="preserve"><value>{0}: فشل نسخ {1} ملف. شغّل النسخ مرة أخرى لإعادة المحاولة.</value></data>
@@ -1839,7 +1839,7 @@
   <data name="VM_ColumnNotReadable" xml:space="preserve"><value>لم يتم نسخ العمود &apos;{0}&apos;: أفاد SharePoint بأنه غير موجود في القائمة المصدر (ربما تغيّر اسمه الداخلي أو تمت إزالة العمود). تم نسخ الأعمدة الأخرى والعناصر.</value></data>
   <data name="Pre_CancelledByUser" xml:space="preserve"><value>تم إلغاء النسخ عند الفحص قبل النسخ. لم يتم نسخ أي شيء.</value></data>
   <data name="Pre_NotAttempted" xml:space="preserve"><value>لم يتم النسخ: تم إلغاء النسخ عند الفحص قبل النسخ.</value></data>
-  <data name="Ui_PrecheckPassedLine" xml:space="preserve"><value>✔ اجتاز الفحص قبل النسخ: تم فحص {0:N0} من أسماء ومسارات الملفات والمجلدات في الوجهة للتحقق من المسافات في البداية أو النهاية، والأسماء المنتهية بنقطة، والأسماء التي تتجاوز 255 حرفًا، والمسارات التي تتجاوز 400 حرف.</value></data>
+  <data name="Ui_PrecheckPassedLine" xml:space="preserve"><value>✓ اجتاز الفحص قبل النسخ: تم فحص {0:N0} من أسماء ومسارات الملفات والمجلدات في الوجهة للتحقق من المسافات في البداية أو النهاية، والأسماء المنتهية بنقطة، والأسماء التي تتجاوز 255 حرفًا، والمسارات التي تتجاوز 400 حرف.</value></data>
   <data name="Ui_PrecheckFlaggedLine" xml:space="preserve"><value>⚠ الفحص قبل النسخ: تعذر نسخ {0:N0} من أصل {1:N0} من أسماء ومسارات الملفات والمجلدات كما هي (مسافات في البداية أو النهاية، أو أسماء منتهية بنقطة، أو أسماء تتجاوز 255 حرفًا، أو مسارات تتجاوز 400 حرف).</value></data>
   <data name="Ui_PrecheckTitle" xml:space="preserve"><value>الفحص قبل النسخ: عناصر لا يمكن نسخها</value></data>
   <data name="Ui_PrecheckIntro" xml:space="preserve"><value>{0:N0} عنصر(عناصر) لها اسم أو مسار سيرفضه SharePoint في الوجهة. كل ما عداها جاهز للنسخ.</value></data>
@@ -1913,7 +1913,7 @@ SharePointSmartCopy.exe --list-jobs                          يعرض المها
   <data name="Job_NotifyWebhookFailed" xml:space="preserve"><value>لم يقبل webhook الرسالة: {0}.</value></data>
   <data name="Job_NotifyMailFailed" xml:space="preserve"><value>تعذّر إرسال البريد الإلكتروني (يتطلب إذن Microsoft Graph المفوَّض Mail.Send): {0}.</value></data>
   <data name="Job_ScheduleNoExe" xml:space="preserve"><value>تعذّرت قراءة مسار هذا البرنامج، لذا لا يمكن إنشاء مهمة مجدولة.</value></data>
-  <data name="Job_ScheduleNoStart" xml:space="preserve"><value>تعذّر بدء مجدول مهام Windows (schtasks.exe).</value></data>
+  <data name="Job_ScheduleNoStart" xml:space="preserve"><value>تعذّر بدء مجدول مهام Windows.</value></data>
   <data name="Ui_SavedJobs" xml:space="preserve"><value>المهام المحفوظة</value></data>
   <data name="Ui_SavedJobsIntro" xml:space="preserve"><value>تحفظ المهمة مصدر النسخ ووجهته وما تم تحديده والخيارات، بحيث يمكن فتحها هنا أو تشغيلها في الخلفية أو وفق جدول دون وجود أحد أمام لوحة المفاتيح.</value></data>
   <data name="Ui_SavedJobsNone" xml:space="preserve"><value>لا توجد مهام محفوظة بعد. أعدّ عملية نسخ، ثم في خطوة الخيارات انقر &quot;حفظ كمهمة&quot;.</value></data>
@@ -2026,10 +2026,10 @@ SharePointSmartCopy.exe --list-jobs                          يعرض المها
   <data name="Delta_Unavailable" xml:space="preserve"><value>تعذّر استخدام تتبع التغييرات ({0}): تتم قراءة كل شيء.</value></data>
   <data name="Delta_TargetGone" xml:space="preserve"><value>المجلد الهدف &quot;{0}&quot; لم يعد موجودًا، لذا لا تُستخدم علامة التغييرات المحفوظة: يتم نسخ كل شيء.</value></data>
   <data name="Delta_Restart" xml:space="preserve"><value>تعذّر استخدام علامة التغييرات المحفوظة ({0}): تتم قراءة كل شيء مرة أخرى ويُحتفظ بعلامة جديدة.</value></data>
-  <data name="Delta_Changes" xml:space="preserve"><value>التغييرات منذ آخر تشغيل ({1}): {0:N0} ملف للنسخ.</value></data>
-  <data name="Delta_Deleted" xml:space="preserve"><value>تم حذف {0:N0} عنصر في المصدر منذ آخر تشغيل. لا يتم حذفها في الهدف.</value></data>
+  <data name="Delta_Changes" xml:space="preserve"><value>الملفات المطلوب نسخها منذ التشغيل الأخير ({1}): {0:N0}.</value></data>
+  <data name="Delta_Deleted" xml:space="preserve"><value>المحذوف في المصدر منذ التشغيل الأخير: {0:N0}. لا يتم حذفها في الهدف.</value></data>
   <data name="Delta_FolderMoved" xml:space="preserve"><value>أُعيدت تسمية مجلد أو نُقل في المصدر: {0}. يحتفظ الهدف بالاسم القديم.</value></data>
-  <data name="Delta_FolderMovedMore" xml:space="preserve"><value>أُعيدت تسمية {0:N0} مجلد آخر أو نُقلت في المصدر.</value></data>
+  <data name="Delta_FolderMovedMore" xml:space="preserve"><value>مجلدات أخرى أُعيدت تسميتها أو نُقلت في المصدر: {0:N0}.</value></data>
   <data name="Delta_FirstRun" xml:space="preserve"><value>التشغيل الأول مع تتبع التغييرات: تمت قراءة كل شيء، ويُحتفظ بعلامة للتشغيل التالي.</value></data>
   <data name="Delta_NoBookmarkSaved" xml:space="preserve"><value>تعذّر الاحتفاظ بعلامة تغييرات لهذا التحديد (تتبع التغييرات غير متاح أو القراءة غير مكتملة): سيقرأ التشغيل التالي كل شيء مرة أخرى.</value></data>
   <data name="Delta_BookmarkExpired" xml:space="preserve"><value>رفضها المصدر (HTTP {0})</value></data>
@@ -2089,8 +2089,6 @@ SharePointSmartCopy.exe --list-jobs                          يعرض المها
   <data name="Job_CouldNotConnect" xml:space="preserve"><value>تعذّر الاتصال بـ {0}: {1}</value></data>
   <data name="Job_NothingSelected" xml:space="preserve"><value>لا يوجد شيء محدد في المهمة المحفوظة.</value></data>
   <data name="Job_TargetsNotReady" xml:space="preserve"><value>تعذّر استخدام موقع هدف واحد أو أكثر في المهمة المحفوظة (راجع فحص الأهداف).</value></data>
-  <data name="Job_DescSite" xml:space="preserve"><value>{0} موقع: {1} إلى {2}</value></data>
-  <data name="Job_DescFiles" xml:space="preserve"><value>{0} عنصر محدد: {1} إلى {2}</value></data>
   <data name="Ui_AutoFixNames" xml:space="preserve"><value>إصلاح الأسماء غير الصالحة تلقائيًا</value></data>
   <data name="Ui_AutoFixNamesHelp" xml:space="preserve"><value>يرفض SharePoint بعض الأسماء والمسارات: مسافات في البداية أو النهاية، واسم ينتهي بنقطة، وأحرف مثل * : &lt; &gt; ? | &quot; و\، والأسماء المحجوزة (CON وPRN وبادئة ~$ و_vti_)، والأسماء أو المسارات الطويلة جدًا. عند التشغيل، تُنسخ هذه العناصر باسم مُصلَح (تصبح الأحرف غير المسموح بها _، وتُقصَّر الأسماء الطويلة وتحتفظ بامتدادها) بدلًا من تخطيها، ويذكر كل عنصر أعيدت تسميته اسمه السابق. تُصلَح المجلدات بالطريقة نفسها، لتبقى الملفات في المجلد الصحيح. عند الإيقاف، يضع فحص ما قبل النسخ علامة عليها وتُتخطى.</value></data>
   <data name="VM_CheckNowPreview" xml:space="preserve"><value>سيقوم بدء النسخ بنسخ {0:N0} ملف جديد، واستبدال {1:N0}، وترك {2:N0} كما هي.</value></data>
@@ -2133,12 +2131,11 @@ SharePointSmartCopy.exe --list-jobs                          يعرض المها
   <data name="Ui_HistoryExportTip" xml:space="preserve"><value>يحفظ نتائج التشغيل المحدد كملف CSV. حدّد تشغيلًا أولًا.</value></data>
   <data name="Ui_SkipDefault" xml:space="preserve"><value>تخطي (افتراضي)</value></data>
   <data name="Ui_OverwriteWarning" xml:space="preserve"><value>يستبدل &quot;استبدال&quot; الملفات الموجودة في الهدف، بما في ذلك سجل إصداراتها هناك. استخدم &quot;تخطي&quot; أو &quot;إذا كان أحدث&quot; للاحتفاظ بما هو موجود في الهدف.</value></data>
-  <data name="VM_StartSummary" xml:space="preserve"><value>جاهز لنسخ {0} من {1} إلى {2}. إذا كان الملف موجودًا: {3}.</value></data>
-  <data name="VM_StartSummaryItems" xml:space="preserve"><value>{0} عنصر محدد{1}</value></data>
-  <data name="VM_StartSummarySites" xml:space="preserve"><value>{0} موقع</value></data>
+  <data name="VM_StartSummary" xml:space="preserve"><value>جاهز للنسخ من {1} إلى {2}: {0}.</value></data>
+  <data name="VM_StartSummaryItems" xml:space="preserve"><value>العناصر المحددة: {0}{1}</value></data>
+  <data name="VM_StartSummarySites" xml:space="preserve"><value>المواقع: {0}</value></data>
   <data name="VM_StartSummaryWholeSite" xml:space="preserve"><value>الموقع بالكامل</value></data>
-  <data name="VM_StartSummaryLibraries" xml:space="preserve"><value>{0} مكتبة وقائمة</value></data>
-  <data name="VM_StartSummarySkip" xml:space="preserve"><value>تخطيه</value></data>
+  <data name="VM_StartSummaryLibraries" xml:space="preserve"><value>المكتبات والقوائم: {0}</value></data>
   <data name="VM_StartSummaryOverwrite" xml:space="preserve"><value>استبداله</value></data>
   <data name="VM_StartSummaryIfNewer" xml:space="preserve"><value>استبداله فقط إذا كان المصدر أحدث</value></data>
   <data name="Ui_HistoryResultsGrid" xml:space="preserve"><value>نتائج التشغيل المحدد</value></data>
@@ -2148,7 +2145,6 @@ SharePointSmartCopy.exe --list-jobs                          يعرض المها
   <data name="Ui_FileChipsTip" xml:space="preserve"><value>تحسب هذه المرشحات صفوف الملفات والعناصر. تحسب البلاطات أعلاه أيضًا صفوف المكتبات والقوائم والأذونات، لذا قد تكون إجمالياتها أعلى.</value></data>
   <data name="Ui_RemoveRegistration" xml:space="preserve"><value>إزالة التسجيل</value></data>
   <data name="Settings_GeneralHeader" xml:space="preserve"><value>عام</value></data>
-  <data name="Settings_AccountSupport" xml:space="preserve"><value>الحساب والدعم:</value></data>
   <data name="Settings_LanguageRestartHint" xml:space="preserve"><value>(يتطلب إعادة التشغيل)</value></data>
   <data name="Settings_ApplyOnSave" xml:space="preserve"><value>تُطبَّق التغييرات في هذه النافذة عند النقر على حفظ.</value></data>
   <data name="Svc_Perm_NothingApplicableKept" xml:space="preserve"><value>لم تُنسخ الأذونات؛ يظل العنصر يرث أذوناته لأنه تعذّر تطبيق أي منها: {0}</value></data>
@@ -2158,7 +2154,7 @@ SharePointSmartCopy.exe --list-jobs                          يعرض المها
   <data name="Ui_CancelCheck" xml:space="preserve"><value>إلغاء الفحص</value></data>
   <data name="VM_CheckNowCanceled" xml:space="preserve"><value>تم إلغاء الفحص. لم يتم نسخ شيء.</value></data>
   <data name="VM_CheckNowRunning" xml:space="preserve"><value>جارٍ الفحص…</value></data>
-  <data name="VM_CheckNowPassed" xml:space="preserve"><value>✔ اجتاز الفحص: {0:N0} اسم ومسار صالحة في الوجهة.</value></data>
+  <data name="VM_CheckNowPassed" xml:space="preserve"><value>✓ اجتاز الفحص: {0:N0} اسم ومسار صالحة في الوجهة.</value></data>
   <data name="VM_CheckNowFlagged" xml:space="preserve"><value>⚠ سيتم رفض {0:N0} من {1:N0} اسم ومسار.</value></data>
   <data name="VM_CheckNowFailed" xml:space="preserve"><value>تعذّر إكمال الفحص: {0}</value></data>
   <data name="Pre_RenamedFrom" xml:space="preserve"><value>أُعيدت تسميته (تم إصلاح اسم غير صالح). كان: {0}</value></data>
@@ -2347,4 +2343,82 @@ Target: العنوان الكامل للموقع الموجود الذي يُن�
   <data name="Teams_Choose_PeopleList" xml:space="preserve"><value>الأشخاص الذين تم العثور عليهم</value></data>
   <data name="Teams_Choose_PeopleSelectAll" xml:space="preserve"><value>تحديد كل الأشخاص</value></data>
   <data name="Teams_Choose_PeopleClear" xml:space="preserve"><value>مسح الأشخاص</value></data>
+  <data name="VM_VerdictRunError" xml:space="preserve"><value>توقف التشغيل قبل اكتماله، لذا ربما لم يتم نسخ بعض العناصر: {0}</value></data>
+  <data name="VM_OutcomeRunError" xml:space="preserve"><value> توقف النسخ بسبب خطأ: تم نسخ {0:N0}، وفشل {1:N0}، وتم تخطي {2:N0}.</value></data>
+  <data name="VM_SummaryRunError" xml:space="preserve"><value>توقف بسبب خطأ</value></data>
+  <data name="VM_ListsRowTitle" xml:space="preserve"><value>القوائم</value></data>
+  <data name="VM_ListsNotRead" xml:space="preserve"><value>تعذرت قراءة قوائم الموقع، لذا لم يتم نسخ أي منها: {0}</value></data>
+  <data name="VM_LookupListsNotRead" xml:space="preserve"><value>تعذرت قراءة القوائم التي تبحث فيها القوائم المحددة، لذا لم تتم إضافتها إلى النسخ: {0}</value></data>
+  <data name="VM_LibraryNotRead" xml:space="preserve"><value>تعذرت قراءة هذه المكتبة، لذا لم يتم نسخها: {0}</value></data>
+  <data name="VM_StructureFailedTitle" xml:space="preserve"><value>فشلت البنية → {0}</value></data>
+  <data name="Svc_RootFailed" xml:space="preserve"><value>تعذرت قراءة هذا العنصر، لذا لم يتم نسخ كل محتوياته: {0}</value></data>
+  <data name="Svc_ReplayFailedOriginalRestored" xml:space="preserve"><value>توقف نسخ محفوظات الإصدارات قبل اكتماله، لذا تمت إعادة الملف الذي كان موجودًا في الوجهة: {0}</value></data>
+  <data name="Svc_ReplayFailedOriginalInBin" xml:space="preserve"><value>توقف نسخ محفوظات الإصدارات قبل اكتماله. الملف الذي كان موجودًا في الوجهة موجود الآن في سلة محذوفات الموقع الوجهة؛ قم باستعادته من هناك: {0}</value></data>
+  <data name="Svc_NoVersionsRead" xml:space="preserve"><value>تعذرت قراءة أي إصدار من الملف المصدر، لذا لم يتم نسخه وبقيت الوجهة كما كانت.</value></data>
+  <data name="Svc_PermSharingLinks" xml:space="preserve"><value>; لم يتم نسخ {0} من روابط المشاركة</value></data>
+  <data name="Svc_Auth_SignInRequired" xml:space="preserve"><value>يحتاج هذا التشغيل إلى تسجيل الدخول إلى Microsoft ولا يمكنه عرض نافذة تسجيل الدخول. افتح التطبيق، وشغّل &quot;تذكّر تسجيل الدخول للمهام المجدولة&quot; في الإعدادات، واتصل بمواقع المهمة مرة واحدة.</value></data>
+  <data name="Job_RegistrationGone" xml:space="preserve"><value>تسجيل التطبيق &quot;{0}&quot; الذي تسجّل به هذه المهمة الدخول لم يعد موجودًا في الإعدادات.</value></data>
+  <data name="Job_SameJobRunning" xml:space="preserve"><value>&quot;{0}&quot; قيد التشغيل بالفعل.</value></data>
+  <data name="Job_MetadataUnfinished" xml:space="preserve"><value>تم نسخ الملفات، لكن لم يكتمل نقل تواريخ المجلدات أو الأشخاص أو الأذونات.</value></data>
+  <data name="Job_NotifyWebhookUnreadable" xml:space="preserve"><value>تم حفظ عنوان الويب هوك بواسطة حساب Windows أو كمبيوتر آخر ولا يمكن قراءته هنا. احفظ المهمة مرة أخرى مع العنوان.</value></data>
+  <data name="Job_CliUsageSignIn" xml:space="preserve"><value>--sign-in: يعرض نافذة تسجيل الدخول إلى Microsoft عند الحاجة (بدونه تنتهي المهمة برمز الخروج 2).</value></data>
+  <data name="Ui_JobUnattended" xml:space="preserve"><value>التشغيل حتى عندما لا أكون مسجّل الدخول إلى Windows</value></data>
+  <data name="Ui_JobUnattendedHelp" xml:space="preserve"><value>يحتاج برنامج جدولة المهام في Windows إلى كلمة مرور Windows لهذا الغرض ويحتفظ بها. لا يحفظها هذا التطبيق. أعد جدولة المهمة بعد تغيير كلمة المرور.</value></data>
+  <data name="Ui_JobWindowsPassword" xml:space="preserve"><value>كلمة مرور Windows للحساب {0}</value></data>
+  <data name="Ui_JobWindowsPasswordName" xml:space="preserve"><value>كلمة مرور Windows</value></data>
+  <data name="Ui_JobNeedPassword" xml:space="preserve"><value>أدخل كلمة مرور Windows.</value></data>
+  <data name="Ui_JobPastTime" xml:space="preserve"><value>هذا التاريخ والوقت في الماضي.</value></data>
+  <data name="Svc_Mig_FolderDatesUnread" xml:space="preserve"><value>⚠ تعذرت قراءة التواريخ الحالية لـ {0:N0} من المجلدات الموجودة في الوجهة بعد عدة محاولات — قد تعرض تاريخًا مؤقتًا. المسارات: {1}</value></data>
+  <data name="Flows_Live_LogReference" xml:space="preserve"><value>{0}: يستخدم اتصال {1} مرجع الاتصال &quot;{2}&quot; المرتبط باتصالك &quot;{3}&quot;.</value></data>
+  <data name="Flows_Live_LogReferenceOther" xml:space="preserve"><value>{0}: يستخدم اتصال {1} مرجع الاتصال &quot;{2}&quot; غير المرتبط بأي من اتصالاتك. تحقق في Power Automate من أنه المرجع الذي تريده.</value></data>
+  <data name="Forms_DetailedLog" xml:space="preserve"><value>كتابة سجل مفصّل لعملية النسخ هذه</value></data>
+  <data name="Forms_DetailedLogTip" xml:space="preserve"><value>لحل المشكلات المتعلقة بنموذج. يحتوي ملف السجل على أسئلة النماذج المنسوخة وخياراتها.</value></data>
+  <data name="Perm_AdminsNotRead" xml:space="preserve"><value>تعذرت قراءة مسؤولي الموقع المصدر.</value></data>
+  <data name="Prov_GroupSiteDenied" xml:space="preserve"><value>تم إنشاء مجموعة Microsoft 365 {0}، لكن رُفض الوصول إلى موقعها: {1} لا تنشئها مرة أخرى؛ استخدم الموقع عندما يتاح لك الوصول.</value></data>
+  <data name="Prov_GroupSiteTimedOut" xml:space="preserve"><value>تم إنشاء مجموعة Microsoft 365 {0}، لكن موقعها لم يكن جاهزًا بعد 5 دقائق. لا تنشئها مرة أخرى؛ تحقق من الموقع لاحقًا. {1}</value></data>
+  <data name="Svc_FolderIssueSpecialType" xml:space="preserve"><value>نوع المجلد الخاص</value></data>
+  <data name="Svc_Mig_RequestTimedOut" xml:space="preserve"><value>انتهت مهلة أحد الطلبات</value></data>
+  <data name="Svc_PageMoveFailed" xml:space="preserve"><value>تعذر نقل الصفحة إلى المجلد &quot;{0}&quot; وتمت إزالتها مرة أخرى: {1}</value></data>
+  <data name="Svc_Rpt_Scope" xml:space="preserve"><value>يقارن هذا التقرير الملفات فقط: الأسماء والمحتوى والتواريخ. ولا يتحقق من المجلدات الفارغة أو الإصدارات الأقدم أو الأذونات أو قيم الأعمدة.</value></data>
+  <data name="Svc_Sp_PageNameNotUnique" xml:space="preserve"><value>توجد في المكتبة المصدر أكثر من صفحة واحدة باسم &quot;{0}&quot;.</value></data>
+  <data name="Svc_Sp_RegionalNotRead" xml:space="preserve"><value>تعذرت قراءة تنسيق الأرقام في الموقع الهدف (HTTP {0}).</value></data>
+  <data name="Svc_Term_DefaultLabelOnly" xml:space="preserve"><value>تم إنشاء المصطلح &quot;{0}&quot; بتسميته الافتراضية فقط: {1}</value></data>
+  <data name="Svc_Term_FailedCount" xml:space="preserve"><value>{0} من المصطلحات مفقودة في الهدف.</value></data>
+  <data name="Svc_Term_NotCreated" xml:space="preserve"><value>لم يتم إنشاء المصطلح &quot;{0}&quot;: {1}</value></data>
+  <data name="Svc_Term_NotCreatedWithChildren" xml:space="preserve"><value>لم يتم إنشاء المصطلح &quot;{0}&quot; و{1} من المصطلحات التابعة له: {2}</value></data>
+  <data name="Svc_Term_SetDetailsFailed" xml:space="preserve"><value>تعذر تعيين وصف مجموعة المصطلحات &quot;{0}&quot; أو خصائصها: {1}</value></data>
+  <data name="Teams_Step_WaitingForTeam" xml:space="preserve"><value>في انتظار انتهاء Teams من إنشاء {0} الذي بدأه تشغيل سابق...</value></data>
+  <data name="Teams_Warn_FilesError" xml:space="preserve"><value>{0}: تعذر نسخ الملفات: {1}</value></data>
+  <data name="Audit_None" xml:space="preserve"><value>لم يتم تسجيل أي شيء بعد.</value></data>
+  <data name="Audit_NotWritten" xml:space="preserve"><value>تعذرت كتابة عملية التشغيل هذه في سجل التدقيق في {0}: {1}</value></data>
+  <data name="Cert_Expired" xml:space="preserve"><value>انتهت صلاحية شهادة &quot;{0}&quot; في {1}. يفشل تسجيل الدخول حتى يتم استبدالها.</value></data>
+  <data name="Cert_Expires" xml:space="preserve"><value>تنتهي صلاحية شهادة "{0}" في {1} (الأيام المتبقية: {2}). بعد ذلك يفشل تسجيل الدخول حتى يتم استبدالها.</value></data>
+  <data name="Delta_RowDeleted" xml:space="preserve"><value>حُذف في المصدر منذ آخر تشغيل. تُركت النسخة كما هي.</value></data>
+  <data name="Delta_RowMovedOut" xml:space="preserve"><value>نُقل خارج المجلد المحدد في المصدر منذ آخر تشغيل. تُركت النسخة كما هي.</value></data>
+  <data name="Delta_RowRenamed" xml:space="preserve"><value>أُعيدت تسميته أو نُقل في المصدر منذ آخر تشغيل؛ كان {0}. تُركت النسخة السابقة كما هي.</value></data>
+  <data name="Delta_RowsSummary" xml:space="preserve"><value>تغييرات في المصدر منذ آخر تشغيل لم تُكرر في الهدف: المحذوف {0}، والمعاد تسميته أو المنقول {1}. وهي مدرجة في التقرير.</value></data>
+  <data name="Job_DestinationMissing" xml:space="preserve"><value>لم يتم العثور على القائمة الهدف &quot;{0}&quot;.</value></data>
+  <data name="Job_NotifyFailures" xml:space="preserve"><value>العناصر الفاشلة ({0}):</value></data>
+  <data name="Job_NotifyMoreFailures" xml:space="preserve"><value>و{0} أخرى</value></data>
+  <data name="Job_NotifyReportNotAttached" xml:space="preserve"><value>تعذر إرفاق التقرير. تجده ضمن السجل في التطبيق على {0}.</value></data>
+  <data name="Job_PartMissing" xml:space="preserve"><value>غير موجود في المصدر. إما أنه حُذف أو لا يملك هذا الحساب حق الوصول إليه.</value></data>
+  <data name="Policy_ClientBlocked" xml:space="preserve"><value>لا تسمح مؤسستك بتسجيل التطبيق &quot;{0}&quot;.</value></data>
+  <data name="Policy_OverwriteBlocked" xml:space="preserve"><value>أوقفت مؤسستك خيار الاستبدال.</value></data>
+  <data name="Policy_PermissionsBlocked" xml:space="preserve"><value>أوقفت مؤسستك نسخ الأذونات.</value></data>
+  <data name="Policy_SetByOrganization" xml:space="preserve"><value>محدد من قِبل مؤسستك</value></data>
+  <data name="Policy_TenantBlocked" xml:space="preserve"><value>لا تسمح مؤسستك بالنسخ مع المستأجر &quot;{0}&quot;.</value></data>
+  <data name="Policy_TenantUnknown" xml:space="preserve"><value>تعذر التحقق مما إذا كانت مؤسستك تسمح بهذا المستأجر: {0}</value></data>
+  <data name="Settings_AuditFolder" xml:space="preserve"><value>مجلد سجل التدقيق</value></data>
+  <data name="Settings_AuditHelp" xml:space="preserve"><value>تضيف كل عملية تشغيل سطرًا إلى سجل التدقيق على هذا الكمبيوتر: من ومتى ومن أين إلى أين والنتيجة. اختر مجلدًا لكتابته فيه أيضًا، مثل مشاركة شبكة.</value></data>
+  <data name="Settings_BadNumber" xml:space="preserve"><value>أدخل عددًا صحيحًا، أو 0 لعدم وجود حد.</value></data>
+  <data name="Settings_KeepHint" xml:space="preserve"><value>0 = بلا حد</value></data>
+  <data name="Settings_KeepLogDays" xml:space="preserve"><value>الاحتفاظ بالسجلات (أيام)</value></data>
+  <data name="Settings_KeepLogFiles" xml:space="preserve"><value>الاحتفاظ بملفات السجل</value></data>
+  <data name="Settings_KeepRuns" xml:space="preserve"><value>الاحتفاظ بالتقارير</value></data>
+  <data name="Ui_ExportAudit" xml:space="preserve"><value>تصدير سجل التدقيق</value></data>
+  <data name="Ui_SaveJobDetails" xml:space="preserve"><value>ذكر العناصر الفاشلة في الرسالة وإرفاق التقرير برسائل البريد الإلكتروني</value></data>
+  <data name="VM_StartSummaryExists" xml:space="preserve"><value>إذا كان الملف موجودًا: {0}.</value></data>
+  <data name="Settings_TabLogs" xml:space="preserve"><value>السجلات والتدقيق</value></data>
+  <data name="Settings_KeepHeader" xml:space="preserve"><value>ما يُحتفظ به على هذا الكمبيوتر</value></data>
+  <data name="Ui_JobNotifications" xml:space="preserve"><value>الإشعارات...</value></data>
 </root>

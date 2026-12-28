@@ -232,7 +232,10 @@ public sealed class TeamsApiClient
         => (await GetJsonAsync($"{Base}/teams/{teamId}", ct)) as JsonObject ?? new JsonObject();
 
     // Creates a team from the standard template and waits for Graph's asynchronous provisioning to finish.
-    public async Task<string> CreateTeamAsync(string displayName, string? description, string? visibility, CancellationToken ct = default)
+    // onAccepted gets the new team's id and the address of the operation as soon as Teams has accepted the request, so a caller can remember
+    // them: the wait can time out or be canceled while Teams still finishes the team, and a rerun must not create a second one.
+    public async Task<string> CreateTeamAsync(string displayName, string? description, string? visibility, CancellationToken ct = default,
+        Action<string, string?>? onAccepted = null)
     {
         var body = new JsonObject
         {
@@ -245,9 +248,21 @@ public sealed class TeamsApiClient
         var r = await SendRawAsync(HttpMethod.Post, $"{Base}/teams", body, ct);
         var teamId = QuotedId(r.ContentLocation ?? r.Location, "teams")
             ?? throw new Exception("Microsoft Teams did not return the id of the new team.");
+        onAccepted?.Invoke(teamId, r.Location);
         if (r.Location != null) await WaitForOperationAsync(r.Location, ct);
         return teamId;
     }
+
+    // Goes on waiting for a team an earlier run asked for. False when that team is not coming (Teams reported a failure, or no longer
+    // knows it); a timeout still throws, because then it may yet appear.
+    public async Task<bool> ResumeCreateTeamAsync(string teamId, string location, CancellationToken ct = default)
+    {
+        try { await WaitForOperationAsync(location, ct, giveUpOnMissing: TimeSpan.FromSeconds(30)); }
+        catch (Exception ex) when (ex is TeamsOperationFailedException or TeamsNotFoundException) { /* the operation record can expire: the team itself decides */ }
+        return await TeamExistsAsync(teamId, ct);
+    }
+
+    public sealed class TeamsOperationFailedException(string message) : Exception(message);
 
     // Writes the four settings groups of a team (member, guest, messaging, fun). `settings` is the object read from the source team.
     public async Task UpdateTeamSettingsAsync(string teamId, JsonObject source, CancellationToken ct = default)
@@ -322,15 +337,16 @@ public sealed class TeamsApiClient
     }
 
     // Polls a teamsAsyncOperation until it succeeds; throws with Graph's own error when it fails.
-    private async Task WaitForOperationAsync(string location, CancellationToken ct)
+    private async Task WaitForOperationAsync(string location, CancellationToken ct, TimeSpan? giveUpOnMissing = null)
     {
+        var started = DateTime.UtcNow;
         var url = location.StartsWith("http", StringComparison.OrdinalIgnoreCase) ? location : Base + location;
         var deadline = DateTime.UtcNow.AddMinutes(10);
         while (DateTime.UtcNow < deadline)
         {
             JsonNode op;
             try { op = await GetJsonAsync(url, ct); }
-            catch (TeamsNotFoundException)
+            catch (TeamsNotFoundException) when (giveUpOnMissing == null || DateTime.UtcNow - started < giveUpOnMissing)
             {
                 // The operation is not visible for a moment after the request is accepted: not an error, ask again.
                 await Task.Delay(TimeSpan.FromSeconds(3), ct);
@@ -340,7 +356,7 @@ public sealed class TeamsApiClient
             {
                 case "succeeded": return;
                 case "failed":
-                    throw new Exception("Microsoft Teams could not finish creating it: " + (op["error"]?["message"]?.GetValue<string>() ?? "no reason given"));
+                    throw new TeamsOperationFailedException("Microsoft Teams could not finish creating it: " + (op["error"]?["message"]?.GetValue<string>() ?? "no reason given"));
             }
             await Task.Delay(TimeSpan.FromSeconds(3), ct);
         }
@@ -372,16 +388,29 @@ public sealed class TeamsApiClient
         => ParseMembers(await GetAllPagesAsync($"{Base}/chats/{chatId}/members", ct));
 
     // The bytes behind a Graph address (an inline image of a message); null when it cannot be read.
+    // The address comes out of a message's HTML, which anyone in the channel can write, so the token is sent only to Microsoft Graph.
     public async Task<byte[]?> GetBytesAsync(string url, CancellationToken ct = default)
     {
+        if (!Uri.TryCreate(System.Net.WebUtility.HtmlDecode(url), UriKind.Absolute, out var address) || address.Scheme != Uri.UriSchemeHttps
+            || !string.Equals(address.Host, new Uri(Base).Host, StringComparison.OrdinalIgnoreCase))
+            return null;
         for (var attempt = 0; attempt <= 3; attempt++)
         {
-            using var req = new HttpRequestMessage(HttpMethod.Get, url);
-            req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", await _token(ct, false));
-            using var resp = await Http.SendAsync(req, ct);
-            if (resp.IsSuccessStatusCode) return await resp.Content.ReadAsByteArrayAsync(ct);
-            if ((int)resp.StatusCode is 429 or 502 or 503 or 504) { await Task.Delay(resp.Headers.RetryAfter?.Delta ?? TimeSpan.FromSeconds(2 * (attempt + 1)), ct); continue; }
-            return null;
+            try
+            {
+                using var req = new HttpRequestMessage(HttpMethod.Get, address);
+                req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", await _token(ct, false));
+                using var resp = await Http.SendAsync(req, ct);
+                if (resp.IsSuccessStatusCode) return await resp.Content.ReadAsByteArrayAsync(ct);
+                if ((int)resp.StatusCode is 429 or 502 or 503 or 504) { await Task.Delay(resp.Headers.RetryAfter?.Delta ?? TimeSpan.FromSeconds(2 * (attempt + 1)), ct); continue; }
+                return null;
+            }
+            // A dropped connection or a request timeout (which looks like a cancellation) costs this one image, not the whole import.
+            catch (Exception ex) when (!ct.IsCancellationRequested && ex is HttpRequestException or OperationCanceledException or System.IO.IOException)
+            {
+                ct.ThrowIfCancellationRequested();
+                await Task.Delay(TimeSpan.FromSeconds(2 * (attempt + 1)), ct);
+            }
         }
         return null;
     }
@@ -404,7 +433,9 @@ public sealed class TeamsApiClient
     // Returns the people who were added back WITHOUT the full history (Teams refused it): they are in the chat but cannot see the imported
     // messages, which the caller reports. exceptUserId (the copying user) is left alone: removing and re-adding them posts system messages
     // into the chat for no reason.
-    public async Task<List<string>> ShareChatHistoryAsync(string chatId, string? exceptUserId = null, CancellationToken ct = default)
+    // alreadyShared/onShared let a rerun carry on where an interrupted one stopped instead of removing everyone again.
+    public async Task<List<string>> ShareChatHistoryAsync(string chatId, string? exceptUserId = null, CancellationToken ct = default,
+        Func<string, bool>? alreadyShared = null, Action<string>? onShared = null)
     {
         var rows = await GetAllPagesAsync($"{Base}/chats/{chatId}/members", ct);
         var people = rows.Select(m => (MembershipId: Str(m, "id"), UserId: Str(m, "userId"),
@@ -414,8 +445,10 @@ public sealed class TeamsApiClient
         {
             if (userId.Length == 0) continue;
             if (exceptUserId is { Length: > 0 } && string.Equals(userId, exceptUserId, StringComparison.OrdinalIgnoreCase)) continue;
+            if (alreadyShared?.Invoke(userId) == true) continue;
             await SendAsync(HttpMethod.Delete, $"{Base}/chats/{chatId}/members/{membershipId}", null, ct);
-            if (!await ReAddMemberAsync(chatId, userId, owner, fullHistory: true)) withoutHistory.Add(userId);
+            if (await ReAddMemberAsync(chatId, userId, owner, fullHistory: true)) onShared?.Invoke(userId);
+            else withoutHistory.Add(userId);
         }
         return withoutHistory;
     }

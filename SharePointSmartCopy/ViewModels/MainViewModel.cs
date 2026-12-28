@@ -184,10 +184,21 @@ public partial class MainViewModel : ObservableObject
     }
 
     // Identity translation only applies to cross-tenant copies; single-tenant always gets the no-op mapper.
+    // A saved job brings its own mapping, which is used without replacing the one in Settings.
+    private IdentityMappingSettings? _jobIdentityMapping;
+    public IdentityMappingSettings EffectiveIdentityMapping => _jobIdentityMapping ?? Settings.IdentityMapping;
+
+    // null = the mapping in Settings (also after the user edited it in the mapping dialog).
+    public void UseIdentityMapping(IdentityMappingSettings? jobMapping)
+    {
+        _jobIdentityMapping = jobMapping;
+        ApplyIdentityMapping();
+    }
+
     public void ApplyIdentityMapping()
     {
         SpService.Identity = IsMultiTenant
-            ? IdentityMapper.FromSettings(Settings.IdentityMapping)
+            ? IdentityMapper.FromSettings(EffectiveIdentityMapping)
             : IdentityMapper.None;
         OnPropertyChanged(nameof(ShowNoUserMappingNote));
     }

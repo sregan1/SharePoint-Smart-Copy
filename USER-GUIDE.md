@@ -32,7 +32,8 @@ Two copy engines are available. **Migration API** mode uses SharePoint's server-
 - **Migration API mode** — exact version numbers, exact dates, exact editors (requires Site Collection Admin on target)
 - **Enhanced REST mode** — correct dates and editors per version; no admin rights required
 - **Saved jobs and unattended copies** — save a copy as a job, run it from the command line (`SharePointSmartCopy.exe --run-job "name"`) or on a Windows schedule, and get a Teams, Slack or email message when it finishes
-- **Copy only what changed since the last run** — repeat runs read only the changes, for staged cutovers and nightly syncs
+- **Copy only what changed since the last run** — repeat runs read only the changes, for staged cutovers and nightly syncs, and the report lists what was deleted, renamed or moved at the source
+- **For administrators** — an audit log of every run, Windows Event Log entries for unattended runs, certificate expiry warnings, and policies for Group Policy or Intune (see *For administrators* in Section 6)
 - **Several sites in one run, with site creation** — map each source site to a target, create a missing target from the source, copy site groups with their members, custom permission levels, site administrators, the logo and the hub, and choose which libraries, lists and folders of each site to copy
 - **Only copy files that match, Keep both, Fix invalid names, Update links in copied files** — control which files are copied, what happens when one exists, and whether bad names and links are repaired
 - **Pause, a speed limit and a daily time window** for a running copy
@@ -71,15 +72,30 @@ SharePoint Smart Copy is built on Microsoft's own identity platform and never ha
 
 ### Authentication — OAuth 2.0 / MSAL
 
-When you click **Connect**, your default browser opens to Microsoft's login page — the exact same page you use to sign in to SharePoint, Teams, or any other Microsoft 365 service. The application never sees your password. After you authenticate, Microsoft returns a short-lived access token which the app uses to call the Graph API on your behalf.
+When you click **Connect**, your default browser opens to Microsoft's login page — the exact same page you use to sign in to SharePoint, Teams, or any other Microsoft 365 service.  The application never sees your password.  After you authenticate, Microsoft returns short-lived access tokens, which the app uses to call Microsoft Graph and SharePoint on your behalf.
 
-### No Stored Credentials
+The app can also sign in as itself, with a certificate and no person, for unattended copies.  See [App-Only Sign-In](#app-only-sign-in-optional) below.
 
-Your Microsoft 365 password is never entered into or stored by the application. The access token is held in memory only for the duration of the session and discarded when the application closes. If you select **Remember me** in the browser during sign-in, the Microsoft Authentication Library (MSAL) stores a refresh token in the Windows Credential Manager — the same secure store used by Microsoft Office applications.
+### How Your Sign-In Is Kept
+
+Your Microsoft 365 password is never entered into or stored by the application.
+
+- **By default nothing is kept.**  Tokens are held in memory only and are gone when the application closes.
+- **Remember sign-in for scheduled jobs** (Settings, off by default) keeps the sign-in between runs, so the app and its scheduled jobs can connect without opening a browser.  The Microsoft Authentication Library (MSAL) token cache, which includes a refresh token, is then written to `%LocalAppData%\SharePointSmartCopy\signin`, encrypted for your Windows account with the Windows Data Protection API (DPAPI).  It cannot be read from another Windows account or PC, but anyone who can run programs as you can use it, like a browser's saved session.  Turning the setting off deletes all of it; signing out deletes the sign-in of that app registration.
+
+The app does not use the Windows Credential Manager.
 
 ### Delegated Permissions — Acts as You
 
-The application uses delegated permissions, meaning it acts as the signed-in user. It can only access content that your account already has permission to access through SharePoint. It cannot touch any site, library, folder, or file that you could not access in your own browser.
+With the usual sign-in, the application uses delegated permissions, meaning it acts as the signed-in user.  It can only access content that your account already has permission to access through SharePoint.  It cannot touch any site, library, folder, or file that you could not access in your own browser.
+
+### App-Only Sign-In (Optional)
+
+When a certificate thumbprint is entered on an app registration in Settings, the app signs in as the app registration instead of as a person.  It then uses **Application** permissions (Microsoft Graph `Sites.FullControl.All` and SharePoint `Sites.FullControl.All`), which reach **every site in the tenant**, not only the sites of one person.  Restrict who can use the certificate's private key accordingly.
+
+The certificate and its private key stay in the Windows certificate store.  The app keeps only the thumbprint.
+
+The Teams tool's message import can use a client secret.  It is stored in the settings file encrypted for your Windows account (DPAPI), never as text.
 
 ### AllSites.FullControl — Migration API Only
 
@@ -97,11 +113,28 @@ All data transfers occur directly between your computer and Microsoft's Graph AP
 
 ### Local Storage Only
 
-The only data written to your local machine is:
+The app writes only to your own Windows profile, to the Windows Event Log (saved jobs that run without a window), and to the audit log folder if one is chosen.  Nothing is uploaded anywhere.
 
-- **Application settings** (Microsoft Entra ID registration IDs) — `%AppData%\SharePointSmartCopy\settings.json`
-- **Copy history reports** — `%AppData%\SharePointSmartCopy\Reports\` (filenames and status only, no file content)
-- **MSAL token cache** — managed by the Microsoft Authentication Library in the Windows Credential Manager
+In `%AppData%\SharePointSmartCopy`:
+
+- `settings.json` — your options, the app registration IDs, site addresses, the user mapping, and the client secret (encrypted) if you entered one
+- `Reports\` — the copy history: file names, paths, status and error messages, no file content
+- `jobs\` — saved jobs: sites, selection, options, user mapping and who to notify (the webhook address is encrypted)
+- `Delta\` — for **Copy only what changed**: the names and IDs of the files and folders seen at the last run
+- `Audit\` — the audit log: one line per run with who, when, from where to where, the options and the result, but no file names
+- `ListItems\` — which target list item each source list item was copied to (item numbers only)
+- `Journal\` — the run in progress, so an interrupted run can be recovered
+- small working files, such as the ID maps the Forms and Teams tools keep to continue an earlier copy, and the log of the Flows tool
+
+In `%LocalAppData%\SharePointSmartCopy`:
+
+- `Logs\` — activity and crash logs, which contain file names, site addresses and SharePoint's error text; removed after 60 days or 200 files unless changed in Settings
+- `Logs\formscopy-*.log` — only when **Write a detailed log of this copy** was ticked in the Forms tool: the questions and choices of the copied forms
+- `signin\` — the remembered sign-in, only while **Remember sign-in for scheduled jobs** is on (encrypted)
+
+Forms images and exported flows are saved in `Documents\SharePointSmartCopy`.
+
+Encrypted here always means DPAPI: only your Windows account on this PC can decrypt it.
 
 > **Note:** The application keeps no copy of your files. Content is streamed from the source SharePoint site to the target. In **Enhanced REST** mode, files of 100 MB or more (and files whose size is not known in advance) are held in a temporary file in your Windows temp folder while they transfer. That file is readable only by your Windows account and is deleted automatically as soon as the file's transfer ends. In **Migration API** mode, file content is encrypted before it is uploaded to the Azure storage container that SharePoint provides for the import.
 
@@ -255,14 +288,16 @@ Launch SharePoint Smart Copy and click the **Settings** button (⚙) in the top-
 
 *Settings dialog — add and manage Microsoft Entra ID app registrations*
 
-1. Click **Add** to create a new registration entry.
+Settings has three tabs: **App Registrations**, **General** (theme, language, remembered sign-in, report file names) and **Logs and audit** (what is kept on this PC, the audit log folder, Export diagnostics).
+
+1. On the **App Registrations** tab, click **Add** to create a new registration entry.
 2. Enter a friendly **Name** for the registration, e.g. `Contoso Production`.
 3. Paste the **Application (client) ID** from Step 3 into the **Client ID** field.
 4. Enter your **Tenant ID** — use your organization's domain (e.g. `contoso.onmicrosoft.com`) or the tenant GUID. If unsure, enter `common`.
-5. Ensure your registration is selected in the list on the left.
-6. Click **Save**.
+5. Click **Save**.
+6. On the first screen, choose the registration under **Sign in with app registration**.
 
-> **Note:** You can add multiple app registrations (for example, one for production and one for a dev tenant) and switch between them by selecting the active one before clicking Save.
+> **Note:** You can add multiple app registrations (for example, one for production and one for a dev tenant) and choose between them on the first screen.  Selecting one in Settings only opens it for editing.
 
 ---
 
@@ -337,7 +372,7 @@ History is replayed for items the run creates: the item is created from its olde
 
 - **Fix invalid names automatically** — repairs names and paths SharePoint would refuse instead of skipping them: spaces at the start or end and a trailing period are removed, characters such as `* : < > ? | " \` become `_`, reserved names (CON, PRN, `~$` prefix, `_vti_`) get a `_`, and names or paths that are too long are shortened (the extension is kept). Folders are repaired the same way so files stay in the right folder, and each renamed row says what the item was called. Off, those items are flagged and skipped.
 - **Only copy files that match** (the expandable card on this step) — modified on or after/before a date, only or not these file types, at least/at most a size in MB, created by. All the rules you fill in must match. Files that do not match are left out and counted in the log; folders nothing is copied into are not created. The rules apply to this run only and are not saved.
-- **Copy only what changed since the last run** (Files scope; saved with a job) — for a copy you repeat. The first run copies everything and keeps a change bookmark of the source library; later runs ask SharePoint only what changed after it, so they do not read the whole source again, and copy just the new and edited files (the option switches *Skip* to *If newer* so an edited file updates). The bookmark moves forward only when a run finishes with nothing failed or canceled. Items deleted at the source and folders renamed or moved at the source are **not** applied at the target; the log lists them. If you change or delete things at the target yourself, run once without this option to bring it back in line. If the bookmark is refused or the target folder is gone, the app reads everything again and keeps a new one.
+- **Copy only what changed since the last run** (Files scope; saved with a job) — for a copy you repeat. The first run copies everything and keeps a change bookmark of the source library; later runs ask SharePoint only what changed after it, so they do not read the whole source again, and copy just the new and edited files (the option switches *Skip* to *If newer* so an edited file updates). The bookmark moves forward only when a run finishes with nothing failed or canceled. Items deleted at the source and folders renamed or moved at the source are **not** applied at the target.  The report has a skipped row for each one, with its old path at the target, and a note with the totals, so you can clean up the target yourself.  A deleted or moved folder has one row, not one per file in it. If you change or delete things at the target yourself, run once without this option to bring it back in line. If the bookmark is refused or the target folder is gone, the app reads everything again and keeps a new one.
 - **Update links in copied files to point at the copies** (off by default) — points links that lead to something this copy copied at the copy, so they keep working after the source is gone. It covers hyperlinks, linked pictures and objects, `HYPERLINK` fields and `HYPERLINK()` formulas in Word, Excel and PowerPoint files, and the hyperlink and rich-text columns of copied list items. Only the current version of a file is changed. A link is rewritten only when the thing it points to was copied in this run; links to anything else, sharing links, relative links, links to other websites, signed or password-protected files and old .doc/.xls/.ppt files are left as they are. When it finishes, the **Link report** button (report step, and History for a saved run) gives a CSV that lists every link it looked at: the item, where inside it, what happened, the original link, the new link and why. A file whose links were fixed is no longer identical to the source, so Verify marks it Unverified with a note instead of a mismatch.
 - **Speed limit and time window** (the expandable card on this step) — a limit in MB per second on how fast the copy reads from the source (this paces the whole copy), and/or "only copy between" two times of day, for example 20:00 and 06:00. Outside the window the copy waits by itself and carries on when it opens; a file already being sent finishes. They apply to this run and are kept with a saved job. While a copy runs, **Pause** stops new work until you click **Resume**.
 - **If a file already exists at the target** now has **Keep both**: the incoming file is copied as `name (1).ext` and the existing one is left alone.
@@ -395,6 +430,7 @@ When a Libraries & Lists or Site copy **creates** a list or library on the targe
 
 What to know:
 
+- **Copying a list again** — the app remembers which target item each source item was copied to, and updates that one, also when titles repeat or changed.  An item deleted at the target since then is created again.  Items it has no record of, such as those copied by an earlier version or on another PC, are matched by title; an item with a new title is then added as a new one.
 - Everything above is copied to lists and libraries the copy **creates**. A list or library that already exists on the target only gets what it lacks: the content types it does not have and the views whose title it does not have are added. Its existing views, default view, settings, column rules, template and default values are not changed, unless you tick **Update existing lists to match the source**: then a view of the same name is rewritten to the source's definition (filter, sort, grouping, columns, row limit, paging; a view with no filter on the source loses the target's filter), the source's default view becomes the default, and list settings and column rules and formatting are applied again. Content types stay add-only (recreating a column on a list that has data would delete its values), and so do the library template and folder defaults; views that exist only on the target are left alone. A row that was updated is shown as **Success** with the note *Existing list updated to match the source*. The option only applies when custom columns are being copied. A view's filter, sort, grouping and totals that name a column the target does not have are left out of the view, with a note, so the view still opens (SharePoint otherwise accepts it and then fails to show it: *One or more field types are not installed properly*).
 - A custom content type's own **document template** (the file new documents of that type start from) is copied into the new library's Forms folder and set on the library's copy of the type. It is not copied for the site-level type in Site scope (a site content type's own folder cannot be written over REST).
 - Anything that cannot be copied is listed on that item's result row (for example *views, settings or content types: …*), and the rest of the copy carries on. A view's missing columns are left out of the view, and a filter that names a missing column is left out so the view is still created.
@@ -432,9 +468,9 @@ Each file appears in the list with its current status:
 |------|--------|-------------|
 | ⏳ | Pending | Waiting in the transfer queue |
 | ⟳ | Copying | File transfer is in progress |
-| ✅ | Success | Copied successfully (version count shown when version copying is enabled) |
-| ❌ | Failed | An error occurred; the reason appears in the Error column |
-| ⏭ | Skipped | File already exists at the destination and Overwrite was not enabled |
+| ✓ | Success | Copied successfully (version count shown when version copying is enabled) |
+| ✗ | Failed | An error occurred; the reason appears in the Error column |
+| ↷ | Skipped | File already exists at the destination and Overwrite was not enabled |
 | 🚫 | Cancelled | Still in progress when the run was stopped or the app was closed — not attempted, and not counted as a failure |
 
 Use the **filter chips** (All / Success / Failed / Skipped) above the file list to focus on a subset of results — useful when copying thousands of files. Cancelled items appear under the **Failed** chip, since they're still unfinished work, but they're counted separately in the summary so an interrupted run doesn't look like a mass failure.
@@ -516,7 +552,7 @@ What differs from a same-tenant copy:
 
 ### Copying Forms and Flows
 
-On the **Browse** step, below the four copy-scope tiles, an **Other tools** row has two buttons, **Forms** and **Flows**, that open their own tools. They are not copy scopes: they use the sign-ins you already made (Single tenant: one shared sign-in; Multi-tenant: the source and target sign-ins).
+On the **Browse** step, below the four copy-scope tiles, an **Other tools** row has four buttons: **Compare**, **Forms**, **Flows** and **Teams**.  They are not copy scopes: each opens its own window.  Forms and Flows use the sign-ins you already made (Single tenant: one shared sign-in; Multi-tenant: the source and target sign-ins).
 
 > **Unofficial API.** The Forms tool talks to the Microsoft Forms web API, which Microsoft does not document or support. It works today but may change without notice. Try a few forms first.
 
@@ -526,7 +562,7 @@ On the **Browse** step, below the four copy-scope tiles, an **Other tools** row 
 
    ![Choosing forms to copy](SharePointSmartCopy/Docs/screenshots/14_forms_select.png)
 
-2. **Target** — choose where the copies go. In *Single tenant* mode they are created in the same account, next to the originals. In *Multi-tenant* mode this step has its own **Sign in to the target account** button (separate from the SharePoint sign-ins) and confirms that the account can use Microsoft Forms before you can continue. You can add a suffix to the copied titles here.
+2. **Target** — choose where the copies go. In *Single tenant* mode they are created in the same account, next to the originals. In *Multi-tenant* mode this step has its own **Sign in to the target account** button (separate from the SharePoint sign-ins) and confirms that the account can use Microsoft Forms before you can continue. You can add a suffix to the copied titles here.  **Write a detailed log of this copy** is off by default; tick it only to solve a problem with a form, because the log file then holds the questions and choices of the copied forms.
 
    ![The Forms Target step](SharePointSmartCopy/Docs/screenshots/15_forms_target.png)
 
@@ -571,6 +607,7 @@ After importing a package into Power Automate, **recreate each connection and re
 **Requirements and limits**
 
 - Forms needs delegated permissions from the **Microsoft Forms** API (under *APIs my organization uses*) on the app registration: `Forms.Read` and `Responses.Read.All` on the source and `Forms.ReadWrite` on the target (see Step 2 of the Azure setup). If it is missing, the dialog shows a hint.
+- **Copying into a solution:** each connection of a flow goes through a connection reference in the target environment.  A reference bound to one of your own connections is used first; if none is and you have a connection, a new reference is made for it.  Only when you have no connection for that connector is a reference somebody else bound used, and the log and report ask you to check it.
 - Legacy flow packages are fully supported. For solution exports only the flow definitions are rewritten; environment variables and connection references in the solution are not, and the report says so. Rewritten solution exports import cleanly. Live copy reads solution flows through the same API as other flows.
 - A column that a flow **writes** and the target list does not have is left out of those steps (the import would otherwise fail on it) and listed under **To review**. A column that is only filtered on, sorted by or read in an expression does not block the copy, but that step fails when the flow runs; the report names those. Whole steps are never removed: a list with no target list, or a required column nothing fills, keeps Next off.
 - Column reads inside a loop or of the trigger's item (`items('Apply_to_each')?['Column']`, `item()?['Column']`, `triggerBody()?['Column']`) are renamed like `body/Column` reads, and a list a flow names by its title is matched by that title on the target. A flow file that cannot be read is copied unchanged and flagged in the report.
@@ -682,16 +719,50 @@ Uses the SharePoint REST and Microsoft Graph APIs directly. Each file version is
 
 Set up a copy once and run it again, on its own, without anyone at the keyboard.
 
-1. On the Options step (Files or Site scope) click **Save as job...**, name it, and optionally say who to tell when it ends: a Microsoft Teams or Slack incoming-webhook address, and/or an email address (sent from the signed-in account with Microsoft Graph; needs the optional delegated permission **Mail.Send**). A job keeps where you copy from and to, what is selected, and every option, including the filter.
-2. **Saved jobs** (top bar) lists them. **Open in wizard** connects both sites and loads the job so you can review it and press Start Copy. **Run in background now** starts it without a window; the result is in History. **Schedule...** creates a Windows Task Scheduler task (once, every day or every week, at a time you choose) that runs the job. **Delete** removes the job and its schedule.
-3. From a command prompt, PowerShell or any scheduler: `SharePointSmartCopy.exe --run-job "job name"` runs it with no window and prints progress. `--list-jobs` lists the jobs, `--no-notify` skips the notification. Exit codes: **0** done, nothing failed; **1** done, some items failed or were canceled; **2** could not run (job not found, a site could not be connected, an error); **3** command line not understood. Items the pre-copy check flags are left out and the run goes on.
+1. On the Options step (every scope except Site Pages) click **Save as job...**, name it, and optionally say who to tell when it ends: a Microsoft Teams or Slack incoming-webhook address, and/or an email address (sent from the signed-in account with Microsoft Graph; needs the optional delegated permission **Mail.Send**). A job keeps where you copy from and to, what is selected, and every option, including the filter, the app registrations, the user mapping and the column mapping, so later changes in the window do not affect it.  Jobs saved by an earlier version use the current settings for the options they do not hold; save them again to fix that.
+   In Library scope the job holds the libraries and lists you ticked; it finds them again by ID, so renaming one is fine.  A library or list added at the source later is not part of the job.  If one of them is gone when the job runs, it gets a failed row and the rest is copied.  For a list whose items go into another list, the job holds the target list, the column mapping, and either the ticked items or, when all of them are ticked, every item in the list at the time of the run.
 
-A scheduled job runs while you are signed in to Windows and needs a sign-in that does not open a browser. Two ways:
+   Under the notification addresses, **Name failed items in the message and attach the report to emails** adds the first 10 failed items to the message and attaches the report as a CSV file (zipped when it is large) to an email.  It is off by default, because file names then leave this PC.
+2. **Saved jobs** (top bar) lists them. **Open in wizard** connects both sites and loads the job so you can review it and press Start Copy. **Run in background now** starts it without a window; the result is in History. **Schedule...** creates a Windows Task Scheduler task (once, every day or every week, at a time you choose) that runs the job.  A run that was missed because the PC was off starts when it is back on, a run has no time limit, and a new start is skipped while the job is still running.  To give a schedule made by an earlier version these settings, create it again. **Notifications...** changes who is told when an unattended run ends, without opening the job. **Delete** removes the job and its schedule.
+3. From a command prompt, PowerShell or any scheduler: `SharePointSmartCopy.exe --run-job "job name"` runs it with no window and prints progress. `--list-jobs` lists the jobs, `--no-notify` skips the notification, and `--sign-in` allows a sign-in window to open when one is needed (**Run in background now** does this for you). Exit codes: **0** done, nothing failed; **1** it ran, but some items failed or were canceled, or it did not reach its end; **2** could not run (job not found, a site could not be connected, a sign-in is needed, the same job is already running, an error); **3** command line not understood. Items the pre-copy check flags are left out and the run goes on.
 
-- **Remember sign-in for scheduled jobs** (Settings): the app keeps your Microsoft sign-in between runs, encrypted for your Windows account (DPAPI). Sign out in Settings, or turn the setting off, to delete it. Anyone who can run programs as you can use it, like a browser's saved session.
-- **Certificate sign-in** (Settings, on the app registration): enter the thumbprint of a certificate in this PC's Windows certificate store (Personal) whose public key is uploaded to the app registration. The app then signs in as the app, not as a person, so no one needs to be signed in at all. The registration needs **Application** permissions with admin consent: Microsoft Graph `Sites.FullControl.All` and SharePoint `Sites.FullControl.All`, and the tenant ID must be a real tenant (not "common"). Forms, Flows, the Teams import, the followed-sites list and email notifications need a person and are not available in this mode. Created By and Modified By on copied items attribute to the app unless they are mapped.
+A scheduled job runs while you are signed in to Windows and needs a sign-in that does not open a browser.  When it has none it does not wait: it ends with exit code 2 and says so in its notification.  Two ways:
 
-Library scope (ticking libraries and lists in the tree) cannot be saved as a job yet.
+- **Remember sign-in for scheduled jobs** (Settings, **General** tab): the app keeps your Microsoft sign-in between runs, encrypted for your Windows account (DPAPI). Turn it on, then click **Connect** once for each site of the job.  Sign out in Settings, or turn the setting off, to delete it. Anyone who can run programs as you can use it, like a browser's saved session.
+- **Certificate sign-in** (Settings, on the app registration): enter the thumbprint of a certificate in this PC's Windows certificate store (Personal) whose public key is uploaded to the app registration. The app then signs in as the app, not as a person, so no one needs to be signed in at all.  When every sign-in of a job uses a certificate, **Schedule...** also offers **Run even when I am not signed in to Windows**.  Windows needs your Windows password for that, and keeps it; this app does not save it. The registration needs **Application** permissions with admin consent: Microsoft Graph `Sites.FullControl.All` and SharePoint `Sites.FullControl.All`, and the tenant ID must be a real tenant (not "common"). Forms, Flows, the Teams import, the followed-sites list and email notifications need a person and are not available in this mode. Created By and Modified By on copied items attribute to the app unless they are mapped.
+
+### For administrators
+
+**Audit log.**  Every run adds one line to a CSV file: who ran it (Windows and Microsoft accounts), on which PC, when, from where to where, the options, the counts and the result.  This includes the Teams, Forms and Flows tools (not the rewriting of exported flow files) and saved jobs that could not run.  There are no file names in it.  The app never deletes it.  **History → Export audit log** saves all of it in one file.  To collect the logs of several PCs, choose an **Audit log folder** in Settings (**Logs and audit** tab), such as a network share: each PC and user writes its own file there, in addition to the local one.  If the folder cannot be reached, the run goes on and its report says so.
+
+**What is kept.**  The **Logs and audit** tab in Settings has the number of reports in History (50), and how many days (60) and files (200) of activity logs are kept.  0 means no limit.
+
+**Windows Event Log.**  Saved jobs that run without a window write to the *Application* log, with the source *SharePoint Smart Copy*:
+
+| Event ID | Level | Meaning |
+|---|---|---|
+| 1000 | Information | A job started |
+| 1001 | Information | It finished with nothing failed |
+| 1002 | Warning | It finished, but items failed or were canceled, or it did not reach its end |
+| 1003 | Error | It could not run |
+| 1004 | Error | It stopped on an unexpected error |
+| 1010 | Warning | A sign-in certificate expires within 60 days or has expired |
+
+Event Viewer shows a note above the text saying that the description of the event cannot be found, because the app does not register itself (that needs administrator rights).  The text is complete all the same.  To remove the note, an administrator can run this once in Windows PowerShell: `New-EventLog -LogName Application -Source "SharePoint Smart Copy" -MessageResourceFile "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\EventLogMessages.dll"`.
+
+**Certificate expiry.**  When an app registration signs in with a certificate, the app warns from 60 days before it expires: on the first screen (with a link to Settings), beside the registration in Settings, and in the output and notification of a saved job.  A job set to tell you only about problems still sends one message at 60, 30 and 7 days, and when the certificate has expired.
+
+**Policies.**  Set these values with Group Policy or Intune under `HKEY_LOCAL_MACHINE\SOFTWARE\Policies\SharePointSmartCopy` (or the same key under `HKEY_CURRENT_USER`; the machine value wins).  They apply to the window and to saved jobs, and are read when the app starts.
+
+| Value | Type | Effect |
+|---|---|---|
+| `AllowedClientIds` | Multi-string or string | Only these app registrations (client IDs) can sign in |
+| `AllowedTenants` | Multi-string or string | Only accounts and sites of these tenants can be used, for example `contoso` or `contoso.sharepoint.com` |
+| `BlockOverwrite` | DWORD 1 | **Overwrite** cannot be chosen |
+| `BlockPermissionCopy` | DWORD 1 | Permissions cannot be copied |
+| `AuditFolder` | String | Every run is also written to the audit log in this folder; the user cannot change it |
+
+In a string, separate several values with a semicolon.  A saved job that needs something a policy blocks does not run, and says why.  In the window the option is grayed out, with a line under it that says your organization turned it off.  Block Overwrite does not stop **Copy if newer** from updating an older file.  The policies limit this app only: they do not replace permissions and Conditional Access in Microsoft Entra ID.
 
 ## 7. Copy History
 
@@ -709,11 +780,12 @@ With a run selected, the right panel shows the summary cards and the complete pe
 - **Resume / run again** — reconnects and re-runs the selected run's selection with **Copy if newer**, so files that were already copied are skipped and only what is missing or changed is transferred. Available for runs that copied a file selection. Custom column mappings are not restored; set them again on the Options step if you used them.
 - **Verify** — runs an independent Verification Report for the selected run (see below)
 - **Delete Run** — permanently removes the selected run from the history
+- **Export audit log** (top right) — saves one line for every run on this PC, also those no longer in History (see *For administrators* in Section 6)
 - **Close** — returns to the main application window
 
 A run that was cut short — the app was closed, crashed or lost power mid-copy — is recovered the next time you start the app and appears here marked **INTERRUPTED**, with the items that had finished. Use **Resume / run again** to carry on.
 
-> **Note:** History is capped at 50 entries. When the limit is reached, the oldest entries are automatically pruned. All history is stored locally in `%AppData%\SharePointSmartCopy\Reports\` — it is never uploaded or shared.
+> **Note:** History keeps the last 50 runs.  Change the number with **Keep reports** in Settings (0 = no limit).  Older runs are removed automatically; their lines in the audit log stay. All history is stored locally in `%AppData%\SharePointSmartCopy\Reports\` — it is never uploaded or shared.
 
 ### Verification Report
 
@@ -730,6 +802,8 @@ The resulting workbook contains:
 | **Target** | Every file found on the target side, with its relative path |
 | **Comparison** | Every relative path with its match status (Match, Content Mismatch, Date Mismatch, Only in Source, Only in Target, or Unverified), plus the Source Value/Target Value that were compared and a Note explaining anything Deep Verify found |
 | **Scan Errors** | Present only if a source or target root could not be scanned (e.g. it was deleted or renamed since the copy) |
+
+**What it covers:** files only (names, content and dates).  It does not check empty folders, older versions, permissions or column values, and the Summary sheet says so.
 
 > **Note:** Whether a file went missing is confirmed by relative path (does a file with the same name and location exist on both sides). Whether its *content* actually matches uses a different signal depending on file type, because a single approach doesn't work for everything:
 >
@@ -832,10 +906,10 @@ For a value to come across:
 A managed-metadata column is bound to a **term set** in the tenant's term store, and a term is identified by a GUID.
 
 - **Same tenant:** the column is recreated with the same term set, and each value is written with its term GUID. Nothing else is needed.
-- **Different tenant:** the term store of the target does not have those GUIDs. The app copies the **term set** (group, set, terms with their hierarchy, labels in every language, synonyms, descriptions and custom properties) to the target through Microsoft Graph, builds a map from every source term to its new term, binds the column to the copy, and writes each value with the new term. The copy is repeatable: a group, set or term that is already at the target (matched by name) is reused. The run report gets a *Managed metadata* line: term sets copied (created / already there) and how many values were remapped or left out.
+- **Different tenant:** the term store of the target does not have those GUIDs. The app copies the **term set** (group, set, terms with their hierarchy, labels in every language, synonyms, descriptions and custom properties) to the target through Microsoft Graph, builds a map from every source term to its new term, binds the column to the copy, and writes each value with the new term. The copy is repeatable: a group, set or term that is already at the target (matched by name) is reused.  A term whose extra labels the target refuses (often a language it does not offer) is created with its default label only.  Terms that could not be created are counted together with the terms below them, and the line is then marked as failed. The run report gets a *Managed metadata* line: term sets copied (created / already there) and how many values were remapped or left out.
 - **The switch:** on the Options screen (different-tenant mode) **Copy managed-metadata term sets to the target tenant** is off by default (it needs the extra permission below). Leave it off to skip the term store entirely; the column is then reported as not created. The Column mapping dialog says under each managed-metadata column whether its term set will be copied.
 - **What it needs:** the optional delegated Microsoft Graph permission `TermStore.ReadWrite.All` on the registration used for the target (admin consent; the source registration needs `TermStore.Read.All`) and a term store role (for example *Term Store Administrator*) for the signed-in target account. The first term set copy may show a consent prompt. Without them the column is **not created** and the report says so, instead of being skipped silently.
-- **Not copied:** term GUIDs themselves (Graph always assigns new ones), tagging availability, deprecation, term order, term store roles and Enterprise Keywords. A term set that belongs to only the source site collection is copied into the target site's own site-collection group.
+- **Not copied:** term GUIDs themselves (Graph always assigns new ones), tagging availability, deprecation, pinned and reused terms (each is copied as an ordinary term), term order, term store roles and Enterprise Keywords. A term set that belongs to only the source site collection is copied into the target site's own site-collection group.
 - A value whose term is not in the copied set (a term outside the column's branch, or one deleted at the source) is left out and counted.
 
 ### Version history not copying
@@ -852,7 +926,7 @@ A managed-metadata column is bound to a **term set** in the tenant's term store,
 
 ### Token expired or re-authentication required
 
-Access tokens are valid for approximately one hour. If the application has been idle, click **Connect** on Step 1 — MSAL will attempt a silent token refresh. If silent refresh fails, your browser will open for re-authentication. Previous selections and settings are preserved.
+Access tokens are valid for approximately one hour. If the application has been idle, click **Connect** on Step 1 — the app first tries to renew the sign-in silently. If silent refresh fails, your browser will open for re-authentication. Previous selections and settings are preserved.
 
 ### The connection error tells me to open Settings
 
@@ -860,7 +934,7 @@ Connection problems that come from the app registration (no Client ID yet, the w
 
 ### Sharing diagnostics when you report a problem
 
-In **Settings**, click **Export diagnostics…** to save a zip with recent logs, basic system information and your settings with organization details removed. It does not include copy reports, file names or site URLs.
+In **Settings**, on the **Logs and audit** tab, click **Export diagnostics…** to save a zip with recent logs, basic system information and your settings with organization details removed. It does not include copy reports, file names or site URLs.
 
 **Copy errors: the activity log.** Each copy or verify run also writes an `activity-*.log` file to `%LocalAppData%\SharePointSmartCopy\Logs` (paste that into File Explorer's address bar). It lists what happened step by step, including the full text of SharePoint's own error responses, so it is usually the most useful file when a copy fails partway. Because it contains file names, site URLs and SharePoint's error text, it is **not** part of the diagnostics zip. Open it, remove anything you don't want to share, and attach the file or paste the relevant lines when you post the problem, for example in a GitHub issue. The newest file is the latest run. Logs older than two months are removed automatically.
 

@@ -60,6 +60,9 @@ public sealed class DataverseFlowService
         return list;
     }
 
+    // Whose connection a reference is bound to. Other: not one of the signed-in user's connections, or they could not be listed.
+    public enum ReferenceKind { Mine, Other, Unbound }
+
     private async Task<string> CreateConnectionReferenceAsync(FlowSolution solution, string connector, string? connectionId, CancellationToken ct)
     {
         var prefix = string.IsNullOrWhiteSpace(solution.Prefix) ? "new" : solution.Prefix;
@@ -76,10 +79,12 @@ public sealed class DataverseFlowService
     }
 
     // Creates the (already rewritten) flow in the solution, off (draft), and returns its id (the same id the Flow API uses) and
-    // how many of its connection references are not bound to a connection yet. connectionFor gives one of the user's
-    // connected connections for a connector, or null; it is only asked when a new reference is needed and bind is true.
+    // how many of its connection references are not bound to a connection yet. connectionsFor gives the user's own connected
+    // connections for a connector, or null when they could not be listed; it is only asked when bind is true.
+    // onReference is told which reference each connection of the flow now uses: (connector, reference, the user's connection or null, kind).
     public async Task<(string Id, int Unbound)> CreateSolutionFlowAsync(FlowSolution solution, JsonObject flow,
-        Func<string, Task<string?>> connectionFor, bool bind, CancellationToken ct = default)
+        Func<string, Task<List<FlowConnection>?>> connectionsFor, bool bind, CancellationToken ct = default,
+        Action<string, string, string?, ReferenceKind>? onReference = null)
     {
         var p = flow["properties"] ?? throw new FlowApiException(FlowApiError.InvalidFlow, null, "Flow has no properties.");
         var definition = p["definition"]?.DeepClone() ?? throw new FlowApiException(FlowApiError.InvalidFlow, null, "Flow has no definition.");
@@ -92,24 +97,35 @@ public sealed class DataverseFlowService
             var connector = apiId[(apiId.LastIndexOf('/') + 1)..];
             var sourceLogical = value?["connectionReferenceLogicalName"]?.GetValue<string>()
                                 ?? value?["connection"]?["connectionReferenceLogicalName"]?.GetValue<string>();
-            // Reuse order: the source's own logical name; a reference for the connector that is bound to a connection; any
-            // reference for the connector (an unbound one is still the right thing to point at: it is set once, in Power
-            // Automate, instead of a new reference being made for every copied flow).
+            var mine = bind ? await connectionsFor(connector) : null;
+            FlowConnection? MineFor(string? connectionId) => string.IsNullOrEmpty(connectionId) ? null
+                : mine?.FirstOrDefault(c => c.Name.Equals(connectionId, StringComparison.OrdinalIgnoreCase));
+            // Reuse order: the source's own logical name; a reference bound to one of the user's own connections. When the user has a
+            // connection but no reference uses it, a new reference is made below: a reference somebody else bound would silently run
+            // the copy with that person's access. Only without a connection of their own is another bound reference used (and reported), then
+            // an unbound one (it is set once, in Power Automate, instead of a new reference being made for every copied flow).
             var match = existing.FirstOrDefault(r => sourceLogical is not null && r.LogicalName.Equals(sourceLogical, StringComparison.OrdinalIgnoreCase))
-                        ?? existing.FirstOrDefault(r => r.Connector.Equals(connector, StringComparison.OrdinalIgnoreCase) && !string.IsNullOrEmpty(r.ConnectionId))
+                        ?? existing.FirstOrDefault(r => r.Connector.Equals(connector, StringComparison.OrdinalIgnoreCase) && MineFor(r.ConnectionId) is not null);
+            if (match is null && mine is not { Count: > 0 })
+                match = existing.FirstOrDefault(r => r.Connector.Equals(connector, StringComparison.OrdinalIgnoreCase) && !string.IsNullOrEmpty(r.ConnectionId))
                         ?? existing.FirstOrDefault(r => r.Connector.Equals(connector, StringComparison.OrdinalIgnoreCase));
             string logical;
             if (match is not null)
             {
                 logical = match.LogicalName;
                 if (string.IsNullOrEmpty(match.ConnectionId)) unbound++;
+                var own = MineFor(match.ConnectionId);
+                onReference?.Invoke(connector, logical, own?.DisplayName,
+                    string.IsNullOrEmpty(match.ConnectionId) ? ReferenceKind.Unbound : own is not null ? ReferenceKind.Mine : ReferenceKind.Other);
             }
             else
             {
-                var connectionId = bind ? await connectionFor(connector) : null;
+                var pick = mine?.FirstOrDefault();
+                var connectionId = pick?.Name;
                 logical = await CreateConnectionReferenceAsync(solution, connector, connectionId, ct);
                 existing.Add(new ConnectionReference(logical, connector, connectionId));
                 if (connectionId is null) unbound++;
+                onReference?.Invoke(connector, logical, pick?.DisplayName, pick is null ? ReferenceKind.Unbound : ReferenceKind.Mine);
             }
             refs[key] = new JsonObject
             {

@@ -33,10 +33,16 @@ public static class DeltaStateStore
         ? overrideDir
         : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SharePointSmartCopy", "Delta");
 
-    // One state per source item and target place: the same selection copied somewhere else starts from nothing.
-    public static string KeyFor(CopyJob job, string targetFolderPath)
+    // One state per source item, target place and filter: the same selection copied somewhere else, or with other rules, starts from nothing
+    // (files an earlier filter left out are not in the change list, so they would never be copied). Without a filter the key is the one
+    // earlier versions used, so existing bookmarks stay valid.
+    public static string KeyFor(CopyJob job, string targetFolderPath, CopyFilter? filter = null)
     {
         var text = $"{job.SourceDriveId}|{job.SourceItemId}|{job.TargetDriveId}|{job.TargetParentItemId}|{targetFolderPath}|{job.SourceName}|{job.IsLibrary}".ToLowerInvariant();
+        if (filter is { IsEmpty: false })
+            text += "|" + string.Join("|", filter.ModifiedAfter?.UtcTicks, filter.ModifiedBefore?.UtcTicks, filter.MinSizeBytes, filter.MaxSizeBytes,
+                string.Join(",", (filter.IncludeExtensions ?? []).Order(StringComparer.Ordinal)), string.Join(",", (filter.ExcludeExtensions ?? []).Order(StringComparer.Ordinal)),
+                filter.CreatedBy?.Trim().ToLowerInvariant());
         return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text)))[..32];
     }
 
@@ -76,6 +82,13 @@ public static class DeltaStateStore
     }
 }
 
+public sealed record DeltaNewFolder(string Id, string Name, string Path, DateTimeOffset? Modified, DateTimeOffset? Created, string? CreatedByEmail, string? ModifiedByEmail);
+
+public enum SourceChangeKind { Deleted, RenamedOrMoved, MovedOut }
+
+// Something the copy does not repeat at the target: it is only reported. Paths are relative to the selected item.
+public sealed record SourceChange(SourceChangeKind Kind, string OldPath, string NewPath, bool Folder);
+
 // What a delta read found, besides the changed files.
 public sealed class DeltaReadResult
 {
@@ -83,6 +96,10 @@ public sealed class DeltaReadResult
     public int Changed { get; set; }
     public int DeletedAtSource { get; set; }
     public List<string> FolderMoves { get; } = [];
+    public List<SourceChange> SourceChanges { get; } = [];
+    // Folders that were not under the selected item at the last run (created, or moved in from elsewhere in the library) and packages such as
+    // OneNote notebooks. A folder that moves in is listed without its contents, so the caller reads these in full.
+    public List<DeltaNewFolder> NewFolders { get; } = [];
     // The saved bookmark could not be used (expired, or the source library changed): the caller falls back to a full read.
     public bool MustRestart { get; set; }
     public string? RestartReason { get; set; }

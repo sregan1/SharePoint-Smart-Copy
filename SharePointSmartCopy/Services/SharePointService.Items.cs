@@ -217,6 +217,60 @@ public partial class SharePointService
         catch (Microsoft.Graph.Models.ODataErrors.ODataError ex) when (ex.ResponseStatusCode == 404) { }
     }
 
+    // Where a recycled file went, so it can be put back (see RecycleFileIfExistsAsync / RestoreRecycledFileAsync).
+    public sealed record RecycledFile(string SiteUrl, string BinId);
+
+    // Clears a target file like DeleteFileIfExistsAsync, but keeps the recycle bin entry's id (Graph's delete does not return it), so the file
+    // can be put back when what was meant to replace it fails. Null = there was no file, or it was deleted without an id to restore it by.
+    public async Task<RecycledFile?> RecycleFileIfExistsAsync(string driveId, string parentItemId, string fileName, CancellationToken ct = default)
+    {
+        var existing = await GetFileInfoAsync(driveId, parentItemId, fileName);
+        if (existing is not { } file) return null;
+        try
+        {
+            if (await GetSharePointIdsAsync(driveId, file.ItemId, ct) is { } ids)
+            {
+                var url = $"{ids.siteUrl.TrimEnd('/')}/_api/web/lists('{ids.listId}')/items({ids.listItemId})/recycle()";
+                using var resp = await PostEmptyAsync(url, ids.siteUrl, ct);
+                if (resp.IsSuccessStatusCode)
+                {
+                    using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync(ct));
+                    var bin = doc.RootElement.ValueKind == JsonValueKind.String ? doc.RootElement.GetString()
+                        : doc.RootElement.TryGetProperty("value", out var v) ? v.GetString() : null;
+                    return string.IsNullOrEmpty(bin) ? null : new RecycledFile(ids.siteUrl.TrimEnd('/'), bin);
+                }
+            }
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException) { /* the ordinary delete below decides, and throws if the file cannot be removed */ }
+        await DeleteFileIfExistsAsync(driveId, parentItemId, fileName, ct);
+        return null;
+    }
+
+    // Puts a recycled file back where it was. False when SharePoint refused (something with that name is there, the bin was emptied).
+    public async Task<bool> RestoreRecycledFileAsync(RecycledFile file, CancellationToken ct = default)
+    {
+        foreach (var scope in new[] { "web", "site" })
+        {
+            try
+            {
+                using var resp = await PostEmptyAsync($"{file.SiteUrl}/_api/{scope}/RecycleBin('{file.BinId}')/restore()", file.SiteUrl, ct);
+                if (resp.IsSuccessStatusCode) return true;
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException) { }
+        }
+        return false;
+    }
+
+    private Task<HttpResponseMessage> PostEmptyAsync(string url, string siteUrl, CancellationToken ct) =>
+        SendSharePointRequestAsync(token =>
+        {
+            var r = new HttpRequestMessage(HttpMethod.Post, url);
+            r.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+            r.Headers.Accept.ParseAdd("application/json;odata=nometadata");
+            r.Content = new StringContent("{}", System.Text.Encoding.UTF8, "application/json");
+            return r;
+        }, siteUrl, cancellationToken: ct);
+
     // Returns the file's Graph item ID and last-modified timestamp, or null if it does
     // not exist. One call serves the existence check, the Copy-if-newer comparison, and
     // (via the ID) permission refresh on files that end up skipped as up to date.
@@ -269,6 +323,39 @@ public partial class SharePointService
     // that treated every failure as "the file is not there" skipped the delete of a file that was there, reported a delete that never
     // happened, or decided an import had failed when it had not.
     public enum FileExistence { Exists, NotFound, Unknown }
+
+    // What a target path really holds when the folder listing did not show it. Item: a real file with a list item (somebody added it after the
+    // listing was taken, or the listing missed it). NoItem: the leftover row of an interrupted import, which has no list item and blocks a new
+    // import. Unknown: could not find out, so nothing may be deleted.
+    public enum TargetFileKind { NotFound, Item, NoItem, Unknown }
+
+    public async Task<(TargetFileKind Kind, DateTimeOffset? Modified)> GetTargetFileKindAsync(string siteUrl, string serverRelativeUrl, CancellationToken ct = default)
+    {
+        switch ((await GetFileExistenceAsync(siteUrl, serverRelativeUrl, ct)).State)
+        {
+            case FileExistence.NotFound: return (TargetFileKind.NotFound, null);
+            case FileExistence.Unknown:  return (TargetFileKind.Unknown, null);
+        }
+        var url = $"{siteUrl.TrimEnd('/')}/_api/web/GetFileByServerRelativePath({ServerRelativePathArg(serverRelativeUrl)})/ListItemAllFields?$select=Id,Modified&{ServerRelativePathAliasQuery(serverRelativeUrl)}";
+        try
+        {
+            using var response = await SendSharePointRequestAsync(token =>
+            {
+                var r = new HttpRequestMessage(HttpMethod.Get, url);
+                r.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+                r.Headers.Accept.ParseAdd("application/json;odata=nometadata");
+                return r;
+            }, siteUrl, cancellationToken: ct);
+            if (response.StatusCode == System.Net.HttpStatusCode.NotFound) return (TargetFileKind.NoItem, null);
+            if (!response.IsSuccessStatusCode) return (TargetFileKind.Unknown, null);
+            using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync(ct));
+            if (doc.RootElement.ValueKind != JsonValueKind.Object || !doc.RootElement.TryGetProperty("Id", out var id) || id.ValueKind != JsonValueKind.Number)
+                return (TargetFileKind.NoItem, null);
+            return (TargetFileKind.Item, doc.RootElement.TryGetProperty("Modified", out var m) && m.ValueKind == JsonValueKind.String
+                && DateTimeOffset.TryParse(m.GetString(), System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.AssumeUniversal, out var d) ? d : null);
+        }
+        catch (Exception ex) when (!(ex is OperationCanceledException && ct.IsCancellationRequested)) { return (TargetFileKind.Unknown, null); }
+    }
 
     public async Task<(FileExistence State, string? UniqueId)> GetFileExistenceAsync(string siteUrl, string serverRelativeUrl, CancellationToken ct = default)
     {
@@ -592,10 +679,32 @@ public partial class SharePointService
     // Creates a modern Site Page via the SitePages REST API and returns the Graph item ID
     // and the SitePages integer ID. The SitePages ID is needed for SavePage / Publish calls.
     // AddTemplateFile(templateFileType=0) creates a classic page without CanvasContent1 support.
+    // Moves a finished page from the library root (the only place SharePoint creates pages) into its folder, under its real name.
+    // The page it replaces is removed only now, when the new one is complete, and is put back when the move fails.
+    public async Task MovePageIntoFolderAsync(string driveId, string itemId, string folderItemId, string fileName, bool overwrite, CancellationToken ct = default)
+    {
+        var replaced = overwrite ? await RecycleFileIfExistsAsync(driveId, folderItemId, fileName, ct) : null;
+        try
+        {
+            await Graph.Drives[driveId].Items[itemId].PatchAsync(new DriveItem
+            {
+                Name            = fileName,
+                ParentReference = new ItemReference { Id = folderItemId },
+            }, cancellationToken: ct);
+        }
+        catch when (replaced != null)
+        {
+            try { await RestoreRecycledFileAsync(replaced); } catch { /* it stays in the recycle bin; the failure below is reported */ }
+            throw;
+        }
+    }
+
+    // SharePoint always creates the page in the ROOT of the library, whatever folder is asked for: for a page that belongs in a folder, call
+    // this with the library root and a temporary name, fill and publish it, then MovePageIntoFolderAsync.
     public async Task<(string graphItemId, int sitePagesId)> CreatePageStubAsync(
         string siteUrl, string targetFolderRelUrl,
         string driveId, string parentItemId,
-        string fileName, bool overwrite)
+        string fileName, bool overwrite, string? titleFrom = null)
     {
         System.Diagnostics.Debug.WriteLine($"[CreatePageStub] {fileName} → {siteUrl}");
 
@@ -616,13 +725,13 @@ public partial class SharePointService
             catch { /* file doesn't exist — nothing to delete */ }
         }
 
-        var title = System.IO.Path.GetFileNameWithoutExtension(fileName)
+        var title = System.IO.Path.GetFileNameWithoutExtension(titleFrom ?? fileName)
                         .Replace('-', ' ').Replace('_', ' ');
 
         var body = System.Text.Json.JsonSerializer.Serialize(new
         {
             __metadata     = new { type = "SP.Publishing.SitePage" },
-            FileName       = fileName,
+            Name           = fileName,   // not "FileName": SharePoint ignores that one and names the page after its title
             Title          = title,
             PageLayoutType = "Article",
         });

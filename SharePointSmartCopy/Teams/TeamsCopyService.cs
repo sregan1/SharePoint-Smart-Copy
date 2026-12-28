@@ -144,6 +144,16 @@ public sealed class TeamsCopyService
 
         // ── The target team: resume the earlier copy when it is still there ──
         var map = TeamsIdMapStore.Find(source.Id, _targetAccount);
+        // The last run stopped waiting while Teams was still creating the team: wait for that one instead of asking for a second.
+        if (map?.PendingOperation is { Length: > 0 } pending && string.Equals(map.TargetName, options.NewName, StringComparison.OrdinalIgnoreCase))
+        {
+            log.Report(Loc.T("Teams_Step_WaitingForTeam", map.TargetName));
+            if (await _tgt.ResumeCreateTeamAsync(map.TargetTeamId, pending, ct))
+            {
+                map.PendingOperation = null;
+                TeamsIdMapStore.Save(source.Id, _targetAccount, map);
+            }
+        }
         if (map != null && !await _tgt.TeamExistsAsync(map.TargetTeamId, ct))
         {
             log.Report(Loc.T("Teams_Step_MapStale"));
@@ -160,7 +170,9 @@ public sealed class TeamsCopyService
         {
             log.Report(Loc.T("Teams_Step_CreatingTeam", options.NewName));
             var teamId = await _tgt.CreateTeamAsync(options.NewName, source.Description,
-                sourceTeam["visibility"]?.GetValue<string>() ?? source.Visibility, ct);
+                sourceTeam["visibility"]?.GetValue<string>() ?? source.Visibility, ct,
+                (id, operation) => TeamsIdMapStore.Save(source.Id, _targetAccount, new TeamsIdMapStore.TeamMap
+                    { TargetTeamId = id, TargetName = options.NewName, CopiedAt = DateTimeOffset.Now, PendingOperation = operation }));
             map = new TeamsIdMapStore.TeamMap { TargetTeamId = teamId, TargetName = options.NewName, CopiedAt = DateTimeOffset.Now };
             TeamsIdMapStore.Save(source.Id, _targetAccount, map);
         }
@@ -305,7 +317,7 @@ public sealed class TeamsCopyService
         List<(TeamsApiClient.ChannelInfo Source, string TargetId)> pairs, string me, Outcome outcome, IProgress<string> log, CancellationToken ct)
     {
         var importer = new TeamsMessageImporter(_src, _import!, me, ResolveAuthorAsync, log);
-        var todo = pairs.Where(p => !map.MessagesDone.GetValueOrDefault(p.Source.Id)).ToList();
+        var todo = pairs.Where(p => !map.IsThreadFinished(p.Source.Id)).ToList();
         // Microsoft limits the import to 5 requests a second PER THREAD (channel), so several channels are imported at the same time
         try
         {
@@ -424,37 +436,24 @@ public sealed class TeamsCopyService
         }
         outcome.TargetChatId = map.TargetTeamId;
 
-        if (map.MessagesDone.GetValueOrDefault(chat.Id)) { log.Report(Loc.T("Teams_Chat_AlreadyDone", label)); return outcome; }
+        if (map.IsThreadFinished(chat.Id))
+        {
+            log.Report(Loc.T("Teams_Chat_AlreadyDone", label));
+            if (map.HistoryPending) await ShareHistoryAsync(chat, map, me, label, outcome, log, ct);
+            return outcome;
+        }
         log.Report(Loc.T("Teams_Step_Messages", label));
         var importer = new TeamsMessageImporter(_src, _import, me, ResolveAuthorAsync, log) { KeepMentions = true };
         try
         {
+            map.HistoryPending = true;   // saved with the first messages, so a run that stops before the sharing below is finished by the next one
             var r = await importer.ImportChatAsync(chat.Id, map.TargetTeamId, map, () => TeamsIdMapStore.Save(chat.Id, _targetAccount, map), ct);
             outcome.MessagesImported = r.Imported; outcome.MessagesSkipped = r.Skipped; outcome.MessagesFailed = r.Failed; outcome.MessagesUnmapped = r.Unmapped;
             outcome.Warnings.AddRange(r.Warnings);
 
             // The imported messages predate the chat, so the people in it cannot see them yet: share the history with each of them.
-            if (r.Imported > 0)
-            {
-                log.Report(Loc.T("Teams_Chat_SharingHistory", label));
-                try
-                {
-                    // Least permissions: the history goes only to the chat's original people (mapped). The copying account is in the new chat
-                    // because creating it needs them; it sees the history only when it was one of those people.
-                    var copierWasMember = false;
-                    foreach (var m in await _src.ListChatMembersAsync(chat.Id, ct))
-                    {
-                        var tid = await ResolveAsync(m.UserId, m.Email, ct);
-                        if (tid != null && string.Equals(tid, me, StringComparison.OrdinalIgnoreCase)) { copierWasMember = true; break; }
-                    }
-                    var withoutHistory = await _import.ShareChatHistoryAsync(map.TargetTeamId, copierWasMember ? null : me, ct);
-                    if (withoutHistory.Count > 0) outcome.Warnings.Add(Loc.T("Teams_Chat_HistoryNotShared", label, withoutHistory.Count));
-                }
-                catch (Exception ex) when (ex is not OperationCanceledException)
-                {
-                    outcome.Warnings.Add(Loc.T("Teams_Chat_ShareFailed", label, ex.Message));
-                }
-            }
+            if (r.Imported + r.Skipped > 0) await ShareHistoryAsync(chat, map, me, label, outcome, log, ct);
+            else { map.HistoryPending = false; TeamsIdMapStore.Save(chat.Id, _targetAccount, map); }
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
@@ -463,6 +462,34 @@ public sealed class TeamsCopyService
                 outcome.Warnings.Add(Loc.T("Teams_Warn_StillImporting", label));
         }
         return outcome;
+    }
+
+    // Gives the chat's people the imported history. Stays pending on the map until everyone has it, so a rerun finishes it.
+    private async Task ShareHistoryAsync(TeamsApiClient.ChatInfo chat, TeamsIdMapStore.TeamMap map, string me, string label,
+        ChatOutcome outcome, IProgress<string> log, CancellationToken ct)
+    {
+        void Save() => TeamsIdMapStore.Save(chat.Id, _targetAccount, map);
+        log.Report(Loc.T("Teams_Chat_SharingHistory", label));
+        try
+        {
+            // Least permissions: the history goes only to the chat's original people (mapped). The copying account is in the new chat
+            // because creating it needs them; it sees the history only when it was one of those people.
+            var copierWasMember = false;
+            foreach (var m in await _src.ListChatMembersAsync(chat.Id, ct))
+            {
+                var tid = await ResolveAsync(m.UserId, m.Email, ct);
+                if (tid != null && string.Equals(tid, me, StringComparison.OrdinalIgnoreCase)) { copierWasMember = true; break; }
+            }
+            var withoutHistory = await _import!.ShareChatHistoryAsync(map.TargetTeamId, copierWasMember ? null : me, ct,
+                alreadyShared: id => map.HistoryShared.ContainsKey(id),
+                onShared: id => { map.HistoryShared[id] = true; Save(); });
+            if (withoutHistory.Count > 0) outcome.Warnings.Add(Loc.T("Teams_Chat_HistoryNotShared", label, withoutHistory.Count));
+            else { map.HistoryPending = false; Save(); }
+        }
+        catch (Exception ex) when (!(ex is OperationCanceledException && ct.IsCancellationRequested))
+        {
+            outcome.Warnings.Add(Loc.T("Teams_Chat_ShareFailed", label, ex.Message));
+        }
     }
 
     private static string PersonText(TeamsApiClient.MemberInfo m)
@@ -478,6 +505,8 @@ public sealed class TeamsCopyService
             if (map.FilesDone.GetValueOrDefault(ch.Id)) { outcome.ChannelsWithFiles++; continue; }
 
             log.Report(Loc.T("Teams_Step_Files", ch.DisplayName));
+            try
+            {
             var from = await _src.GetFilesFolderAsync(source.Id, ch.Id, ct);
             if (from == null)
             {
@@ -519,6 +548,13 @@ public sealed class TeamsCopyService
                 TeamsIdMapStore.Save(source.Id, _targetAccount, map);
             }
             outcome.ChannelsWithFiles++;
+            }
+            // One channel whose files cannot be read (no access to a private channel, say) must not keep the other channels, the messages
+            // and the rest of the team from being copied. Not marked done, so a rerun tries it again.
+            catch (Exception ex) when (!(ex is OperationCanceledException && ct.IsCancellationRequested))
+            {
+                outcome.Warnings.Add(Loc.T("Teams_Warn_FilesError", ch.DisplayName, ex.Message));
+            }
         }
     }
 

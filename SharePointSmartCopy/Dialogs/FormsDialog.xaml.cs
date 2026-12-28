@@ -324,12 +324,15 @@ public partial class FormsDialog : Window
 
         _vm.Results.Clear();
         LogBox.Clear();
+        FormsCopyTrace.Enabled = _vm.DetailedLog;
         _vm.ProgressMax = chosen.Count;
         _vm.ProgressValue = 0;
         _vm.ProgressText = Loc.T("Forms_ProgressStarting");
         GoTo(2);
 
         var clock = Stopwatch.StartNew();
+        var started = DateTimeOffset.Now;
+        var unexpected = string.Empty;
         _cts = new CancellationTokenSource();
         var ct = _cts.Token;
         var cancelled = false;
@@ -395,6 +398,7 @@ public partial class FormsDialog : Window
         {
             // Anything unexpected (this runs from an async void handler) must still end on the Results step, not strand
             // the dialog on the progress step or crash the app.
+            unexpected = ex.Message;
             AppendLog(ex.Message);
         }
         finally
@@ -408,6 +412,14 @@ public partial class FormsDialog : Window
         if (ct.IsCancellationRequested) cancelled = true;
 
         _vm.Finish(clock.Elapsed, cancelled, chosen.Count, TargetAccount, FormsIdMapStore.DefaultPath);
+        var copied = _vm.Results.Count(r => r.Outcome != FormOutcome.Failed);
+        if (AuditLog.Write(new AuditLog.Entry
+            {
+                RunId = started.ToString("yyyyMMdd_HHmmss"), Started = started, Duration = clock.Elapsed, Kind = "Forms",
+                SourceAccount = SourceAccount, TargetAccount = TargetAccount,
+                Copied = copied, Failed = _vm.Results.Count - copied, Canceled = cancelled ? chosen.Count - _vm.Results.Count : 0,
+                Result = cancelled ? "Canceled" : string.Empty, Problem = unexpected,
+            }) is { } auditProblem) AppendLog(auditProblem);
         GoTo(3);
         _vm.StatusText = _vm.ResultHeadline;
     }
@@ -755,6 +767,8 @@ public partial class FormsDialogViewModel : ObservableObject
     // step 1 filter box and export option
     [ObservableProperty] private string _filterText = string.Empty;
     [ObservableProperty] private bool _combineExport;
+    // Off every time: the detailed log holds the questions of the copied forms.
+    [ObservableProperty] private bool _detailedLog;
 
     [ObservableProperty, NotifyPropertyChangedFor(nameof(IsSingleTenant), nameof(NeedsTargetSignIn), nameof(TargetIntroText), nameof(CanNext))]
     private bool _isMultiTenant;

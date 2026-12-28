@@ -211,21 +211,21 @@
   <data name="Settings_LanguageRestart" xml:space="preserve"><value>Prend effet au prochain démarrage de l'application.</value></data>
   <data name="VM_StatusPending" xml:space="preserve"><value>⏳ En attente</value></data>
   <data name="VM_StatusProcessing" xml:space="preserve"><value>⟳ Traitement…</value></data>
-  <data name="VM_StatusFailed" xml:space="preserve"><value>❌ Échec</value></data>
-  <data name="VM_StatusSkipped" xml:space="preserve"><value>⏭ Ignoré</value></data>
+  <data name="VM_StatusFailed" xml:space="preserve"><value>✗ Échec</value></data>
+  <data name="VM_StatusSkipped" xml:space="preserve"><value>↷ Ignoré</value></data>
   <data name="VM_StatusCancelledSymbol" xml:space="preserve"><value>⊘ Annulé</value></data>
-  <data name="VM_StatusSuccess" xml:space="preserve"><value>✅ Réussi</value></data>
+  <data name="VM_StatusSuccess" xml:space="preserve"><value>✓ Réussi</value></data>
   <data name="VM_Dash" xml:space="preserve"><value>—</value></data>
-  <data name="VM_StatusApplied" xml:space="preserve"><value>✅ Appliqué</value></data>
+  <data name="VM_StatusApplied" xml:space="preserve"><value>✓ Appliqué</value></data>
   <data name="VM_StatusWarning" xml:space="preserve"><value>⚠ Avertissement</value></data>
-  <data name="VM_StatusCancelledBlocked" xml:space="preserve"><value>🚫 Annulé</value></data>
+  <data name="VM_StatusCancelledBlocked" xml:space="preserve"><value>⊘ Annulé</value></data>
   <data name="VM_DurationHMS" xml:space="preserve"><value>{0} h {1} min {2} s</value></data>
   <data name="VM_DurationMS" xml:space="preserve"><value>{0} min {1} s</value></data>
   <data name="VM_DurationS" xml:space="preserve"><value>{0} s</value></data>
-  <data name="VM_SummaryWithCancelled" xml:space="preserve"><value>✅ {0}   ❌ {1}   ⏭ {2}   🚫 {3}   ⏱ {4}{5}</value></data>
-  <data name="VM_Summary" xml:space="preserve"><value>✅ {0}   ❌ {1}   ⏭ {2}   ⏱ {3}{4}</value></data>
+  <data name="VM_SummaryWithCancelled" xml:space="preserve"><value>✓ {0}   ✗ {1}   ↷ {2}   ⊘ {3}   ⏱ {4}{5}</value></data>
+  <data name="VM_Summary" xml:space="preserve"><value>✓ {0}   ✗ {1}   ↷ {2}   ⏱ {3}{4}</value></data>
   <data name="VM_Unnamed" xml:space="preserve"><value>(Sans nom)</value></data>
-  <data name="VM_SourceConnectedAs" xml:space="preserve"><value>✅ Connecté en tant que {0}</value></data>
+  <data name="VM_SourceConnectedAs" xml:space="preserve"><value>✓ Connecté en tant que {0}</value></data>
   <data name="VM_DemoCheckedOut" xml:space="preserve"><value>Le fichier est extrait (verrouillé) dans la source</value></data>
   <data name="VM_DemoSizeLimit" xml:space="preserve"><value>Le fichier dépasse la limite de chargement de 250 Go</value></data>
   <data name="VM_ThrottleRetryAttempt" xml:space="preserve"><value>SharePoint limite les requêtes — nouvelle tentative dans {0:N0} s (essai {1}/{2})…</value></data>
@@ -233,7 +233,7 @@
   <data name="VM_ParallelismReduced" xml:space="preserve"><value>Parallélisme réduit à {0} thread(s) (protection contre la limitation)…</value></data>
   <data name="VM_ParallelismRestored" xml:space="preserve"><value>Parallélisme rétabli à {0} thread(s).</value></data>
   <data name="VM_Connecting" xml:space="preserve"><value>Connexion…</value></data>
-  <data name="VM_ErrorPrefix" xml:space="preserve"><value>❌ {0}</value></data>
+  <data name="VM_ErrorPrefix" xml:space="preserve"><value>✗ {0}</value></data>
   <data name="VM_LoadingLibraries" xml:space="preserve"><value>Chargement des bibliothèques…</value></data>
   <data name="VM_ErrorLoadingLibraries" xml:space="preserve"><value>Erreur lors du chargement des bibliothèques : {0}</value></data>
   <data name="VM_LoadingSitePages" xml:space="preserve"><value>Chargement des pages du site…</value></data>
@@ -241,9 +241,9 @@
   <data name="VM_ErrorLoadingSitePages" xml:space="preserve"><value>Erreur lors du chargement des pages du site : {0}</value></data>
   <data name="VM_ItemNumber" xml:space="preserve"><value>(Élément {0})</value></data>
   <data name="VM_ErrorLoadingFolder" xml:space="preserve"><value>Erreur lors du chargement du dossier : {0}</value></data>
-  <data name="VM_Connected" xml:space="preserve"><value>✅ Connecté</value></data>
+  <data name="VM_Connected" xml:space="preserve"><value>✓ Connecté</value></data>
   <data name="VM_CreateNewList" xml:space="preserve"><value>[ Créer une liste ]</value></data>
-  <data name="VM_ConnectedConsentNote" xml:space="preserve"><value>✅ Connecté · Remarque : un consentement supplémentaire est requis pour les métadonnées — reconnectez-vous pour l'accorder</value></data>
+  <data name="VM_ConnectedConsentNote" xml:space="preserve"><value>✓ Connecté · Remarque : un consentement supplémentaire est requis pour les métadonnées — reconnectez-vous pour l'accorder</value></data>
   <data name="VM_ConfigureMappingsCount" xml:space="preserve"><value>Configurer les mappages ({0} colonnes)</value></data>
   <data name="VM_ConfigureMappings" xml:space="preserve"><value>Configurer les mappages</value></data>
   <data name="VM_ConfigureMappingsUnmatched" xml:space="preserve"><value>Configurer les mappages  ⚠ {0} sur {1} sans correspondance</value></data>
@@ -319,7 +319,7 @@
   <data name="VM_VerifyScanProgress" xml:space="preserve"><value>{0}… {1:N0} fichier(s) source et {2:N0} fichier(s) cible trouvés</value></data>
   <data name="VM_VerifyRescanning" xml:space="preserve"><value>Nouvelle analyse de la source et de la cible pour {0}…</value></data>
   <data name="VM_VerifyWriting" xml:space="preserve"><value>Écriture du classeur {0}…</value></data>
-  <data name="VM_VerifyComplete" xml:space="preserve"><value>✔ {0} terminée : {1:N0} identiques, {2:N0} contenus différents, {3:N0} dates différentes, {4:N0} uniquement dans la source, {5:N0} uniquement dans la cible</value></data>
+  <data name="VM_VerifyComplete" xml:space="preserve"><value>✓ {0} terminée : {1:N0} identiques, {2:N0} contenus différents, {3:N0} dates différentes, {4:N0} uniquement dans la source, {5:N0} uniquement dans la cible</value></data>
   <data name="VM_VerifyUnverified" xml:space="preserve"><value>, {0:N0} non vérifiés (aucun signal comparable)</value></data>
   <data name="VM_VerifyReportWritten" xml:space="preserve"><value>Rapport {0} écrit : {1}</value></data>
   <data name="VM_VerifyScanErrors" xml:space="preserve"><value>⚠ {0} racine(s) n'ont pas pu être analysées — voir l'onglet Erreurs d'analyse</value></data>
@@ -328,9 +328,9 @@
   <data name="VM_VerifyErrorWarn" xml:space="preserve"><value>⚠ Erreur {0} : {1}</value></data>
   <data name="Dlg_ColLoadWarn" xml:space="preserve"><value>⚠ {0}</value></data>
   <data name="Dlg_NoMappableColumns" xml:space="preserve"><value>ℹ Aucune colonne mappable trouvée. Types pris en charge : Texte, Note, Nombre, Booléen, Date, Choix, Choix multiple, Personne, Métadonnées gérées.</value></data>
-  <data name="Dlg_ColStatusCreateSkip" xml:space="preserve"><value>✅ {0} seront créées    ⚠ {1} ignorées</value></data>
-  <data name="Dlg_ColStatusMapCreateSkip" xml:space="preserve"><value>✅ {0} mappées    + {1} seront créées    ⚠ {2} ignorées</value></data>
-  <data name="Dlg_ColStatusMapSkip" xml:space="preserve"><value>✅ {0} mappées    ⚠ {1} ignorées</value></data>
+  <data name="Dlg_ColStatusCreateSkip" xml:space="preserve"><value>✓ {0} seront créées    ⚠ {1} ignorées</value></data>
+  <data name="Dlg_ColStatusMapCreateSkip" xml:space="preserve"><value>✓ {0} mappées    + {1} seront créées    ⚠ {2} ignorées</value></data>
+  <data name="Dlg_ColStatusMapSkip" xml:space="preserve"><value>✓ {0} mappées    ⚠ {1} ignorées</value></data>
   <data name="Dlg_ColHeaderLibrary" xml:space="preserve"><value>Choisissez les colonnes à créer dans la nouvelle bibliothèque cible. Les colonnes définies sur « Ignorer » ne seront pas créées.</value></data>
   <data name="Dlg_ColHeaderFiles" xml:space="preserve"><value>Mappez les colonnes source aux colonnes cibles, ou choisissez « Créer dans la cible » pour ajouter une colonne manquante à la bibliothèque de destination. Les colonnes sans correspondance seront ignorées sauf si vous leur attribuez une cible. Utilisez Mappage auto pour faire correspondre automatiquement les colonnes par nom.</value></data>
   <data name="Dlg_ColAction" xml:space="preserve"><value>Action</value></data>
@@ -339,7 +339,7 @@
   <data name="Dlg_SkipThisColumn" xml:space="preserve"><value>── Ignorer cette colonne ──</value></data>
   <data name="Dlg_ColTargetColumn" xml:space="preserve"><value>Colonne cible</value></data>
   <data name="Dlg_Connecting" xml:space="preserve"><value>Connexion…</value></data>
-  <data name="Dlg_Connected" xml:space="preserve"><value>✅ Connecté</value></data>
+  <data name="Dlg_Connected" xml:space="preserve"><value>✓ Connecté</value></data>
   <data name="Dlg_FilterXlsx" xml:space="preserve"><value>Classeur Excel (*.xlsx)|*.xlsx</value></data>
   <data name="Dlg_Scanning" xml:space="preserve"><value>Analyse en cours…</value></data>
   <data name="Dlg_DeepComparison" xml:space="preserve"><value>Comparaison approfondie</value></data>
@@ -366,7 +366,7 @@
 
 {0}</value></data>
   <data name="Dlg_ErrorTitle" xml:space="preserve"><value>Erreur</value></data>
-  <data name="Dlg_ConnectFailed" xml:space="preserve"><value>❌ {0}</value></data>
+  <data name="Dlg_ConnectFailed" xml:space="preserve"><value>✗ {0}</value></data>
   <data name="Svc_Sheet_Overview" xml:space="preserve"><value>Vue d'ensemble</value></data>
   <data name="Svc_Sheet_Source" xml:space="preserve"><value>Source</value></data>
   <data name="Svc_Sheet_Target" xml:space="preserve"><value>Cible</value></data>
@@ -460,7 +460,7 @@
   <data name="Svc_ScanConcUp" xml:space="preserve"><value>⬆ Concurrence d'analyse : {0}/{1} (récupération)</value></data>
   <data name="Svc_ScanningSource" xml:space="preserve"><value>Analyse de la source pour trouver les fichiers à copier...</value></data>
   <data name="Svc_NativeCopying" xml:space="preserve"><value>Copie native du dossier spécial « {0} » (conserve l'association bloc-notes/package)...</value></data>
-  <data name="Svc_SkippedExists" xml:space="preserve"><value>⏭ « {0} » ignoré — existe déjà dans la cible</value></data>
+  <data name="Svc_SkippedExists" xml:space="preserve"><value>↷ « {0} » ignoré — existe déjà dans la cible</value></data>
   <data name="Svc_NativeDone" xml:space="preserve"><value>✓ Copie native de « {0} » terminée</value></data>
   <data name="Svc_NativeFailedErr" xml:space="preserve"><value>⚠ Échec de la copie native de « {0} » : {1}</value></data>
   <data name="Svc_ScanProgress" xml:space="preserve"><value>Analyse de la source : {0:N0} fichier(s) trouvés jusqu'à présent...</value></data>
@@ -675,7 +675,7 @@
   <data name="Ui2_CustomColumnsAuto" xml:space="preserve"><value>Toutes les valeurs des colonnes personnalisées sont copiées automatiquement.</value></data>
   <data name="Ui2_FoldersEnumerated" xml:space="preserve"><value>Les dossiers sont énumérés de manière récursive pendant la copie.</value></data>
   <data name="Ui2_FilesItemsEnumerated" xml:space="preserve"><value>Les fichiers de chaque bibliothèque et les éléments de chaque liste sont énumérés au moment de la copie.</value></data>
-  <data name="Ui2_AppRegsIntro" xml:space="preserve"><value>Stockez une ou plusieurs inscriptions d'applications Azure AD. Celle qui est sélectionnée lorsque vous cliquez sur Enregistrer devient l'inscription active. Chaque application nécessite les autorisations déléguées Sites.ReadWrite.All et Files.ReadWrite.All, avec consentement administrateur.</value></data>
+  <data name="Ui2_AppRegsIntro" xml:space="preserve"><value>Stockez une ou plusieurs inscriptions d'applications Azure AD. Chaque application nécessite les autorisations déléguées Sites.ReadWrite.All et Files.ReadWrite.All (Microsoft Graph), avec consentement administrateur.</value></data>
   <data name="Ui2_AppRegsSetup" xml:space="preserve"><value>Configuration : portal.azure.com → Azure Active Directory → Inscriptions d'applications → Nouvelle inscription. Ajoutez un URI de redirection Mobile/Bureau : http://localhost. Sous Autorisations de l'API, ajoutez les autorisations déléguées Graph Sites.ReadWrite.All + Files.ReadWrite.All, puis accordez le consentement administrateur.</value></data>
   <data name="Ui2_NoMappableColumnsDetail" xml:space="preserve"><value>La bibliothèque source n'a aucune colonne personnalisée d'un type pris en charge. Types pris en charge : Texte, Note, Nombre, Booléen, Date, Choix, Choix multiple, Personne, Métadonnées gérées. Les colonnes de référence (lookup) ne sont pas prises en charge.</value></data>
   <data name="Ui_ProgressItems" xml:space="preserve"><value>{0} sur {1} éléments traités</value></data>
@@ -692,7 +692,7 @@
   <data name="Svc_Sp_MigrationJobStalled" xml:space="preserve"><value>SharePoint n&apos;a signalé aucune progression pour cette importation depuis {0} minutes ; elle a donc été abandonnée. Ses fichiers sont marqués comme échoués ; relancez la copie pour les réessayer.</value></data>
   <data name="Ui_SingleTenant" xml:space="preserve"><value>Tenant unique</value></data>
   <data name="Ui_MultiTenant" xml:space="preserve"><value>Multi-tenant</value></data>
-  <data name="Ui_MultiTenantHint" xml:space="preserve"><value>Copie entre deux tenants Microsoft 365 différents. Vous vous connectez séparément à la source et à la cible. Choisissez l&apos;inscription d&apos;application de la cible dans les Paramètres.</value></data>
+  <data name="Ui_MultiTenantHint" xml:space="preserve"><value>Copie entre deux tenants Microsoft 365 différents. Vous vous connectez séparément à la source et à la cible.</value></data>
   <data name="Ui_TargetRegistration" xml:space="preserve"><value>Inscription de la cible :</value></data>
   <data name="Ui_TargetRegistrationHint" xml:space="preserve"><value>Mode multi-tenant : l&apos;inscription d&apos;application utilisée pour se connecter au tenant cible. « Identique à la source » réutilise l&apos;inscription de la source, qui doit alors être une application multi-tenant.</value></data>
   <data name="Ui_ResumeRun" xml:space="preserve"><value>Reprendre / relancer</value></data>
@@ -1458,7 +1458,7 @@ Une nouvelle copie crée un second exemplaire de chacun. Continuer ?</value></da
   <data name="Forms_LogCopied" xml:space="preserve"><value>Le journal a été copié dans le Presse-papiers.</value></data>
   <data name="Forms_LogCopyFailed" xml:space="preserve"><value>Impossible de copier le journal, car un autre programme utilise le Presse-papiers. Réessayez.</value></data>
   <data name="Forms_LogName" xml:space="preserve"><value>Journal de copie</value></data>
-  <data name="Forms_NextRewriteFlows" xml:space="preserve"><value>Ensuite : si des flux utilisent ces formulaires, ouvrez Réécrire les flux depuis la fenêtre principale. Il lit les ID de formulaires enregistrés par cette copie et redirige chaque flux vers le nouveau formulaire.</value></data>
+  <data name="Forms_NextRewriteFlows" xml:space="preserve"><value>Ensuite : si des flux utilisent ces formulaires, ouvrez Flux depuis la fenêtre principale. Il lit les ID de formulaires enregistrés par cette copie et redirige chaque flux vers le nouveau formulaire.</value></data>
   <data name="Forms_NoFormsTitle" xml:space="preserve"><value>Aucun formulaire trouvé</value></data>
   <data name="Forms_NotCopiedNote" xml:space="preserve"><value>Ce qui est copié : les questions, le branchement, les paramètres et le thème. Ce qui ne l&apos;est pas : les réponses (utilisez Exporter les réponses à la première étape pour les enregistrer dans Excel), les collaborateurs et les personnes avec qui le formulaire est partagé. Chaque copie est un nouveau formulaire appartenant au compte cible, et les images peuvent devoir être ajoutées à nouveau.</value></data>
   <data name="Forms_ResultSuccessOne" xml:space="preserve"><value>Copie terminée : le formulaire a été copié</value></data>
@@ -1771,7 +1771,7 @@ Annuler : revenir en arrière</value></data>
   <data name="Teams_Res_RowChannels" xml:space="preserve"><value>{0} créés, {1} déjà présents.</value></data>
   <data name="Teams_Res_RowChat" xml:space="preserve"><value>Conversation de groupe « {0} » créée dans le tenant {1}, propriétaire : {2}.</value></data>
   <data name="Teams_Res_RowFiles" xml:space="preserve"><value>{0} copiés, {1} en échec.</value></data>
-  <data name="Teams_Res_RowLeftOut" xml:space="preserve"><value>{0} n'a pas de correspondance dans la cible et a été exclu. Mappez cette personne sous Paramètres &gt; Mappage d'identités, puis relancez la copie.</value></data>
+  <data name="Teams_Res_RowLeftOut" xml:space="preserve"><value>{0} n'a pas de correspondance dans la cible et a été exclu. Mappez cette personne sous Mappage d'identités, puis relancez la copie.</value></data>
   <data name="Teams_Res_RowMembers" xml:space="preserve"><value>{0} ajoutés.</value></data>
   <data name="Teams_Res_RowMessages" xml:space="preserve"><value>{0} importés, {1} déjà présents, {2} en échec, {3} publiés au nom de l'utilisateur qui copie car l'auteur n'a pas de correspondance.</value></data>
   <data name="Teams_Res_RowTeam" xml:space="preserve"><value>« {0} » créée dans le tenant {1}, propriétaire : {2}.</value></data>
@@ -1815,7 +1815,7 @@ Annuler : revenir en arrière</value></data>
   <data name="Teams_SummaryMessages" xml:space="preserve"><value>Messages : {0} importés, {1} déjà présents, {2} en échec ; {3} publiés en votre nom car l'auteur n'a pas de correspondance dans la cible.</value></data>
   <data name="Teams_Target" xml:space="preserve"><value>La copie sera créée dans le compte avec lequel vous êtes connecté ({0}).</value></data>
   <data name="Teams_TargetOtherTenant" xml:space="preserve"><value>La copie sera créée dans le tenant cible, en tant que {0}. Les personnes sont associées aux comptes cibles par leur e-mail, selon votre mappage d'identités.</value></data>
-  <data name="Teams_UnresolvedPeople" xml:space="preserve"><value>{0} personnes n'ont pas de correspondance dans la cible et ont été exclues. Mappez-les sous Paramètres &gt; Mappage d'identités et relancez la copie :</value></data>
+  <data name="Teams_UnresolvedPeople" xml:space="preserve"><value>{0} personnes n'ont pas de correspondance dans la cible et ont été exclues. Mappez-les sous Mappage d'identités et relancez la copie :</value></data>
   <data name="Teams_Warn_Channel" xml:space="preserve"><value>Le canal {0} n'a pas été créé : {1}</value></data>
   <data name="Teams_Warn_ChannelMembers" xml:space="preserve"><value>Impossible de lire les membres de {0} : {1}</value></data>
   <data name="Teams_Warn_FilesFailed" xml:space="preserve"><value>{0} : {1} fichiers n'ont pas pu être copiés. Relancez la copie pour réessayer.</value></data>
@@ -1839,7 +1839,7 @@ Annuler : revenir en arrière</value></data>
   <data name="VM_ColumnNotReadable" xml:space="preserve"><value>La colonne « {0} » n&apos;a pas été copiée : SharePoint a indiqué qu&apos;elle n&apos;existe pas dans la liste source (son nom interne a peut-être changé ou la colonne a été supprimée). Les autres colonnes et les éléments ont été copiés.</value></data>
   <data name="Pre_CancelledByUser" xml:space="preserve"><value>Copie annulée lors de la vérification préalable à la copie. Rien n&apos;a été copié.</value></data>
   <data name="Pre_NotAttempted" xml:space="preserve"><value>Non copié : la copie a été annulée lors de la vérification préalable à la copie.</value></data>
-  <data name="Ui_PrecheckPassedLine" xml:space="preserve"><value>✔ Vérification préalable à la copie réussie : {0:N0} nom(s) et chemin(s) de fichiers et de dossiers vérifiés à la destination (espaces au début ou à la fin, noms se terminant par un point, noms de plus de 255 caractères et chemins de plus de 400 caractères).</value></data>
+  <data name="Ui_PrecheckPassedLine" xml:space="preserve"><value>✓ Vérification préalable à la copie réussie : {0:N0} nom(s) et chemin(s) de fichiers et de dossiers vérifiés à la destination (espaces au début ou à la fin, noms se terminant par un point, noms de plus de 255 caractères et chemins de plus de 400 caractères).</value></data>
   <data name="Ui_PrecheckFlaggedLine" xml:space="preserve"><value>⚠ Vérification préalable à la copie : {0:N0} sur {1:N0} nom(s) et chemin(s) de fichiers et de dossiers ne peuvent pas être copiés tels quels (espaces au début ou à la fin, noms se terminant par un point, noms de plus de 255 caractères ou chemins de plus de 400 caractères).</value></data>
   <data name="Ui_PrecheckTitle" xml:space="preserve"><value>Vérification préalable à la copie : éléments qui ne peuvent pas être copiés</value></data>
   <data name="Ui_PrecheckIntro" xml:space="preserve"><value>{0:N0} élément(s) ont un nom ou un chemin que SharePoint rejetterait à la destination. Tout le reste est prêt à être copié.</value></data>
@@ -1913,7 +1913,7 @@ Codes de sortie : 0 terminé, aucun échec ; 1 terminé, certains éléments ont
   <data name="Job_NotifyWebhookFailed" xml:space="preserve"><value>Le webhook n&apos;a pas accepté le message : {0}.</value></data>
   <data name="Job_NotifyMailFailed" xml:space="preserve"><value>L&apos;e-mail n&apos;a pas pu être envoyé (il nécessite l&apos;autorisation déléguée Microsoft Graph Mail.Send) : {0}.</value></data>
   <data name="Job_ScheduleNoExe" xml:space="preserve"><value>Le chemin de ce programme n&apos;a pas pu être lu ; une tâche ne peut donc pas être créée.</value></data>
-  <data name="Job_ScheduleNoStart" xml:space="preserve"><value>Le Planificateur de tâches Windows (schtasks.exe) n&apos;a pas pu être démarré.</value></data>
+  <data name="Job_ScheduleNoStart" xml:space="preserve"><value>Le Planificateur de tâches Windows n&apos;a pas pu être démarré.</value></data>
   <data name="Ui_SavedJobs" xml:space="preserve"><value>Travaux enregistrés</value></data>
   <data name="Ui_SavedJobsIntro" xml:space="preserve"><value>Un travail enregistré conserve la source et la cible de la copie, la sélection et les options, afin de pouvoir être ouvert ici, exécuté en arrière-plan ou planifié sans que personne ne soit devant l&apos;ordinateur.</value></data>
   <data name="Ui_SavedJobsNone" xml:space="preserve"><value>Aucun travail enregistré pour l&apos;instant. Configurez une copie, puis cliquez sur « Enregistrer comme travail » à l&apos;étape Options.</value></data>
@@ -2026,10 +2026,10 @@ Un rapport des liens énumère chaque lien examiné, ce qu&apos;il est devenu, e
   <data name="Delta_Unavailable" xml:space="preserve"><value>Le suivi des modifications n&apos;a pas pu être utilisé ({0}) : tout est lu.</value></data>
   <data name="Delta_TargetGone" xml:space="preserve"><value>Le dossier cible « {0} » n&apos;existe plus ; le signet de modifications enregistré n&apos;est donc pas utilisé : tout est copié.</value></data>
   <data name="Delta_Restart" xml:space="preserve"><value>Le signet de modifications enregistré n&apos;a pas pu être utilisé ({0}) : tout est relu et un nouveau signet est conservé.</value></data>
-  <data name="Delta_Changes" xml:space="preserve"><value>Modifications depuis la dernière exécution ({1}) : {0:N0} fichier(s) à copier.</value></data>
-  <data name="Delta_Deleted" xml:space="preserve"><value>{0:N0} élément(s) ont été supprimés à la source depuis la dernière exécution. Ils ne sont pas supprimés à la cible.</value></data>
+  <data name="Delta_Changes" xml:space="preserve"><value>Fichiers à copier depuis la dernière exécution ({1}) : {0:N0}.</value></data>
+  <data name="Delta_Deleted" xml:space="preserve"><value>Supprimés à la source depuis la dernière exécution : {0:N0}. Ils ne sont pas supprimés à la cible.</value></data>
   <data name="Delta_FolderMoved" xml:space="preserve"><value>Un dossier a été renommé ou déplacé à la source : {0}. La cible conserve l&apos;ancien nom.</value></data>
-  <data name="Delta_FolderMovedMore" xml:space="preserve"><value>{0:N0} autre(s) dossier(s) ont été renommés ou déplacés à la source.</value></data>
+  <data name="Delta_FolderMovedMore" xml:space="preserve"><value>Autres dossiers renommés ou déplacés à la source : {0:N0}.</value></data>
   <data name="Delta_FirstRun" xml:space="preserve"><value>Première exécution avec suivi des modifications : tout a été lu, et un signet est conservé pour la prochaine exécution.</value></data>
   <data name="Delta_NoBookmarkSaved" xml:space="preserve"><value>Aucun signet de modifications n&apos;a pu être conservé pour cette sélection (le suivi des modifications n&apos;était pas disponible ou la lecture était incomplète) : la prochaine exécution relira tout.</value></data>
   <data name="Delta_BookmarkExpired" xml:space="preserve"><value>la source l&apos;a refusé (HTTP {0})</value></data>
@@ -2089,8 +2089,6 @@ Un rapport des liens énumère chaque lien examiné, ce qu&apos;il est devenu, e
   <data name="Job_CouldNotConnect" xml:space="preserve"><value>Impossible de se connecter à {0} : {1}</value></data>
   <data name="Job_NothingSelected" xml:space="preserve"><value>Le travail enregistré n&apos;a rien de sélectionné.</value></data>
   <data name="Job_TargetsNotReady" xml:space="preserve"><value>Un ou plusieurs sites cibles du travail enregistré n&apos;ont pas pu être utilisés (voir Vérifier les cibles).</value></data>
-  <data name="Job_DescSite" xml:space="preserve"><value>{0} site(s) : {1} vers {2}</value></data>
-  <data name="Job_DescFiles" xml:space="preserve"><value>{0} élément(s) sélectionné(s) : {1} vers {2}</value></data>
   <data name="Ui_AutoFixNames" xml:space="preserve"><value>Corriger automatiquement les noms non valides</value></data>
   <data name="Ui_AutoFixNamesHelp" xml:space="preserve"><value>SharePoint refuse certains noms et chemins : espaces au début ou à la fin, nom se terminant par un point, caractères tels que * : &lt; &gt; ? | &quot; et \, noms réservés (CON, PRN, préfixe ~$, _vti_), et noms ou chemins trop longs. Activé, ces éléments sont copiés sous un nom réparé (les caractères interdits deviennent _, les noms longs sont raccourcis et gardent leur extension) au lieu d&apos;être ignorés, et chaque élément renommé indique son ancien nom. Les dossiers sont réparés de la même façon, afin que les fichiers restent dans le bon dossier. Désactivé, ils sont signalés par la vérification préalable à la copie et ignorés.</value></data>
   <data name="VM_CheckNowPreview" xml:space="preserve"><value>Démarrer la copie copierait {0:N0} nouveau(x) fichier(s), en remplacerait {1:N0} et en laisserait {2:N0} tels quels.</value></data>
@@ -2133,12 +2131,11 @@ Un rapport des liens énumère chaque lien examiné, ce qu&apos;il est devenu, e
   <data name="Ui_HistoryExportTip" xml:space="preserve"><value>Enregistre les résultats de l&apos;exécution sélectionnée dans un fichier CSV. Sélectionnez d&apos;abord une exécution.</value></data>
   <data name="Ui_SkipDefault" xml:space="preserve"><value>Ignorer (par défaut)</value></data>
   <data name="Ui_OverwriteWarning" xml:space="preserve"><value>Remplacer remplace les fichiers qui existent déjà à la cible, y compris leur historique de versions à cet endroit. Utilisez Ignorer ou Si plus récent pour conserver ce qui se trouve déjà à la cible.</value></data>
-  <data name="VM_StartSummary" xml:space="preserve"><value>Prêt à copier {0} de {1} vers {2}. Si un fichier existe déjà : {3}.</value></data>
-  <data name="VM_StartSummaryItems" xml:space="preserve"><value>{0} élément(s) sélectionné(s){1}</value></data>
-  <data name="VM_StartSummarySites" xml:space="preserve"><value>{0} sites</value></data>
+  <data name="VM_StartSummary" xml:space="preserve"><value>Prêt à copier de {1} vers {2} : {0}.</value></data>
+  <data name="VM_StartSummaryItems" xml:space="preserve"><value>éléments sélectionnés : {0}{1}</value></data>
+  <data name="VM_StartSummarySites" xml:space="preserve"><value>sites : {0}</value></data>
   <data name="VM_StartSummaryWholeSite" xml:space="preserve"><value>le site entier</value></data>
-  <data name="VM_StartSummaryLibraries" xml:space="preserve"><value>{0} bibliothèque(s) et liste(s)</value></data>
-  <data name="VM_StartSummarySkip" xml:space="preserve"><value>l&apos;ignorer</value></data>
+  <data name="VM_StartSummaryLibraries" xml:space="preserve"><value>bibliothèques et listes : {0}</value></data>
   <data name="VM_StartSummaryOverwrite" xml:space="preserve"><value>le remplacer</value></data>
   <data name="VM_StartSummaryIfNewer" xml:space="preserve"><value>le remplacer uniquement si la source est plus récente</value></data>
   <data name="Ui_HistoryResultsGrid" xml:space="preserve"><value>Résultats de l&apos;exécution sélectionnée</value></data>
@@ -2148,7 +2145,6 @@ Un rapport des liens énumère chaque lien examiné, ce qu&apos;il est devenu, e
   <data name="Ui_FileChipsTip" xml:space="preserve"><value>Ces filtres comptent les lignes de fichiers et d&apos;éléments. Les vignettes ci-dessus comptent aussi les lignes de bibliothèques, de listes et d&apos;autorisations ; leurs totaux peuvent donc être plus élevés.</value></data>
   <data name="Ui_RemoveRegistration" xml:space="preserve"><value>Supprimer l&apos;enregistrement</value></data>
   <data name="Settings_GeneralHeader" xml:space="preserve"><value>Général</value></data>
-  <data name="Settings_AccountSupport" xml:space="preserve"><value>Compte et support :</value></data>
   <data name="Settings_LanguageRestartHint" xml:space="preserve"><value>(redémarrage requis)</value></data>
   <data name="Settings_ApplyOnSave" xml:space="preserve"><value>Les modifications de cette fenêtre s&apos;appliquent quand vous cliquez sur Enregistrer.</value></data>
   <data name="Svc_Perm_NothingApplicableKept" xml:space="preserve"><value>Autorisations non copiées ; l&apos;élément continue d&apos;hériter de ses autorisations car aucune n&apos;a pu être appliquée : {0}</value></data>
@@ -2158,7 +2154,7 @@ Un rapport des liens énumère chaque lien examiné, ce qu&apos;il est devenu, e
   <data name="Ui_CancelCheck" xml:space="preserve"><value>Annuler la vérification</value></data>
   <data name="VM_CheckNowCanceled" xml:space="preserve"><value>Vérification annulée. Rien n&apos;a été copié.</value></data>
   <data name="VM_CheckNowRunning" xml:space="preserve"><value>Vérification en cours…</value></data>
-  <data name="VM_CheckNowPassed" xml:space="preserve"><value>✔ Vérification réussie : {0:N0} nom(s) et chemin(s) sont valides à la destination.</value></data>
+  <data name="VM_CheckNowPassed" xml:space="preserve"><value>✓ Vérification réussie : {0:N0} nom(s) et chemin(s) sont valides à la destination.</value></data>
   <data name="VM_CheckNowFlagged" xml:space="preserve"><value>⚠ {0:N0} nom(s) et chemin(s) sur {1:N0} seraient rejetés.</value></data>
   <data name="VM_CheckNowFailed" xml:space="preserve"><value>La vérification n&apos;a pas pu se terminer : {0}</value></data>
   <data name="Pre_RenamedFrom" xml:space="preserve"><value>Renommé (nom non valide corrigé). Ancien nom : {0}</value></data>
@@ -2347,4 +2343,82 @@ Enregistrer le modèle écrit un fichier avec cette structure comme point de dé
   <data name="Teams_Choose_PeopleList" xml:space="preserve"><value>Personnes trouvées</value></data>
   <data name="Teams_Choose_PeopleSelectAll" xml:space="preserve"><value>Sélectionner toutes les personnes</value></data>
   <data name="Teams_Choose_PeopleClear" xml:space="preserve"><value>Effacer les personnes</value></data>
+  <data name="VM_VerdictRunError" xml:space="preserve"><value>L&apos;exécution s&apos;est arrêtée avant la fin, certains éléments n&apos;ont peut-être pas été copiés : {0}</value></data>
+  <data name="VM_OutcomeRunError" xml:space="preserve"><value> Copie arrêtée par une erreur : {0:N0} copiés, {1:N0} en échec, {2:N0} ignorés.</value></data>
+  <data name="VM_SummaryRunError" xml:space="preserve"><value>ARRÊTÉE PAR UNE ERREUR</value></data>
+  <data name="VM_ListsRowTitle" xml:space="preserve"><value>Listes</value></data>
+  <data name="VM_ListsNotRead" xml:space="preserve"><value>Les listes du site n&apos;ont pas pu être lues, aucune n&apos;a donc été copiée : {0}</value></data>
+  <data name="VM_LookupListsNotRead" xml:space="preserve"><value>Les listes référencées par les listes sélectionnées n&apos;ont pas pu être lues et n&apos;ont pas été ajoutées à la copie : {0}</value></data>
+  <data name="VM_LibraryNotRead" xml:space="preserve"><value>Cette bibliothèque n&apos;a pas pu être lue et n&apos;a donc pas été copiée : {0}</value></data>
+  <data name="VM_StructureFailedTitle" xml:space="preserve"><value>Échec de la structure → {0}</value></data>
+  <data name="Svc_RootFailed" xml:space="preserve"><value>Cet élément n&apos;a pas pu être lu, son contenu n&apos;a donc pas été entièrement copié : {0}</value></data>
+  <data name="Svc_ReplayFailedOriginalRestored" xml:space="preserve"><value>La copie de l&apos;historique des versions s&apos;est interrompue, le fichier présent auparavant sur la cible a donc été rétabli : {0}</value></data>
+  <data name="Svc_ReplayFailedOriginalInBin" xml:space="preserve"><value>La copie de l&apos;historique des versions s&apos;est interrompue. Le fichier présent auparavant sur la cible se trouve dans la corbeille du site cible ; restaurez-le à partir de là : {0}</value></data>
+  <data name="Svc_NoVersionsRead" xml:space="preserve"><value>Aucune version du fichier source n&apos;a pu être lue, il n&apos;a donc pas été copié et la cible est restée inchangée.</value></data>
+  <data name="Svc_PermSharingLinks" xml:space="preserve"><value>; {0} lien(s) de partage non copié(s)</value></data>
+  <data name="Svc_Auth_SignInRequired" xml:space="preserve"><value>Cette exécution nécessite une connexion à Microsoft et ne peut pas afficher de fenêtre de connexion. Ouvrez l&apos;application, activez « Mémoriser la connexion pour les travaux planifiés » dans les Paramètres et connectez-vous une fois aux sites du travail.</value></data>
+  <data name="Job_RegistrationGone" xml:space="preserve"><value>L&apos;inscription d&apos;application « {0} » avec laquelle ce travail se connecte n&apos;est plus dans les Paramètres.</value></data>
+  <data name="Job_SameJobRunning" xml:space="preserve"><value>« {0} » est déjà en cours d&apos;exécution.</value></data>
+  <data name="Job_MetadataUnfinished" xml:space="preserve"><value>Les fichiers ont été copiés, mais les dates des dossiers, les personnes ou les autorisations n&apos;ont pas été terminées.</value></data>
+  <data name="Job_NotifyWebhookUnreadable" xml:space="preserve"><value>L&apos;adresse du webhook a été enregistrée par un autre compte Windows ou un autre PC et ne peut pas être lue ici. Enregistrez à nouveau le travail avec l&apos;adresse.</value></data>
+  <data name="Job_CliUsageSignIn" xml:space="preserve"><value>--sign-in : affiche la fenêtre de connexion Microsoft si nécessaire (sans cette option, le travail se termine avec le code de sortie 2).</value></data>
+  <data name="Ui_JobUnattended" xml:space="preserve"><value>Exécuter même si je ne suis pas connecté à Windows</value></data>
+  <data name="Ui_JobUnattendedHelp" xml:space="preserve"><value>Le Planificateur de tâches Windows a besoin de votre mot de passe Windows pour cela et le conserve. Cette application ne l&apos;enregistre pas. Planifiez à nouveau le travail après avoir changé de mot de passe.</value></data>
+  <data name="Ui_JobWindowsPassword" xml:space="preserve"><value>Mot de passe Windows de {0}</value></data>
+  <data name="Ui_JobWindowsPasswordName" xml:space="preserve"><value>Mot de passe Windows</value></data>
+  <data name="Ui_JobNeedPassword" xml:space="preserve"><value>Entrez votre mot de passe Windows.</value></data>
+  <data name="Ui_JobPastTime" xml:space="preserve"><value>Cette date et cette heure sont passées.</value></data>
+  <data name="Svc_Mig_FolderDatesUnread" xml:space="preserve"><value>⚠ Impossible de lire les dates actuelles de {0:N0} dossier(s) cible(s) existant(s) après plusieurs tentatives — ils peuvent afficher une date provisoire. Chemin(s) : {1}</value></data>
+  <data name="Flows_Live_LogReference" xml:space="preserve"><value>{0} : la connexion {1} utilise la référence de connexion « {2} », liée à votre connexion « {3} ».</value></data>
+  <data name="Flows_Live_LogReferenceOther" xml:space="preserve"><value>{0} : la connexion {1} utilise la référence de connexion « {2} », qui n&apos;est liée à aucune de vos connexions. Vérifiez dans Power Automate qu&apos;il s&apos;agit bien de celle que vous voulez.</value></data>
+  <data name="Forms_DetailedLog" xml:space="preserve"><value>Écrire un journal détaillé de cette copie</value></data>
+  <data name="Forms_DetailedLogTip" xml:space="preserve"><value>Pour résoudre les problèmes d&apos;un formulaire. Le fichier journal contient les questions et les choix des formulaires copiés.</value></data>
+  <data name="Perm_AdminsNotRead" xml:space="preserve"><value>Les administrateurs du site source n&apos;ont pas pu être lus.</value></data>
+  <data name="Prov_GroupSiteDenied" xml:space="preserve"><value>Le groupe Microsoft 365 {0} a été créé, mais l&apos;accès à son site a été refusé : {1} Ne le créez pas à nouveau ; utilisez le site dès que vous y avez accès.</value></data>
+  <data name="Prov_GroupSiteTimedOut" xml:space="preserve"><value>Le groupe Microsoft 365 {0} a été créé, mais son site n&apos;était pas prêt après 5 minutes. Ne le créez pas à nouveau ; vérifiez le site plus tard. {1}</value></data>
+  <data name="Svc_FolderIssueSpecialType" xml:space="preserve"><value>type de dossier spécial</value></data>
+  <data name="Svc_Mig_RequestTimedOut" xml:space="preserve"><value>le délai d&apos;une demande a expiré</value></data>
+  <data name="Svc_PageMoveFailed" xml:space="preserve"><value>La page n&apos;a pas pu être déplacée dans le dossier « {0} » et a été supprimée : {1}</value></data>
+  <data name="Svc_Rpt_Scope" xml:space="preserve"><value>Ce rapport compare uniquement les fichiers : noms, contenu et dates. Il ne vérifie pas les dossiers vides, les anciennes versions, les autorisations ni les valeurs de colonnes.</value></data>
+  <data name="Svc_Sp_PageNameNotUnique" xml:space="preserve"><value>Plusieurs pages de la bibliothèque source portent le nom « {0} ».</value></data>
+  <data name="Svc_Sp_RegionalNotRead" xml:space="preserve"><value>Le format des nombres du site cible n&apos;a pas pu être lu (HTTP {0}).</value></data>
+  <data name="Svc_Term_DefaultLabelOnly" xml:space="preserve"><value>Le terme « {0} » a été créé avec son étiquette par défaut uniquement : {1}</value></data>
+  <data name="Svc_Term_FailedCount" xml:space="preserve"><value>{0} termes manquent dans la cible.</value></data>
+  <data name="Svc_Term_NotCreated" xml:space="preserve"><value>Le terme « {0} » n&apos;a pas été créé : {1}</value></data>
+  <data name="Svc_Term_NotCreatedWithChildren" xml:space="preserve"><value>Le terme « {0} » et les {1} termes situés en dessous n&apos;ont pas été créés : {2}</value></data>
+  <data name="Svc_Term_SetDetailsFailed" xml:space="preserve"><value>La description ou les propriétés de l&apos;ensemble de termes « {0} » n&apos;ont pas pu être définies : {1}</value></data>
+  <data name="Teams_Step_WaitingForTeam" xml:space="preserve"><value>En attente de la fin de la création de {0} par Teams, lancée par une exécution précédente...</value></data>
+  <data name="Teams_Warn_FilesError" xml:space="preserve"><value>{0} : les fichiers n&apos;ont pas pu être copiés : {1}</value></data>
+  <data name="Audit_None" xml:space="preserve"><value>Rien n’a encore été enregistré.</value></data>
+  <data name="Audit_NotWritten" xml:space="preserve"><value>Cette exécution n’a pas pu être écrite dans le journal d’audit de {0} : {1}</value></data>
+  <data name="Cert_Expired" xml:space="preserve"><value>Le certificat de « {0} » a expiré le {1}. La connexion échoue jusqu’à son remplacement.</value></data>
+  <data name="Cert_Expires" xml:space="preserve"><value>Le certificat de « {0} » expire le {1} (jours restants : {2}). Ensuite, la connexion échouera jusqu’à son remplacement.</value></data>
+  <data name="Delta_RowDeleted" xml:space="preserve"><value>Supprimé dans la source depuis la dernière exécution. La copie a été laissée telle quelle.</value></data>
+  <data name="Delta_RowMovedOut" xml:space="preserve"><value>Déplacé hors du dossier sélectionné dans la source depuis la dernière exécution. La copie a été laissée telle quelle.</value></data>
+  <data name="Delta_RowRenamed" xml:space="preserve"><value>Renommé ou déplacé dans la source depuis la dernière exécution ; c’était {0}. La copie précédente a été laissée telle quelle.</value></data>
+  <data name="Delta_RowsSummary" xml:space="preserve"><value>Modifications de la source depuis la dernière exécution non répétées dans la cible : {0} supprimé(s), {1} renommé(s) ou déplacé(s). Elles figurent dans le rapport.</value></data>
+  <data name="Job_DestinationMissing" xml:space="preserve"><value>La liste cible « {0} » est introuvable.</value></data>
+  <data name="Job_NotifyFailures" xml:space="preserve"><value>Éléments en échec ({0}) :</value></data>
+  <data name="Job_NotifyMoreFailures" xml:space="preserve"><value>et {0} de plus</value></data>
+  <data name="Job_NotifyReportNotAttached" xml:space="preserve"><value>Le rapport n’a pas pu être joint. Il se trouve dans l’historique de l’application sur {0}.</value></data>
+  <data name="Job_PartMissing" xml:space="preserve"><value>Introuvable dans la source. L’élément a été supprimé ou ce compte n’y a pas accès.</value></data>
+  <data name="Policy_ClientBlocked" xml:space="preserve"><value>Votre organisation n’autorise pas l’inscription d’application « {0} ».</value></data>
+  <data name="Policy_OverwriteBlocked" xml:space="preserve"><value>Votre organisation a désactivé le remplacement.</value></data>
+  <data name="Policy_PermissionsBlocked" xml:space="preserve"><value>Votre organisation a désactivé la copie des autorisations.</value></data>
+  <data name="Policy_SetByOrganization" xml:space="preserve"><value>Défini par votre organisation</value></data>
+  <data name="Policy_TenantBlocked" xml:space="preserve"><value>Votre organisation n’autorise pas la copie avec le locataire « {0} ».</value></data>
+  <data name="Policy_TenantUnknown" xml:space="preserve"><value>Impossible de vérifier si votre organisation autorise ce locataire : {0}</value></data>
+  <data name="Settings_AuditFolder" xml:space="preserve"><value>Dossier du journal d’audit</value></data>
+  <data name="Settings_AuditHelp" xml:space="preserve"><value>Chaque exécution ajoute une ligne au journal d’audit de ce PC : qui, quand, d’où vers où et le résultat. Choisissez un dossier pour l’y écrire aussi, par exemple un partage réseau.</value></data>
+  <data name="Settings_BadNumber" xml:space="preserve"><value>Entrez un nombre entier, ou 0 pour aucune limite.</value></data>
+  <data name="Settings_KeepHint" xml:space="preserve"><value>0 = aucune limite</value></data>
+  <data name="Settings_KeepLogDays" xml:space="preserve"><value>Conserver les journaux (jours)</value></data>
+  <data name="Settings_KeepLogFiles" xml:space="preserve"><value>Conserver les fichiers journaux</value></data>
+  <data name="Settings_KeepRuns" xml:space="preserve"><value>Conserver les rapports</value></data>
+  <data name="Ui_ExportAudit" xml:space="preserve"><value>Exporter le journal d’audit</value></data>
+  <data name="Ui_SaveJobDetails" xml:space="preserve"><value>Nommer les éléments en échec dans le message et joindre le rapport aux e-mails</value></data>
+  <data name="VM_StartSummaryExists" xml:space="preserve"><value>Si un fichier existe déjà : {0}.</value></data>
+  <data name="Settings_TabLogs" xml:space="preserve"><value>Journaux et audit</value></data>
+  <data name="Settings_KeepHeader" xml:space="preserve"><value>Conservé sur ce PC</value></data>
+  <data name="Ui_JobNotifications" xml:space="preserve"><value>Notifications...</value></data>
 </root>

@@ -7,22 +7,37 @@ using SharePointSmartCopy.ViewModels;
 namespace SharePointSmartCopy.Dialogs;
 
 // "Save as job": names the wizard's current setup and says who to tell when an unattended run ends. ShowDialog() == true: Job holds the result
-// (a job with the same name is replaced after the user agrees).
+// (a job with the same name is replaced after the user agrees). With notificationsOnly it changes who is told by an existing job, nothing else.
 public partial class SaveJobDialog : Window
 {
     public SavedJob Job { get; }
 
-    public SaveJobDialog(SavedJob job)
+    private readonly bool _notificationsOnly;
+
+    public SaveJobDialog(SavedJob job, bool notificationsOnly = false)
     {
         InitializeComponent();
         Job = job;
-        SummaryText.Text = Loc.T("Ui_SaveJobSummary", MainViewModel.DescribeJob(job));
+        _notificationsOnly = notificationsOnly;
+        if (notificationsOnly)
+        {
+            Title = TitleText.Text = job.Name;
+            NameLabel.Visibility = NameBox.Visibility = Visibility.Collapsed;
+            if (job.IsWebhookUnreadable) Say(Loc.T("Job_NotifyWebhookUnreadable"));
+        }
+        SummaryText.Text = notificationsOnly ? MainViewModel.DescribeJob(job) : Loc.T("Ui_SaveJobSummary", MainViewModel.DescribeJob(job));
         NameBox.Text = job.Name;
         WebhookBox.Text = job.NotifyWebhookUrl;
         EmailBox.Text = job.NotifyEmail;
         OnlyProblemsBox.IsChecked = job.NotifyOnlyOnProblems;
-        Loaded += (_, _) => { NameBox.Focus(); NameBox.SelectAll(); };
+        DetailsBox.IsChecked = job.NotifyWithDetails;
+        UpdateChoices();
+        Loaded += (_, _) => { if (notificationsOnly) WebhookBox.Focus(); else { NameBox.Focus(); NameBox.SelectAll(); } };
     }
+
+    // What to tell means nothing until there is somebody to tell.
+    private void UpdateChoices() => OnlyProblemsBox.IsEnabled = DetailsBox.IsEnabled = WebhookBox.Text.Trim().Length > 0 || EmailBox.Text.Trim().Length > 0 || Job.IsWebhookUnreadable;
+    private void Address_TextChanged(object sender, System.Windows.Controls.TextChangedEventArgs e) { if (Job != null) UpdateChoices(); }
 
     private void Save_Click(object sender, RoutedEventArgs e)
     {
@@ -30,13 +45,14 @@ public partial class SaveJobDialog : Window
         if (name.Length == 0) { Say(Loc.T("Ui_SaveJobNeedName")); return; }
         var webhook = WebhookBox.Text.Trim();
         if (webhook.Length > 0 && !(Uri.TryCreate(webhook, UriKind.Absolute, out var u) && u.Scheme == Uri.UriSchemeHttps)) { Say(Loc.T("Ui_SaveJobBadWebhook")); return; }
-        if (SavedJobStore.Find(name) != null
+        if (!_notificationsOnly && SavedJobStore.Find(name) != null
             && MessageBox.Show(this, Loc.T("Ui_SaveJobReplace", name), Title, MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes)
             return;
         Job.Name = name;
-        Job.NotifyWebhookUrl = webhook;
+        if (webhook.Length > 0 || !Job.IsWebhookUnreadable) Job.NotifyWebhookUrl = webhook;   // an address only another PC can read is kept
         Job.NotifyEmail = EmailBox.Text.Trim();
         Job.NotifyOnlyOnProblems = OnlyProblemsBox.IsChecked == true;
+        Job.NotifyWithDetails = DetailsBox.IsChecked == true;
         DialogResult = true;
     }
 

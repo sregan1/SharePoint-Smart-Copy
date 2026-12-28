@@ -120,6 +120,9 @@ public partial class MainViewModel
 
     // A persistent message at the top of the Source step (the 3-second toast was easy to miss).
     [ObservableProperty] private string _connectionNotice = string.Empty;
+    // The notice is about something fixed in Settings (a certificate): it then carries a link there.
+    [ObservableProperty] private bool _connectionNoticeNeedsSettings;
+    partial void OnConnectionNoticeChanged(string value) => ConnectionNoticeNeedsSettings = false;
 
     // ── Registration pickers (Multi-tenant) ───────────────────────────────────
     public IEnumerable<string> RegistrationNames => Settings.Registrations.Select(r => r.DisplayName);
@@ -207,7 +210,7 @@ public partial class MainViewModel
         {
             var x = a.Registrations[i];
             var y = b.Registrations[i];
-            if (x.ClientId != y.ClientId || x.TenantId != y.TenantId || x.Name != y.Name) return false;
+            if (x.ClientId != y.ClientId || x.TenantId != y.TenantId || x.Name != y.Name || x.CertificateThumbprint != y.CertificateThumbprint) return false;
         }
         return true;
     }
@@ -240,7 +243,7 @@ public partial class MainViewModel
         if (Router.AuthForHostOrNull(siteUrl) is { } owner && !ReferenceEquals(owner, auth))
             throw new InvalidOperationException(Loc.T("VM_SameTenantError"));
 
-        await auth.GetAccessTokenAsync(forceInteractive: !auth.IsAuthenticated, cancellationToken: ct);
+        await auth.SignInForTenantAsync(TenantOf(siteUrl), ct);
         Router.RegisterHost(siteUrl.Trim(), auth);
         if (isSource) SignedInUser = auth.UserName ?? SignedInUser;
         else TargetSignedInUser = auth.UserName ?? TargetSignedInUser;

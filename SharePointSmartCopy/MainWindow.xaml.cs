@@ -27,7 +27,7 @@ public partial class MainWindow : Window
         ((System.Collections.ObjectModel.ObservableCollection<CopyResult>)VM.CopyResults)
             .CollectionChanged += ProgressList_CollectionChanged;
         // Real launches only (demo mode passes its own view model).
-        if (vm == null) _ = RecoverInterruptedRunsAsync();
+        if (vm == null) { _ = RecoverInterruptedRunsAsync(); VM.ShowCertificateWarnings(); }
 
         AttachViewModel();
         Loaded += (_, _) => FocusStepInput();
@@ -45,6 +45,7 @@ public partial class MainWindow : Window
     {
         if (_attachedVm != null) _attachedVm.PropertyChanged -= Vm_PropertyChanged;
         _attachedVm = VM;
+        ShowOptionColumns();
         // The view model never shows UI itself — this is how it asks "are you sure?".
         VM.ConfirmAction = (title, message) =>
             MessageBox.Show(this, message, title, MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No)
@@ -79,8 +80,27 @@ public partial class MainWindow : Window
                 ProgressSiteColumn.Width = VM.SiteColumnWidth;
                 ReportSiteColumn.Visibility = VM.IsMultiSiteRun ? Visibility.Visible : Visibility.Collapsed;
                 break;
+            case nameof(MainViewModel.PermColumnWidth):
+            case nameof(MainViewModel.CustomFieldColumnWidth):
+                ShowOptionColumns();
+                break;
         }
     }
+
+    // The permission and custom-field columns of the copy log and the report only take room when that option is on.  Set from here for the
+    // same reason as the site column: list columns are outside the visual tree, so a binding to the window never resolves.
+    private void ShowOptionColumns()
+    {
+        ProgressPermColumn.Width               = VM.PermColumnWidth;
+        ProgressPermDetailsColumn.Width        = VM.PermDetailsColumnWidth;
+        ProgressCustomFieldColumn.Width        = VM.CustomFieldColumnWidth;
+        ProgressCustomFieldDetailsColumn.Width = VM.CustomFieldDetailsColumnWidth;
+        ReportPermColumn.Visibility        = ReportPermDetailsColumn.Visibility        = VM.PermColumnWidth > 0 ? Visibility.Visible : Visibility.Collapsed;
+        ReportCustomFieldColumn.Visibility = ReportCustomFieldDetailsColumn.Visibility = VM.CustomFieldColumnWidth > 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    // In a narrow window the count cards and buttons above the report list wrap to more rows: the page scrolls sooner, so the list keeps some.
+    private void ReportScroll_SizeChanged(object sender, SizeChangedEventArgs e) => ReportPanel.MinHeight = e.NewSize.Width < 850 ? 640 : 480;
 
     // Puts the cursor where the user will type next: the URL box on the Source and Target steps.
     private void FocusStepInput()
@@ -508,10 +528,10 @@ public partial class MainWindow : Window
     {
         var dlg = new IdentityMappingDialog(VM.Settings, prefill,
             // "Check in target" works once there is a target URL (multi-tenant mode).
-            VM.CanCheckTargetUsers ? (email => VM.CheckTargetUserAsync(email)) : null) { Owner = owner };
+            VM.CanCheckTargetUsers ? (email => VM.CheckTargetUserAsync(email)) : null, VM.EffectiveIdentityMapping) { Owner = owner };
         if (dlg.ShowDialog() != true) return;
 
-        VM.ApplyIdentityMapping();
+        VM.UseIdentityMapping(null);   // the saved mapping is now the one in Settings
         // Coming from a run: say plainly what saving does NOT do. Copy-if-newer skips files that are up to
         // date, so their authors are not re-stamped — only a re-run with Overwrite (or new files) picks the
         // mapping up. A toast is too brief for that.
@@ -579,9 +599,9 @@ public partial class MainWindow : Window
             (owner, users) =>
             {
                 var dlg = new IdentityMappingDialog(VM.Settings, users,
-                    VM.CanCheckTargetUsers ? (email => VM.CheckTargetUserAsync(email)) : null) { Owner = owner };
+                    VM.CanCheckTargetUsers ? (email => VM.CheckTargetUserAsync(email)) : null, VM.EffectiveIdentityMapping) { Owner = owner };
                 if (dlg.ShowDialog() != true) return false;
-                VM.ApplyIdentityMapping();
+                VM.UseIdentityMapping(null);   // the saved mapping is now the one in Settings
                 return true;
             },
             VM.SpService, VM.CopyEngine, VM.MaxParallelCopies,

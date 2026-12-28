@@ -124,17 +124,51 @@ public class CopyStatusToColorConverter : IValueConverter
             return s switch
             {
                 CopyStatus.Success => Themed("SuccessBrush", Color.FromRgb(16, 124, 16)),
+                CopyStatus.Failed when parameter is "Warning" => Themed("WarningTextBrush", Color.FromRgb(122, 90, 0)),   // the copy worked, only some values did not
                 CopyStatus.Failed  => Themed("DangerBrush", Color.FromRgb(164, 38, 44)),
-                CopyStatus.Copying => Themed("AccentBrush", Color.FromRgb(0, 120, 212)),
+                CopyStatus.Copying => Themed("AccentTextBrush", Color.FromRgb(0, 90, 158)),
                 CopyStatus.Skipped   => Themed("TextTertiaryBrush", Color.FromRgb(121, 119, 117)),
                 CopyStatus.Cancelled => Themed("TextTertiaryBrush", Color.FromRgb(121, 119, 117)),
                 _                    => Themed("TextSecondaryBrush", Color.FromRgb(50, 49, 48))
             };
         }
-        return Themed("TextPrimaryBrush", Colors.Black);
+        return Themed("TextTertiaryBrush", Color.FromRgb(121, 119, 117));
     }
 
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+        => throw new NotImplementedException();
+}
+
+// "https://contoso.sharepoint.com/sites/Marketing/Shared Documents/Plan.docx" -> "Shared Documents/Plan.docx": the site is the same on every row,
+// and with it the part that differs was cut off. KeepSite (rows of several sites) leaves "Marketing/" in front. The full address stays in the tooltip.
+public class SitePathConverter : IValueConverter
+{
+    private static readonly System.Text.RegularExpressions.Regex Address =
+        new(@"^https?://(?<host>[^/]+)/*(?:(?:sites|teams|personal)/(?<site>[^/]+)/*)?(?<rest>.*)$", System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.Compiled);
+    public bool KeepSite { get; set; }
+
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        if (value is not string text) return string.Empty;
+        var m = Address.Match(text);
+        if (!m.Success) return text;
+        var site = m.Groups["site"].Value; var rest = m.Groups["rest"].Value;
+        if (rest.Length == 0) return site.Length > 0 ? site : m.Groups["host"].Value;
+        return KeepSite && site.Length > 0 ? $"{site}/{rest}" : rest;
+    }
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+        => throw new NotImplementedException();
+}
+
+// A registration's name and certificate thumbprint -> the warning that its certificate has expired or does so soon; null when there is none.
+public class CertificateWarningConverter : IMultiValueConverter
+{
+    public object? Convert(object[] values, Type targetType, object parameter, CultureInfo culture)
+        => values is [string name, string { Length: > 0 } thumbprint]
+           ? SharePointSmartCopy.Services.CertificateCheck.Soon([new AzureRegistration { Name = name, CertificateThumbprint = thumbprint }]).FirstOrDefault()?.Text : null;
+
+    public object[] ConvertBack(object value, Type[] targetTypes, object parameter, CultureInfo culture)
         => throw new NotImplementedException();
 }
 

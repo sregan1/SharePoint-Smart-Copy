@@ -15,6 +15,11 @@ public static class TeamsIdMapStore
         public string TargetTeamId { get; set; } = "";
         public string TargetName { get; set; } = "";
         public DateTimeOffset CopiedAt { get; set; }
+        // Address of the operation that is still creating the team; null once Teams reported it finished.
+        public string? PendingOperation { get; set; }
+        // True from the moment a chat's import starts until its people were given the imported history; HistoryShared holds the ones who have it.
+        public bool HistoryPending { get; set; }
+        public ConcurrentDictionary<string, bool> HistoryShared { get; set; } = new(StringComparer.OrdinalIgnoreCase);
         // source channel id -> target channel id
         public ConcurrentDictionary<string, string> Channels { get; set; } = new(StringComparer.Ordinal);
         // source channel id -> true once its files were copied (so a resume does not copy them again)
@@ -28,6 +33,11 @@ public static class TeamsIdMapStore
         public ConcurrentDictionary<string, bool> MessagesCompleted { get; set; } = new(StringComparer.Ordinal);
         // source message id -> imported message id, so the replies of an already imported message can still be added
         public ConcurrentDictionary<string, string> Messages { get; set; } = new(StringComparer.Ordinal);
+
+        // Nothing left to do for this thread. A map saved by an earlier version can say "done" for a thread that was never unlocked
+        // (MessagesCompleted is then an explicit false; it is absent in maps older than that flag, which are taken at their word).
+        public bool IsThreadFinished(string threadId)
+            => MessagesDone.GetValueOrDefault(threadId) && !(MessagesCompleted.TryGetValue(threadId, out var completed) && !completed);
     }
 
     public static string DefaultPath { get; } = Path.Combine(
@@ -88,7 +98,7 @@ public static class TeamsIdMapStore
     // (megabytes at 100,000 messages) and every save rewrote all of it. The key of an id is "<thread id>|<message id>".
     private static void PruneFinishedThreads(TeamMap map)
     {
-        var done = map.MessagesDone.Where(kv => kv.Value).Select(kv => kv.Key + "|").ToList();
+        var done = map.MessagesDone.Where(kv => map.IsThreadFinished(kv.Key)).Select(kv => kv.Key + "|").ToList();
         if (done.Count == 0 || map.Messages.IsEmpty) return;
         foreach (var key in map.Messages.Keys)
             if (done.Any(prefix => key.StartsWith(prefix, StringComparison.Ordinal)))

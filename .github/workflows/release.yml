@@ -46,6 +46,40 @@ jobs:
             -p:IncludeNativeLibrariesForSelfExtract=true `
             -o publish
 
+      # Runs only when a code-signing certificate is configured (repository secrets SIGNING_CERT_BASE64, a .pfx as base64, and
+      # SIGNING_CERT_PASSWORD). Without them the exe is released unsigned, and the log says so.
+      - name: Sign the exe (when a certificate is configured)
+        shell: pwsh
+        env:
+          CERT_BASE64: ${{ secrets.SIGNING_CERT_BASE64 }}
+          CERT_PASSWORD: ${{ secrets.SIGNING_CERT_PASSWORD }}
+        run: |
+          if (-not $env:CERT_BASE64) { Write-Host "::notice::No signing certificate is configured; the exe is not signed."; exit 0 }
+          $signtool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\signtool.exe" |
+            Sort-Object { [version]$_.Directory.Parent.Name } | Select-Object -Last 1
+          if (-not $signtool) { Write-Error "signtool.exe was not found."; exit 1 }
+          $pfx = Join-Path $env:RUNNER_TEMP "signing.pfx"
+          try {
+            [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:CERT_BASE64))
+            & $signtool.FullName sign /f $pfx /p $env:CERT_PASSWORD /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 publish\SharePointSmartCopy.exe
+            if ($LASTEXITCODE -ne 0) { Write-Error "Signing failed."; exit 1 }
+          } finally { Remove-Item $pfx -ErrorAction SilentlyContinue }
+
+      # The list of every package in the exe (CycloneDX JSON), for security reviews.
+      - name: Create the software bill of materials (SBOM)
+        shell: pwsh
+        run: |
+          $tools = Join-Path $env:RUNNER_TEMP "tools"
+          dotnet tool install CycloneDX --version 6.3.2 --tool-path $tools
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          & "$tools\dotnet-CycloneDX" SharePointSmartCopy/SharePointSmartCopy.csproj `
+            --output sbom `
+            --filename "SharePointSmartCopy-v${{ steps.ver.outputs.version }}.sbom.json" `
+            --output-format Json `
+            --set-name SharePointSmartCopy `
+            --set-version "${{ steps.ver.outputs.version }}"
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
       - name: Extract changelog section
         shell: pwsh
         run: |
@@ -75,6 +109,8 @@ jobs:
           $tag     = "v$version"
           $zip     = "SharePointSmartCopy-$tag.zip"
           $exe     = "SharePointSmartCopy-$tag.exe"
+          $sbom    = "SharePointSmartCopy-$tag.sbom.json"
+          $sums    = "SHA256SUMS.txt"
 
           # Never replace an existing release: deleting it resets its download counts.
           # To republish, delete the release manually or bump the version.
@@ -86,9 +122,15 @@ jobs:
 
           Compress-Archive -Path publish\* -DestinationPath $zip
           Copy-Item publish\SharePointSmartCopy.exe $exe
+          Copy-Item "sbom\$sbom" $sbom
+          # "<hash>  <file>" per line, the format sha256sum -c reads.
+          # LF line endings: with CRLF, sha256sum looks for file names ending in a carriage return.
+          $hashes = Get-FileHash $zip, $exe, $sbom -Algorithm SHA256 |
+            ForEach-Object { "$($_.Hash.ToLowerInvariant())  $(Split-Path $_.Path -Leaf)`n" }
+          Set-Content $sums -Value (-join $hashes) -NoNewline -Encoding ascii
 
           # The tag already exists (it triggered this run); --verify-tag stops gh from ever creating one.
-          gh release create $tag $zip $exe `
+          gh release create $tag $zip $exe $sbom $sums `
             --verify-tag `
             --title "SharePoint Smart Copy $tag" `
             --latest `

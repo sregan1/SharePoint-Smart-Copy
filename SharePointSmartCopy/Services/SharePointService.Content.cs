@@ -297,59 +297,6 @@ public partial class SharePointService
         return result;
     }
 
-    // Fetches ONLY the version count per item (capped at maxVersionsCap), in PARALLEL and
-    // memory-light: the heavy version objects are discarded immediately after counting, so only one
-    // small int per file persists. Issues just the /versions sub-request (no metadata round-trip —
-    // this pass doesn't use metadata), halving its Graph footprint vs a full metadata+versions fetch.
-    // Used to size version-aware migration batches over a whole library (tens/hundreds of thousands of
-    // files) without holding all metadata in memory. Items whose sub-request fails default to a count of 1.
-    //
-    // CURRENTLY UNCALLED anywhere in this codebase. Before wiring it up: it lacks the retry rounds,
-    // adaptive throttle-aware gate, and Throttled subscription its siblings (FetchBatchChunkAsync's
-    // callers) have, and the "default to 1 on failure" behavior is exactly the under-count
-    // BatchDownloadMetadataAsync's own comment warns about — "an incomplete cache would under-count
-    // a file's versions, and that file's batch could then exceed the SPMI entry ceiling and fail
-    // import." Harden it to match those siblings before any caller depends on it.
-    public async Task<Dictionary<string, int>> FetchVersionCountsAsync(
-        IReadOnlyList<(string driveId, string itemId)> items,
-        int maxVersionsCap,
-        int maxConcurrency,
-        IProgress<int>? progress = null,
-        CancellationToken ct = default)
-    {
-        var counts = new System.Collections.Concurrent.ConcurrentDictionary<string, int>();
-        if (items.Count == 0) return new Dictionary<string, int>();
-
-        // Versions-only here → 1 sub-request per file, so the 20-sub-request $batch cap allows 20 files.
-        const int ItemsPerBatch = 20;
-        var chunks = items.Chunk(ItemsPerBatch).ToList();
-
-        int done = 0, lastReported = 0;
-        var reportLock = new object();
-
-        await Parallel.ForEachAsync(chunks,
-            new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, maxConcurrency), CancellationToken = ct },
-            async (chunk, c) =>
-            {
-                var local = new Dictionary<string, (FileMetadata, List<DriveItemVersion>)>();
-                try { await FetchBatchChunkAsync(chunk, local, c, versionsOnly: true); }
-                catch (OperationCanceledException) { throw; }
-                catch { /* items absent → counted as 1 by the caller's fallback */ }
-                foreach (var kv in local)
-                {
-                    int v = kv.Value.Item2?.Count ?? 1;
-                    counts[kv.Key] = maxVersionsCap > 0 ? Math.Min(v, maxVersionsCap) : v;
-                }
-                int d = Interlocked.Add(ref done, chunk.Length);
-                lock (reportLock)
-                {
-                    if (d - lastReported >= 500 || d == items.Count) { lastReported = d; progress?.Report(d); }
-                }
-            });
-
-        return new Dictionary<string, int>(counts);
-    }
-
     // Bulk-fetches ONLY each item's LastModifiedDateTime — 1 sub-request/file (vs. 2 for the full
     // metadata+version fetch below), so twice as many files fit per $batch call. Used by If Newer
     // mode's pre-filter to decide skip-vs-copy for files that already exist at the target WITHOUT
@@ -706,14 +653,11 @@ public partial class SharePointService
         (string driveId, string itemId)[] chunk,
         Dictionary<string, (FileMetadata, List<DriveItemVersion>)> result,
         CancellationToken ct,
-        IReadOnlySet<string>? multiVersionItemIds = null,
-        bool versionsOnly = false)
+        IReadOnlySet<string>? multiVersionItemIds = null)
     {
         // BatchRequestContentCollection is the current recommended API (BatchRequestContent is obsolete).
         // Graph enforces a 20-sub-request cap; we send 1 or 2 sub-requests per file and cap chunks at 10
         // files, so a chunk is always ≤ 20 sub-requests.
-        //   versionsOnly = true  → only the /versions call (the analyze/sizing pass needs counts, not
-        //                          metadata it would discard); skips the metadata round-trip per file.
         //   multiVersionItemIds  → in the download pass, only fetch /versions for items known to have
         //                          >1 version; single-version files get metadata-only.
         var batch = new BatchRequestContentCollection(Graph);
@@ -727,17 +671,14 @@ public partial class SharePointService
         {
             var (driveId, itemId) = chunk[i];
 
-            if (!versionsOnly)
-            {
-                var metaReq = new HttpRequestMessage(HttpMethod.Get,
-                    $"{GraphBaseUrl}/drives/{driveId}/items/{itemId}" +
-                    "?$select=createdDateTime,lastModifiedDateTime,createdBy,lastModifiedBy,sharepointIds,size");
-                metaIds[i] = batch.AddBatchRequestStep(metaReq);
+            var metaReq = new HttpRequestMessage(HttpMethod.Get,
+                $"{GraphBaseUrl}/drives/{driveId}/items/{itemId}" +
+                "?$select=createdDateTime,lastModifiedDateTime,createdBy,lastModifiedBy,sharepointIds,size");
+            metaIds[i] = batch.AddBatchRequestStep(metaReq);
 
-                // Skip the versions round-trip for files an upstream pass already counted as single-version.
-                if (multiVersionItemIds != null && !multiVersionItemIds.Contains(itemId))
-                    continue;
-            }
+            // Skip the versions round-trip for files an upstream pass already counted as single-version.
+            if (multiVersionItemIds != null && !multiVersionItemIds.Contains(itemId))
+                continue;
 
             var versReq = new HttpRequestMessage(HttpMethod.Get,
                 $"{GraphBaseUrl}/drives/{driveId}/items/{itemId}/versions?$top=500");
@@ -765,9 +706,8 @@ public partial class SharePointService
 
             // Use nullable sentinels: only add to result when the needed sub-request(s) succeeded.
             // A failed sub-request (429, 404, etc.) leaves the item absent so the caller falls back
-            // to individual Graph calls rather than using empty/stale data. In versionsOnly mode no
-            // metadata is fetched, so a placeholder stands in (the caller uses only the version count).
-            FileMetadata? metadata = versionsOnly ? new FileMetadata() : null;
+            // to individual Graph calls rather than using empty/stale data.
+            FileMetadata? metadata = null;
             if (metaIds[i] != null)
             {
                 try

@@ -211,21 +211,21 @@
   <data name="Settings_LanguageRestart" xml:space="preserve"><value>将在应用下次启动时生效。</value></data>
   <data name="VM_StatusPending" xml:space="preserve"><value>⏳ 待处理</value></data>
   <data name="VM_StatusProcessing" xml:space="preserve"><value>⟳ 正在处理…</value></data>
-  <data name="VM_StatusFailed" xml:space="preserve"><value>❌ 失败</value></data>
-  <data name="VM_StatusSkipped" xml:space="preserve"><value>⏭ 已跳过</value></data>
+  <data name="VM_StatusFailed" xml:space="preserve"><value>✗ 失败</value></data>
+  <data name="VM_StatusSkipped" xml:space="preserve"><value>↷ 已跳过</value></data>
   <data name="VM_StatusCancelledSymbol" xml:space="preserve"><value>⊘ 已取消</value></data>
-  <data name="VM_StatusSuccess" xml:space="preserve"><value>✅ 成功</value></data>
+  <data name="VM_StatusSuccess" xml:space="preserve"><value>✓ 成功</value></data>
   <data name="VM_Dash" xml:space="preserve"><value>—</value></data>
-  <data name="VM_StatusApplied" xml:space="preserve"><value>✅ 已应用</value></data>
+  <data name="VM_StatusApplied" xml:space="preserve"><value>✓ 已应用</value></data>
   <data name="VM_StatusWarning" xml:space="preserve"><value>⚠ 警告</value></data>
-  <data name="VM_StatusCancelledBlocked" xml:space="preserve"><value>🚫 已取消</value></data>
+  <data name="VM_StatusCancelledBlocked" xml:space="preserve"><value>⊘ 已取消</value></data>
   <data name="VM_DurationHMS" xml:space="preserve"><value>{0}小时 {1}分 {2}秒</value></data>
   <data name="VM_DurationMS" xml:space="preserve"><value>{0}分 {1}秒</value></data>
   <data name="VM_DurationS" xml:space="preserve"><value>{0}秒</value></data>
-  <data name="VM_SummaryWithCancelled" xml:space="preserve"><value>✅ {0}   ❌ {1}   ⏭ {2}   🚫 {3}   ⏱ {4}{5}</value></data>
-  <data name="VM_Summary" xml:space="preserve"><value>✅ {0}   ❌ {1}   ⏭ {2}   ⏱ {3}{4}</value></data>
+  <data name="VM_SummaryWithCancelled" xml:space="preserve"><value>✓ {0}   ✗ {1}   ↷ {2}   ⊘ {3}   ⏱ {4}{5}</value></data>
+  <data name="VM_Summary" xml:space="preserve"><value>✓ {0}   ✗ {1}   ↷ {2}   ⏱ {3}{4}</value></data>
   <data name="VM_Unnamed" xml:space="preserve"><value>(未命名)</value></data>
-  <data name="VM_SourceConnectedAs" xml:space="preserve"><value>✅ 已连接为 {0}</value></data>
+  <data name="VM_SourceConnectedAs" xml:space="preserve"><value>✓ 已连接为 {0}</value></data>
   <data name="VM_DemoCheckedOut" xml:space="preserve"><value>文件在源中已签出</value></data>
   <data name="VM_DemoSizeLimit" xml:space="preserve"><value>文件超过 250 GB 上传限制</value></data>
   <data name="VM_ThrottleRetryAttempt" xml:space="preserve"><value>SharePoint 正在限制请求 - {0:N0} 秒后重试(第 {1}/{2} 次尝试)…</value></data>
@@ -233,7 +233,7 @@
   <data name="VM_ParallelismReduced" xml:space="preserve"><value>并行度已降至 {0} 个线程(限制保护)…</value></data>
   <data name="VM_ParallelismRestored" xml:space="preserve"><value>并行度已恢复为 {0} 个线程。</value></data>
   <data name="VM_Connecting" xml:space="preserve"><value>正在连接…</value></data>
-  <data name="VM_ErrorPrefix" xml:space="preserve"><value>❌ {0}</value></data>
+  <data name="VM_ErrorPrefix" xml:space="preserve"><value>✗ {0}</value></data>
   <data name="VM_LoadingLibraries" xml:space="preserve"><value>正在加载库…</value></data>
   <data name="VM_ErrorLoadingLibraries" xml:space="preserve"><value>加载库时出错: {0}</value></data>
   <data name="VM_LoadingSitePages" xml:space="preserve"><value>正在加载站点页面…</value></data>
@@ -241,9 +241,9 @@
   <data name="VM_ErrorLoadingSitePages" xml:space="preserve"><value>加载站点页面时出错: {0}</value></data>
   <data name="VM_ItemNumber" xml:space="preserve"><value>(项目 {0})</value></data>
   <data name="VM_ErrorLoadingFolder" xml:space="preserve"><value>加载文件夹时出错: {0}</value></data>
-  <data name="VM_Connected" xml:space="preserve"><value>✅ 已连接</value></data>
+  <data name="VM_Connected" xml:space="preserve"><value>✓ 已连接</value></data>
   <data name="VM_CreateNewList" xml:space="preserve"><value>[ 创建新列表 ]</value></data>
-  <data name="VM_ConnectedConsentNote" xml:space="preserve"><value>✅ 已连接 · 注意: 元数据需要额外的同意 - 请重新连接以授予</value></data>
+  <data name="VM_ConnectedConsentNote" xml:space="preserve"><value>✓ 已连接 · 注意: 元数据需要额外的同意 - 请重新连接以授予</value></data>
   <data name="VM_ConfigureMappingsCount" xml:space="preserve"><value>配置映射({0} 列)</value></data>
   <data name="VM_ConfigureMappings" xml:space="preserve"><value>配置映射</value></data>
   <data name="VM_ConfigureMappingsUnmatched" xml:space="preserve"><value>配置映射  ⚠ {1} 中有 {0} 未匹配</value></data>
@@ -319,7 +319,7 @@
   <data name="VM_VerifyScanProgress" xml:space="preserve"><value>{0}… 已找到 {1:N0} 个源文件、{2:N0} 个目标文件</value></data>
   <data name="VM_VerifyRescanning" xml:space="preserve"><value>正在重新扫描源和目标以进行{0}…</value></data>
   <data name="VM_VerifyWriting" xml:space="preserve"><value>正在写入{0}工作簿…</value></data>
-  <data name="VM_VerifyComplete" xml:space="preserve"><value>✔ {0}完成: {1:N0} 个匹配,{2:N0} 个内容不匹配,{3:N0} 个日期不匹配,{4:N0} 个仅在源中,{5:N0} 个仅在目标中</value></data>
+  <data name="VM_VerifyComplete" xml:space="preserve"><value>✓ {0}完成: {1:N0} 个匹配,{2:N0} 个内容不匹配,{3:N0} 个日期不匹配,{4:N0} 个仅在源中,{5:N0} 个仅在目标中</value></data>
   <data name="VM_VerifyUnverified" xml:space="preserve"><value>,{0:N0} 个未验证(无可比较的信号)</value></data>
   <data name="VM_VerifyReportWritten" xml:space="preserve"><value>{0}报告已写入: {1}</value></data>
   <data name="VM_VerifyScanErrors" xml:space="preserve"><value>⚠ 有 {0} 个根位置无法扫描 - 请参阅“扫描错误”选项卡</value></data>
@@ -328,9 +328,9 @@
   <data name="VM_VerifyErrorWarn" xml:space="preserve"><value>⚠ {0}错误: {1}</value></data>
   <data name="Dlg_ColLoadWarn" xml:space="preserve"><value>⚠ {0}</value></data>
   <data name="Dlg_NoMappableColumns" xml:space="preserve"><value>ℹ 未找到可映射的列。支持的类型: 文本、备注、数字、布尔、日期、选择、多选、人员、托管元数据。</value></data>
-  <data name="Dlg_ColStatusCreateSkip" xml:space="preserve"><value>✅ {0} 将创建    ⚠ {1} 已跳过</value></data>
-  <data name="Dlg_ColStatusMapCreateSkip" xml:space="preserve"><value>✅ {0} 已映射    + {1} 将创建    ⚠ {2} 已跳过</value></data>
-  <data name="Dlg_ColStatusMapSkip" xml:space="preserve"><value>✅ {0} 已映射    ⚠ {1} 已跳过</value></data>
+  <data name="Dlg_ColStatusCreateSkip" xml:space="preserve"><value>✓ {0} 将创建    ⚠ {1} 已跳过</value></data>
+  <data name="Dlg_ColStatusMapCreateSkip" xml:space="preserve"><value>✓ {0} 已映射    + {1} 将创建    ⚠ {2} 已跳过</value></data>
+  <data name="Dlg_ColStatusMapSkip" xml:space="preserve"><value>✓ {0} 已映射    ⚠ {1} 已跳过</value></data>
   <data name="Dlg_ColHeaderLibrary" xml:space="preserve"><value>选择要在新目标库中创建的列。设置为“跳过”的列将不会被创建。</value></data>
   <data name="Dlg_ColHeaderFiles" xml:space="preserve"><value>将源列映射到目标列,或选择“在目标中创建”以将缺失的列添加到目标库。除非您指定目标,否则未匹配的列将被跳过。使用“自动匹配”可按名称自动匹配列。</value></data>
   <data name="Dlg_ColAction" xml:space="preserve"><value>操作</value></data>
@@ -339,7 +339,7 @@
   <data name="Dlg_SkipThisColumn" xml:space="preserve"><value>── 跳过此列 ──</value></data>
   <data name="Dlg_ColTargetColumn" xml:space="preserve"><value>目标列</value></data>
   <data name="Dlg_Connecting" xml:space="preserve"><value>正在连接…</value></data>
-  <data name="Dlg_Connected" xml:space="preserve"><value>✅ 已连接</value></data>
+  <data name="Dlg_Connected" xml:space="preserve"><value>✓ 已连接</value></data>
   <data name="Dlg_FilterXlsx" xml:space="preserve"><value>Excel 工作簿 (*.xlsx)|*.xlsx</value></data>
   <data name="Dlg_Scanning" xml:space="preserve"><value>正在扫描…</value></data>
   <data name="Dlg_DeepComparison" xml:space="preserve"><value>深度比较</value></data>
@@ -366,7 +366,7 @@
 
 {0}</value></data>
   <data name="Dlg_ErrorTitle" xml:space="preserve"><value>错误</value></data>
-  <data name="Dlg_ConnectFailed" xml:space="preserve"><value>❌ {0}</value></data>
+  <data name="Dlg_ConnectFailed" xml:space="preserve"><value>✗ {0}</value></data>
   <data name="Svc_Sheet_Overview" xml:space="preserve"><value>概览</value></data>
   <data name="Svc_Sheet_Source" xml:space="preserve"><value>源</value></data>
   <data name="Svc_Sheet_Target" xml:space="preserve"><value>目标</value></data>
@@ -460,7 +460,7 @@
   <data name="Svc_ScanConcUp" xml:space="preserve"><value>⬆ 扫描并发数: {0}/{1}(正在恢复)</value></data>
   <data name="Svc_ScanningSource" xml:space="preserve"><value>正在扫描源以查找要复制的文件...</value></data>
   <data name="Svc_NativeCopying" xml:space="preserve"><value>正在以原生方式复制特殊文件夹“{0}”(保留笔记本/包关联)...</value></data>
-  <data name="Svc_SkippedExists" xml:space="preserve"><value>⏭ 已跳过“{0}” - 目标中已存在</value></data>
+  <data name="Svc_SkippedExists" xml:space="preserve"><value>↷ 已跳过“{0}” - 目标中已存在</value></data>
   <data name="Svc_NativeDone" xml:space="preserve"><value>✓ “{0}”的原生复制已完成</value></data>
   <data name="Svc_NativeFailedErr" xml:space="preserve"><value>⚠ “{0}”的原生复制失败: {1}</value></data>
   <data name="Svc_ScanProgress" xml:space="preserve"><value>正在扫描源: 目前已找到 {0:N0} 个文件...</value></data>
@@ -675,7 +675,7 @@
   <data name="Ui2_CustomColumnsAuto" xml:space="preserve"><value>所有自定义列值都会自动复制。</value></data>
   <data name="Ui2_FoldersEnumerated" xml:space="preserve"><value>文件夹将在复制期间递归枚举。</value></data>
   <data name="Ui2_FilesItemsEnumerated" xml:space="preserve"><value>每个库中的文件和每个列表中的项目将在复制时枚举。</value></data>
-  <data name="Ui2_AppRegsIntro" xml:space="preserve"><value>存储一个或多个 Azure AD 应用注册。单击“保存”时所选的注册将成为活动注册。每个应用都需要委托权限 Sites.ReadWrite.All 和 Files.ReadWrite.All,并需要管理员同意。</value></data>
+  <data name="Ui2_AppRegsIntro" xml:space="preserve"><value>存储一个或多个 Azure AD 应用注册。每个应用都需要委托权限 Sites.ReadWrite.All 和 Files.ReadWrite.All (Microsoft Graph),并需要管理员同意。</value></data>
   <data name="Ui2_AppRegsSetup" xml:space="preserve"><value>设置: portal.azure.com → Azure Active Directory → 应用注册 → 新注册。添加移动/桌面重定向 URI http://localhost。在 API 权限下,添加 Graph 委托权限: Sites.ReadWrite.All + Files.ReadWrite.All,然后授予管理员同意。</value></data>
   <data name="Ui2_NoMappableColumnsDetail" xml:space="preserve"><value>源库没有受支持类型的自定义列。支持的类型: 文本、备注、数字、布尔、日期、选择、多选、人员、托管元数据。不支持查阅列。</value></data>
   <data name="Ui_ProgressItems" xml:space="preserve"><value>{0} / {1} 个项目已处理</value></data>
@@ -692,7 +692,7 @@
   <data name="Svc_Sp_MigrationJobStalled" xml:space="preserve"><value>SharePoint 在 {0} 分钟内未报告此导入的任何进度,因此已放弃该导入。其文件已标记为失败;请重新运行复制以重试。</value></data>
   <data name="Ui_SingleTenant" xml:space="preserve"><value>单租户</value></data>
   <data name="Ui_MultiTenant" xml:space="preserve"><value>多租户</value></data>
-  <data name="Ui_MultiTenantHint" xml:space="preserve"><value>在两个不同的 Microsoft 365 租户之间复制。您需要分别登录源和目标。请在“设置”中选择目标的应用注册。</value></data>
+  <data name="Ui_MultiTenantHint" xml:space="preserve"><value>在两个不同的 Microsoft 365 租户之间复制。您需要分别登录源和目标。</value></data>
   <data name="Ui_TargetRegistration" xml:space="preserve"><value>目标注册:</value></data>
   <data name="Ui_TargetRegistrationHint" xml:space="preserve"><value>多租户模式: 用于登录目标租户的应用注册。“与源相同”将重用源注册,此时它必须是多租户应用。</value></data>
   <data name="Ui_ResumeRun" xml:space="preserve"><value>继续 / 再次运行</value></data>
@@ -1458,7 +1458,7 @@
   <data name="Forms_LogCopied" xml:space="preserve"><value>日志已复制到剪贴板。</value></data>
   <data name="Forms_LogCopyFailed" xml:space="preserve"><value>由于剪贴板正被其他程序使用,无法复制日志。请重试。</value></data>
   <data name="Forms_LogName" xml:space="preserve"><value>复制日志</value></data>
-  <data name="Forms_NextRewriteFlows" xml:space="preserve"><value>下一步:如果有流使用这些表单,请在主窗口中打开“为目标重写流”。它会读取本次复制保存的表单 ID,并将每个流指向新表单。</value></data>
+  <data name="Forms_NextRewriteFlows" xml:space="preserve"><value>下一步:如果有流使用这些表单,请在主窗口中打开“流”。它会读取本次复制保存的表单 ID,并将每个流指向新表单。</value></data>
   <data name="Forms_NoFormsTitle" xml:space="preserve"><value>未找到表单</value></data>
   <data name="Forms_NotCopiedNote" xml:space="preserve"><value>会复制的内容:问题、分支、设置和主题。不会复制的内容:响应(请使用第一步中的“导出响应…”将其保存到 Excel)、协作者以及表单的共享对象。每个副本都是由目标帐户拥有的新表单,图像可能需要重新添加。</value></data>
   <data name="Forms_ResultSuccessOne" xml:space="preserve"><value>复制完成:表单已复制</value></data>
@@ -1771,7 +1771,7 @@
   <data name="Teams_Res_RowChannels" xml:space="preserve"><value>已创建 {0} 个,已存在 {1} 个。</value></data>
   <data name="Teams_Res_RowChat" xml:space="preserve"><value>已在租户 {1} 中创建群聊“{0}”,所有者为 {2}。</value></data>
   <data name="Teams_Res_RowFiles" xml:space="preserve"><value>已复制 {0} 个,失败 {1} 个。</value></data>
-  <data name="Teams_Res_RowLeftOut" xml:space="preserve"><value>{0} 在目标中没有匹配项,已被排除。请在“设置”&gt;“标识映射”下映射此人员,然后再次运行复制。</value></data>
+  <data name="Teams_Res_RowLeftOut" xml:space="preserve"><value>{0} 在目标中没有匹配项,已被排除。请在“标识映射”下映射此人员,然后再次运行复制。</value></data>
   <data name="Teams_Res_RowMembers" xml:space="preserve"><value>已添加 {0} 人。</value></data>
   <data name="Teams_Res_RowMessages" xml:space="preserve"><value>已导入 {0} 条,已存在 {1} 条,失败 {2} 条,因作者无匹配项,{3} 条以执行复制的用户身份发布。</value></data>
   <data name="Teams_Res_RowTeam" xml:space="preserve"><value>已在租户 {1} 中创建“{0}”,所有者为 {2}。</value></data>
@@ -1815,7 +1815,7 @@
   <data name="Teams_SummaryMessages" xml:space="preserve"><value>消息:已导入 {0} 条,已存在 {1} 条,失败 {2} 条;因目标中无匹配的作者,{3} 条以您的身份发布。</value></data>
   <data name="Teams_Target" xml:space="preserve"><value>副本将在您登录所用的帐户({0})中创建。</value></data>
   <data name="Teams_TargetOtherTenant" xml:space="preserve"><value>副本将以 {0} 的身份在目标租户中创建。人员将通过电子邮件并使用您的标识映射与目标帐户匹配。</value></data>
-  <data name="Teams_UnresolvedPeople" xml:space="preserve"><value>有 {0} 位人员在目标中没有匹配项,已被排除。请在“设置”&gt;“标识映射”下映射他们,然后再次运行复制:</value></data>
+  <data name="Teams_UnresolvedPeople" xml:space="preserve"><value>有 {0} 位人员在目标中没有匹配项,已被排除。请在“标识映射”下映射他们,然后再次运行复制:</value></data>
   <data name="Teams_Warn_Channel" xml:space="preserve"><value>未创建频道 {0}:{1}</value></data>
   <data name="Teams_Warn_ChannelMembers" xml:space="preserve"><value>无法读取 {0} 的成员:{1}</value></data>
   <data name="Teams_Warn_FilesFailed" xml:space="preserve"><value>{0}:{1} 个文件复制失败。请再次运行复制以重试。</value></data>
@@ -1839,7 +1839,7 @@
   <data name="VM_ColumnNotReadable" xml:space="preserve"><value>列 &apos;{0}&apos; 未复制:SharePoint 报告源列表中不存在该列(其内部名称可能已更改,或该列已被删除)。其他列和项目已复制。</value></data>
   <data name="Pre_CancelledByUser" xml:space="preserve"><value>已在复制前检查时取消复制。未复制任何内容。</value></data>
   <data name="Pre_NotAttempted" xml:space="preserve"><value>未复制:复制已在复制前检查时取消。</value></data>
-  <data name="Ui_PrecheckPassedLine" xml:space="preserve"><value>✔ 复制前检查通过:已在目标位置检查 {0:N0} 个文件和文件夹名称及路径,检查内容包括开头或结尾的空格、以句点结尾的名称、超过 255 个字符的名称以及超过 400 个字符的路径。</value></data>
+  <data name="Ui_PrecheckPassedLine" xml:space="preserve"><value>✓ 复制前检查通过:已在目标位置检查 {0:N0} 个文件和文件夹名称及路径,检查内容包括开头或结尾的空格、以句点结尾的名称、超过 255 个字符的名称以及超过 400 个字符的路径。</value></data>
   <data name="Ui_PrecheckFlaggedLine" xml:space="preserve"><value>⚠ 复制前检查:{1:N0} 个文件和文件夹名称及路径中有 {0:N0} 个无法按原名称复制(开头或结尾有空格、以句点结尾的名称、超过 255 个字符的名称,或超过 400 个字符的路径)。</value></data>
   <data name="Ui_PrecheckTitle" xml:space="preserve"><value>复制前检查:无法复制的项目</value></data>
   <data name="Ui_PrecheckIntro" xml:space="preserve"><value>有 {0:N0} 个项目的名称或路径会被 SharePoint 在目标位置拒绝。其他所有内容均可复制。</value></data>
@@ -1913,7 +1913,7 @@ SharePointSmartCopy.exe --list-jobs                          列出已保存的�
   <data name="Job_NotifyWebhookFailed" xml:space="preserve"><value>Webhook 未接受该消息:{0}。</value></data>
   <data name="Job_NotifyMailFailed" xml:space="preserve"><value>无法发送电子邮件(需要 Microsoft Graph 委托权限 Mail.Send):{0}。</value></data>
   <data name="Job_ScheduleNoExe" xml:space="preserve"><value>无法读取此程序的路径,因此无法创建任务。</value></data>
-  <data name="Job_ScheduleNoStart" xml:space="preserve"><value>无法启动 Windows 任务计划程序 (schtasks.exe)。</value></data>
+  <data name="Job_ScheduleNoStart" xml:space="preserve"><value>无法启动 Windows 任务计划程序。</value></data>
   <data name="Ui_SavedJobs" xml:space="preserve"><value>已保存的作业</value></data>
   <data name="Ui_SavedJobsIntro" xml:space="preserve"><value>已保存的作业会记住复制的来源和目标、所选内容以及选项,因此无需有人操作键盘,即可在此处打开、在后台运行或按计划运行。</value></data>
   <data name="Ui_SavedJobsNone" xml:space="preserve"><value>尚无已保存的作业。请设置一次复制,然后在“选项”步骤中单击“另存为作业”。</value></data>
@@ -2026,10 +2026,10 @@ SharePointSmartCopy.exe --list-jobs                          列出已保存的�
   <data name="Delta_Unavailable" xml:space="preserve"><value>无法使用更改跟踪({0}):将读取所有内容。</value></data>
   <data name="Delta_TargetGone" xml:space="preserve"><value>目标文件夹“{0}”已不存在,因此不使用已保存的更改书签:将复制所有内容。</value></data>
   <data name="Delta_Restart" xml:space="preserve"><value>无法使用已保存的更改书签({0}):将重新读取所有内容并保留新的书签。</value></data>
-  <data name="Delta_Changes" xml:space="preserve"><value>自上次运行以来的更改({1}):有 {0:N0} 个文件需要复制。</value></data>
-  <data name="Delta_Deleted" xml:space="preserve"><value>自上次运行以来,源中有 {0:N0} 个项目被删除。它们不会在目标中被删除。</value></data>
+  <data name="Delta_Changes" xml:space="preserve"><value>自上次运行以来要复制的文件（{1}）：{0:N0}。</value></data>
+  <data name="Delta_Deleted" xml:space="preserve"><value>自上次运行以来在源中删除：{0:N0}。它们不会在目标中被删除。</value></data>
   <data name="Delta_FolderMoved" xml:space="preserve"><value>源中的文件夹已被重命名或移动:{0}。目标保留旧名称。</value></data>
-  <data name="Delta_FolderMovedMore" xml:space="preserve"><value>源中另有 {0:N0} 个文件夹被重命名或移动。</value></data>
+  <data name="Delta_FolderMovedMore" xml:space="preserve"><value>源中重命名或移动的其他文件夹：{0:N0}。</value></data>
   <data name="Delta_FirstRun" xml:space="preserve"><value>首次使用更改跟踪运行:已读取所有内容,并为下次运行保留了书签。</value></data>
   <data name="Delta_NoBookmarkSaved" xml:space="preserve"><value>无法为此选择保留更改书签(更改跟踪不可用或读取不完整):下次运行将再次读取所有内容。</value></data>
   <data name="Delta_BookmarkExpired" xml:space="preserve"><value>源拒绝了它(HTTP {0})</value></data>
@@ -2089,8 +2089,6 @@ SharePointSmartCopy.exe --list-jobs                          列出已保存的�
   <data name="Job_CouldNotConnect" xml:space="preserve"><value>无法连接到 {0}:{1}</value></data>
   <data name="Job_NothingSelected" xml:space="preserve"><value>已保存的作业未选择任何内容。</value></data>
   <data name="Job_TargetsNotReady" xml:space="preserve"><value>已保存作业的一个或多个目标站点无法使用(请参阅“检查目标”)。</value></data>
-  <data name="Job_DescSite" xml:space="preserve"><value>{0} 个站点:{1} 到 {2}</value></data>
-  <data name="Job_DescFiles" xml:space="preserve"><value>{0} 个所选项目:{1} 到 {2}</value></data>
   <data name="Ui_AutoFixNames" xml:space="preserve"><value>自动修复无效名称</value></data>
   <data name="Ui_AutoFixNamesHelp" xml:space="preserve"><value>SharePoint 会拒绝某些名称和路径:开头或结尾的空格、以句点结尾的名称、* : &lt; &gt; ? | &quot; 和 \ 等字符、保留名称(CON、PRN、~$ 前缀、_vti_),以及过长的名称或路径。开启后,这些项目将以修复后的名称复制(非法字符变为 _,长名称会被缩短并保留其扩展名),而不是被跳过,并且每个被重命名的项目都会注明其原名称。文件夹以同样方式修复,因此文件仍位于正确的文件夹中。关闭时,它们会被复制前检查标记并跳过。</value></data>
   <data name="VM_CheckNowPreview" xml:space="preserve"><value>“开始复制”将复制 {0:N0} 个新文件,替换 {1:N0} 个,并保持 {2:N0} 个不变。</value></data>
@@ -2133,12 +2131,11 @@ SharePointSmartCopy.exe --list-jobs                          列出已保存的�
   <data name="Ui_HistoryExportTip" xml:space="preserve"><value>将所选运行的结果保存为 CSV 文件。请先选择一次运行。</value></data>
   <data name="Ui_SkipDefault" xml:space="preserve"><value>跳过(默认)</value></data>
   <data name="Ui_OverwriteWarning" xml:space="preserve"><value>“覆盖”会替换目标上已存在的文件,包括其在目标上的版本历史记录。请使用“跳过”或“如果较新”以保留目标上已有的内容。</value></data>
-  <data name="VM_StartSummary" xml:space="preserve"><value>准备将 {0} 从 {1} 复制到 {2}。如果文件已存在:{3}。</value></data>
-  <data name="VM_StartSummaryItems" xml:space="preserve"><value>{0} 个所选项目{1}</value></data>
-  <data name="VM_StartSummarySites" xml:space="preserve"><value>{0} 个站点</value></data>
+  <data name="VM_StartSummary" xml:space="preserve"><value>准备从 {1} 复制到 {2}：{0}。</value></data>
+  <data name="VM_StartSummaryItems" xml:space="preserve"><value>所选项目：{0}{1}</value></data>
+  <data name="VM_StartSummarySites" xml:space="preserve"><value>站点：{0}</value></data>
   <data name="VM_StartSummaryWholeSite" xml:space="preserve"><value>整个站点</value></data>
-  <data name="VM_StartSummaryLibraries" xml:space="preserve"><value>{0} 个库和列表</value></data>
-  <data name="VM_StartSummarySkip" xml:space="preserve"><value>跳过</value></data>
+  <data name="VM_StartSummaryLibraries" xml:space="preserve"><value>库和列表：{0}</value></data>
   <data name="VM_StartSummaryOverwrite" xml:space="preserve"><value>替换</value></data>
   <data name="VM_StartSummaryIfNewer" xml:space="preserve"><value>仅当源较新时才替换</value></data>
   <data name="Ui_HistoryResultsGrid" xml:space="preserve"><value>所选运行的结果</value></data>
@@ -2148,7 +2145,6 @@ SharePointSmartCopy.exe --list-jobs                          列出已保存的�
   <data name="Ui_FileChipsTip" xml:space="preserve"><value>这些筛选器统计文件和项目行。上方的磁贴还统计库、列表和权限行,因此其总数可能更高。</value></data>
   <data name="Ui_RemoveRegistration" xml:space="preserve"><value>删除注册</value></data>
   <data name="Settings_GeneralHeader" xml:space="preserve"><value>常规</value></data>
-  <data name="Settings_AccountSupport" xml:space="preserve"><value>帐户和支持:</value></data>
   <data name="Settings_LanguageRestartHint" xml:space="preserve"><value>(需要重新启动)</value></data>
   <data name="Settings_ApplyOnSave" xml:space="preserve"><value>此窗口中的更改将在您单击“保存”时生效。</value></data>
   <data name="Svc_Perm_NothingApplicableKept" xml:space="preserve"><value>未复制权限;项目继续继承其权限,因为没有任何权限可应用:{0}</value></data>
@@ -2158,7 +2154,7 @@ SharePointSmartCopy.exe --list-jobs                          列出已保存的�
   <data name="Ui_CancelCheck" xml:space="preserve"><value>取消检查</value></data>
   <data name="VM_CheckNowCanceled" xml:space="preserve"><value>检查已取消。未复制任何内容。</value></data>
   <data name="VM_CheckNowRunning" xml:space="preserve"><value>正在检查…</value></data>
-  <data name="VM_CheckNowPassed" xml:space="preserve"><value>✔ 检查通过:{0:N0} 个名称和路径在目标上有效。</value></data>
+  <data name="VM_CheckNowPassed" xml:space="preserve"><value>✓ 检查通过:{0:N0} 个名称和路径在目标上有效。</value></data>
   <data name="VM_CheckNowFlagged" xml:space="preserve"><value>⚠ {1:N0} 个名称和路径中有 {0:N0} 个会被拒绝。</value></data>
   <data name="VM_CheckNowFailed" xml:space="preserve"><value>检查无法完成:{0}</value></data>
   <data name="Pre_RenamedFrom" xml:space="preserve"><value>已重命名(已修复无效名称)。原名称:{0}</value></data>
@@ -2347,4 +2343,82 @@ Target:要复制到的现有站点的完整地址。留空则使用目标上的�
   <data name="Teams_Choose_PeopleList" xml:space="preserve"><value>找到的人员</value></data>
   <data name="Teams_Choose_PeopleSelectAll" xml:space="preserve"><value>选择所有人员</value></data>
   <data name="Teams_Choose_PeopleClear" xml:space="preserve"><value>清除人员</value></data>
+  <data name="VM_VerdictRunError" xml:space="preserve"><value>运行在完成之前停止，因此某些项目可能未复制: {0}</value></data>
+  <data name="VM_OutcomeRunError" xml:space="preserve"><value> 复制因错误而停止: 已复制 {0:N0}，失败 {1:N0}，已跳过 {2:N0}。</value></data>
+  <data name="VM_SummaryRunError" xml:space="preserve"><value>因错误而停止</value></data>
+  <data name="VM_ListsRowTitle" xml:space="preserve"><value>列表</value></data>
+  <data name="VM_ListsNotRead" xml:space="preserve"><value>无法读取网站的列表，因此未复制任何列表: {0}</value></data>
+  <data name="VM_LookupListsNotRead" xml:space="preserve"><value>无法读取所选列表查阅的列表，因此未将其添加到复制中: {0}</value></data>
+  <data name="VM_LibraryNotRead" xml:space="preserve"><value>无法读取此库，因此未复制: {0}</value></data>
+  <data name="VM_StructureFailedTitle" xml:space="preserve"><value>结构失败 → {0}</value></data>
+  <data name="Svc_RootFailed" xml:space="preserve"><value>无法读取此项目，因此其中的内容未全部复制: {0}</value></data>
+  <data name="Svc_ReplayFailedOriginalRestored" xml:space="preserve"><value>版本历史记录的复制中途停止，因此已放回目标上原有的文件: {0}</value></data>
+  <data name="Svc_ReplayFailedOriginalInBin" xml:space="preserve"><value>版本历史记录的复制中途停止。目标上原有的文件位于目标网站的回收站中，请从那里还原: {0}</value></data>
+  <data name="Svc_NoVersionsRead" xml:space="preserve"><value>无法读取源文件的任何版本，因此未复制该文件，目标保持原样。</value></data>
+  <data name="Svc_PermSharingLinks" xml:space="preserve"><value>; {0} 个共享链接未复制</value></data>
+  <data name="Svc_Auth_SignInRequired" xml:space="preserve"><value>此次运行需要登录 Microsoft，但无法显示登录窗口。请打开应用，在“设置”中启用“为计划作业记住登录”，并连接一次该作业的网站。</value></data>
+  <data name="Job_RegistrationGone" xml:space="preserve"><value>此作业用于登录的应用注册“{0}”已不在“设置”中。</value></data>
+  <data name="Job_SameJobRunning" xml:space="preserve"><value>“{0}”已在运行。</value></data>
+  <data name="Job_MetadataUnfinished" xml:space="preserve"><value>文件已复制，但文件夹日期、人员或权限未处理完成。</value></data>
+  <data name="Job_NotifyWebhookUnreadable" xml:space="preserve"><value>Webhook 地址由其他 Windows 帐户或电脑保存，无法在此读取。请连同地址重新保存该作业。</value></data>
+  <data name="Job_CliUsageSignIn" xml:space="preserve"><value>--sign-in：在需要时显示 Microsoft 登录窗口（不使用此选项时，作业以退出代码 2 结束）。</value></data>
+  <data name="Ui_JobUnattended" xml:space="preserve"><value>即使我未登录 Windows 也运行</value></data>
+  <data name="Ui_JobUnattendedHelp" xml:space="preserve"><value>为此，Windows 任务计划程序需要您的 Windows 密码并会保留它。本应用不保存密码。更改密码后，请重新计划该作业。</value></data>
+  <data name="Ui_JobWindowsPassword" xml:space="preserve"><value>{0} 的 Windows 密码</value></data>
+  <data name="Ui_JobWindowsPasswordName" xml:space="preserve"><value>Windows 密码</value></data>
+  <data name="Ui_JobNeedPassword" xml:space="preserve"><value>请输入您的 Windows 密码。</value></data>
+  <data name="Ui_JobPastTime" xml:space="preserve"><value>该日期和时间已过。</value></data>
+  <data name="Svc_Mig_FolderDatesUnread" xml:space="preserve"><value>⚠ 多次重试后仍无法读取 {0:N0} 个现有目标文件夹的当前日期 — 它们可能显示占位日期。路径：{1}</value></data>
+  <data name="Flows_Live_LogReference" xml:space="preserve"><value>{0}：{1} 连接使用连接引用“{2}”，该引用绑定到您的连接“{3}”。</value></data>
+  <data name="Flows_Live_LogReferenceOther" xml:space="preserve"><value>{0}：{1} 连接使用连接引用“{2}”，该引用未绑定到您的任何连接。请在 Power Automate 中确认这是您需要的引用。</value></data>
+  <data name="Forms_DetailedLog" xml:space="preserve"><value>为此次复制写入详细日志</value></data>
+  <data name="Forms_DetailedLogTip" xml:space="preserve"><value>用于解决表单问题。日志文件包含所复制表单的问题和选项。</value></data>
+  <data name="Perm_AdminsNotRead" xml:space="preserve"><value>无法读取源站点的管理员。</value></data>
+  <data name="Prov_GroupSiteDenied" xml:space="preserve"><value>已创建 Microsoft 365 组 {0}，但访问其站点被拒绝：{1} 请勿再次创建；获得访问权限后再使用该站点。</value></data>
+  <data name="Prov_GroupSiteTimedOut" xml:space="preserve"><value>已创建 Microsoft 365 组 {0}，但其站点在 5 分钟后仍未就绪。请勿再次创建；请稍后检查该站点。{1}</value></data>
+  <data name="Svc_FolderIssueSpecialType" xml:space="preserve"><value>特殊文件夹类型</value></data>
+  <data name="Svc_Mig_RequestTimedOut" xml:space="preserve"><value>请求超时</value></data>
+  <data name="Svc_PageMoveFailed" xml:space="preserve"><value>无法将页面移动到文件夹“{0}”，页面已被删除：{1}</value></data>
+  <data name="Svc_Rpt_Scope" xml:space="preserve"><value>此报告仅比较文件：名称、内容和日期。不检查空文件夹、旧版本、权限或列值。</value></data>
+  <data name="Svc_Sp_PageNameNotUnique" xml:space="preserve"><value>源库中有多个名为“{0}”的页面。</value></data>
+  <data name="Svc_Sp_RegionalNotRead" xml:space="preserve"><value>无法读取目标站点的数字格式 (HTTP {0})。</value></data>
+  <data name="Svc_Term_DefaultLabelOnly" xml:space="preserve"><value>术语“{0}”仅使用其默认标签创建：{1}</value></data>
+  <data name="Svc_Term_FailedCount" xml:space="preserve"><value>目标中缺少 {0} 个术语。</value></data>
+  <data name="Svc_Term_NotCreated" xml:space="preserve"><value>未创建术语“{0}”：{1}</value></data>
+  <data name="Svc_Term_NotCreatedWithChildren" xml:space="preserve"><value>未创建术语“{0}”及其下的 {1} 个术语：{2}</value></data>
+  <data name="Svc_Term_SetDetailsFailed" xml:space="preserve"><value>无法设置术语集“{0}”的说明或属性：{1}</value></data>
+  <data name="Teams_Step_WaitingForTeam" xml:space="preserve"><value>正在等待 Teams 完成由先前运行启动的 {0} 的创建...</value></data>
+  <data name="Teams_Warn_FilesError" xml:space="preserve"><value>{0}：无法复制文件：{1}</value></data>
+  <data name="Audit_None" xml:space="preserve"><value>尚未记录任何内容。</value></data>
+  <data name="Audit_NotWritten" xml:space="preserve"><value>无法将此次运行写入 {0} 中的审核日志：{1}</value></data>
+  <data name="Cert_Expired" xml:space="preserve"><value>“{0}”的证书已于 {1} 过期。在更换证书之前无法登录。</value></data>
+  <data name="Cert_Expires" xml:space="preserve"><value>“{0}”的证书将于 {1} 过期（剩余天数：{2}）。此后在更换证书之前将无法登录。</value></data>
+  <data name="Delta_RowDeleted" xml:space="preserve"><value>自上次运行以来已在源中删除。副本保持不变。</value></data>
+  <data name="Delta_RowMovedOut" xml:space="preserve"><value>自上次运行以来已在源中移出所选文件夹。副本保持不变。</value></data>
+  <data name="Delta_RowRenamed" xml:space="preserve"><value>自上次运行以来已在源中重命名或移动；之前为 {0}。先前的副本保持不变。</value></data>
+  <data name="Delta_RowsSummary" xml:space="preserve"><value>自上次运行以来未在目标中重复的源更改：删除 {0} 项，重命名或移动 {1} 项。报告中已列出。</value></data>
+  <data name="Job_DestinationMissing" xml:space="preserve"><value>找不到目标列表“{0}”。</value></data>
+  <data name="Job_NotifyFailures" xml:space="preserve"><value>失败的项目（{0} 个）：</value></data>
+  <data name="Job_NotifyMoreFailures" xml:space="preserve"><value>还有 {0} 个</value></data>
+  <data name="Job_NotifyReportNotAttached" xml:space="preserve"><value>无法附加报告。报告位于 {0} 上应用的历史记录中。</value></data>
+  <data name="Job_PartMissing" xml:space="preserve"><value>在源中找不到。它已被删除，或此帐户无权访问。</value></data>
+  <data name="Policy_ClientBlocked" xml:space="preserve"><value>你的组织不允许使用应用注册“{0}”。</value></data>
+  <data name="Policy_OverwriteBlocked" xml:space="preserve"><value>你的组织已关闭覆盖功能。</value></data>
+  <data name="Policy_PermissionsBlocked" xml:space="preserve"><value>你的组织已关闭复制权限功能。</value></data>
+  <data name="Policy_SetByOrganization" xml:space="preserve"><value>由你的组织设置</value></data>
+  <data name="Policy_TenantBlocked" xml:space="preserve"><value>你的组织不允许与租户“{0}”进行复制。</value></data>
+  <data name="Policy_TenantUnknown" xml:space="preserve"><value>无法检查你的组织是否允许此租户：{0}</value></data>
+  <data name="Settings_AuditFolder" xml:space="preserve"><value>审核日志文件夹</value></data>
+  <data name="Settings_AuditHelp" xml:space="preserve"><value>每次运行都会在此电脑的审核日志中添加一行：操作者、时间、从何处到何处以及结果。选择一个文件夹（例如网络共享）可同时写入该处。</value></data>
+  <data name="Settings_BadNumber" xml:space="preserve"><value>请输入整数，或输入 0 表示无限制。</value></data>
+  <data name="Settings_KeepHint" xml:space="preserve"><value>0 = 无限制</value></data>
+  <data name="Settings_KeepLogDays" xml:space="preserve"><value>保留日志（天）</value></data>
+  <data name="Settings_KeepLogFiles" xml:space="preserve"><value>保留日志文件数</value></data>
+  <data name="Settings_KeepRuns" xml:space="preserve"><value>保留报告数</value></data>
+  <data name="Ui_ExportAudit" xml:space="preserve"><value>导出审核日志</value></data>
+  <data name="Ui_SaveJobDetails" xml:space="preserve"><value>在消息中列出失败的项目，并将报告附加到电子邮件</value></data>
+  <data name="VM_StartSummaryExists" xml:space="preserve"><value>如果文件已存在:{0}。</value></data>
+  <data name="Settings_TabLogs" xml:space="preserve"><value>日志和审核</value></data>
+  <data name="Settings_KeepHeader" xml:space="preserve"><value>保留在此电脑上</value></data>
+  <data name="Ui_JobNotifications" xml:space="preserve"><value>通知...</value></data>
 </root>

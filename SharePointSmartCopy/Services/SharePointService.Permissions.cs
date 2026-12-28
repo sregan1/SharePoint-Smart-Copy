@@ -195,6 +195,14 @@ public partial class SharePointService
             if (await EnsureUserAsync(siteUrl, email, ct) == null) return null;
             return _ensuredLoginCache.TryGetValue($"{siteUrl}|{email}", out var knownLogin) ? knownLogin : email;
         }
+        // The bare address first: SharePoint then looks the person up in the directory. The claims form below is only a guess (the sign-in
+        // name of a guest, or of anyone whose mail differs from it, is another one), and when a site already holds an entry under that guess
+        // it is taken for real. Only a person counts: an address can also belong to a group.
+        if (email.Contains('@') && await EnsureUserAsync(siteUrl, email, ct) != null
+            && _ensuredLoginCache.TryGetValue($"{siteUrl}|{email}", out var direct)
+            && direct.StartsWith("i:0#.f|membership|", StringComparison.OrdinalIgnoreCase))
+            return direct;
+
         var claims = $"i:0#.f|membership|{email}";
         var key    = $"{siteUrl}|{claims}";
         if (await EnsureUserAsync(siteUrl, claims, ct) != null)
@@ -285,7 +293,12 @@ public partial class SharePointService
     }
 
     // The site's three standard groups (Owners, Members, Visitors) with their ids and titles; a part is null when the site has no such group.
-    public sealed record AssociatedGroups((int Id, string Title)? Owners, (int Id, string Title)? Members, (int Id, string Title)? Visitors);
+    public sealed record AssociatedGroups((int Id, string Title)? Owners, (int Id, string Title)? Members, (int Id, string Title)? Visitors)
+    {
+        // False when the site could not be asked: "no such group" and "do not know" must not be confused, or the source's Owners group would be
+        // created on the target as a new, empty group.
+        public bool Known { get; init; } = true;
+    }
 
     public async Task<AssociatedGroups> GetAssociatedGroupsAsync(string siteUrl, CancellationToken ct = default)
     {
@@ -300,7 +313,7 @@ public partial class SharePointService
                 r.Headers.Accept.ParseAdd("application/json;odata=nometadata");
                 return r;
             }, siteUrl, cancellationToken: ct);
-            if (!resp.IsSuccessStatusCode) return new AssociatedGroups(null, null, null);
+            if (!resp.IsSuccessStatusCode) return new AssociatedGroups(null, null, null) { Known = false };
             using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync(ct));
             (int, string)? Read(string name) =>
                 doc.RootElement.TryGetProperty(name, out var g) && g.ValueKind == JsonValueKind.Object && g.TryGetProperty("Id", out var id)
@@ -308,7 +321,7 @@ public partial class SharePointService
                     : null;
             return new AssociatedGroups(Read("AssociatedOwnerGroup"), Read("AssociatedMemberGroup"), Read("AssociatedVisitorGroup"));
         }
-        catch (Exception ex) when (ex is not OperationCanceledException) { return new AssociatedGroups(null, null, null); }
+        catch (Exception ex) when (ex is not OperationCanceledException) { return new AssociatedGroups(null, null, null) { Known = false }; }
     }
 
     // Creates an (empty) SharePoint group on the site and returns its id, or null when it could not be created. Members are not copied:

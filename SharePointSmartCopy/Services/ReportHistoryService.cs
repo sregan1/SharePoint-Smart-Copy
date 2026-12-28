@@ -16,6 +16,9 @@ public static class ReportHistoryService
                 Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
                 "SharePointSmartCopy", "Reports");
 
+    // How many reports History keeps (Settings; 0 = all of them).
+    public static int Keep { get; set; } = 50;
+
     private static readonly JsonSerializerOptions _options = new()
     {
         WriteIndented = true,
@@ -48,10 +51,10 @@ public static class ReportHistoryService
 
         try
         {
-            // Keep at most 50 reports; delete oldest by filename (which sorts chronologically)
-            foreach (var old in Directory.GetFiles(ReportsDir, "report_*.json")
+            // The oldest beyond the limit go, by filename (which sorts chronologically)
+            if (Keep > 0) foreach (var old in Directory.GetFiles(ReportsDir, "report_*.json")
                                          .OrderByDescending(f => f)
-                                         .Skip(50))
+                                         .Skip(Keep))
             {
                 File.Delete(old);
                 var oldLinks = Path.Combine(ReportsDir, "links_" + Path.GetFileNameWithoutExtension(old)["report_".Length..] + ".csv");

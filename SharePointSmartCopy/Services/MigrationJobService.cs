@@ -106,9 +106,13 @@ public class MigrationJobService(SharePointService spService)
         // Target paths (same key shape) of folders with no file anywhere under them. They are not ancestors of any file, so
         // without this their dates and authors were never corrected after the import (found by the live harness: an empty
         // folder kept the copy time while every folder holding files was corrected).
-        IReadOnlyCollection<string>? emptyFolderKeys = null)
+        IReadOnlyCollection<string>? emptyFolderKeys = null,
+        // Told about every folder whose dates, people or type could not be set (path, what, why), so it reaches the saved report
+        // and not only the activity log.
+        Action<string, string, string>? onFolderIssue = null)
     {
         if (fileTasks.Count == 0) return;
+        _packageLogins.Clear();
 
         // Clamp here, once, so every downstream use of maxVersions — batching's VersionsOf AND the
         // actual per-file download/upload clamp in DownloadFileDataAsync — agrees on the same
@@ -618,6 +622,7 @@ public class MigrationJobService(SharePointService spService)
                     {
                         var failureExamples = string.Join(" | ", byIdentityFailures.Take(3).Select(f => $"{f.FolderKey}: {f.Error}"));
                         activityLog?.Report(Loc.T("Svc_Mig_FolderSFailedThe", byIdentityFailures.Count, failureExamples));
+                        foreach (var f in byIdentityFailures) onFolderIssue?.Invoke(f.FolderKey, Loc.T("Svc_FolderIssueMetadata"), f.Error);
                     }
                     // Root is a separate concern in both schemes — same call as the old path,
                     // just with an empty non-root list so only its dedicated root branch runs.
@@ -739,7 +744,9 @@ public class MigrationJobService(SharePointService spService)
                             if (string.IsNullOrEmpty(guid))
                             {
                                 Interlocked.Increment(ref authorFixFailures);
-                                sampleErrors.Add(Loc.T("Svc_Mig_CouldNotResolveTarget", (relKey.Length == 0 ? Loc.T("Svc_Ver_LibraryRoot") : relKey)));
+                                var unresolved = Loc.T("Svc_Mig_CouldNotResolveTarget", (relKey.Length == 0 ? Loc.T("Svc_Ver_LibraryRoot") : relKey));
+                                sampleErrors.Add(unresolved);
+                                onFolderIssue?.Invoke(relKey.Length == 0 ? Loc.T("Svc_Ver_LibraryRoot") : relKey, Loc.T("Svc_FolderIssueMetadata"), unresolved);
                             }
                             else
                             {
@@ -755,6 +762,7 @@ public class MigrationJobService(SharePointService spService)
                                 {
                                     Interlocked.Increment(ref colorFailures);   // reported with the informational folder notes
                                     sampleColorErrors.Add($"{(relKey.Length == 0 ? Loc.T("Svc_Ver_LibraryRoot") : relKey)}: {ctErr}");
+                                    onFolderIssue?.Invoke(relKey.Length == 0 ? Loc.T("Svc_Ver_LibraryRoot") : relKey, Loc.T("Svc_FolderIssueContentType"), ctErr);
                                 }
                                 var (err, colorWarning) = await spService.PatchFolderMetadataAsync(
                                     targetSiteUrl, listId, guid!, meta.CreatedDateTime, meta.ModifiedDateTime,
@@ -764,6 +772,7 @@ public class MigrationJobService(SharePointService spService)
                                 {
                                     Interlocked.Increment(ref authorFixFailures);
                                     sampleErrors.Add($"{(relKey.Length == 0 ? Loc.T("Svc_Ver_LibraryRoot") : relKey)}: {err}");
+                                    onFolderIssue?.Invoke(relKey.Length == 0 ? Loc.T("Svc_Ver_LibraryRoot") : relKey, Loc.T("Svc_FolderIssueMetadata"), err);
                                 }
                                 if (colorWarning != null)
                                 {
@@ -836,7 +845,9 @@ public class MigrationJobService(SharePointService spService)
                             if (string.IsNullOrEmpty(guid))
                             {
                                 Interlocked.Increment(ref progIdFixFailures);
-                                progIdErrors.Add(Loc.T("Svc_Mig_CouldNotResolveTarget", (relKey.Length == 0 ? Loc.T("Svc_Ver_LibraryRoot") : relKey)));
+                                var unresolved = Loc.T("Svc_Mig_CouldNotResolveTarget", (relKey.Length == 0 ? Loc.T("Svc_Ver_LibraryRoot") : relKey));
+                                progIdErrors.Add(unresolved);
+                                onFolderIssue?.Invoke(relKey.Length == 0 ? Loc.T("Svc_Ver_LibraryRoot") : relKey, Loc.T("Svc_FolderIssueSpecialType"), unresolved);
                                 return;
                             }
                             var err = await spService.PatchFolderProgIdAsync(targetSiteUrl, listId, guid!, meta.ProgId!);
@@ -844,6 +855,7 @@ public class MigrationJobService(SharePointService spService)
                             {
                                 Interlocked.Increment(ref progIdFixFailures);
                                 progIdErrors.Add($"{(relKey.Length == 0 ? Loc.T("Svc_Ver_LibraryRoot") : relKey)}: {err}");
+                                onFolderIssue?.Invoke(relKey.Length == 0 ? Loc.T("Svc_Ver_LibraryRoot") : relKey, Loc.T("Svc_FolderIssueSpecialType"), err);
                             }
                         });
                     if (progIdFixFailures > 0)
@@ -1144,7 +1156,7 @@ public class MigrationJobService(SharePointService spService)
                             }
 
                             ok = await spService.PermanentlyDeleteFileAsync(
-                                targetSiteUrl, fileServerRelUrl, r => failReason = r, t => deleteTrace = t);
+                                targetSiteUrl, fileServerRelUrl, r => failReason = r, t => deleteTrace = t, ct);
                             if (ok)
                             {
                                 // Confirm it's ACTUALLY gone before trusting the recycle/purge HTTP status —
@@ -1160,7 +1172,7 @@ public class MigrationJobService(SharePointService spService)
                                     if ((await spService.GetFileExistenceAsync(targetSiteUrl, fileServerRelUrl, ct)).State == SharePointService.FileExistence.NotFound) break;
                                     if (v >= 2) { ok = false; failReason ??= "still resolves after delete+verify"; break; }
                                     await spService.PermanentlyDeleteFileAsync(
-                                        targetSiteUrl, fileServerRelUrl, r => failReason = r, t => deleteTrace = t);
+                                        targetSiteUrl, fileServerRelUrl, r => failReason = r, t => deleteTrace = t, ct);
                                     await Task.Delay(TimeSpan.FromSeconds(3 * (v + 1)), ct);
                                 }
                             }
@@ -1279,6 +1291,15 @@ public class MigrationJobService(SharePointService spService)
                 var pipelineTasks = importWorkers.Append(prepProducer).ToArray();
                 try
                 {
+                    // The first task that fails releases the others at once.  WhenAll alone waits for ALL of them, and the producer would
+                    // wait forever on a full channel once the import workers are gone.
+                    var running = pipelineTasks.ToList();
+                    while (running.Count > 0)
+                    {
+                        var finished = await Task.WhenAny(running);
+                        running.Remove(finished);
+                        if (!finished.IsCompletedSuccessfully) pipelineFaultCts.Cancel();
+                    }
                     await Task.WhenAll(pipelineTasks);
                 }
                 catch
@@ -1307,13 +1328,15 @@ public class MigrationJobService(SharePointService spService)
                 await CorrectFolderMetadataAsync();
                 await CorrectProgIdAsync();
                 }
-                catch (Exception groupEx) when (groupEx is not OperationCanceledException)
+                // A request that timed out also arrives as a cancellation although nobody canceled: that fails this library only.
+                catch (Exception groupEx) when (!(groupEx is OperationCanceledException && cancellationToken.IsCancellationRequested))
                 {
-                    activityLog?.Report(Loc.T("Svc_Mig_LibraryGroupFailed", groupEx.Message));
+                    var groupError = groupEx is OperationCanceledException ? Loc.T("Svc_Mig_RequestTimedOut") : groupEx.Message;
+                    activityLog?.Report(Loc.T("Svc_Mig_LibraryGroupFailed", groupError));
                     foreach (var (_, result) in groupTasks.Where(t => t.result.Status == CopyStatus.Copying))
                     {
                         result.Status       = CopyStatus.Failed;
-                        result.ErrorMessage = groupEx.Message;
+                        result.ErrorMessage = groupError;
                     }
                 }
             }
@@ -1554,9 +1577,41 @@ public class MigrationJobService(SharePointService spService)
                         result.ErrorMessage = Loc.T("Svc_Mig_CouldNotRemoveThe2");
                     }
 
+                    // The file was not in the folder listing taken at the start, but something answers at its address. Only the leftover of an
+                    // interrupted import (no list item) may be purged here; a real file that turned up since then is somebody's content and is
+                    // treated exactly like a listed one. Guard: if the folder is empty, no earlier import ran here, so there are no leftovers.
+                    async Task HandleUnlistedTargetAsync()
+                    {
+                        if (existingByFolder[subPath].Count == 0) return;
+                        var (kind, targetDate) = await spService.GetTargetFileKindAsync(targetSiteUrl, fileServerRelUrl, ct);
+                        switch (kind)
+                        {
+                            case SharePointService.TargetFileKind.NotFound:
+                                break;
+                            case SharePointService.TargetFileKind.NoItem:
+                                if (!await spService.PermanentlyDeleteFileAsync(targetSiteUrl, fileServerRelUrl, ct: ct)) failDeleteConflict();
+                                break;
+                            case SharePointService.TargetFileKind.Item when overwriteMode == OverwriteMode.Skip:
+                                result.Status = CopyStatus.Skipped;
+                                break;
+                            case SharePointService.TargetFileKind.Item when overwriteMode == OverwriteMode.IfNewer
+                                    && targetDate is { } there
+                                    && (job.SourceModified ?? (await spService.GetFileMetadataAsync(job.SourceDriveId, job.SourceItemId)).ModifiedDateTime) is { } here
+                                    && TimestampComparer.IsUpToDate(here, there):
+                                result.Status       = CopyStatus.Skipped;
+                                result.ErrorMessage = CopyResult.UpToDate;
+                                break;
+                            case SharePointService.TargetFileKind.Item:
+                                deferredDeletes.Add((result, fileServerRelUrl));
+                                break;
+                            default:
+                                failDeleteConflict();
+                                break;
+                        }
+                    }
+
                     if (overwriteMode == OverwriteMode.Overwrite)
                     {
-                        bool deleteOk = true;
                         if (existingByFolder[subPath].ContainsKey(job.SourceName))
                         {
                             // Real file: must be deleted before import so SPMI does a fresh INSERT.
@@ -1565,16 +1620,8 @@ public class MigrationJobService(SharePointService spService)
                             // The delete itself is deferred until the source content is safely uploaded.
                             deferredDeletes.Add((result, fileServerRelUrl));
                         }
-                        else if (existingByFolder[subPath].Count > 0 &&
-                                 (await spService.GetFileExistenceAsync(targetSiteUrl, fileServerRelUrl, cancellationToken)).State != SharePointService.FileExistence.NotFound)
-                        {
-                            // Zombie blob (AllDocs row without SPListItem) — delete via deleteObject,
-                            // which bypasses the SPListItem requirement that recycleObject needs.
-                            // Guard: if the folder is empty, no prior SPMI import ran here so no zombies exist.
-                            deleteOk = await spService.PermanentlyDeleteFileAsync(targetSiteUrl, fileServerRelUrl, ct: cancellationToken);
-                        }
-                        if (!deleteOk) failDeleteConflict();
-                        else existingFileIds[fileServerRelUrl] = null;
+                        else await HandleUnlistedTargetAsync();
+                        if (result.Status == CopyStatus.Copying) existingFileIds[fileServerRelUrl] = null;
                     }
                     else if (overwriteMode == OverwriteMode.IfNewer)
                     {
@@ -1606,27 +1653,13 @@ public class MigrationJobService(SharePointService spService)
                                 deferredDeletes.Add((result, fileServerRelUrl));
                             }
                         }
-                        else if (existingByFolder[subPath].Count > 0 &&
-                                 (await spService.GetFileExistenceAsync(targetSiteUrl, fileServerRelUrl, cancellationToken)).State != SharePointService.FileExistence.NotFound)
-                        {
-                            // Zombie SPFile blob — purge so SPMI can import cleanly.
-                            if (!await spService.PermanentlyDeleteFileAsync(targetSiteUrl, fileServerRelUrl))
-                                failDeleteConflict();
-                        }
+                        else await HandleUnlistedTargetAsync();
                     }
                     else // Skip
                     {
                         if (existingByFolder[subPath].ContainsKey(job.SourceName))
                             result.Status = CopyStatus.Skipped;
-                        else if (existingByFolder[subPath].Count > 0 &&
-                                 (await spService.GetFileExistenceAsync(targetSiteUrl, fileServerRelUrl, cancellationToken)).State != SharePointService.FileExistence.NotFound)
-                        {
-                            // Zombie SPFile blob (AllDocs row exists but Graph returns 404).
-                            // Guard: only check when the folder has prior Graph-visible files,
-                            // meaning a previous import ran and could have left orphaned blobs.
-                            if (!await spService.PermanentlyDeleteFileAsync(targetSiteUrl, fileServerRelUrl))
-                                failDeleteConflict();
-                        }
+                        else await HandleUnlistedTargetAsync();
                     }
 
                     if (preflightCounter != null)
@@ -2243,6 +2276,7 @@ public class MigrationJobService(SharePointService spService)
 
             activityLog?.Report(Loc.T("Svc_Mig_BuildingAndUploadingSPMI", pfx));
             var metadataClient = new BlobContainerClient(new Uri(metadataUri), blobOptions);   // same tuned retries as the data container
+            await builder.ResolveLoginsAsync(effectiveFolderMetadata?.Values, email => PackageLoginAsync(targetSiteUrl, email, cancellationToken));
             var manifests = builder.BuildManifestXml(
                 siteId, webId, listId,
                 targetSiteUrl, webRelUrl, libraryTitle, libraryServerRelUrl,
@@ -2554,6 +2588,17 @@ public class MigrationJobService(SharePointService spService)
             }
             return new List<(CopyJob job, CopyResult result)>();
         }
+    }
+
+    // One lookup per person and site for the whole run, whatever the number of batches; somebody the target does not know is remembered too.
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, Lazy<Task<string?>>> _packageLogins = new(StringComparer.OrdinalIgnoreCase);
+    private async Task<string?> PackageLoginAsync(string siteUrl, string email, CancellationToken ct)
+    {
+        var key = $"{siteUrl}|{email}";
+        var lookup = _packageLogins.GetOrAdd(key, _ => new Lazy<Task<string?>>(() => spService.ResolveTargetLoginAsync(siteUrl, email, ct)));
+        try { return await lookup.Value; }
+        catch (Exception ex) when (!(ex is OperationCanceledException && ct.IsCancellationRequested)) { _packageLogins.TryRemove(key, out _); return null; }
+        catch { _packageLogins.TryRemove(key, out _); throw; }
     }
 
     // Cross-tenant only. Finds the distinct people named as author/editor across the files (and their

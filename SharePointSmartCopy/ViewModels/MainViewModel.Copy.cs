@@ -570,6 +570,40 @@ public partial class MainViewModel : ObservableObject
     public double CustomFieldColumnWidth        => EffectiveCopyCustomColumns ? 100 : 0;
     public double CustomFieldDetailsColumnWidth => EffectiveCopyCustomColumns ? 200 : 0;
 
+    // What stopped the run before its end (null when it reached it). The rows only say how the items that were reached went, so without this a run
+    // that broke off early, even before its first item, counted as clean: a green report, exit code 0 and a moved change bookmark.
+    [ObservableProperty] private string? _runError;
+    // The copy call returned normally: not stopped by an error, not canceled.
+    private bool _runReachedEnd;
+
+    // The start of any run (files, libraries or sites): a log of its own, the settings it uses, and nothing left over from the run before.
+    private void BeginRunLog()
+    {
+        RunError       = null;
+        _runReachedEnd = false;
+        _sourceChangesText = string.Empty;
+        _auditedRun        = string.Empty;
+        _activityLines.Clear();
+        ActivityText = "";
+        PrecheckStatusText = string.Empty;   // the previous run's pre-copy verdict must not linger
+        PrecheckHasIssues  = false;
+        StartActivityLogFile();
+        if (ActivityLogPath != null)
+            PushActivity(Loc.T("VM_ActivityLogPath", ActivityLogPath));
+        RunSettingsSummary = BuildRunSettingsSummary();
+        PushActivity(Loc.T("VM_SettingsSummary", RunSettingsSummary));
+        // Once per run (CopyService.ExecuteAsync runs once per library in Library/Site scopes).
+        if (IsMultiTenant) PushActivity(Loc.T("Svc_CrossTenantNotes"));
+    }
+
+    // The run broke off: said on screen, in the log and (through RunError) in the report, History and a scheduled run's exit code.
+    private void SetRunError(string message, Exception ex)
+    {
+        RunError      = ex.Message;
+        StatusMessage = message;
+        PushActivity(message);
+    }
+
     [RelayCommand]
     private async Task StartCopyAsync()
     {
@@ -627,13 +661,7 @@ public partial class MainViewModel : ObservableObject
         PreflightTotal   = 0;
         PackedCount      = 0;
         _packedBytesTally = 0;
-        _activityLines.Clear();
-        ActivityText = "";
-        PrecheckStatusText = string.Empty;   // the previous run's pre-copy verdict must not linger
-        PrecheckHasIssues  = false;
-        StartActivityLogFile();
-        if (ActivityLogPath != null)
-            PushActivity(Loc.T("VM_ActivityLogPath", ActivityLogPath));
+        BeginRunLog();
         BeginRunJournal();
         SpService.Unresolved.Clear();   // people the target can't find are collected per run
         SpService.ClearLookupCache();   // lookup values resolve against the target as it is NOW
@@ -645,10 +673,6 @@ public partial class MainViewModel : ObservableObject
             UpdateExisting = UpdateExistingStructure, Templates = CopyTemplates, SiteDefinitions = CopySiteDefinitions, Navigation = CopyNavigation, SiteSettings = CopySiteSettings,
         };
         _libraryCopyService.TermStore = new TermStoreCopyService(AuthService, IsMultiTenant ? TargetAuthService : AuthService);
-        RunSettingsSummary = BuildRunSettingsSummary();
-        PushActivity(Loc.T("VM_SettingsSummary", RunSettingsSummary));
-        // Once per run (CopyService.ExecuteAsync runs once per library in Library/Site scopes).
-        if (IsMultiTenant) PushActivity(Loc.T("Svc_CrossTenantNotes"));
         System.Windows.Threading.DispatcherTimer? metadataTimer = null;
         var onMetadataDone = new Progress<bool>(completed =>
         {
@@ -767,7 +791,8 @@ public partial class MainViewModel : ObservableObject
             if (CopyPermissions)
             {
                 try { await _permissionCopyService.InitializeAsync(TargetUrl.TrimEnd('/'), _copyCts.Token); }
-                catch { /* non-fatal */ }
+                // not fatal: every item with its own permissions then says why they were not copied
+                catch (Exception ex) when (!_copyCts.IsCancellationRequested) { PushActivity(Loc.T("Svc_PermException", ex.Message)); }
             }
 
             // Create columns the user marked "Create in target" in the mapping dialog
@@ -777,23 +802,26 @@ public partial class MainViewModel : ObservableObject
                 .Where(m => m.CreateNew && m.Status == MappingStatus.WillCreate)
                 .Select(m => m.SourceColumn)
                 .ToList();
-            if (EffectiveCopyCustomColumns && columnsToCreate.Count > 0 && SelectedTargetFolder != null)
+            if (EffectiveCopyCustomColumns && columnsToCreate.Count > 0 && CopyJobs.Count > 0)
             {
                 try
                 {
                     StatusMessage = Loc.T("VM_CreatingTargetColumns");
-                    var libraryNode = SelectedTargetFolder;
-                    while (libraryNode.Parent != null)
-                        libraryNode = libraryNode.Parent;
-                    var targetServerRelUrl = libraryNode.ServerRelativePath
-                        ?? await SpService.GetLibraryServerRelativeUrlAsync(libraryNode.DriveId);
+                    // Every job of a run goes to the same library. A saved job has no folder picked in the tree, so the jobs say which.
+                    var targetServerRelUrl = CopyJobs[0].TargetLibraryServerRelativeUrl is { Length: > 0 } known
+                        ? known
+                        : await SpService.GetLibraryServerRelativeUrlAsync(CopyJobs[0].TargetDriveId);
+                    var libraryName  = targetServerRelUrl?.TrimEnd('/').Split('/').LastOrDefault() ?? string.Empty;
                     var targetListId = await SpService.GetListIdByServerRelativeUrlAsync(
-                        TargetUrl.TrimEnd('/'), targetServerRelUrl);
+                        TargetUrl.TrimEnd('/'), targetServerRelUrl!);
                     var created = await _libraryCopyService.AddMissingColumnsAsync(
                         TargetUrl.TrimEnd('/'), targetListId, columnsToCreate, SourceUrl.TrimEnd('/'));
-                    AddColumnCreationResult(libraryNode.Name, $"{TargetUrl.TrimEnd('/')}/{libraryNode.Name}", created);
+                    AddColumnCreationResult(libraryName, $"{TargetUrl.TrimEnd('/')}/{libraryName}", created);
                 }
-                catch { /* non-fatal — affected column values fall back to per-field errors */ }
+                catch (Exception ex) when (!_copyCts.IsCancellationRequested)
+                {
+                    AddColumnCreationResult(CopyJobs[0].TargetDisplayPath, TargetUrl.TrimEnd('/'), ([], [ex.Message]));
+                }
                 finally { StatusMessage = string.Empty; }
             }
 
@@ -839,14 +867,25 @@ public partial class MainViewModel : ObservableObject
                     OnPrecheckDone        = new Progress<(int Checked, int Flagged)>(OnPrecheckResult),
                 },
                 _copyCts.Token);
+            _runReachedEnd = true;
         }
-        catch (OperationCanceledException) { StatusMessage = Loc.T("VM_CopyCancelled"); }
-        catch (Exception ex)              { StatusMessage = Loc.T("VM_CopyError", ex.Message); }
+        catch (OperationCanceledException)
+        {
+            StatusMessage = Loc.T("VM_CopyCancelled");
+            IsUpdatingMetadata = false;   // canceled before the folder pass could start (see below)
+        }
+        catch (Exception ex)
+        {
+            SetRunError(Loc.T("VM_CopyError", ex.Message), ex);
+            // the folder pass starts at the end of the copy, so it never started and nothing would ever clear this
+            IsUpdatingMetadata = false;
+        }
         finally
         {
             _copyEndTime   = DateTimeOffset.Now;
             progressTimer.Stop();
             await FlushVersionLabelGatesAsync();
+            AddSourceChanges();
             CommitDeltaIfClean();
             EndRunControls();
             IsCopying      = false;
@@ -954,12 +993,11 @@ public partial class MainViewModel : ObservableObject
         }
         else
         {
-            detail = perm.Applied == 1
+            detail = (perm.Applied == 1
                 ? Loc.T("VM_RoleAssignmentApplied1")
-                : Loc.T("VM_RoleAssignmentsApplied", perm.Applied);
-            if (perm.SkippedPrincipals.Count > 0)
-                detail += Loc.T("VM_PermSkippedUnresolvable", perm.SkippedPrincipals.Count, string.Join(", ", perm.SkippedPrincipals));
-            status = CopyStatus.Success;
+                : Loc.T("VM_RoleAssignmentsApplied", perm.Applied)) + perm.LeftOutText();
+            // a role that could not be granted is a failure, even when others were
+            status = perm.FailedRoles is { Count: > 0 } ? CopyStatus.Failed : CopyStatus.Success;
         }
 
         // Match by full target path first — name-only matching stamps the wrong row when the

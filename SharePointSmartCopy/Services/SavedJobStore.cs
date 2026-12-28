@@ -11,6 +11,7 @@ public static class SavedJobStore
     private static readonly JsonSerializerOptions Json = new()
     {
         WriteIndented = true,
+        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
         Converters = { new JsonStringEnumConverter() },
     };
 
@@ -49,6 +50,14 @@ public static class SavedJobStore
     public static SavedJob? Find(string name) =>
         LoadAll().FirstOrDefault(j => j.Name.Equals(name.Trim(), StringComparison.CurrentCultureIgnoreCase)
                                       || FileSafe(j.Name).Equals(FileSafe(name), StringComparison.OrdinalIgnoreCase));
+
+    // Writes how a run ended into the job as it is on disk now: its notifications may have been changed while it ran.
+    public static void SaveLastRun(SavedJob ran)
+    {
+        if (Find(ran.Name) is not { } stored) return;   // deleted while it ran: it stays deleted
+        (stored.LastRun, stored.LastResult, stored.LastOutcome, stored.CertificateNotices) = (ran.LastRun, ran.LastResult, ran.LastOutcome, ran.CertificateNotices);
+        Save(stored);
+    }
 
     public static void Save(SavedJob job)
     {

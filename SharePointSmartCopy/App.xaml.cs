@@ -14,6 +14,7 @@ public partial class App : Application
         var settings = Models.AppSettings.Load();
         Localization.Loc.Apply(settings.Language);
         Services.TokenCacheStore.Enabled = settings.RememberSignIn;
+        settings.ApplyRetention();
         if (Localization.Loc.IsRtl)
             EventManager.RegisterClassHandler(typeof(Window), FrameworkElement.LoadedEvent,
                 new EventHandler((s, _) => ((Window)s!).FlowDirection = Localization.Loc.FlowDirection));
@@ -24,6 +25,7 @@ public partial class App : Application
         {
             var ex  = args.Exception;
             Services.DiagnosticsLog.WriteCrash("Unhandled UI exception", ex);
+            if (HeadlessRunner.IsRunning) { HeadlessRunner.EndAfterCrash(ex); return; }   // nobody could close a message box
             var msg = ex.Message;
             if (ex.InnerException != null)
                 msg += "\n\n" + Loc.T("Dlg_InnerError", ex.InnerException.Message);

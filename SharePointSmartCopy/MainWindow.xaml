@@ -40,6 +40,7 @@
         <conv:MultiEqualToBoolConverter x:Key="MultiEqual"/>
         <conv:MultiGreaterThanToBoolConverter x:Key="MultiGreater"/>
         <conv:EqualToBoolConverter x:Key="EqToBool"/>
+        <conv:SitePathConverter x:Key="SitePath"/>
 
         <!-- ── Wizard step definitions ── -->
         <x:Array x:Key="WizardSteps" Type="models:StepInfo">
@@ -48,7 +49,7 @@
             <models:StepInfo Index="2" Display="3" Label="{loc:Loc Ui_Target}"/>
             <models:StepInfo Index="3" Display="4" Label="{loc:Loc Ui_Options}"/>
             <models:StepInfo Index="4" Display="5" Label="{loc:Loc Ui_Copy}"/>
-            <models:StepInfo Index="5" Display="✓" Label="{loc:Loc Ui_Report}" IsFinal="True"/>
+            <models:StepInfo Index="5" Display="6" Label="{loc:Loc Ui_Report}" IsFinal="True"/>
         </x:Array>
 
         <!-- Bubble for one wizard step: gray when upcoming, light accent with a check
@@ -113,7 +114,7 @@
                         </MultiBinding>
                     </DataTrigger.Binding>
                     <Setter Property="Text" Value="✓"/>
-                    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+                    <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}"/>
                 </DataTrigger>
                 <DataTrigger Value="True">
                     <DataTrigger.Binding>
@@ -124,6 +125,20 @@
                     </DataTrigger.Binding>
                     <Setter Property="Foreground" Value="White"/>
                 </DataTrigger>
+                <MultiDataTrigger>
+                    <MultiDataTrigger.Conditions>
+                        <Condition Value="True">
+                            <Condition.Binding>
+                                <MultiBinding Converter="{StaticResource MultiEqual}">
+                                    <Binding Path="DataContext.CurrentStep" RelativeSource="{RelativeSource AncestorType=Window}"/>
+                                    <Binding Path="Index"/>
+                                </MultiBinding>
+                            </Condition.Binding>
+                        </Condition>
+                        <Condition Binding="{Binding IsFinal}" Value="True"/>
+                    </MultiDataTrigger.Conditions>
+                    <Setter Property="Text" Value="✓"/>
+                </MultiDataTrigger>
             </Style.Triggers>
         </Style>
 
@@ -133,9 +148,8 @@
             <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource BorderLightBrush}"/>
             <Setter Property="Margin" Value="0,0,8,0"/>
-            <Setter Property="Padding" Value="12,10"/>
+            <Setter Property="Padding" Value="10,8"/>
             <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="MinHeight" Value="110"/>
             <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
             <Setter Property="Template">
                 <Setter.Value>
@@ -203,9 +217,11 @@
         </Style>
 
         <Style x:Key="ModeTileGlyph" TargetType="TextBlock" BasedOn="{StaticResource GlyphIcon}">
-            <Setter Property="FontSize" Value="22"/>
-            <Setter Property="Margin" Value="0,0,0,8"/>
-            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+            <Setter Property="FontSize" Value="18"/>
+            <Setter Property="VerticalAlignment" Value="Top"/>
+            <Setter Property="Margin" Value="0,1,10,0"/>
+            <Setter Property="DockPanel.Dock" Value="Left"/>
+            <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}"/>
             <Style.Triggers>
                 <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=Button}}" Value="True">
                     <Setter Property="Foreground" Value="White"/>
@@ -217,7 +233,7 @@
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="TextWrapping" Value="Wrap"/>
-            <Setter Property="Margin" Value="0,0,0,4"/>
+            <Setter Property="Margin" Value="0,0,0,2"/>
             <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
             <Style.Triggers>
                 <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=Button}}" Value="True">
@@ -277,9 +293,9 @@
             </Setter>
         </Style>
 
-        <Style TargetType="TreeViewItem">
+        <Style TargetType="TreeViewItem" BasedOn="{StaticResource {x:Type TreeViewItem}}">
             <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}"/>
-            <Setter Property="Padding" Value="2"/>
+            <Setter Property="Padding" Value="2,0"/>
         </Style>
 
         <!-- CheckBox with three visual states: empty (false), checkmark (true), dash (null/indeterminate) -->
@@ -294,7 +310,7 @@
                                     <Grid>
                                         <Path x:Name="Check" Visibility="Collapsed"
                                               Stroke="{DynamicResource AccentBrush}" StrokeThickness="1.8" StrokeLineJoin="Round"
-                                              Data="M2,7 L5.5,10.5 L12,3.5"
+                                              Data="M2,7 L5.5,10.5 L12,3.5" FlowDirection="LeftToRight"
                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                         <Rectangle x:Name="Dash" Visibility="Collapsed"
                                                    Width="7" Height="2" Fill="{DynamicResource AccentBrush}"
@@ -516,11 +532,16 @@
                 <!-- Persistent notice (e.g. the registration changed and both sites were disconnected). -->
                 <Border Style="{StaticResource WarningBanner}" Margin="0,0,0,16"
                         Visibility="{Binding ConnectionNotice, Converter={StaticResource NotNullToVis}}">
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="&#xE7BA;" Style="{StaticResource GlyphIcon}" FontSize="14" Margin="0,0,8,0" VerticalAlignment="Center"
+                    <DockPanel>
+                        <TextBlock Text="&#xE7BA;" Style="{StaticResource GlyphIcon}" FontSize="14" Margin="0,1,8,0" VerticalAlignment="Top"
                                    Foreground="{DynamicResource WarningTextBrush}"/>
-                        <TextBlock TextWrapping="Wrap" FontSize="12" Text="{Binding ConnectionNotice}" VerticalAlignment="Center"/>
-                    </StackPanel>
+                        <StackPanel>
+                            <TextBlock TextWrapping="Wrap" FontSize="12" Text="{Binding ConnectionNotice}"/>
+                            <Button Content="{loc:Loc Ui_OpenSettings}" Style="{StaticResource LinkBtn}" Click="OpenSettings_Click"
+                                    HorizontalAlignment="Left" Margin="0,4,0,0" Padding="0" FontSize="12"
+                                    Visibility="{Binding ConnectionNoticeNeedsSettings, Converter={StaticResource BoolToVis}}"/>
+                        </StackPanel>
+                    </DockPanel>
                 </Border>
 
                 <!-- Connection mode. Single tenant = one shared sign-in (original behavior);
@@ -608,10 +629,23 @@
                         </TextBox.InputBindings>
                     </TextBox>
                     <Grid Grid.Column="2">
-                        <Button Content="{loc:Loc Ui_Connect}" Style="{StaticResource PrimaryBtn}"
+                        <Button Content="{loc:Loc Ui_Connect}"
                                 Command="{Binding ConnectSourceCommand}"
                                 IsEnabled="{Binding IsBusy, Converter={StaticResource InvBool}}"
-                                Visibility="{Binding IsConnectingSource, Converter={StaticResource InvBoolToVis}}"/>
+                                Visibility="{Binding IsConnectingSource, Converter={StaticResource InvBoolToVis}}">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource PrimaryBtn}">
+                                    <Style.Triggers>
+                                        <!-- connected: Next is the action now, this only connects again -->
+                                        <DataTrigger Binding="{Binding SourceConnected}" Value="True">
+                                            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+                                            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
+                                            <Setter Property="BorderBrush" Value="{DynamicResource BorderInputBrush}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
                         <Button Content="{loc:Loc Ui_Cancel}" Style="{StaticResource DangerBtn}"
                                 Command="{Binding CancelConnectSourceCommand}"
                                 Visibility="{Binding IsConnectingSource, Converter={StaticResource BoolToVis}}"/>
@@ -622,7 +656,17 @@
                             Visibility="{Binding SourceStatus, Converter={StaticResource NotNullToVis}}">
                     <!-- Normal status ("Connecting…", "Connected as …") — wraps instead of being clipped. -->
                     <WrapPanel Visibility="{Binding SourceHasError, Converter={StaticResource InvBoolToVis}}">
-                        <TextBlock Text="{Binding SourceStatus}" FontSize="13" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                        <TextBlock Text="{Binding SourceStatus}" FontSize="13" VerticalAlignment="Center" TextWrapping="Wrap">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding SourceConnected}" Value="True">
+                                            <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
                         <TextBlock Text=" · " Foreground="{DynamicResource TextPlaceholderBrush}" FontSize="13" VerticalAlignment="Center"
                                    Visibility="{Binding SourceConnected, Converter={StaticResource BoolToVis}}"/>
                         <Button Content="{loc:Loc Ui_Disconnect}" Style="{StaticResource LinkBtn}"
@@ -666,13 +710,11 @@
             </StackPanel>
 
             <!-- ── Step 1: Browse Source ──────────────────────────────────── -->
-            <!-- Outer scroll so the whole step stays reachable when the expanded source tree + headers
-                 exceed the window height (small windows or deeply expanded folders). The tree keeps its
-                 own internal scroll via the MaxHeight on its Border below; this viewer scrolls the
-                 surrounding chrome. Trees are non-virtualized, so wrapping them costs no virtualization. -->
-            <ScrollViewer Visibility="{Binding CurrentStep, Converter={StaticResource EqToVis}, ConverterParameter=1}"
+            <!-- The tree takes the height that is left and scrolls inside itself. The outer viewer only comes into play in a
+                 window too low for the step's minimum height (the grid is as high as the viewer otherwise). -->
+            <ScrollViewer x:Name="BrowseScroll" Visibility="{Binding CurrentStep, Converter={StaticResource EqToVis}, ConverterParameter=1}"
                           VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-            <Grid>
+            <Grid Height="{Binding ViewportHeight, ElementName=BrowseScroll}" MinHeight="470">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
@@ -682,80 +724,85 @@
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
 
-                <TextBlock Grid.Row="0" Text="{loc:Loc Ui_WhatWouldYouLikeTo}" Style="{StaticResource SectionHeader}"/>
+                <TextBlock Grid.Row="0" Text="{loc:Loc Ui_WhatWouldYouLikeTo}" Style="{StaticResource SectionHeader}" Margin="0"/>
 
                 <!-- ── Mode tile selector ── -->
                 <!-- The four copy scopes, then a lighter "Other tools" row: Forms and Flows open their own dialogs (no copy
                      scope / wizard steps involved), so they are launchers, never the selected tile. -->
-                <StackPanel Grid.Row="1" Margin="0,8,0,12">
+                <StackPanel Grid.Row="1" Margin="0,6,0,10">
                 <UniformGrid Columns="4">
                     <Button Style="{StaticResource ModeTileButton}" Tag="{Binding IsFilesScope}"
                             Click="ModeFiles_Click"
                             AutomationProperties.Name="{loc:Loc Ui2_AutoFilesFoldersMode}">
-                        <StackPanel>
+                        <DockPanel>
                             <TextBlock Text="&#xE7C3;" Style="{StaticResource ModeTileGlyph}"/>
-                            <TextBlock Text="{loc:Loc Ui_FilesFolders}" Style="{StaticResource ModeTileTitle}"/>
-                            <TextBlock Text="{loc:Loc Ui_CopyIndividualFilesBetweenLibraries}" Style="{StaticResource ModeTileDesc}"/>
-                        </StackPanel>
+                            <StackPanel>
+                                <TextBlock Text="{loc:Loc Ui_FilesFolders}" Style="{StaticResource ModeTileTitle}"/>
+                                <TextBlock Text="{loc:Loc Ui_CopyIndividualFilesBetweenLibraries}" Style="{StaticResource ModeTileDesc}"/>
+                            </StackPanel>
+                        </DockPanel>
                     </Button>
 
                     <Button Style="{StaticResource ModeTileButton}" Tag="{Binding IsLibraryScope}"
                             Click="ModeLibrary_Click"
                             AutomationProperties.Name="{loc:Loc Ui2_AutoLibrariesListsMode}">
-                        <StackPanel>
+                        <DockPanel>
                             <TextBlock Text="&#xE8F1;" Style="{StaticResource ModeTileGlyph}"/>
-                            <TextBlock Text="{loc:Loc Ui_LibrariesLists}" Style="{StaticResource ModeTileTitle}"/>
-                            <TextBlock Text="{loc:Loc Ui_RecreateLibrariesListsWithStructure}" Style="{StaticResource ModeTileDesc}"/>
-                        </StackPanel>
+                            <StackPanel>
+                                <TextBlock Text="{loc:Loc Ui_LibrariesLists}" Style="{StaticResource ModeTileTitle}"/>
+                                <TextBlock Text="{loc:Loc Ui_RecreateLibrariesListsWithStructure}" Style="{StaticResource ModeTileDesc}"/>
+                            </StackPanel>
+                        </DockPanel>
                     </Button>
 
                     <Button Style="{StaticResource ModeTileButton}" Tag="{Binding IsSiteScope}"
                             Click="ModeSite_Click"
                             AutomationProperties.Name="{loc:Loc Ui2_AutoEntireSiteMode}">
-                        <StackPanel>
+                        <DockPanel>
                             <TextBlock Text="&#xE774;" Style="{StaticResource ModeTileGlyph}"/>
-                            <TextBlock Text="{loc:Loc Ui_EntireSite}" Style="{StaticResource ModeTileTitle}"/>
-                            <TextBlock Text="{loc:Loc Ui_CopyAllLibrariesFromThe}" Style="{StaticResource ModeTileDesc}"/>
-                        </StackPanel>
+                            <StackPanel>
+                                <TextBlock Text="{loc:Loc Ui_EntireSite}" Style="{StaticResource ModeTileTitle}"/>
+                                <TextBlock Text="{loc:Loc Ui_CopyAllLibrariesFromThe}" Style="{StaticResource ModeTileDesc}"/>
+                            </StackPanel>
+                        </DockPanel>
                     </Button>
 
                     <Button Style="{StaticResource ModeTileButton}" Tag="{Binding IsPagesScope}" Margin="0"
                             Click="ModePages_Click"
                             AutomationProperties.Name="{loc:Loc Ui2_AutoSitePagesMode}">
-                        <StackPanel>
+                        <DockPanel>
                             <TextBlock Text="&#xE8A1;" Style="{StaticResource ModeTileGlyph}"/>
-                            <TextBlock Text="{loc:Loc Ui_SitePages}" Style="{StaticResource ModeTileTitle}"/>
-                            <TextBlock Text="{loc:Loc Ui_CopyModernPagesWithWeb}" Style="{StaticResource ModeTileDesc}"/>
-                        </StackPanel>
+                            <StackPanel>
+                                <TextBlock Text="{loc:Loc Ui_SitePages}" Style="{StaticResource ModeTileTitle}"/>
+                                <TextBlock Text="{loc:Loc Ui_CopyModernPagesWithWeb}" Style="{StaticResource ModeTileDesc}"/>
+                            </StackPanel>
+                        </DockPanel>
                     </Button>
                 </UniformGrid>
 
-                <TextBlock Text="{loc:Loc Ui_OtherTools}" FontSize="11" FontWeight="SemiBold" Margin="0,12,0,6"
+                <!-- One slim row: what each tool does is in its tooltip, so the tree below gets the room. -->
+                <DockPanel Margin="0,8,0,0">
+                <TextBlock Text="{loc:Loc Ui_OtherTools}" FontSize="12" FontWeight="SemiBold" Margin="2,0,12,0" VerticalAlignment="Center"
                            Foreground="{DynamicResource TextTertiaryBrush}"/>
                 <UniformGrid Columns="4">
-                    <Button Style="{StaticResource ToolButton}" Click="CompareButton_Click" AutomationProperties.Name="{loc:Loc Ui_Compare}">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Text="&#xE895;" Style="{StaticResource GlyphIcon}" FontSize="18" Margin="0,0,10,0"
-                                       VerticalAlignment="Top" Foreground="{DynamicResource AccentBrush}"/>
-                            <StackPanel Grid.Column="1">
-                                <TextBlock Text="{loc:Loc Ui_Compare}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
-                                <TextBlock Text="{loc:Loc Ui_CompareToolDesc}" FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource TextTertiaryBrush}"/>
-                            </StackPanel>
-                        </Grid>
+                    <Button Style="{StaticResource ToolButton}" Click="CompareButton_Click" ToolTip="{loc:Loc Ui_CompareToolDesc}" AutomationProperties.Name="{loc:Loc Ui_Compare}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE895;" Style="{StaticResource GlyphIcon}" FontSize="15" Margin="0,0,8,0" Foreground="{DynamicResource AccentTextBrush}"/>
+                            <TextBlock Text="{loc:Loc Ui_Compare}" FontSize="13" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                        </StackPanel>
                     </Button>
 
                     <Button Style="{StaticResource ToolButton}" Click="ModeForms_Click" AutomationProperties.Name="{loc:Loc Forms_AutoTile}"
                             IsEnabled="{Binding FormsAvailable}"
-                            ToolTipService.ShowOnDisabled="True" ContextMenuService.ShowOnDisabled="True" ToolTipService.IsEnabled="{Binding FormsAvailable, Converter={StaticResource InvBool}}" ContextMenuService.IsEnabled="{Binding FormsAvailable, Converter={StaticResource InvBool}}">
+                            ToolTipService.ShowOnDisabled="True" ContextMenuService.ShowOnDisabled="True" ContextMenuService.IsEnabled="{Binding FormsAvailable, Converter={StaticResource InvBool}}">
                         <Button.ToolTip>
                             <ToolTip MaxWidth="360">
                                 <StackPanel>
-                                    <TextBlock Text="{Binding FormsBlockedTip}" TextWrapping="Wrap"/>
-                                    <TextBlock Text="{loc:Loc Tool_CopyForAdminHint}" TextWrapping="Wrap" Margin="0,6,0,0" FontStyle="Italic"/>
+                                    <TextBlock Text="{loc:Loc Forms_TileDesc}" TextWrapping="Wrap"/>
+                                    <StackPanel Margin="0,6,0,0" Visibility="{Binding FormsAvailable, Converter={StaticResource InvBoolToVis}}">
+                                        <TextBlock Text="{Binding FormsBlockedTip}" TextWrapping="Wrap"/>
+                                        <TextBlock Text="{loc:Loc Tool_CopyForAdminHint}" TextWrapping="Wrap" Margin="0,6,0,0" FontStyle="Italic"/>
+                                    </StackPanel>
                                 </StackPanel>
                             </ToolTip>
                         </Button.ToolTip>
@@ -764,42 +811,29 @@
                                 <MenuItem Header="{loc:Loc Tool_CopyForAdmin}" Click="CopyFormsTip_Click"/>
                             </ContextMenu>
                         </Button.ContextMenu>
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Text="&#xE73A;" Style="{StaticResource GlyphIcon}" FontSize="18" Margin="0,0,10,0"
-                                       VerticalAlignment="Top" Foreground="{DynamicResource AccentBrush}"/>
-                            <StackPanel Grid.Column="1">
-                                <TextBlock Text="{loc:Loc Forms_TileTitle}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
-                                <TextBlock Text="{loc:Loc Forms_TileDesc}" FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource TextTertiaryBrush}"/>
-                            </StackPanel>
-                        </Grid>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE73A;" Style="{StaticResource GlyphIcon}" FontSize="15" Margin="0,0,8,0" Foreground="{DynamicResource AccentTextBrush}"/>
+                            <TextBlock Text="{loc:Loc Forms_TileTitle}" FontSize="13" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                        </StackPanel>
                     </Button>
 
-                    <Button Style="{StaticResource ToolButton}" Click="ModeFlows_Click" AutomationProperties.Name="{loc:Loc Flows_AutoTile}">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Text="&#xE8AB;" Style="{StaticResource GlyphIcon}" FontSize="18" Margin="0,0,10,0"
-                                       VerticalAlignment="Top" Foreground="{DynamicResource AccentBrush}"/>
-                            <StackPanel Grid.Column="1">
-                                <TextBlock Text="{loc:Loc Flows_TileTitle}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
-                                <TextBlock Text="{loc:Loc Flows_TileDesc}" FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource TextTertiaryBrush}"/>
-                            </StackPanel>
-                        </Grid>
+                    <Button Style="{StaticResource ToolButton}" Click="ModeFlows_Click" ToolTip="{loc:Loc Flows_TileDesc}" AutomationProperties.Name="{loc:Loc Flows_AutoTile}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE8AB;" Style="{StaticResource GlyphIcon}" FontSize="15" Margin="0,0,8,0" Foreground="{DynamicResource AccentTextBrush}"/>
+                            <TextBlock Text="{loc:Loc Flows_TileTitle}" FontSize="13" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                        </StackPanel>
                     </Button>
 
                     <Button Style="{StaticResource ToolButton}" Click="ModeTeams_Click" AutomationProperties.Name="{loc:Loc Teams_AutoTile}"
-                            ToolTipService.ShowOnDisabled="True" ContextMenuService.ShowOnDisabled="True" ToolTipService.IsEnabled="{Binding TeamsPermissionWarning}" ContextMenuService.IsEnabled="{Binding TeamsPermissionWarning}">
+                            ToolTipService.ShowOnDisabled="True" ContextMenuService.ShowOnDisabled="True" ContextMenuService.IsEnabled="{Binding TeamsPermissionWarning}">
                         <Button.ToolTip>
                             <ToolTip MaxWidth="360">
                                 <StackPanel>
-                                    <TextBlock Text="{Binding TeamsBlockedTip}" TextWrapping="Wrap"/>
-                                    <TextBlock Text="{loc:Loc Tool_CopyForAdminHint}" TextWrapping="Wrap" Margin="0,6,0,0" FontStyle="Italic"/>
+                                    <TextBlock Text="{loc:Loc Teams_TileDesc}" TextWrapping="Wrap"/>
+                                    <StackPanel Margin="0,6,0,0" Visibility="{Binding TeamsPermissionWarning, Converter={StaticResource BoolToVis}}">
+                                        <TextBlock Text="{Binding TeamsBlockedTip}" TextWrapping="Wrap"/>
+                                        <TextBlock Text="{loc:Loc Tool_CopyForAdminHint}" TextWrapping="Wrap" Margin="0,6,0,0" FontStyle="Italic"/>
+                                    </StackPanel>
                                 </StackPanel>
                             </ToolTip>
                         </Button.ToolTip>
@@ -808,20 +842,13 @@
                                 <MenuItem Header="{loc:Loc Tool_CopyForAdmin}" Click="CopyTeamsTip_Click"/>
                             </ContextMenu>
                         </Button.ContextMenu>
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Text="&#xE902;" Style="{StaticResource GlyphIcon}" FontSize="18" Margin="0,0,10,0"
-                                       VerticalAlignment="Top" Foreground="{DynamicResource AccentBrush}"/>
-                            <StackPanel Grid.Column="1">
-                                <TextBlock Text="{loc:Loc Teams_TileTitle}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
-                                <TextBlock Text="{loc:Loc Teams_TileDesc}" FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource TextTertiaryBrush}"/>
-                            </StackPanel>
-                        </Grid>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE902;" Style="{StaticResource GlyphIcon}" FontSize="15" Margin="0,0,8,0" Foreground="{DynamicResource AccentTextBrush}"/>
+                            <TextBlock Text="{loc:Loc Teams_TileTitle}" FontSize="13" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                        </StackPanel>
                     </Button>
                 </UniformGrid>
+                </DockPanel>
                 </StackPanel>
 
                 <Border Grid.Row="2" Style="{StaticResource InfoBanner}" Padding="10,6" Margin="0,0,0,8">
@@ -857,7 +884,7 @@
                 </StackPanel>
 
                 <Border Grid.Row="5" BorderBrush="{DynamicResource BorderLightBrush}" BorderThickness="1"
-                        Background="{DynamicResource SurfaceBrush}" MinHeight="200" MaxHeight="480"
+                        Background="{DynamicResource SurfaceBrush}"
                         Visibility="{Binding IsSiteScope, Converter={StaticResource InvBoolToVis}}">
                     <TreeView x:Name="SourceTreeView"
                               ItemsSource="{Binding SourceLibraries}"
@@ -867,7 +894,7 @@
                               ScrollViewer.VerticalScrollBarVisibility="Visible"
                               Padding="4">
                         <TreeView.ItemContainerStyle>
-                            <Style TargetType="TreeViewItem">
+                            <Style TargetType="TreeViewItem" BasedOn="{StaticResource {x:Type TreeViewItem}}">
                                 <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}"/>
                                 <EventSetter Event="Expanded" Handler="SourceTreeItem_Expanded"/>
                             </Style>
@@ -879,7 +906,7 @@
                 <Grid Grid.Row="5" Visibility="{Binding IsSiteScope, Converter={StaticResource BoolToVis}}">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
                     <WrapPanel Orientation="Horizontal" Margin="0,0,0,8">
@@ -914,7 +941,7 @@
                         </TextBlock>
                     </WrapPanel>
                     <Border Grid.Row="1" BorderBrush="{DynamicResource BorderLightBrush}" BorderThickness="1"
-                            Background="{DynamicResource SurfaceBrush}" MinHeight="160" MaxHeight="360">
+                            Background="{DynamicResource SurfaceBrush}">
                         <ListBox ItemsSource="{Binding AvailableSitesView}" BorderThickness="0" Background="Transparent"
                                  ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                             <ListBox.ItemTemplate>
@@ -965,7 +992,7 @@
                                                       VirtualizingPanel.IsVirtualizing="False" ScrollViewer.CanContentScroll="False"
                                                       ScrollViewer.VerticalScrollBarVisibility="Auto">
                                                 <TreeView.ItemContainerStyle>
-                                                    <Style TargetType="TreeViewItem">
+                                                    <Style TargetType="TreeViewItem" BasedOn="{StaticResource {x:Type TreeViewItem}}">
                                                         <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}"/>
                                                         <EventSetter Event="Expanded" Handler="SourceTreeItem_Expanded"/>
                                                     </Style>
@@ -988,7 +1015,7 @@
                                     <KeyBinding Key="Return" Command="{Binding AddSiteByUrlCommand}"/>
                                 </TextBox.InputBindings>
                             </TextBox>
-                            <Button Content="{loc:Loc Ui_SiteAdd}" Margin="8,0,0,0" Padding="12,2" Command="{Binding AddSiteByUrlCommand}"
+                            <Button Content="{loc:Loc Ui_SiteAdd}" Style="{StaticResource SecondaryBtn}" Margin="8,0,0,0" Padding="16,5" Command="{Binding AddSiteByUrlCommand}"
                                     IsEnabled="{Binding IsAddingSite, Converter={StaticResource InvBool}}"/>
                         </StackPanel>
                         <TextBlock Text="{Binding SitesStatus}" Margin="0,6,0,0" FontSize="12" TextWrapping="Wrap"
@@ -1055,10 +1082,23 @@
                         </TextBox.InputBindings>
                     </TextBox>
                     <StackPanel Orientation="Horizontal">
-                        <Button Content="{loc:Loc Ui_ConnectToTarget}" Style="{StaticResource PrimaryBtn}"
+                        <Button Content="{loc:Loc Ui_ConnectToTarget}"
                                 Command="{Binding ConnectTargetCommand}"
                                 IsEnabled="{Binding IsBusy, Converter={StaticResource InvBool}}"
-                                Visibility="{Binding IsConnectingTarget, Converter={StaticResource InvBoolToVis}}"/>
+                                Visibility="{Binding IsConnectingTarget, Converter={StaticResource InvBoolToVis}}">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource PrimaryBtn}">
+                                    <Style.Triggers>
+                                        <!-- connected: Next is the action now, this only connects again -->
+                                        <DataTrigger Binding="{Binding TargetConnected}" Value="True">
+                                            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+                                            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
+                                            <Setter Property="BorderBrush" Value="{DynamicResource BorderInputBrush}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
                         <Button Content="{loc:Loc Ui_Cancel}" Style="{StaticResource DangerBtn}"
                                 Command="{Binding CancelConnectTargetCommand}"
                                 Visibility="{Binding IsConnectingTarget, Converter={StaticResource BoolToVis}}"/>
@@ -1067,7 +1107,17 @@
                     <StackPanel Margin="0,8,0,0"
                                 Visibility="{Binding TargetStatus, Converter={StaticResource NotNullToVis}}">
                         <WrapPanel Visibility="{Binding TargetHasError, Converter={StaticResource InvBoolToVis}}">
-                            <TextBlock Text="{Binding TargetStatus}" FontSize="13" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                            <TextBlock Text="{Binding TargetStatus}" FontSize="13" VerticalAlignment="Center" TextWrapping="Wrap">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding TargetConnected}" Value="True">
+                                            <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
                             <TextBlock Text=" · " Foreground="{DynamicResource TextPlaceholderBrush}" FontSize="13" VerticalAlignment="Center"
                                        Visibility="{Binding TargetConnected, Converter={StaticResource BoolToVis}}"/>
                             <Button Content="{loc:Loc Ui_Disconnect}" Style="{StaticResource LinkBtn}"
@@ -1096,8 +1146,22 @@
                     <ProgressBar IsIndeterminate="True" Height="4" Margin="0,12,0,0"
                                  Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}"/>
 
-                    <Border Style="{StaticResource WarningBanner}" Margin="0,20,0,0"
-                            Visibility="{Binding NeedsTargetFolder, Converter={StaticResource BoolToVis}}">
+                    <!-- Only until a folder is selected: after that the selected folder is named above the tree. -->
+                    <Border Margin="0,20,0,0">
+                        <Border.Style>
+                            <Style TargetType="Border" BasedOn="{StaticResource WarningBanner}">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <MultiDataTrigger>
+                                        <MultiDataTrigger.Conditions>
+                                            <Condition Binding="{Binding NeedsTargetFolder}" Value="True"/>
+                                            <Condition Binding="{Binding SelectedTargetFolder}" Value="{x:Null}"/>
+                                        </MultiDataTrigger.Conditions>
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </MultiDataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
                         <TextBlock TextWrapping="Wrap" FontSize="12" Text="{loc:Loc Ui2_TargetHintSelectFolder}"/>
                     </Border>
                 </StackPanel>
@@ -1143,7 +1207,7 @@
                                       ScrollViewer.VerticalScrollBarVisibility="Visible"
                                       Padding="4">
                                 <TreeView.ItemContainerStyle>
-                                    <Style TargetType="TreeViewItem">
+                                    <Style TargetType="TreeViewItem" BasedOn="{StaticResource {x:Type TreeViewItem}}">
                                         <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}"/>
                                         <EventSetter Event="Expanded" Handler="TargetTreeItem_Expanded"/>
                                     </Style>
@@ -1334,13 +1398,13 @@
 
                             <!-- Shared file copy options (Files scope, or Library/Site with content enabled) -->
                             <StackPanel Visibility="{Binding ShowFileCopyOptions, Converter={StaticResource BoolToVis}}">
-                                <WrapPanel Orientation="Horizontal" Margin="0,0,0,8">
-                                    <TextBlock TextWrapping="Wrap" Text="{loc:Loc Ui_IfFileExists}" FontSize="12" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                    <RadioButton GroupName="OverwriteMode" FontSize="12" Content="{loc:Loc Ui_SkipDefault}" VerticalAlignment="Center"
+                                <TextBlock TextWrapping="Wrap" Text="{loc:Loc Ui_IfFileExists}" FontSize="12" Margin="0,0,0,6"/>
+                                <UniformGrid Columns="2" Margin="0,0,0,4">
+                                    <RadioButton GroupName="OverwriteMode" FontSize="12" Content="{loc:Loc Ui_SkipDefault}" Margin="0,0,8,6" VerticalAlignment="Center"
                                                  IsChecked="{Binding OverwriteMode, Converter={StaticResource EqToBool}, ConverterParameter=Skip}"/>
-                                    <RadioButton GroupName="OverwriteMode" FontSize="12" Content="{loc:Loc Ui_Overwrite}" Margin="10,0,0,0" VerticalAlignment="Center"
+                                    <RadioButton GroupName="OverwriteMode" FontSize="12" Content="{loc:Loc Ui_Overwrite}" Margin="0,0,8,6" VerticalAlignment="Center" IsEnabled="{Binding CanChooseOverwrite}"
                                                  IsChecked="{Binding OverwriteMode, Converter={StaticResource EqToBool}, ConverterParameter=Overwrite}"/>
-                                    <RadioButton GroupName="OverwriteMode" FontSize="12" Margin="10,0,0,0" VerticalAlignment="Center"
+                                    <RadioButton GroupName="OverwriteMode" FontSize="12" Margin="0,0,8,6" VerticalAlignment="Center"
                                                  IsChecked="{Binding OverwriteMode, Converter={StaticResource EqToBool}, ConverterParameter=IfNewer}">
                                         <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
                                             <TextBlock TextWrapping="Wrap" Text="{loc:Loc Ui_IfNewer}" FontSize="12" VerticalAlignment="Center"/>
@@ -1354,7 +1418,7 @@
                                             </TextBlock>
                                         </WrapPanel>
                                     </RadioButton>
-                                    <RadioButton GroupName="OverwriteMode" FontSize="12" Margin="10,0,0,0" VerticalAlignment="Center"
+                                    <RadioButton GroupName="OverwriteMode" FontSize="12" Margin="0,0,8,6" VerticalAlignment="Center"
                                                  IsChecked="{Binding OverwriteMode, Converter={StaticResource EqToBool}, ConverterParameter=KeepBoth}">
                                         <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
                                             <TextBlock TextWrapping="Wrap" Text="{loc:Loc Ui_KeepBoth}" FontSize="12" VerticalAlignment="Center"/>
@@ -1367,7 +1431,11 @@
                                             </TextBlock>
                                         </WrapPanel>
                                     </RadioButton>
-                                </WrapPanel>
+                                </UniformGrid>
+                                <TextBlock Style="{StaticResource PolicyNote}" Margin="0,-4,0,8" Visibility="{Binding CanChooseOverwrite, Converter={StaticResource InvBoolToVis}}">
+                                    <Run FontFamily="{StaticResource GlyphFont}" Text="&#xE72E;"/>
+                                    <Run Text="{loc:Loc Policy_OverwriteBlocked}"/>
+                                </TextBlock>
                                 <!-- Overwrite replaces what is at the target: say so where the choice is made, not in a tooltip. -->
                                 <Border Style="{StaticResource WarningBanner}" Margin="0,-2,0,8" Padding="10,6">
                                     <Border.Visibility>
@@ -1411,18 +1479,12 @@
                             </StackPanel>
 
                             <!-- ── Permissions: also applies to a structure-only copy (the list or library itself), so it is not tied to the content switch ── -->
-                            <!-- Site scope, with Copy permissions: also who is in the groups, custom permission levels and site administrators. -->
                             <CheckBox IsChecked="{Binding CopySiteAppearance}" Margin="0,0,0,6" FontSize="12"
                                       Visibility="{Binding IsSiteScope, Converter={StaticResource BoolToVis}}"
                                       AutomationProperties.Name="{loc:Loc Ui_CopySiteAppearance}" ToolTip="{loc:Loc Ui_CopySiteAppearanceHelp}">
                                 <TextBlock TextWrapping="Wrap" Text="{loc:Loc Ui_CopySiteAppearance}" VerticalAlignment="Center"/>
                             </CheckBox>
-                            <CheckBox IsChecked="{Binding CopySiteGroupMembers}" IsEnabled="{Binding CopyPermissions}" Margin="22,0,0,6" FontSize="12"
-                                      Visibility="{Binding IsSiteScope, Converter={StaticResource BoolToVis}}"
-                                      AutomationProperties.Name="{loc:Loc Ui_CopySiteGroupMembers}" ToolTip="{loc:Loc Ui_CopySiteGroupMembersHelp}">
-                                <TextBlock TextWrapping="Wrap" Text="{loc:Loc Ui_CopySiteGroupMembers}" VerticalAlignment="Center"/>
-                            </CheckBox>
-                            <CheckBox IsChecked="{Binding CopyPermissions, Mode=TwoWay}" Margin="0,0,0,0" FontSize="13"
+                            <CheckBox IsChecked="{Binding CopyPermissions, Mode=TwoWay}" Margin="0,0,0,0" FontSize="13" IsEnabled="{Binding CanCopyPermissions}"
                                       AutomationProperties.Name="{loc:Loc Ui2_AutoCopyPermissions}">
                                 <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
                                     <TextBlock TextWrapping="Wrap" Text="{loc:Loc Ui_CopyPermissions}" VerticalAlignment="Center"/>
@@ -1435,6 +1497,16 @@
                                         </TextBlock.ToolTip>
                                     </TextBlock>
                                 </WrapPanel>
+                            </CheckBox>
+                            <TextBlock Style="{StaticResource PolicyNote}" Margin="20,4,0,0" Visibility="{Binding CanCopyPermissions, Converter={StaticResource InvBoolToVis}}">
+                                <Run FontFamily="{StaticResource GlyphFont}" Text="&#xE72E;"/>
+                                <Run Text="{loc:Loc Policy_PermissionsBlocked}"/>
+                            </TextBlock>
+                            <!-- Site scope, with Copy permissions: also who is in the groups, custom permission levels and site administrators. -->
+                            <CheckBox IsChecked="{Binding CopySiteGroupMembers}" IsEnabled="{Binding CopyPermissions}" Margin="22,8,0,0" FontSize="12"
+                                      Visibility="{Binding IsSiteScope, Converter={StaticResource BoolToVis}}"
+                                      AutomationProperties.Name="{loc:Loc Ui_CopySiteGroupMembers}" ToolTip="{loc:Loc Ui_CopySiteGroupMembersHelp}">
+                                <TextBlock TextWrapping="Wrap" Text="{loc:Loc Ui_CopySiteGroupMembers}" VerticalAlignment="Center"/>
                             </CheckBox>
                         </StackPanel>
                     </Border>
@@ -1451,11 +1523,15 @@
                                 <TextBlock TextWrapping="Wrap" Text="{loc:Loc Ui_IfPageExists}" FontSize="12" VerticalAlignment="Center" Margin="0,0,8,0"/>
                                 <RadioButton GroupName="PageOverwriteMode" FontSize="12" Content="{loc:Loc Ui_Skip}" VerticalAlignment="Center"
                                              IsChecked="{Binding OverwriteMode, Converter={StaticResource EqToBool}, ConverterParameter=Skip}"/>
-                                <RadioButton GroupName="PageOverwriteMode" FontSize="12" Content="{loc:Loc Ui_Overwrite}" Margin="10,0,0,0" VerticalAlignment="Center"
+                                <RadioButton GroupName="PageOverwriteMode" FontSize="12" Content="{loc:Loc Ui_Overwrite}" Margin="10,0,0,0" VerticalAlignment="Center" IsEnabled="{Binding CanChooseOverwrite}"
                                              IsChecked="{Binding OverwriteMode, Converter={StaticResource EqToBool}, ConverterParameter=Overwrite}"/>
                                 <RadioButton GroupName="PageOverwriteMode" FontSize="12" Content="{loc:Loc Ui_IfNewer}" Margin="10,0,0,0" VerticalAlignment="Center"
                                              IsChecked="{Binding OverwriteMode, Converter={StaticResource EqToBool}, ConverterParameter=IfNewer}"/>
                             </WrapPanel>
+                            <TextBlock Style="{StaticResource PolicyNote}" Margin="0,-4,0,8" Visibility="{Binding CanChooseOverwrite, Converter={StaticResource InvBoolToVis}}">
+                                <Run FontFamily="{StaticResource GlyphFont}" Text="&#xE72E;"/>
+                                <Run Text="{loc:Loc Policy_OverwriteBlocked}"/>
+                            </TextBlock>
                             <CheckBox IsChecked="{Binding RemapPageWebPartUrls}" Margin="0,0,0,0" FontSize="13"
                                       AutomationProperties.Name="{loc:Loc Ui2_AutoRemapWebPartUrls}">
                                 <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
@@ -1659,13 +1735,12 @@
                     <!-- ── Advanced options (metadata, custom columns, copy mode, performance) ── -->
                     <Expander Style="{StaticResource OptionsExpander}" Margin="0,8,0,0">
                         <Expander.Header>
-                            <!-- A WrapPanel: the hint moves under the title when the column is narrow instead of running into the expander arrow -->
-                            <WrapPanel Orientation="Horizontal">
+                            <StackPanel>
                                 <TextBlock Text="{loc:Loc Ui_AdvancedOptions}" FontSize="12" FontWeight="SemiBold"
                                            Foreground="{DynamicResource TextTertiaryBrush}"/>
-                                <TextBlock Text="{loc:Loc Ui_AdvancedOptionsHint}" FontSize="11" Margin="8,1,0,0" TextWrapping="Wrap"
+                                <TextBlock Text="{loc:Loc Ui_AdvancedOptionsHint}" FontSize="11" Margin="0,1,0,0" TextWrapping="Wrap"
                                            Foreground="{DynamicResource TextTertiaryBrush}"/>
-                            </WrapPanel>
+                            </StackPanel>
                         </Expander.Header>
                         <StackPanel>
                             <TextBlock Visibility="{Binding IsPagesScope, Converter={StaticResource InvBoolToVis}}" Text="{loc:Loc Ui_AdvSecTransfer}" FontSize="13" FontWeight="SemiBold"
@@ -1909,26 +1984,27 @@
                     </Grid.RowDefinitions>
 
                     <!-- Header with selection summary, kept next to the preview it describes -->
-                    <DockPanel Grid.Row="0" LastChildFill="False">
+                    <DockPanel Grid.Row="0">
                         <TextBlock DockPanel.Dock="Left" Text="{loc:Loc Ui_CopyPreview}" Style="{StaticResource SectionHeader}"/>
-                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                            <TextBlock FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}"
+                        <!-- One of these shows; it wraps beside a long heading instead of running into it. -->
+                        <Grid VerticalAlignment="Center" Margin="12,0,0,0">
+                            <TextBlock FontSize="13" TextWrapping="Wrap" TextAlignment="Right" Foreground="{DynamicResource TextSecondaryBrush}"
                                        Visibility="{Binding IsFilesOrPagesScope, Converter={StaticResource BoolToVis}}">
                                 <Run Text="{Binding CopyJobs.Count, Mode=OneWay}" FontWeight="Bold"/>
                                 <Run Text="{loc:Loc Ui_ItemsSelected}"/>
                                 <Run Text="{Binding CopyPreviewTotalSizeDisplay, Mode=OneWay}"/>
                             </TextBlock>
-                            <TextBlock FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}"
+                            <TextBlock FontSize="13" TextWrapping="Wrap" TextAlignment="Right" Foreground="{DynamicResource TextSecondaryBrush}"
                                        Visibility="{Binding ShowLibrarySummaryLine, Converter={StaticResource BoolToVis}}">
                                 <Run Text="{Binding LibrarySummaryCount, Mode=OneWay}" FontWeight="Bold"/>
                                 <Run Text="{loc:Loc Ui_LibrariesListsToCopy}"/>
                             </TextBlock>
-                            <TextBlock FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}"
+                            <TextBlock FontSize="13" TextWrapping="Wrap" TextAlignment="Right" Foreground="{DynamicResource TextSecondaryBrush}"
                                        Visibility="{Binding IsItemSelectionActive, Converter={StaticResource BoolToVis}}">
                                 <Run Text="{Binding SelectedItemCount, Mode=OneWay}" FontWeight="Bold"/>
                                 <Run Text="{loc:Loc Ui_ListItemsToCopy}"/>
                             </TextBlock>
-                        </StackPanel>
+                        </Grid>
                     </DockPanel>
                     <StackPanel Grid.Row="1" Margin="0,0,0,8">
                         <Border Style="{StaticResource InfoBanner}" Padding="10,6" Margin="0,0,0,4">
@@ -2030,8 +2106,7 @@
                                     <GridViewColumn Header="{loc:Loc Ui_Type}" Width="50">
                                         <GridViewColumn.CellTemplate>
                                             <DataTemplate>
-                                                <TextBlock HorizontalAlignment="Center"
-                                                           FontFamily="{StaticResource GlyphFont}" FontSize="14"
+                                                <TextBlock FontFamily="{StaticResource GlyphFont}" FontSize="14"
                                                            Foreground="{DynamicResource AccentTextBrush}">
                                                     <TextBlock.Style>
                                                         <Style TargetType="TextBlock">
@@ -2047,19 +2122,19 @@
                                             </DataTemplate>
                                         </GridViewColumn.CellTemplate>
                                     </GridViewColumn>
-                                    <GridViewColumn Header="{loc:Loc Ui_SourcePath}" Width="360">
+                                    <GridViewColumn Header="{loc:Loc Ui_SourcePath}" Width="220">
                                         <GridViewColumn.CellTemplate>
                                             <DataTemplate>
-                                                <TextBlock Text="{Binding SourceDisplayPath}"
+                                                <TextBlock Text="{Binding SourceDisplayPath, Converter={StaticResource SitePath}}"
                                                            TextTrimming="CharacterEllipsis"
                                                            ToolTip="{Binding SourceDisplayPath}"/>
                                             </DataTemplate>
                                         </GridViewColumn.CellTemplate>
                                     </GridViewColumn>
-                                    <GridViewColumn Header="{loc:Loc Ui_DestinationPath}" Width="360">
+                                    <GridViewColumn Header="{loc:Loc Ui_DestinationPath}" Width="230">
                                         <GridViewColumn.CellTemplate>
                                             <DataTemplate>
-                                                <TextBlock Text="{Binding TargetDisplayPath}"
+                                                <TextBlock Text="{Binding TargetDisplayPath, Converter={StaticResource SitePath}}"
                                                            TextTrimming="CharacterEllipsis"
                                                            ToolTip="{Binding TargetDisplayPath}"/>
                                             </DataTemplate>
@@ -2074,7 +2149,10 @@
             </Grid>
 
             <!-- ── Step 4: Copying Progress ───────────────────────────────── -->
-            <Grid Visibility="{Binding CurrentStep, Converter={StaticResource EqToVis}, ConverterParameter=4}">
+            <!-- Scrolls as a whole when the window is too low, so the list and its buttons stay reachable. -->
+            <ScrollViewer x:Name="CopyScroll" Visibility="{Binding CurrentStep, Converter={StaticResource EqToVis}, ConverterParameter=4}"
+                          VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+            <Grid Height="{Binding ViewportHeight, ElementName=CopyScroll}" MinHeight="470">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
@@ -2333,9 +2411,9 @@
                               ScrollViewer.HorizontalScrollBarVisibility="Auto">
                         <ListView.View>
                             <GridView>
-                                <GridViewColumn Header="{loc:Loc Ui_Item}"     Width="220" DisplayMemberBinding="{Binding FileName}"/>
+                                <GridViewColumn Header="{loc:Loc Ui_Item}"     Width="185" DisplayMemberBinding="{Binding FileName}"/>
                                 <GridViewColumn x:Name="ProgressSiteColumn" Header="{loc:Loc Ui_SiteColumn}" Width="0" DisplayMemberBinding="{Binding SiteLabel}"/>
-                                <GridViewColumn Header="{loc:Loc Ui_Status}"   Width="110">
+                                <GridViewColumn Header="{loc:Loc Ui_Status}"   Width="100">
                                     <GridViewColumn.CellTemplate>
                                         <DataTemplate>
                                             <TextBlock Text="{Binding StatusDisplay}"
@@ -2344,8 +2422,20 @@
                                         </DataTemplate>
                                     </GridViewColumn.CellTemplate>
                                 </GridViewColumn>
-                                <GridViewColumn Header="{loc:Loc Ui_Source}"   Width="260" DisplayMemberBinding="{Binding SourcePath}"/>
-                                <GridViewColumn Header="{loc:Loc Ui_Target}"   Width="260" DisplayMemberBinding="{Binding TargetPath}"/>
+                                <GridViewColumn Header="{loc:Loc Ui_Source}" Width="170">
+                                    <GridViewColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding SourcePath, Converter={StaticResource SitePath}}" TextTrimming="CharacterEllipsis" ToolTip="{Binding SourcePath}"/>
+                                        </DataTemplate>
+                                    </GridViewColumn.CellTemplate>
+                                </GridViewColumn>
+                                <GridViewColumn Header="{loc:Loc Ui_Target}" Width="170">
+                                    <GridViewColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding TargetPath, Converter={StaticResource SitePath}}" TextTrimming="CharacterEllipsis" ToolTip="{Binding TargetPath}"/>
+                                        </DataTemplate>
+                                    </GridViewColumn.CellTemplate>
+                                </GridViewColumn>
                                 <GridViewColumn Header="{loc:Loc Ui_Versions2}" Width="70">
                                     <GridViewColumn.CellTemplate>
                                         <DataTemplate>
@@ -2358,7 +2448,7 @@
                                         </DataTemplate>
                                     </GridViewColumn.CellTemplate>
                                 </GridViewColumn>
-                                <GridViewColumn Header="{loc:Loc Ui_Details}"  Width="220">
+                                <GridViewColumn Header="{loc:Loc Ui_Details}"  Width="190">
                                     <GridViewColumn.CellTemplate>
                                         <DataTemplate>
                                             <TextBox IsReadOnly="True" BorderThickness="0" Background="Transparent"
@@ -2368,31 +2458,31 @@
                                         </DataTemplate>
                                     </GridViewColumn.CellTemplate>
                                 </GridViewColumn>
-                                <GridViewColumn Header="{loc:Loc Ui_PermissionsStatus}"
-                                    Width="{Binding DataContext.PermColumnWidth, RelativeSource={RelativeSource AncestorType=Window}}">
+                                <GridViewColumn x:Name="ProgressPermColumn" Header="{loc:Loc Ui_PermissionsStatus}"
+                                    Width="0">
                                     <GridViewColumn.CellTemplate>
                                         <DataTemplate>
                                             <TextBlock Text="{Binding PermissionStatusDisplay}"
-                                                       Foreground="{Binding PermissionStatusColor}"
+                                                       Foreground="{Binding PermissionStatus, Converter={StaticResource StatusColor}}"
                                                        FontSize="12"/>
                                         </DataTemplate>
                                     </GridViewColumn.CellTemplate>
                                 </GridViewColumn>
-                                <GridViewColumn Header="{loc:Loc Ui_PermissionsDetails}"
-                                    Width="{Binding DataContext.PermDetailsColumnWidth, RelativeSource={RelativeSource AncestorType=Window}}"
+                                <GridViewColumn x:Name="ProgressPermDetailsColumn" Header="{loc:Loc Ui_PermissionsDetails}"
+                                    Width="0"
                                     DisplayMemberBinding="{Binding PermissionDetails}"/>
-                                <GridViewColumn Header="{loc:Loc Ui_CustomFields}"
-                                    Width="{Binding DataContext.CustomFieldColumnWidth, RelativeSource={RelativeSource AncestorType=Window}}">
+                                <GridViewColumn x:Name="ProgressCustomFieldColumn" Header="{loc:Loc Ui_CustomFields}"
+                                    Width="0">
                                     <GridViewColumn.CellTemplate>
                                         <DataTemplate>
                                             <TextBlock Text="{Binding CustomFieldStatusDisplay}"
-                                                       Foreground="{Binding CustomFieldStatusColor}"
+                                                       Foreground="{Binding CustomFieldStatus, Converter={StaticResource StatusColor}, ConverterParameter=Warning}"
                                                        FontSize="12"/>
                                         </DataTemplate>
                                     </GridViewColumn.CellTemplate>
                                 </GridViewColumn>
-                                <GridViewColumn Header="{loc:Loc Ui_CustomFieldsDetails}"
-                                    Width="{Binding DataContext.CustomFieldDetailsColumnWidth, RelativeSource={RelativeSource AncestorType=Window}}"
+                                <GridViewColumn x:Name="ProgressCustomFieldDetailsColumn" Header="{loc:Loc Ui_CustomFieldsDetails}"
+                                    Width="0"
                                     DisplayMemberBinding="{Binding CustomFieldDetails}"/>
                             </GridView>
                         </ListView.View>
@@ -2400,9 +2490,13 @@
                     </DockPanel>
                 </Border>
             </Grid>
+            </ScrollViewer>
 
             <!-- ── Step 5: Report ─────────────────────────────────────────── -->
-            <Grid Visibility="{Binding CurrentStep, Converter={StaticResource EqToVis}, ConverterParameter=5}">
+            <!-- Scrolls as a whole when the window is too low, so the list and its buttons stay reachable. -->
+            <ScrollViewer x:Name="ReportScroll" SizeChanged="ReportScroll_SizeChanged" Visibility="{Binding CurrentStep, Converter={StaticResource EqToVis}, ConverterParameter=5}"
+                          VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+            <Grid x:Name="ReportPanel" Height="{Binding ViewportHeight, ElementName=ReportScroll}" MinHeight="480">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
@@ -2414,28 +2508,28 @@
                     <TextBlock Text="{loc:Loc Ui_CopyReport}" Style="{StaticResource SectionHeader}"/>
                     <!-- How the run ended, in one sentence, and what to do next. -->
                     <Border Style="{StaticResource ErrorBanner}" Margin="0,2,0,10" Visibility="{Binding ReportHasFailures, Converter={StaticResource BoolToVis}}">
-                        <StackPanel Orientation="Horizontal">
+                        <DockPanel>
                             <TextBlock Text="&#xE783;" Style="{StaticResource GlyphIcon}" FontSize="15" Margin="0,0,8,0" VerticalAlignment="Center"
                                        Foreground="{DynamicResource DangerBrush}"/>
                             <TextBlock Text="{Binding ReportVerdictText}" TextWrapping="Wrap" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"
                                        Foreground="{DynamicResource DangerBrush}" AutomationProperties.LiveSetting="Polite"/>
-                        </StackPanel>
+                        </DockPanel>
                     </Border>
                     <Border Style="{StaticResource WarningBanner}" Margin="0,2,0,10" Visibility="{Binding ReportWasCanceled, Converter={StaticResource BoolToVis}}">
-                        <StackPanel Orientation="Horizontal">
+                        <DockPanel>
                             <TextBlock Text="&#xE7BA;" Style="{StaticResource GlyphIcon}" FontSize="15" Margin="0,0,8,0" VerticalAlignment="Center"
                                        Foreground="{DynamicResource WarningTextBrush}"/>
                             <TextBlock Text="{Binding ReportVerdictText}" TextWrapping="Wrap" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"
                                        Foreground="{DynamicResource WarningTextBrush}" AutomationProperties.LiveSetting="Polite"/>
-                        </StackPanel>
+                        </DockPanel>
                     </Border>
                     <Border Style="{StaticResource SuccessBanner}" Margin="0,2,0,10" Visibility="{Binding ReportIsClean, Converter={StaticResource BoolToVis}}">
-                        <StackPanel Orientation="Horizontal">
+                        <DockPanel>
                             <TextBlock Text="&#xE73E;" Style="{StaticResource GlyphIcon}" FontSize="15" Margin="0,0,8,0" VerticalAlignment="Center"
                                        Foreground="{DynamicResource SuccessBrush}"/>
                             <TextBlock Text="{Binding ReportVerdictText}" TextWrapping="Wrap" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"
                                        Foreground="{DynamicResource SuccessBrush}" AutomationProperties.LiveSetting="Polite"/>
-                        </StackPanel>
+                        </DockPanel>
                     </Border>
                     <!-- A clean pre-copy check is stated here too, with what it covered. -->
                     <TextBlock Margin="0,0,0,10" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource SuccessBrush}"
@@ -2456,36 +2550,32 @@
                 <!-- A wrapping row: the old fixed 5-column grid left one tile alone on a second row
                      whenever the optional tiles (size, cancelled) made it 6 or 7. -->
                 <WrapPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,4" HorizontalAlignment="Left">
-                    <Border Style="{StaticResource SummaryCard}" Background="{DynamicResource SuccessBgBrush}" BorderBrush="{DynamicResource SuccessBrush}">
+                    <Border Style="{StaticResource SuccessCard}" Tag="{Binding SuccessCount}">
                         <StackPanel>
-                            <TextBlock Text="{Binding SuccessCount}" FontSize="28" FontWeight="Bold"
-                                       Foreground="{DynamicResource SuccessBrush}" HorizontalAlignment="Center"/>
-                            <TextBlock Text="{loc:Loc Ui_Succeeded}" Foreground="{DynamicResource SuccessBrush}" HorizontalAlignment="Center" FontSize="13"/>
+                            <TextBlock Text="{Binding SuccessCount}" FontSize="28" FontWeight="Bold" HorizontalAlignment="Center"/>
+                            <TextBlock Text="{loc:Loc Ui_Succeeded}" HorizontalAlignment="Center" FontSize="13"/>
                         </StackPanel>
                     </Border>
-                    <Border Style="{StaticResource SummaryCard}" Background="{DynamicResource DangerBgBrush}" BorderBrush="{DynamicResource DangerBrush}"
+                    <Border Style="{StaticResource DangerCard}" Tag="{Binding FailedCount}"
                             Cursor="Hand" MouseLeftButtonUp="FailedTile_Click" ToolTip="{loc:Loc Ui_ClickToFilterFailed}"
                             Focusable="True" KeyDown="FailedTile_KeyDown" AutomationProperties.Name="{loc:Loc Ui_ClickToFilterFailed}">
                         <StackPanel>
-                            <TextBlock Text="{Binding FailedCount}" FontSize="28" FontWeight="Bold"
-                                       Foreground="{DynamicResource DangerBrush}" HorizontalAlignment="Center"/>
-                            <TextBlock Text="{loc:Loc Ui_Failed2}" Foreground="{DynamicResource DangerBrush}" HorizontalAlignment="Center" FontSize="13"/>
+                            <TextBlock Text="{Binding FailedCount}" FontSize="28" FontWeight="Bold" HorizontalAlignment="Center"/>
+                            <TextBlock Text="{loc:Loc Ui_Failed2}" HorizontalAlignment="Center" FontSize="13"/>
                         </StackPanel>
                     </Border>
-                    <Border Style="{StaticResource SummaryCard}" Background="{DynamicResource WarningBgBrush}" BorderBrush="{DynamicResource WarningBrush}"
+                    <Border Style="{StaticResource WarningCard}" Tag="{Binding SkippedCount}"
                             Cursor="Hand" MouseLeftButtonUp="SkippedTile_Click" ToolTip="{loc:Loc Ui_ClickToFilterSkipped}"
                             Focusable="True" KeyDown="SkippedTile_KeyDown" AutomationProperties.Name="{loc:Loc Ui_ClickToFilterSkipped}">
                         <StackPanel>
-                            <TextBlock Text="{Binding SkippedCount}" FontSize="28" FontWeight="Bold"
-                                       Foreground="{DynamicResource WarningTextBrush}" HorizontalAlignment="Center"/>
-                            <TextBlock Text="{loc:Loc Ui_Skipped2}" Foreground="{DynamicResource WarningTextBrush}" HorizontalAlignment="Center" FontSize="13"/>
+                            <TextBlock Text="{Binding SkippedCount}" FontSize="28" FontWeight="Bold" HorizontalAlignment="Center"/>
+                            <TextBlock Text="{loc:Loc Ui_Skipped2}" HorizontalAlignment="Center" FontSize="13"/>
                         </StackPanel>
                     </Border>
-                    <Border Style="{StaticResource SummaryCard}" Background="{DynamicResource WarningBgBrush}" BorderBrush="{DynamicResource WarningBrush}">
+                    <Border Style="{StaticResource WarningCard}" Tag="{Binding CustomFieldWarningCount}">
                         <StackPanel>
-                            <TextBlock Text="{Binding CustomFieldWarningCount}" FontSize="28" FontWeight="Bold"
-                                       Foreground="{DynamicResource WarningTextBrush}" HorizontalAlignment="Center"/>
-                            <TextBlock Text="{loc:Loc Ui_MetadataWarnings}" Foreground="{DynamicResource WarningTextBrush}" HorizontalAlignment="Center" FontSize="13"/>
+                            <TextBlock Text="{Binding CustomFieldWarningCount}" FontSize="28" FontWeight="Bold" HorizontalAlignment="Center"/>
+                            <TextBlock Text="{loc:Loc Ui_MetadataWarnings}" HorizontalAlignment="Center" FontSize="13"/>
                         </StackPanel>
                     </Border>
                     <Border Style="{StaticResource SummaryCard}" Margin="0,0,12,8" Background="{DynamicResource WindowBgBrush}" BorderBrush="{DynamicResource BorderLightBrush}">
@@ -2671,11 +2761,11 @@
                                   BorderThickness="0"
                                   ScrollViewer.HorizontalScrollBarVisibility="Auto">
                             <DataGrid.Columns>
-                                <DataGridTextColumn Header="{loc:Loc Ui_Item}"        Binding="{Binding FileName}"   Width="220"/>
+                                <DataGridTextColumn Header="{loc:Loc Ui_Item}"        Binding="{Binding FileName}"   Width="185" MinWidth="150"/>
                                 <!-- Shown only for a multi-site run (set from code: a DataGrid column cannot bind through the window). -->
                                 <DataGridTextColumn x:Name="ReportSiteColumn" Header="{loc:Loc Ui_SiteColumn}" Binding="{Binding SiteLabel}"
                                     Width="140" Visibility="Collapsed"/>
-                                <DataGridTemplateColumn Header="{loc:Loc Ui_Status}" Width="110" SortMemberPath="Status">
+                                <DataGridTemplateColumn Header="{loc:Loc Ui_Status}" Width="105" MinWidth="95" SortMemberPath="Status">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
                                             <TextBlock Text="{Binding StatusDisplay}" Margin="4,2"
@@ -2684,9 +2774,23 @@
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>
                                 </DataGridTemplateColumn>
-                                <DataGridTextColumn Header="{loc:Loc Ui_SourcePath}" Binding="{Binding SourcePath}" Width="260"/>
-                                <DataGridTextColumn Header="{loc:Loc Ui_TargetPath}" Binding="{Binding TargetPath}" Width="260"/>
-                                <DataGridTemplateColumn Header="{loc:Loc Ui_Versions2}" Width="65" SortMemberPath="VersionsCopied">
+                                <DataGridTextColumn Header="{loc:Loc Ui_SourcePath}" Binding="{Binding SourcePath, Converter={StaticResource SitePath}}" SortMemberPath="SourcePath" ClipboardContentBinding="{Binding SourcePath}" Width="170" MinWidth="120">
+                                    <DataGridTextColumn.ElementStyle>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="ToolTip" Value="{Binding SourcePath}"/>
+                                            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                        </Style>
+                                    </DataGridTextColumn.ElementStyle>
+                                </DataGridTextColumn>
+                                <DataGridTextColumn Header="{loc:Loc Ui_TargetPath}" Binding="{Binding TargetPath, Converter={StaticResource SitePath}}" SortMemberPath="TargetPath" ClipboardContentBinding="{Binding TargetPath}" Width="170" MinWidth="120">
+                                    <DataGridTextColumn.ElementStyle>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="ToolTip" Value="{Binding TargetPath}"/>
+                                            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                        </Style>
+                                    </DataGridTextColumn.ElementStyle>
+                                </DataGridTextColumn>
+                                <DataGridTemplateColumn Header="{loc:Loc Ui_Versions2}" Width="75" MinWidth="70" SortMemberPath="VersionsCopied">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
                                             <TextBlock Text="{Binding VersionsCopied}" Margin="4,2"
@@ -2694,7 +2798,7 @@
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>
                                 </DataGridTemplateColumn>
-                                <DataGridTemplateColumn Header="{loc:Loc Ui_Details}" Width="220" SortMemberPath="ErrorMessage">
+                                <DataGridTemplateColumn Header="{loc:Loc Ui_Details}" Width="*" MinWidth="170" SortMemberPath="ErrorMessage">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
                                             <TextBox IsReadOnly="True" BorderThickness="0" Background="Transparent"
@@ -2704,38 +2808,39 @@
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>
                                 </DataGridTemplateColumn>
-                                <DataGridTemplateColumn Header="{loc:Loc Ui_PermissionsStatus}" SortMemberPath="PermissionStatus"
-                                    Width="{Binding DataContext.PermColumnWidth, RelativeSource={RelativeSource AncestorType=Window}}">
+                                <DataGridTemplateColumn x:Name="ReportPermColumn" Header="{loc:Loc Ui_PermissionsStatus}" SortMemberPath="PermissionStatus"
+                                    Width="110" MinWidth="110" Visibility="Collapsed">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
                                             <TextBlock Text="{Binding PermissionStatusDisplay}" Margin="4,2"
-                                                       Foreground="{Binding PermissionStatusColor}"
+                                                       Foreground="{Binding PermissionStatus, Converter={StaticResource StatusColor}}"
                                                        FontWeight="SemiBold" FontSize="12"/>
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>
                                 </DataGridTemplateColumn>
-                                <DataGridTextColumn Header="{loc:Loc Ui_PermissionsDetails}"
+                                <DataGridTextColumn x:Name="ReportPermDetailsColumn" Header="{loc:Loc Ui_PermissionsDetails}"
                                     Binding="{Binding PermissionDetails}"
-                                    Width="{Binding DataContext.PermDetailsColumnWidth, RelativeSource={RelativeSource AncestorType=Window}}"/>
-                                <DataGridTemplateColumn Header="{loc:Loc Ui_CustomFields}" SortMemberPath="CustomFieldStatus"
-                                    Width="{Binding DataContext.CustomFieldColumnWidth, RelativeSource={RelativeSource AncestorType=Window}}">
+                                    Width="200" MinWidth="150" Visibility="Collapsed"/>
+                                <DataGridTemplateColumn x:Name="ReportCustomFieldColumn" Header="{loc:Loc Ui_CustomFields}" SortMemberPath="CustomFieldStatus"
+                                    Width="110" MinWidth="110" Visibility="Collapsed">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
                                             <TextBlock Text="{Binding CustomFieldStatusDisplay}" Margin="4,2"
-                                                       Foreground="{Binding CustomFieldStatusColor}"
+                                                       Foreground="{Binding CustomFieldStatus, Converter={StaticResource StatusColor}, ConverterParameter=Warning}"
                                                        FontWeight="SemiBold" FontSize="12"/>
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>
                                 </DataGridTemplateColumn>
-                                <DataGridTextColumn Header="{loc:Loc Ui_CustomFieldsDetails}"
+                                <DataGridTextColumn x:Name="ReportCustomFieldDetailsColumn" Header="{loc:Loc Ui_CustomFieldsDetails}"
                                     Binding="{Binding CustomFieldDetails}"
-                                    Width="{Binding DataContext.CustomFieldDetailsColumnWidth, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                    Width="200" MinWidth="150" Visibility="Collapsed"/>
                             </DataGrid.Columns>
                         </DataGrid>
                       </DockPanel>
                     </Border>
                 </Grid>
             </Grid>
+            </ScrollViewer>
 
         </Grid>
 
@@ -2773,15 +2878,15 @@
                     </Button>
                 </StackPanel>
 
-                <!-- Messages above the buttons, right-aligned and wrapping, so they can never run over the Back button. -->
-                <StackPanel Grid.Row="0" Orientation="Vertical" HorizontalAlignment="Right" Margin="0,8,0,0"
+                <!-- Messages above the buttons, wrapping, so they can never run over the Back button. -->
+                <StackPanel Grid.Row="0" Orientation="Vertical" HorizontalAlignment="Left" Margin="0,8,0,0"
                             Visibility="{Binding CurrentStep, Converter={StaticResource NeqToVis}, ConverterParameter=5}">
                     <!-- What Start Copy is about to do (options step only, and only when nothing blocks it). -->
                     <TextBlock Text="{Binding StartCopySummary}" FontSize="12" VerticalAlignment="Center" Margin="0,0,0,2"
-                               TextWrapping="Wrap" HorizontalAlignment="Right" TextAlignment="Right" Foreground="{DynamicResource TextSecondaryBrush}"
+                               TextWrapping="Wrap" HorizontalAlignment="Left" Foreground="{DynamicResource TextSecondaryBrush}"
                                Visibility="{Binding StartCopySummary, Converter={StaticResource NotNullToVis}}"/>
                     <!-- Why Next is greyed out (empty, and therefore hidden, when it is enabled). -->
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,0,2"
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="0,0,0,2"
                                 Visibility="{Binding NextBlockedReason, Converter={StaticResource NotNullToVis}}">
                         <TextBlock Text="&#xE7BA;" Style="{StaticResource GlyphIcon}" FontSize="14" VerticalAlignment="Center" Margin="0,0,6,0"
                                    Foreground="{DynamicResource WarningTextBrush}"/>
@@ -2790,7 +2895,7 @@
                                    Foreground="{DynamicResource TextSecondaryBrush}"/>
                     </StackPanel>
                     <TextBlock Text="{Binding CheckNowStatus}" FontSize="12" VerticalAlignment="Center" Margin="0,0,0,2"
-                               TextWrapping="Wrap" HorizontalAlignment="Right" TextAlignment="Right" MaxWidth="900" Foreground="{DynamicResource TextSecondaryBrush}"
+                               TextWrapping="Wrap" HorizontalAlignment="Left" MaxWidth="900" Foreground="{DynamicResource TextSecondaryBrush}"
                                Visibility="{Binding CheckNowStatus, Converter={StaticResource NotNullToVis}}"/>
                 </StackPanel>
 
@@ -2807,7 +2912,6 @@
                                     <MultiDataTrigger>
                                         <MultiDataTrigger.Conditions>
                                             <Condition Binding="{Binding CurrentStep}" Value="3"/>
-                                            <Condition Binding="{Binding IsLibraryScope}" Value="False"/>
                                             <Condition Binding="{Binding IsPagesScope}" Value="False"/>
                                             <Condition Binding="{Binding IsCopyComplete}" Value="False"/>
                                         </MultiDataTrigger.Conditions>

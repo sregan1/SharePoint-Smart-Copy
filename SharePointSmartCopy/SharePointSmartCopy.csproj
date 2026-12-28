@@ -9,6 +9,7 @@
     <AssemblyName>SharePointSmartCopy</AssemblyName>
     <RootNamespace>SharePointSmartCopy</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Resources\app.ico</ApplicationIcon>
     <Version>4.3.1</Version>
     <Company>Vivity, Inc.</Company>
     <Authors>Sean Regan</Authors>
@@ -21,6 +22,7 @@
 
   <ItemGroup>
     <Resource Include="Resources\logo.png" />
+    <Resource Include="Resources\logo-mark.png" />
     <Resource Include="Resources\splash.png">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Resource>
@@ -31,15 +33,17 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Azure.Storage.Blobs" Version="12.28.0" />
-    <PackageReference Include="ClosedXML" Version="0.105.0" />
-    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.3.2" />
+    <PackageReference Include="Azure.Storage.Blobs" Version="12.30.2" />
+    <PackageReference Include="ClosedXML" Version="0.105.1" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <PackageReference Include="Microsoft.Graph" Version="5.105.0" />
     <!-- Microsoft.Graph 5.105.0 still pulls in Kiota 1.21.1; GHSA-7j59-v9qr-6fq9 (RedirectHandler leaks Cookie/Proxy-Authorization
-         on a cross-host redirect) is fixed in 1.22.0. Pinned here until Graph's own dependency catches up. -->
+         on a cross-host redirect) is fixed in 1.22.0. The advisory names Abstractions, but the .NET RedirectHandler ships in
+         Http.HttpClientLibrary, so both are pinned here until Graph's own dependency catches up. -->
     <PackageReference Include="Microsoft.Kiota.Abstractions" Version="1.22.2" />
-    <PackageReference Include="Microsoft.Identity.Client" Version="4.61.3" />
-    <PackageReference Include="Microsoft.SharePointOnline.CSOM" Version="16.1.27215.12000" />
+    <PackageReference Include="Microsoft.Kiota.Http.HttpClientLibrary" Version="1.22.2" />
+    <PackageReference Include="Microsoft.Identity.Client" Version="4.94.0" />
+    <PackageReference Include="Microsoft.SharePointOnline.CSOM" Version="16.1.27911.12000" />
   </ItemGroup>
 
 </Project>

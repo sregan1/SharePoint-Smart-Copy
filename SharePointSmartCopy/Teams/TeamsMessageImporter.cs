@@ -189,7 +189,9 @@ public sealed class TeamsMessageImporter
         // Complete even when some messages failed, so the thread is usable (no import banner); a failed one is retried by the next run.
         try { await complete(); map.MessagesCompleted[sourceThreadId] = true; }
         catch (Exception ex) when (ex is not OperationCanceledException) { result.Warnings.Add(Loc.T("Teams_Msg_CompleteFailed", ex.Message)); }
-        if (result.Failed == 0) map.MessagesDone[sourceThreadId] = true;
+        // Done only when the thread was unlocked too: a rerun skips a thread that is done, and would leave it locked for good.
+        if (result.Failed == 0 && map.MessagesCompleted.GetValueOrDefault(sourceThreadId)) map.MessagesDone[sourceThreadId] = true;
+        else map.MessagesDone.TryRemove(sourceThreadId, out _);
         save();
         return result;
     }

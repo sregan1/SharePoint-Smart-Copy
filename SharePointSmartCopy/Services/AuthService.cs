@@ -7,8 +7,40 @@ using SharePointSmartCopy.Models;
 
 namespace SharePointSmartCopy.Services;
 
+// A sign-in window would be needed, but this run must not show one (see AuthService.AllowPrompts).
+public sealed class SignInRequiredException() : InvalidOperationException(Loc.T("Svc_Auth_SignInRequired"));
+
 public class AuthService
 {
+    // False for a run nobody is watching (HeadlessRunner): a sign-in window would wait forever, so whatever needs one fails with a clear message.
+    public static bool AllowPrompts { get; set; } = true;
+
+    private static void ThrowIfPromptsOff() { if (!AllowPrompts) throw new SignInRequiredException(); }
+
+    // Signs in to work with a site of this tenant ("contoso" for contoso.sharepoint.com). With "Remember sign-in" on, the account used for that
+    // tenant last time is reused without asking. It is looked up per tenant because one remembered cache can hold both sides' accounts (source and
+    // target on the same app registration), and taking the first one could sign in to the target as the source's user.
+    public async Task SignInForTenantAsync(string tenant, CancellationToken ct = default)
+    {
+        // said before a sign-in window opens; the token itself is checked too (AllowedAsync)
+        if (tenant.Length > 0 && !AdminPolicy.Current.AllowsTenant(tenant)) throw new InvalidOperationException(AdminPolicy.TenantBlockedText(tenant));
+        if (!IsAuthenticated && _app != null && TokenCacheStore.FindAccount(_clientId, _tenantIdForCache, tenant) is { } remembered)
+        {
+            _pinnedAccountId = remembered;
+            await GetAccessTokenAsync(cancellationToken: ct);
+            return;
+        }
+        await GetAccessTokenAsync(forceInteractive: !IsAuthenticated, cancellationToken: ct);
+    }
+
+    // Called once a site of the tenant answered with this sign-in, so the next start can reuse it. Does nothing unless "Remember sign-in" is on.
+    public async Task RememberAccountForTenantAsync(string tenant)
+    {
+        if (!TokenCacheStore.Enabled || _app == null || _pinnedAccountId == null) return;
+        await _app.GetAccountsAsync();   // reads the cache, which writes the file when the setting was turned on after signing in
+        TokenCacheStore.RememberAccount(_clientId, _tenantIdForCache, tenant, _pinnedAccountId);
+    }
+
     private IPublicClientApplication? _app;
     private AuthenticationResult? _authResult;
 
@@ -49,26 +81,12 @@ public class AuthService
     private bool _appOnlyAuthenticated;
     public bool IsAppOnly => _cca != null;
 
-    private static System.Security.Cryptography.X509Certificates.X509Certificate2? FindCertificate(string thumbprint)
-    {
-        var wanted = new string(thumbprint.Where(Uri.IsHexDigit).ToArray());   // a pasted thumbprint often carries spaces or an invisible mark
-        foreach (var location in new[] { System.Security.Cryptography.X509Certificates.StoreLocation.CurrentUser, System.Security.Cryptography.X509Certificates.StoreLocation.LocalMachine })
-        {
-            using var store = new System.Security.Cryptography.X509Certificates.X509Store(System.Security.Cryptography.X509Certificates.StoreName.My, location);
-            try { store.Open(System.Security.Cryptography.X509Certificates.OpenFlags.ReadOnly); }
-            catch (System.Security.Cryptography.CryptographicException) { continue; }
-            var hit = store.Certificates.Find(System.Security.Cryptography.X509Certificates.X509FindType.FindByThumbprint, wanted, validOnly: false);
-            if (hit.Count > 0) return hit[0];
-        }
-        return null;
-    }
-
     // The token for a resource when signing in as the app: always the resource's /.default (everything the app was granted, nothing per scope).
     private async Task<string> AppOnlyTokenAsync(string resourceDefaultScope, CancellationToken cancellationToken, bool forceRefresh = false)
     {
         if (_configError != null) throw new InvalidOperationException(_configError);
         if (!forceRefresh && TryGetCachedToken(resourceDefaultScope, out var fast)) return fast;
-        var result = await _cca!.AcquireTokenForClient([resourceDefaultScope]).WithForceRefresh(forceRefresh).ExecuteAsync(cancellationToken);
+        var result = await AllowedAsync(await _cca!.AcquireTokenForClient([resourceDefaultScope]).WithForceRefresh(forceRefresh).ExecuteAsync(cancellationToken), cancellationToken);
         _tokenCache[resourceDefaultScope] = result;
         _appOnlyAuthenticated = true;
         return result.AccessToken;
@@ -76,10 +94,36 @@ public class AuthService
 
     private void ThrowIfAppOnly()
     {
+        if (_configError != null) throw new InvalidOperationException(_configError);
         if (_cca != null) throw new NotSupportedException(Loc.T("Svc_Auth_AppOnlyNotSupported"));
     }
     private string _clientId = string.Empty;
     private string _tenantIdForCache = string.Empty;
+
+    // The administrator can limit which tenants the app works with (AdminPolicy.AllowedTenants). Every token passes through here before it is
+    // used: the tenant that issued it is asked once for its SharePoint address, whichever tool or site the sign-in was for.
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, byte> _allowedTenantIds = new();
+    private async Task<AuthenticationResult> AllowedAsync(AuthenticationResult result, CancellationToken cancellationToken)
+    {
+        var policy = AdminPolicy.Current;
+        var tenantId = string.IsNullOrEmpty(result.TenantId) ? _tenantIdForCache : result.TenantId;
+        if (!policy.LimitsTenants || _allowedTenantIds.ContainsKey(tenantId)) return result;
+        string root;
+        try
+        {
+            var graph = _cca != null
+                ? await _cca.AcquireTokenForClient(["https://graph.microsoft.com/.default"]).ExecuteAsync(cancellationToken)
+                : await _app!.AcquireTokenSilent(_scopes, result.Account).WithTenantId(tenantId).ExecuteAsync(cancellationToken);
+            root = await ReadRootSiteUrlAsync(graph.AccessToken, cancellationToken);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
+        {
+            throw new InvalidOperationException(Loc.T("Policy_TenantUnknown", ex.Message), ex);
+        }
+        if (!policy.AllowsTenant(root)) throw new InvalidOperationException(AdminPolicy.TenantBlockedText(root));
+        _allowedTenantIds[tenantId] = 0;
+        return result;
+    }
 
     private async Task<IAccount?> GetPinnedAccountAsync()
     {
@@ -118,6 +162,14 @@ public class AuthService
         _cca = null;
         _configError = null;
         _appOnlyAuthenticated = false;
+        _allowedTenantIds.Clear();
+        if (!AdminPolicy.Current.AllowsClient(registration.ClientId))
+        {
+            _app = null;
+            _authResult = null; _pinnedAccountId = null; _formsAccountId = null; FormsUserName = null; _tokenCache.Clear();
+            _configError = Loc.T("Policy_ClientBlocked", registration.DisplayName);
+            return;
+        }
         if (!string.IsNullOrWhiteSpace(registration.CertificateThumbprint))
         {
             _app = null;
@@ -127,13 +179,23 @@ public class AuthService
             var tenant = registration.TenantId?.Trim() ?? string.Empty;
             if (tenant.Length == 0 || tenant.Equals("common", StringComparison.OrdinalIgnoreCase) || tenant.Equals("organizations", StringComparison.OrdinalIgnoreCase))
                 _configError = Loc.T("Svc_Auth_AppOnlyNeedsTenant");
-            else if (FindCertificate(registration.CertificateThumbprint) is not { } certificate)
+            else if (CertificateCheck.Find(registration.CertificateThumbprint) is not { } certificate)
                 _configError = Loc.T("Svc_Auth_CertNotFound", registration.CertificateThumbprint.Trim());
+            else if (certificate.NotAfter <= DateTime.Now)
+                _configError = Loc.T("Cert_Expired", registration.DisplayName, certificate.NotAfter.ToString("d"));
             else
-                _cca = ConfidentialClientApplicationBuilder.Create(registration.ClientId)
-                    .WithAuthority($"https://login.microsoftonline.com/{tenant}")
-                    .WithCertificate(certificate)
-                    .Build();
+            {
+                try
+                {
+                    _cca = ConfidentialClientApplicationBuilder.Create(registration.ClientId)
+                        .WithAuthority($"https://login.microsoftonline.com/{tenant}")
+                        .WithCertificate(certificate)
+                        .Build();
+                }
+                // A certificate installed without its private key, or a client or tenant id that is not valid: said when signing in. This runs
+                // while the window is made, so throwing here would keep the app from starting at all.
+                catch (Exception ex) when (ex is MsalException or ArgumentException) { _configError = ex.Message; }
+            }
             return;
         }
         _app = PublicClientApplicationBuilder
@@ -143,7 +205,7 @@ public class AuthService
             .Build();
         _clientId = registration.ClientId;
         _tenantIdForCache = registration.TenantId ?? string.Empty;
-        if (TokenCacheStore.Enabled) TokenCacheStore.Attach(_app.UserTokenCache, registration.ClientId, _tenantIdForCache);
+        TokenCacheStore.Attach(_app.UserTokenCache, registration.ClientId, _tenantIdForCache);
         TestHooks.ConfigureTokenCache?.Invoke(_app.UserTokenCache);
         _authResult = null;
         _pinnedAccountId = null;
@@ -176,7 +238,7 @@ public class AuthService
                 {
                     try
                     {
-                        _authResult = await _app.AcquireTokenSilent(_scopes, account).ExecuteAsync(cancellationToken);
+                        _authResult = await AllowedAsync(await _app.AcquireTokenSilent(_scopes, account).ExecuteAsync(cancellationToken), cancellationToken);
                         _tokenCache[cacheKey] = _authResult;
                         return _authResult.AccessToken;
                     }
@@ -184,9 +246,10 @@ public class AuthService
                 }
             }
 
-            _authResult = await _app.AcquireTokenInteractive(_scopes)
+            ThrowIfPromptsOff();
+            _authResult = await AllowedAsync(await _app.AcquireTokenInteractive(_scopes)
                 .WithPrompt(Prompt.SelectAccount)
-                .ExecuteAsync(cancellationToken);
+                .ExecuteAsync(cancellationToken), cancellationToken);
             _pinnedAccountId = _authResult.Account?.HomeAccountId?.Identifier;
             _tokenCache[cacheKey] = _authResult;
             return _authResult.AccessToken;
@@ -224,18 +287,19 @@ public class AuthService
             {
                 try
                 {
-                    var result = await _app.AcquireTokenSilent(scopes, account)
+                    var result = await AllowedAsync(await _app.AcquireTokenSilent(scopes, account)
                         .WithForceRefresh(forceRefresh)
-                        .ExecuteAsync(cancellationToken);
+                        .ExecuteAsync(cancellationToken), cancellationToken);
                     _tokenCache[cacheKey] = result;
                     return result.AccessToken;
                 }
                 catch (MsalUiRequiredException) { /* fall through to interactive */ }
             }
 
-            var authResult = await _app.AcquireTokenInteractive(scopes)
+            ThrowIfPromptsOff();
+            var authResult = await AllowedAsync(await _app.AcquireTokenInteractive(scopes)
                 .WithPrompt(Prompt.SelectAccount)
-                .ExecuteAsync(cancellationToken);
+                .ExecuteAsync(cancellationToken), cancellationToken);
             // Re-pin to whoever just signed in (same as the Graph path) so a stale or removed pinned
             // account can't make every later refresh fall back to an interactive prompt.
             _pinnedAccountId = authResult.Account?.HomeAccountId?.Identifier ?? _pinnedAccountId;
@@ -278,9 +342,9 @@ public class AuthService
             {
                 try
                 {
-                    var result = await _app.AcquireTokenSilent(scopes, account)
+                    var result = await AllowedAsync(await _app.AcquireTokenSilent(scopes, account)
                         .WithForceRefresh(forceRefresh)
-                        .ExecuteAsync(cancellationToken);
+                        .ExecuteAsync(cancellationToken), cancellationToken);
                     _tokenCache[cacheKey] = result;
                     FormsUserName = result.Account?.Username ?? FormsUserName;
                     return result.AccessToken;
@@ -290,11 +354,12 @@ public class AuthService
 
             // Silent acquisition fails the first time (new resource = new consent). Reuse the account already
             // signed in so the user sees at most a consent screen, not the account picker again.
+            ThrowIfPromptsOff();
             var interactive = _app.AcquireTokenInteractive(scopes);
             interactive = account != null
                 ? interactive.WithAccount(account)
                 : interactive.WithPrompt(Prompt.SelectAccount);
-            var authResult = await interactive.ExecuteAsync(cancellationToken);
+            var authResult = await AllowedAsync(await interactive.ExecuteAsync(cancellationToken), cancellationToken);
             // Pin only when nothing is pinned yet. Re-pinning here would let an account picked on this prompt
             // silently replace the one the SharePoint/Graph sign-in uses (the same AuthService in single-tenant mode).
             _pinnedAccountId ??= authResult.Account?.HomeAccountId?.Identifier;
@@ -316,9 +381,10 @@ public class AuthService
         try
         {
             _tokenCache.TryRemove(FormsScope, out _);
-            var result = await _app.AcquireTokenInteractive(new[] { FormsScope })
+            ThrowIfPromptsOff();
+            var result = await AllowedAsync(await _app.AcquireTokenInteractive(new[] { FormsScope })
                 .WithPrompt(Prompt.SelectAccount)
-                .ExecuteAsync(cancellationToken);
+                .ExecuteAsync(cancellationToken), cancellationToken);
             _pinnedAccountId ??= result.Account?.HomeAccountId?.Identifier;
             _formsAccountId = result.Account?.HomeAccountId?.Identifier;   // later Forms refreshes come from this account
             _tokenCache[FormsScope] = result;
@@ -446,20 +512,21 @@ public class AuthService
             {
                 try
                 {
-                    var result = await _app.AcquireTokenSilent(scopes, account)
+                    var result = await AllowedAsync(await _app.AcquireTokenSilent(scopes, account)
                         .WithForceRefresh(forceRefresh)
-                        .ExecuteAsync(cancellationToken);
+                        .ExecuteAsync(cancellationToken), cancellationToken);
                     _tokenCache[scope] = result;
                     return result.AccessToken;
                 }
                 catch (MsalUiRequiredException) { /* fall through to interactive (first use of a resource shows consent) */ }
             }
 
+            ThrowIfPromptsOff();
             var interactive = _app.AcquireTokenInteractive(scopes);
             interactive = account != null
                 ? interactive.WithAccount(account)
                 : interactive.WithPrompt(Prompt.SelectAccount);
-            var authResult = await interactive.ExecuteAsync(cancellationToken);
+            var authResult = await AllowedAsync(await interactive.ExecuteAsync(cancellationToken), cancellationToken);
             _pinnedAccountId ??= authResult.Account?.HomeAccountId?.Identifier;
             _tokenCache[scope] = authResult;
             return authResult.AccessToken;
@@ -494,20 +561,21 @@ public class AuthService
             {
                 try
                 {
-                    var result = await _app.AcquireTokenSilent(scopes, account)
+                    var result = await AllowedAsync(await _app.AcquireTokenSilent(scopes, account)
                         .WithForceRefresh(forceRefresh)
-                        .ExecuteAsync(cancellationToken);
+                        .ExecuteAsync(cancellationToken), cancellationToken);
                     _tokenCache[cacheKey] = result;
                     return result.AccessToken;
                 }
                 catch (MsalUiRequiredException) { /* new scope = new consent: fall through to interactive */ }
             }
 
+            ThrowIfPromptsOff();
             var interactive = _app.AcquireTokenInteractive(scopes);
             interactive = account != null
                 ? interactive.WithAccount(account)
                 : interactive.WithPrompt(Prompt.SelectAccount);
-            var authResult = await interactive.ExecuteAsync(cancellationToken);
+            var authResult = await AllowedAsync(await interactive.ExecuteAsync(cancellationToken), cancellationToken);
             _pinnedAccountId ??= authResult.Account?.HomeAccountId?.Identifier;
             _tokenCache[cacheKey] = authResult;
             return authResult.AccessToken;
@@ -540,9 +608,11 @@ public class AuthService
     // The address of the signed-in tenant's root SharePoint site (for example https://fabrikam.sharepoint.com), read from
     // Microsoft Graph. This is how the Flows tool learns the new tenant's address from the target sign-in instead of asking
     // for it. Throws with the HTTP status when Graph refuses.
-    public async Task<string> GetRootSiteUrlAsync(CancellationToken cancellationToken = default)
+    public async Task<string> GetRootSiteUrlAsync(CancellationToken cancellationToken = default) =>
+        await ReadRootSiteUrlAsync(await GetAccessTokenAsync(cancellationToken: cancellationToken), cancellationToken);
+
+    private static async Task<string> ReadRootSiteUrlAsync(string token, CancellationToken cancellationToken)
     {
-        var token = await GetAccessTokenAsync(cancellationToken: cancellationToken);
         using var req = new HttpRequestMessage(HttpMethod.Get, "v1.0/sites/root?$select=webUrl");
         req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
         using var resp = await GraphHttp.SendAsync(req, cancellationToken);

@@ -65,13 +65,14 @@ public partial class IdentityMappingDialog : Window
     public IdentityMappingDialog(
         AppSettings settings,
         IEnumerable<UnresolvedUser>? prefill = null,
-        Func<string, Task<bool?>>? checkInTarget = null)
+        Func<string, Task<bool?>>? checkInTarget = null,
+        IdentityMappingSettings? current = null)   // the mapping in use, when it is not the one in Settings (an opened saved job)
     {
         InitializeComponent();
         _settings      = settings;
         _checkInTarget = checkInTarget;
 
-        var m = settings.IdentityMapping;
+        var m = current ?? settings.IdentityMapping;
         SourceDomainBox.Text = m.SourceDomain;
         TargetDomainBox.Text = m.TargetDomain;
         foreach (var pair in m.Pairs)

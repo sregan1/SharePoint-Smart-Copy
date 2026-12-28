@@ -24,7 +24,7 @@ public partial class SharePointService
     // System list templates to exclude from custom list enumeration.
     private static readonly HashSet<int> _systemListBaseTemplates = [101, 119, 171, 544, 890];
 
-    // Returns non-hidden, non-catalog, non-library lists (Tasks, Calendars, Announcements, etc.).
+    // Returns non-hidden, non-catalog, non-library lists (Tasks, Calendars, Announcements, etc.). Throws when they cannot be read.
     public async Task<List<(string Id, string Title, int BaseTemplate)>> GetCustomListsAsync(string siteUrl)
     {
         var url = $"{siteUrl.TrimEnd('/')}/_api/web/lists" +
@@ -32,35 +32,32 @@ public partial class SharePointService
                   " and BaseTemplate ne 101 and BaseTemplate ne 119" +
                   "&$select=Id,Title,BaseTemplate&$orderby=Title";
 
-        try
+        using var resp = await SendSharePointRequestAsync(token =>
         {
-            using var resp = await SendSharePointRequestAsync(token =>
-            {
-                var r = new HttpRequestMessage(HttpMethod.Get, url);
-                r.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
-                r.Headers.Accept.ParseAdd("application/json;odata=nometadata");
-                return r;
-            }, siteUrl);
+            var r = new HttpRequestMessage(HttpMethod.Get, url);
+            r.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+            r.Headers.Accept.ParseAdd("application/json;odata=nometadata");
+            return r;
+        }, siteUrl);
 
-            if (!resp.IsSuccessStatusCode) return [];
-            var body = await resp.Content.ReadAsStringAsync();
-            using var doc = JsonDocument.Parse(body);
+        var body = await resp.Content.ReadAsStringAsync();
+        // Thrown, not "no lists": an empty answer here made a site copy leave out every list and still report success.
+        if (!resp.IsSuccessStatusCode) throw new HttpRequestException($"HTTP {(int)resp.StatusCode}: {Trim(body)}");
+        using var doc = JsonDocument.Parse(body);
 
-            var result = new List<(string, string, int)>();
-            if (!doc.RootElement.TryGetProperty("value", out var values)) return result;
+        var result = new List<(string, string, int)>();
+        if (!doc.RootElement.TryGetProperty("value", out var values)) return result;
 
-            foreach (var el in values.EnumerateArray())
-            {
-                var id       = el.TryGetProperty("Id",           out var ip) ? ip.GetString()  ?? "" : "";
-                var title    = el.TryGetProperty("Title",        out var tp) ? tp.GetString()  ?? "" : "";
-                var baseTmpl = el.TryGetProperty("BaseTemplate", out var bp) ? bp.GetInt32()        : 0;
-                if (string.IsNullOrEmpty(id) || string.IsNullOrEmpty(title)) continue;
-                if (_systemListBaseTemplates.Contains(baseTmpl)) continue;
-                result.Add((id, title, baseTmpl));
-            }
-            return result;
+        foreach (var el in values.EnumerateArray())
+        {
+            var id       = el.TryGetProperty("Id",           out var ip) ? ip.GetString()  ?? "" : "";
+            var title    = el.TryGetProperty("Title",        out var tp) ? tp.GetString()  ?? "" : "";
+            var baseTmpl = el.TryGetProperty("BaseTemplate", out var bp) ? bp.GetInt32()        : 0;
+            if (string.IsNullOrEmpty(id) || string.IsNullOrEmpty(title)) continue;
+            if (_systemListBaseTemplates.Contains(baseTmpl)) continue;
+            result.Add((id, title, baseTmpl));
         }
-        catch { return []; }
+        return result;
     }
 
     // Every non-hidden list and library on a site (catalogs excluded), by title. Unlike the lookups above this throws
@@ -805,6 +802,9 @@ public partial class SharePointService
         }
         if (string.IsNullOrEmpty(rootUrl)) return (null, "list folder not found", 0);
 
+        // Which columns hold numbers: those are written with the site's own decimal separator.
+        var targetColumns = (await GetLibraryColumnsAsync(siteUrl, listId, ct: ct)).ToDictionary(c => c.InternalName, StringComparer.OrdinalIgnoreCase);
+
         string? itemId = null;
         var copied = 0;
         for (var i = 0; i < versions.Count; i++)
@@ -818,6 +818,7 @@ public partial class SharePointService
                 var text = FormatFieldValueForValidate(value);
                 // Dates are read as UTC ISO strings; ValidateUpdateListItem rejects those and wants the site-local form.
                 if (IsoUtcDate.IsMatch(text)) text = await ToSiteLocalFormDateAsync(siteUrl, text);
+                else if (targetColumns.TryGetValue(name, out var numberCol)) text = await ToSiteFormNumberAsync(siteUrl, numberCol, text, ct);
                 entries.Add((name, text));
             }
             if (preserveMetadata)

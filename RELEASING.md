@@ -16,7 +16,23 @@ The **Release** workflow (`.github/workflows/release.yml`) runs on the tag, and:
 
 - fails immediately if the tag does not equal `v` + the csproj `<Version>` (so a tag can never ship a binary stamped with a different version);
 - publishes the self-contained single-file `SharePointSmartCopy.exe`;
-- creates the GitHub release with the exe and a zip attached;
+- signs the exe, when a certificate is configured (see below);
+- creates the GitHub release with the exe, a zip, a software bill of materials (`.sbom.json`, CycloneDX) and `SHA256SUMS.txt` attached;
 - never replaces an existing release (to republish, delete the release manually first, or bump the version).
 
-CI (`.github/workflows/ci.yml`) still builds and tests every push and pull request to `main`.
+CI (`.github/workflows/ci.yml`) still builds every push and pull request to `main`.
+
+## Code signing
+
+Signing is skipped until these repository secrets exist (Settings, Secrets and variables, Actions):
+
+- `SIGNING_CERT_BASE64`: the code-signing certificate with its private key (`.pfx`), as base64.
+- `SIGNING_CERT_PASSWORD`: the password of the `.pfx`.
+
+A certificate whose key cannot be exported (a hardware token or a cloud signing service such as Azure Artifact Signing) needs its own signing step in place of this one.
+
+## Checking a download
+
+```powershell
+(Get-FileHash .\SharePointSmartCopy-v4.1.0.exe).Hash   # compare with the line in SHA256SUMS.txt
+```

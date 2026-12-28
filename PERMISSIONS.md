@@ -41,6 +41,7 @@ Without the first two nothing connects to SharePoint. Without the third, Migrati
 - Upload the certificate's public key to the app registration (Certificates & secrets), and put the certificate (with its private key) in this PC's Windows certificate store, Personal.
 - Add these **Application** permissions (not delegated) and grant admin consent: Microsoft Graph `Sites.FullControl.All`, and SharePoint `Sites.FullControl.All`.
 - Enter the certificate thumbprint and the tenant ID in Settings.
+- The app warns from 60 days before the certificate expires.
 - Without it: sign in as a person as usual. Forms, Flows, the Teams import, the followed-sites list and email notifications need a person.
 
 **If you want to copy managed-metadata (term set) columns to a different tenant**

@@ -92,9 +92,12 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
         CopyRunOptions options,
         CancellationToken cancellationToken)
     {
+        if (AdminPolicy.Current.Problem(options.OverwriteMode == OverwriteMode.Overwrite, options.CopyPermissions) is { } blocked)
+            throw new InvalidOperationException(blocked);
         _autoFixNames = options.AutoFixNames;
         _incremental = options.Incremental;
         lock (_pendingDelta) _pendingDelta.Clear();
+        lock (_sourceChanges) _sourceChanges.Clear();
         _onNamesFixed = options.OnNamesFixed;
         _onPreview = options.OnPreview;
         _previewFolders.Clear();
@@ -139,6 +142,13 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
     // The change bookmarks this run produced, saved only when the run ends clean (CommitDeltaStates): a run with failures must not move the
     // bookmark, or what failed would never be listed again.
     private readonly List<(string Key, DeltaState State)> _pendingDelta = [];
+    // What was deleted, renamed or moved at the source since the last run, for the report: the target is not changed.
+    private readonly List<(CopyJob Job, string TargetFolder, SourceChange Change)> _sourceChanges = [];
+    // Handed over once: a later run that stops before it reads anything must not report them again.
+    public List<(CopyJob Job, string TargetFolder, SourceChange Change)> TakeSourceChanges()
+    {
+        lock (_sourceChanges) { var all = _sourceChanges.ToList(); _sourceChanges.Clear(); return all; }
+    }
     public int PendingDeltaCount { get { lock (_pendingDelta) return _pendingDelta.Count; } }
     public int CommitDeltaStates()
     {
@@ -521,7 +531,7 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
                 yield break;
             }
             var targetFolder = FixDir(ComputeTargetFolderPath("", copyJob.SourceName, copyJob.IsLibrary, copyJob.TargetSubFolderPath));
-            var key = DeltaStateStore.KeyFor(copyJob, targetFolder);
+            var key = DeltaStateStore.KeyFor(copyJob, targetFolder, _filter);
             string? rootId = null;
             try { rootId = copyJob.SourceItemId == "root" ? await spService.GetDriveRootIdAsync(copyJob.SourceDriveId, ct) : copyJob.SourceItemId; }
             catch (Exception ex) when (ex is not OperationCanceledException) { activityLog?.Report(Loc.T("Delta_Unavailable", ex.Message)); }
@@ -557,10 +567,40 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
             {
                 activityLog?.Report(Loc.T("Delta_Changes", changes.Count, previous!.Saved.ToLocalTime().ToString("g")));
                 if (read.DeletedAtSource > 0) activityLog?.Report(Loc.T("Delta_Deleted", read.DeletedAtSource));
+                lock (_sourceChanges) _sourceChanges.AddRange(read.SourceChanges.Select(c => (copyJob, targetFolder, c)));
                 foreach (var move in read.FolderMoves.Take(20)) activityLog?.Report(Loc.T("Delta_FolderMoved", move));
                 if (read.FolderMoves.Count > 20) activityLog?.Report(Loc.T("Delta_FolderMovedMore", read.FolderMoves.Count - 20));
-                lock (_pendingDelta) _pendingDelta.Add((key, read.NewState!));
-                foreach (var change in changes) yield return change;
+                // A folder that is new here is read in full (one that moved in is listed without its contents), then the changed files that
+                // reading did not already cover.
+                var walked = new HashSet<string>(StringComparer.Ordinal);
+                var state = read.NewState!;
+                var tracked = state.Nodes.Select(n => n.Id).ToHashSet(StringComparer.Ordinal);
+                foreach (var folder in read.NewFolders)
+                {
+                    var entry = new SharePointService.SourceFileEntry(copyJob.SourceDriveId, folder.Id, folder.Name, folder.Path, folder.Modified,
+                        IsFolder: true, Created: folder.Created, CreatedByEmail: folder.CreatedByEmail, ModifiedByEmail: folder.ModifiedByEmail);
+                    // a notebook or Document Set is copied whole, unless it is at the target already (the same rule as in ScanEntriesAsync)
+                    if (await spService.IsRootFolderSpecialContainerAsync(copyJob.SourceDriveId, folder.Id) && !await TargetContainerExistsAsync(copyJob, folder.Path))
+                    {
+                        yield return entry with { IsFolder = false, IsSpecialFolder = true };
+                        continue;
+                    }
+                    yield return entry;
+                    var inside = new List<(string Id, string Path, bool Folder)>();
+                    await foreach (var e in ScanEntriesAsync(copyJob, copyJob.SourceDriveId, folder.Id, folder.Path, ct))
+                    {
+                        if (e.ErrorMessage == null && !string.IsNullOrEmpty(e.ItemId))
+                        {
+                            walked.Add(e.ItemId);
+                            inside.Add((e.ItemId, e.RelativePath, e.IsFolder || e.IsEmptyFolder || e.IsSpecialFolder));
+                        }
+                        yield return e;
+                    }
+                    state.Nodes.AddRange(DeltaNodesFor(inside, folder.Path, folder.Id).Where(n => tracked.Add(n.Id)));
+                }
+                foreach (var change in changes)
+                    if (!walked.Contains(change.ItemId)) yield return change;
+                lock (_pendingDelta) _pendingDelta.Add((key, state));   // last: a read that stopped part-way must not move the bookmark
                 yield break;
             }
 
@@ -580,20 +620,27 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
                 activityLog?.Report(Loc.T("Delta_NoBookmarkSaved"));
                 yield break;
             }
-            var idByPath = new Dictionary<string, string>(StringComparer.Ordinal) { [string.Empty] = rootId };
+            var nodes = DeltaNodesFor(seen, string.Empty, rootId);
+            lock (_pendingDelta) _pendingDelta.Add((key, new DeltaState { DeltaLink = bookmark, RootId = rootId, Saved = DateTimeOffset.UtcNow, Nodes = nodes }));
+            activityLog?.Report(Loc.T("Delta_FirstRun"));
+        }
+
+        // The saved tree's entries for what a walk of basePath (whose id is baseId) returned.
+        static List<DeltaNode> DeltaNodesFor(List<(string Id, string Path, bool Folder)> seen, string basePath, string baseId)
+        {
+            var idByPath = new Dictionary<string, string>(StringComparer.Ordinal) { [basePath] = baseId };
             foreach (var f in seen.Where(x => x.Folder)) idByPath[f.Path] = f.Id;
             var nodes = new List<DeltaNode>(seen.Count);
             var seenIds = new HashSet<string>(StringComparer.Ordinal);
             foreach (var (id, path, folder) in seen)
             {
-                if (!seenIds.Add(id)) continue;   // an empty folder is scanned twice (folder entry + empty-folder entry)
+                if (id == baseId || !seenIds.Add(id)) continue;   // an empty folder is scanned twice (folder entry + empty-folder entry)
                 var slash = path.LastIndexOf('/');
                 var parentPath = slash < 0 ? string.Empty : path[..slash];
                 if (!idByPath.TryGetValue(parentPath, out var parentId)) continue;   // inside a container the walk did not open: not tracked
                 nodes.Add(new DeltaNode { Id = id, Name = slash < 0 ? path : path[(slash + 1)..], Parent = parentId, Folder = folder });
             }
-            lock (_pendingDelta) _pendingDelta.Add((key, new DeltaState { DeltaLink = bookmark, RootId = rootId, Saved = DateTimeOffset.UtcNow, Nodes = nodes }));
-            activityLog?.Report(Loc.T("Delta_FirstRun"));
+            return nodes;
         }
 
         // The source walk, with each special container that already exists at the target replaced by a plain-folder walk of its
@@ -648,6 +695,8 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
         {
             foreach (var job in jobs)
             {
+                try
+                {
                 if (!job.IsFolder)
                 {
                     // Every current caller pre-seeds `results` with a placeholder row for each
@@ -663,7 +712,9 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
                         AddPending(result);
                         if (pendingResults.Count >= 200) await FlushPendingResultsAsync();
                     }
-                    if (_filter is { } directFilter && directFilter.ExcludeReason(job.SourceName, job.SourceModified, job.SourceSize, job.SourceMetadata?.CreatedByEmail) is { } directWhy)
+                    // A file ticked on its own, and a site page, come without the dates and author the scan reads: read them, or the filter would let them through.
+                    var direct = _filter != null && job.SourceModified == null ? await spService.GetFileMetadataAsync(job.SourceDriveId, job.SourceItemId) : null;
+                    if (_filter is { } directFilter && directFilter.ExcludeReason(job.SourceName, job.SourceModified ?? direct?.ModifiedDateTime, job.SourceSize ?? direct?.Size, job.SourceMetadata?.CreatedByEmail ?? direct?.CreatedByEmail) is { } directWhy)
                     {
                         result.Status       = CopyStatus.Skipped;
                         result.ErrorMessage = directWhy;
@@ -1088,7 +1139,8 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
                             TargetSubFolderPath            = targetSubFolder,
                             TargetLibraryServerRelativeUrl = job.TargetLibraryServerRelativeUrl,
                             TargetDisplayPath              = $"{job.TargetDisplayPath}/{relativePath}",
-                            IsPage                         = copyPages,
+                            // the Site Pages library can hold other files too (a picture, say): those are copied as files
+                            IsPage                         = copyPages && name.EndsWith(".aspx", StringComparison.OrdinalIgnoreCase),
                             IsFolder                       = false
                         };
 
@@ -1117,6 +1169,18 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
                         allTasks.Add((fileJob, result));
                         if (pendingResults.Count >= 200) await FlushPendingResultsAsync();
                     }
+                }
+                }
+                // One selected item that cannot be read (deleted since it was selected, no access) is one failed row; the others are still
+                // copied. It used to end the whole run, with the items already read never copied.
+                catch (Exception ex) when (!precheckOnly && !cancellationToken.IsCancellationRequested)
+                {
+                    var message = Loc.T("Svc_RootFailed", ex.Message);
+                    if (job.IsFolder || !resultsBySourcePath.TryGetValue(job.SourceDisplayPath, out var failedRow))
+                        AddPending(failedRow = new CopyResult { FileName = job.SourceName, SourcePath = job.SourceDisplayPath, TargetPath = job.TargetDisplayPath });
+                    failedRow.Status       = CopyStatus.Failed;
+                    failedRow.ErrorMessage = message;
+                    activityLog?.Report($"{job.SourceName}: {message}");
                 }
             }
         }
@@ -1259,7 +1323,8 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
                 copyCustomColumns, columnMappings, bulkFieldCache, preflightProgress, activityLog, onFilePacked,
                 reapplyFolderMetadata: preserveMetadata && reapplyFolderMetadata && _filter == null,
                 scannedFolderIdentities: scannedFolderIdentities,
-                emptyFolderKeys: allEmptyFolderPaths);
+                emptyFolderKeys: allEmptyFolderPaths,
+                onFolderIssue: (path, what, why) => FolderIssueReported?.Invoke(Loc.T("Svc_FolderIssue", path, what, why)));
 
             // Permissions: run after the migration job completes so the target items exist.
             // We can't use Graph item IDs here (the migration API doesn't surface them), so we
@@ -1699,19 +1764,24 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
                 // above if the file existed; with IfNewer we only reach here when replacing.
                 bool overwrite = overwriteMode != OverwriteMode.Skip;
 
-                // When overwriting with version history: delete the file first so the imported
-                // versions replace the history rather than being appended to it.
-                if (overwrite && copyVersions)
-                    await spService.DeleteFileIfExistsAsync(job.TargetDriveId, targetParentId, job.SourceName, ct);
-
                 if (copyVersions)
                 {
+                    // When overwriting with version history the old file goes first, so the copied versions replace the history rather than
+                    // being appended to it. That happens only once the first version has been downloaded: deleting before the source was
+                    // read lost the target file whenever the source could not be read.
+                    var replayStarted = false;
+                    SharePointService.RecycledFile? original = null;
+                    async Task ClearTargetAsync()
+                    {
+                        if (overwrite) original = await spService.RecycleFileIfExistsAsync(job.TargetDriveId, targetParentId, job.SourceName, ct);
+                        replayStarted = true;
+                    }
                     try
                     {
-                        targetGraphItemId = await CopyWithVersionsEnhancedRestAsync(job, result, targetParentId, overwrite, maxVersions, ct,
+                        targetGraphItemId = await CopyWithVersionsEnhancedRestAsync(job, result, targetParentId, ClearTargetAsync, maxVersions, ct,
                             copyCustomColumns, columnMappings, bulkFieldCache, preserveMetadata);
                     }
-                    catch (Exception ex)
+                    catch (Exception ex) when (replayStarted)   // before that nothing was written and the target is as it was
                     {
                         // The replay stopped part-way: the target now holds an older version as its current content, and a later
                         // Skip run would see the file and leave it that way for good. Whatever is there was created by this replay
@@ -1719,9 +1789,16 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
                         var removed = true;
                         try { await spService.DeleteFileIfExistsAsync(job.TargetDriveId, targetParentId, job.SourceName); }
                         catch { removed = false; }
-                        if (ex is OperationCanceledException) throw;
+                        var restored = false;
+                        if (original != null && removed)
+                        {
+                            try { restored = await spService.RestoreRecycledFileAsync(original); }
+                            catch { restored = false; }
+                        }
+                        if (ex is OperationCanceledException && (original == null || restored)) throw;
                         throw new InvalidOperationException(
-                            Loc.T(removed ? "Svc_ReplayFailedTargetRemoved" : "Svc_ReplayFailedTargetKept", ex.Message), ex);
+                            Loc.T(!removed ? "Svc_ReplayFailedTargetKept" : original == null ? "Svc_ReplayFailedTargetRemoved"
+                                : restored ? "Svc_ReplayFailedOriginalRestored" : "Svc_ReplayFailedOriginalInBin", ex.Message), ex);
                     }
                 }
                 else
@@ -1857,18 +1934,27 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
             string? metaErr = null;
             if (copyPages && !string.IsNullOrEmpty(job.SourceSiteUrl))
             {
+                // By id: two folders of the library can each hold a page with this name.
+                var srcIds = await spService.GetSharePointIdsAsync(job.SourceDriveId, job.SourceItemId, ct);
+                int? sourcePageId = srcIds.HasValue && int.TryParse(srcIds.Value.listItemId, out var srcNo) ? srcNo : null;
                 var sourceLibRel = await spService.GetLibraryServerRelativeUrlAsync(job.SourceDriveId);
-                var pageRel = $"{sourceLibRel}/{job.SourceName}";
-                System.Diagnostics.Debug.WriteLine($"[CopyCurrentVersion] pre-fetching source canvas…");
-                (pageMeta, metaErr) = await spService.GetPageMetadataAsync(job.SourceSiteUrl, pageRel);
+                (pageMeta, metaErr) = await spService.GetPageMetadataAsync(job.SourceSiteUrl, $"{sourceLibRel}/{job.SourceName}", sourcePageId);
                 System.Diagnostics.Debug.WriteLine(
                     $"[CopyCurrentVersion] GetPageMetadata: {(pageMeta == null ? $"null — {metaErr}" : $"CanvasContent1={pageMeta.CanvasContent1?.Length ?? 0} chars")}");
             }
+            // Stop before anything is touched: creating the stub first removed the existing target page and left an empty one in its place.
+            if (copyPages && pageMeta == null)
+                throw new Exception(Loc.T("Svc_PageReadFailed", metaErr ?? Loc.T("Svc_UnknownError")));
 
-            System.Diagnostics.Debug.WriteLine($"[CopyCurrentVersion] page: creating stub in {targetFolderRelUrl}…");
+            // SharePoint only creates pages in the library root. One that belongs in a folder is built there under a temporary name and moved
+            // into its folder once it is finished.
+            var inFolder = !string.IsNullOrEmpty(job.TargetSubFolderPath);
+            var stubName = inFolder ? $"SmartCopy-{Guid.NewGuid():N}.aspx" : job.SourceName;
+            try
+            {
             (targetItemId, targetSitePagesId) = await spService.CreatePageStubAsync(
-                job.TargetSiteUrl, targetFolderRelUrl,
-                job.TargetDriveId, targetParentId, job.SourceName, overwrite);
+                job.TargetSiteUrl, inFolder ? job.TargetLibraryServerRelativeUrl : targetFolderRelUrl,
+                job.TargetDriveId, inFolder ? "root" : targetParentId, stubName, overwrite && !inFolder, titleFrom: job.SourceName);
             System.Diagnostics.Debug.WriteLine($"[CopyCurrentVersion] stub created: graphItemId={targetItemId} sitePagesId={targetSitePagesId}");
 
             // SavePage + Publish immediately (do not allow any other file operation in between)
@@ -1898,20 +1984,26 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
                 else
                     System.Diagnostics.Debug.WriteLine($"[CopyCurrentVersion] page published OK");
             }
-            else if (copyPages)
-            {
-                // Fail loudly, same as the SavePage branch above: with copyPages ON, a null
-                // pageMeta here means the source canvas genuinely could not be fetched (not the
-                // "content copy disabled" case, which never reaches this branch) — the stub that
-                // CreatePageStubAsync already created is a blank page, and letting the caller mark
-                // this Success hid exactly that.
-                throw new Exception(Loc.T("Svc_PageReadFailed", metaErr ?? Loc.T("Svc_UnknownError")));
-            }
             else
             {
                 // copyPages is deliberately off — pageMeta was never fetched, so this stub is an
                 // intentionally shallow copy, not a failure.
                 result.ErrorMessage = Loc.T("Svc_PageNoContent");
+            }
+            if (inFolder)
+            {
+                if (string.IsNullOrEmpty(targetItemId)) throw new Exception(Loc.T("Svc_PageMoveFailed", job.TargetSubFolderPath, Loc.T("Svc_UnknownError")));
+                try { await spService.MovePageIntoFolderAsync(job.TargetDriveId, targetItemId, targetParentId, job.SourceName, overwrite, ct); }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                { throw new Exception(Loc.T("Svc_PageMoveFailed", job.TargetSubFolderPath, ex.Message), ex); }
+            }
+            }
+            catch when (inFolder)
+            {
+                // Never leave the temporary page behind in the library root.
+                try { await spService.PermanentlyDeleteFileAsync(job.TargetSiteUrl, $"{job.TargetLibraryServerRelativeUrl.TrimEnd('/')}/{stubName}", ct: CancellationToken.None); }
+                catch { /* the failure below is what the user needs to see */ }
+                throw;
             }
         }
         else
@@ -2019,7 +2111,7 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
     //   DeleteItemVersion(U) → removes upload-time version
     // Result: versions 2,4,6,… (2× count) with correct dates AND correct per-version editors.
     private async Task<string?> CopyWithVersionsEnhancedRestAsync(
-        CopyJob job, CopyResult result, string targetParentId, bool overwrite, int maxVersions,
+        CopyJob job, CopyResult result, string targetParentId, Func<Task> clearTarget, int maxVersions,
         CancellationToken ct,
         bool copyCustomColumns = false, List<ColumnMapping>? columnMappings = null,
         Dictionary<string, Dictionary<string, object?>>? bulkFieldCache = null,
@@ -2064,6 +2156,7 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
                     ? await LinkFixing.FixOfficeAsync(ms, job.SourceName, job.TargetDisplayPath, job.VerifyKey, ct) : (null, 0);
                 await using var linkFixedVersionOwner = linkFixedVersion;
                 if (versionLinksFixed > 0) result.ErrorMessage ??= Loc.T("Link_RowNote", versionLinksFixed);
+                if (targetItemId.Length == 0) await clearTarget();
                 targetItemId = await spService.UploadFileAsync(
                     job.TargetDriveId, targetParentId, job.SourceName, linkFixedVersion ?? ms, overwrite: true, ct: ct);
             }
@@ -2116,6 +2209,8 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
 
             result.VersionsCopied++;
         }
+        // Nothing usable came back for the source's history: nothing was written, so this is a failure, not an empty success.
+        if (targetItemId.Length == 0) throw new InvalidOperationException(Loc.T("Svc_NoVersionsRead"));
 
         // Apply custom column values once (on the final version target item)
         if (copyCustomColumns && bulkFieldCache != null && columnMappings != null &&
@@ -2202,12 +2297,8 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
         void ReportFolderPermission(string path, PermissionCopyResult perm)
         {
             if (perm.Error != null) ReportFolderIssue(path, Loc.T("Svc_FolderIssuePermissions"), perm.Error);
-            else if (perm.SkippedPrincipals.Count > 0)
-                ReportFolderIssue(path, Loc.T("Svc_FolderIssuePermissions"),
-                    Loc.T("Svc_PermSkipped", perm.SkippedPrincipals.Count, string.Join(", ", perm.SkippedPrincipals)));
-            else if (perm.FailedRoles is { Count: > 0 })
-                ReportFolderIssue(path, Loc.T("Svc_FolderIssuePermissions"),
-                    Loc.T("Svc_PermFailed", perm.FailedRoles.Count, string.Join(", ", perm.FailedRoles.Take(3))));
+            else if (perm.LeftOutText() is { Length: > 0 } left)
+                ReportFolderIssue(path, Loc.T("Svc_FolderIssuePermissions"), left.TrimStart(';', ' '));
         }
 
         // Folder color is written via the path-based foldercoloring endpoint, so this pass needs the
@@ -2542,12 +2633,9 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
         }
         else
         {
-            detail = perm.Applied == 1 ? Loc.T("Svc_OneRole") : Loc.T("Svc_RolesApplied", perm.Applied);
-            if (perm.SkippedPrincipals.Count > 0)
-                detail += Loc.T("Svc_PermSkipped", perm.SkippedPrincipals.Count, string.Join(", ", perm.SkippedPrincipals));
-            if (perm.FailedRoles is { Count: > 0 })
-                detail += Loc.T("Svc_PermFailed", perm.FailedRoles.Count, string.Join(", ", perm.FailedRoles.Take(3)));
-            status = CopyStatus.Success;
+            detail = (perm.Applied == 1 ? Loc.T("Svc_OneRole") : Loc.T("Svc_RolesApplied", perm.Applied)) + perm.LeftOutText();
+            // a role that could not be granted is a failure, even when others were
+            status = perm.FailedRoles is { Count: > 0 } ? CopyStatus.Failed : CopyStatus.Success;
         }
 
         if (row == null) return;

@@ -106,11 +106,32 @@ public partial class SharePointService
         foreach (var item in byId.Values)
             if (item.Folder != null && item.Deleted == null && nodes.ContainsKey(item.Id!)) before[item.Id!] = OldPathOf(item.Id!);
 
+        // Deletions, renames and moves of what an earlier run saw, worked out before the saved tree is updated below. An item inside a deleted
+        // folder, or inside one that moved, is covered by that folder's own entry.
+        foreach (var item in byId.Values)
+        {
+            if (item.Id == null || item.Root != null || item.Id == rootId || !nodes.TryGetValue(item.Id, out var known)) continue;
+            if (OldPathOf(item.Id) is not { } oldPath) continue;   // it was outside the selected item already
+            if (item.Deleted != null)
+            {
+                if (known.Parent is { } parent && byId.TryGetValue(parent, out var parentItem) && parentItem.Deleted != null) continue;
+                result.SourceChanges.Add(new SourceChange(SourceChangeKind.Deleted, oldPath, string.Empty, known.Folder));
+                continue;
+            }
+            var sameName   = item.Name == null || string.Equals(item.Name, known.Name, StringComparison.Ordinal);
+            var sameParent = item.ParentReference?.Id == null || item.ParentReference.Id == known.Parent;
+            if (sameName && sameParent) continue;
+            var newPath = PathOf(item.Id);
+            result.SourceChanges.Add(new SourceChange(newPath == null ? SourceChangeKind.MovedOut : SourceChangeKind.RenamedOrMoved, oldPath, newPath ?? string.Empty, known.Folder));
+        }
+
+        var knownBefore = nodes.Keys.ToHashSet(StringComparer.Ordinal);
         var entries = new List<SourceFileEntry>();
         foreach (var item in byId.Values)
         {
             ct.ThrowIfCancellationRequested();
-            if (item.Id == null || item.Root != null) continue;
+            // the selected folder itself is listed whenever something inside it changes: it is not a new folder
+            if (item.Id == null || item.Root != null || item.Id == rootId) continue;
             if (item.Deleted != null)
             {
                 if (nodes.Remove(item.Id)) result.DeletedAtSource++;
@@ -126,6 +147,9 @@ public partial class SharePointService
             {
                 if (before.TryGetValue(item.Id, out var old) && old != null && !string.Equals(old, path, StringComparison.Ordinal))
                     result.FolderMoves.Add($"{old} -> {path}");
+                if (item.Package != null || !knownBefore.Contains(item.Id))
+                    result.NewFolders.Add(new DeltaNewFolder(item.Id, item.Name ?? string.Empty, path, item.LastModifiedDateTime, item.CreatedDateTime,
+                        GetIdentityEmail(item.CreatedBy?.User), GetIdentityEmail(item.LastModifiedBy?.User)));
                 continue;
             }
             if (item.File == null) continue;
@@ -133,6 +157,14 @@ public partial class SharePointService
             entries.Add(new SourceFileEntry(driveId, item.Id, item.Name ?? string.Empty, path, item.LastModifiedDateTime, item.Size,
                 Created: item.CreatedDateTime, CreatedByEmail: GetIdentityEmail(item.CreatedBy?.User), ModifiedByEmail: GetIdentityEmail(item.LastModifiedBy?.User)));
         }
+        // Reading the topmost new folder covers the ones inside it.
+        var newPaths = result.NewFolders.Select(n => n.Path).ToHashSet(StringComparer.Ordinal);
+        result.NewFolders.RemoveAll(n =>
+        {
+            for (var slash = n.Path.LastIndexOf('/'); slash > 0; slash = n.Path.LastIndexOf('/', slash - 1))
+                if (newPaths.Contains(n.Path[..slash])) return true;
+            return false;
+        });
         result.Changed = entries.Count;
         result.NewState = new DeltaState { DeltaLink = deltaLink, RootId = rootId, Saved = DateTimeOffset.UtcNow, Nodes = nodes.Values.ToList() };
         return entries;

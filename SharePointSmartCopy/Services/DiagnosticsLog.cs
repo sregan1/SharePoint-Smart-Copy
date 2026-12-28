@@ -30,8 +30,10 @@ public static class DiagnosticsLog
         InstallGlobalHandlers();
     }
 
-    // Keep two months of history, and never more than 200 files, so the folder can't grow forever
-    // (it was never pruned — every run added a file and nothing removed them).
+    // How long and how many log files are kept (Settings; 0 = no limit): two months and 200 files unless changed, so the folder can't grow forever.
+    public static int KeepDays { get; set; } = 60;
+    public static int KeepFiles { get; set; } = 200;
+
     private static void PruneOldLogs()
     {
         try
@@ -39,10 +41,10 @@ public static class DiagnosticsLog
             if (!Directory.Exists(LogDirectory)) return;
             var files = new DirectoryInfo(LogDirectory).GetFiles("*.log")
                 .OrderByDescending(f => f.LastWriteTimeUtc).ToList();
-            var cutoff = DateTime.UtcNow.AddDays(-60);
+            var cutoff = KeepDays > 0 ? DateTime.UtcNow.AddDays(-KeepDays) : DateTime.MinValue;
             for (int i = 0; i < files.Count; i++)
             {
-                if (i >= 200 || files[i].LastWriteTimeUtc < cutoff)
+                if ((KeepFiles > 0 && i >= KeepFiles) || files[i].LastWriteTimeUtc < cutoff)
                     try { files[i].Delete(); } catch { /* in use or locked — leave it */ }
             }
         }
@@ -196,7 +198,9 @@ public static class DiagnosticsLog
                 r.Remove("HasClientSecret");
                 r["ClientId"] = Mask(r["ClientId"]?.GetValue<string>());
                 r["TenantId"] = Mask(r["TenantId"]?.GetValue<string>());
+                r["CertificateThumbprint"] = Mask(r["CertificateThumbprint"]?.GetValue<string>());
             }
+        root["AuditFolder"] = string.IsNullOrEmpty(settings.AuditFolder) ? "" : "(redacted)";
         root["SourceUrl"] = string.IsNullOrEmpty(settings.SourceUrl) ? "" : "(redacted)";
         root["TargetUrl"] = string.IsNullOrEmpty(settings.TargetUrl) ? "" : "(redacted)";
         if (root["IdentityMapping"] is JsonObject map)

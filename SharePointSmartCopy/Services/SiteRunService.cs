@@ -163,6 +163,20 @@ public sealed class SiteRunService(
         }
     }
 
+    // A part of the site (its lists, a library's settings...) that could not be copied: a failed row, so the run does not end looking complete.
+    private void AddFailedPart(string name, string targetPath, string message) =>
+        System.Windows.Application.Current.Dispatcher.Invoke(() => CopyResults.Add(new CopyResult
+        {
+            FileName = name, SourcePath = SourceUrl.TrimEnd('/'), TargetPath = targetPath,
+            Status = CopyStatus.Failed, ErrorMessage = message, IsLibraryCreation = true,
+        }));
+    private void AddFailedPermissions(string name, string targetPath, Exception ex) =>
+        AddPermissionResult(new PermissionCopyResult(name, 0, [], Loc.T("Svc_PermException", ex.Message)), targetPath);
+    private void AddFailedColumns(string listTitle, Exception ex) =>
+        AddColumnCreationResult(listTitle, $"{TargetUrl.TrimEnd('/')}/{listTitle}", ([], [ex.Message]));
+    private void AddFailedStructure(string listTitle, Exception ex) =>
+        AddFailedPart(Loc.T("VM_StructureFailedTitle", listTitle), $"{TargetUrl.TrimEnd('/')}/{listTitle}", ex.Message);
+
     // One source/target pair, start to finish.
     private async Task CopyPairAsync(SitePair pair)
     {
@@ -190,7 +204,8 @@ public sealed class SiteRunService(
                     catch (Exception ex) { levelFailures = [ex.Message]; }
                 }
                 try { await _permissionCopyService.InitializeAsync(TargetUrl.TrimEnd('/'), _copyCts.Token); }
-                catch { /* non-fatal — proceed without permission copy */ }
+                // not fatal: every object that needs the permission levels then says why its permissions were not copied
+                catch (Exception ex) when (!_copyCts.IsCancellationRequested) { PushActivity(Loc.T("Svc_PermException", ex.Message)); }
 
                 if (IsSiteScope)
                 {
@@ -204,8 +219,7 @@ public sealed class SiteRunService(
                         if (perm.HasActivity)
                             AddPermissionResult(perm, TargetUrl.TrimEnd('/'));
                     }
-                    catch (OperationCanceledException) { throw; }
-                    catch { /* non-fatal */ }
+                    catch (Exception ex) when (!_copyCts.IsCancellationRequested) { AddFailedPermissions("Site", TargetUrl.TrimEnd('/'), ex); }
                     if (setup != null)
                     {
                         try
@@ -216,7 +230,11 @@ public sealed class SiteRunService(
                             PushActivity(Loc.T("Perm_SetupDone", outcome.LevelsCreated, outcome.MembersAdded, outcome.AdminsAdded, outcome.Left.Count));
                         }
                         catch (OperationCanceledException) { throw; }
-                        catch (Exception ex) { PushActivity(Loc.T("Perm_SetupFailed", ex.Message)); }
+                        catch (Exception ex)
+                        {
+                            PushActivity(Loc.T("Perm_SetupFailed", ex.Message));
+                            AddFailedPart(Loc.T("Perm_SetupName"), TargetUrl.TrimEnd('/'), Loc.T("Perm_SetupFailed", ex.Message));
+                        }
                     }
                 }
             }
@@ -275,8 +293,10 @@ public sealed class SiteRunService(
             if (IsSiteScope)
             {
                 StatusMessage = Loc.T("VM_ReadingSiteStructure");
-                definitions   = await _libraryCopyService.ReadAllLibraryDefinitionsAsync(
+                (definitions, var unreadable) = await _libraryCopyService.ReadAllLibraryDefinitionsAsync(
                     SourceSiteId, SourceUrl.TrimEnd('/'));
+                foreach (var (title, error) in unreadable.Where(u => _pair.Selection is not { } picked || picked.Includes(u.Title)))
+                    AddFailedPart(title, $"{TargetUrl.TrimEnd('/')}/{title}", Loc.T("VM_LibraryNotRead", error));
                 // "Choose what to copy": only the chosen libraries (a library that is not chosen is left out with its structure).
                 if (_pair.Selection is { } chosen)
                 {
@@ -371,7 +391,7 @@ public sealed class SiteRunService(
                 catch (OperationCanceledException) { throw; }
                 catch (Exception ex)
                 {
-                    System.Diagnostics.Debug.WriteLine($"[LibraryCopy] lookup dependency expansion failed: {ex.Message}");
+                    AddFailedPart(Loc.T("VM_ListsRowTitle"), TargetUrl.TrimEnd('/'), Loc.T("VM_LookupListsNotRead", ex.Message));
                 }
             }
 
@@ -395,7 +415,14 @@ public sealed class SiteRunService(
                 try
                 {
                     StatusMessage = Loc.T("VM_ReadingCustomLists");
-                    foreach (var (srcListId, listTitle, baseTemplate) in await SpService.GetCustomListsAsync(SourceUrl.TrimEnd('/')))
+                    List<(string Id, string Title, int BaseTemplate)> sourceLists = [];
+                    try { sourceLists = await SpService.GetCustomListsAsync(SourceUrl.TrimEnd('/')); }
+                    catch (Exception ex) when (!_copyCts.IsCancellationRequested)
+                    {
+                        // the libraries are still copied; the lists are reported as missing
+                        AddFailedPart(Loc.T("VM_ListsRowTitle"), TargetUrl.TrimEnd('/'), Loc.T("VM_ListsNotRead", ex.Message));
+                    }
+                    foreach (var (srcListId, listTitle, baseTemplate) in sourceLists)
                     {
                         _copyCts.Token.ThrowIfCancellationRequested();
                         if (_pair.Selection is { } chosenLists && !chosenLists.IncludesList(listTitle)) continue;   // "Choose what to copy": a list that is not chosen
@@ -459,7 +486,7 @@ public sealed class SiteRunService(
                     }
                 }
                 catch (OperationCanceledException) { throw; }
-                catch (Exception ex) { StatusMessage = Loc.T("VM_ListCopyWarning", ex.Message); }
+                catch (Exception ex) { AddFailedPart(Loc.T("VM_ListsRowTitle"), TargetUrl.TrimEnd('/'), Loc.T("VM_ListCopyWarning", ex.Message)); }
                 StatusMessage = string.Empty;
 
                 await CopySiteCustomListsAsync(siteLists, preLists, preColumnFailures);
@@ -512,8 +539,7 @@ public sealed class SiteRunService(
                             if (perm.HasActivity)
                                 AddPermissionResult(perm, $"{TargetUrl.TrimEnd('/')}/{def.Title}");
                         }
-                        catch (OperationCanceledException) { throw; }
-                        catch { /* non-fatal */ }
+                        catch (Exception ex) when (!_copyCts.IsCancellationRequested) { AddFailedPermissions(def.Title, $"{TargetUrl.TrimEnd('/')}/{def.Title}", ex); }
                     }
 
                     if (CopyLibraryContent)
@@ -619,7 +645,7 @@ public sealed class SiteRunService(
                                 TargetUrl.TrimEnd('/'), existingListId, def.Columns, def.SourceSiteUrl);
                             AddColumnCreationResult(def.Title, $"{TargetUrl.TrimEnd('/')}/{def.Title}", createdCols);
                         }
-                        catch { }
+                        catch (Exception ex) when (!_copyCts.IsCancellationRequested) { AddFailedColumns(def.Title, ex); }
                     }
 
                     // Existing library: add the content types and views it lacks (nothing it already has is changed).
@@ -632,7 +658,7 @@ public sealed class SiteRunService(
                             await _libraryCopyService.AddMissingStructureAsync(def, TargetUrl.TrimEnd('/'), structListId, isLibrary: true);
                             AppendViewNotes(libResult, def.Title);
                         }
-                        catch (Exception ex) when (ex is not OperationCanceledException) { }
+                        catch (Exception ex) when (!_copyCts.IsCancellationRequested) { AddFailedStructure(def.Title, ex); }
                     }
 
                     if (CopyLibraryContent && !string.IsNullOrEmpty(alreadyEx.DriveId))
@@ -801,7 +827,7 @@ public sealed class SiteRunService(
                                     TargetUrl.TrimEnd('/'), targetListId, def.Columns, def.SourceSiteUrl);
                                 AddColumnCreationResult(colTitle, $"{TargetUrl.TrimEnd('/')}/{colTitle}", createdCols);
                             }
-                            catch { /* non-fatal — column creation best-effort */ }
+                            catch (Exception ex) when (!_copyCts.IsCancellationRequested) { AddFailedColumns(colTitle, ex); }
                         }
                     }
                     else
@@ -826,8 +852,7 @@ public sealed class SiteRunService(
                             if (perm.HasActivity)
                                 AddPermissionResult(perm, $"{TargetUrl.TrimEnd('/')}/{def.Title}");
                         }
-                        catch (OperationCanceledException) { throw; }
-                        catch { /* non-fatal */ }
+                        catch (Exception ex) when (!_copyCts.IsCancellationRequested) { AddFailedPermissions(def.Title, $"{TargetUrl.TrimEnd('/')}/{def.Title}", ex); }
                     }
 
                     if (needsItemCopy)
@@ -850,7 +875,7 @@ public sealed class SiteRunService(
                                 TargetUrl.TrimEnd('/'), alreadyEx.ListId, def.Columns, def.SourceSiteUrl);
                             AddColumnCreationResult(def.Title, $"{TargetUrl.TrimEnd('/')}/{def.Title}", createdCols);
                         }
-                        catch { }
+                        catch (Exception ex) when (!_copyCts.IsCancellationRequested) { AddFailedColumns(def.Title, ex); }
                     }
 
                     // Existing list: add the content types and views it lacks (nothing it already has is changed).
@@ -861,7 +886,7 @@ public sealed class SiteRunService(
                             await _libraryCopyService.AddMissingStructureAsync(def, TargetUrl.TrimEnd('/'), alreadyEx.ListId, isLibrary: false);
                             AppendViewNotes(listResult, def.Title);
                         }
-                        catch (Exception ex) when (ex is not OperationCanceledException) { }
+                        catch (Exception ex) when (!_copyCts.IsCancellationRequested) { AddFailedStructure(def.Title, ex); }
                     }
 
                     if (needsItemCopy && !string.IsNullOrEmpty(alreadyEx.ListId))
@@ -893,28 +918,44 @@ public sealed class SiteRunService(
 
                     if (srcSitePages != null && tgtSitePages != null)
                     {
-                        var pages = await SpService.GetChildrenAsync(
-                            srcSitePages.DriveId, srcSitePages.Id,
-                            srcSitePages.SiteId, srcSitePages.SiteUrl);
+                        // Every folder of the library, not only its top level. A folder that cannot be read is a failed row; the others go on.
+                        var pages   = new List<(SharePointNode Page, string Folder)>();
+                        var folders = new Queue<(string Id, string Path)>([(srcSitePages.Id, string.Empty)]);
+                        while (folders.TryDequeue(out var folder))
+                        {
+                            _copyCts.Token.ThrowIfCancellationRequested();
+                            try
+                            {
+                                foreach (var child in await SpService.GetChildrenAsync(srcSitePages.DriveId, folder.Id, srcSitePages.SiteId, srcSitePages.SiteUrl))
+                                {
+                                    if (child.Type == NodeType.File) pages.Add((child, folder.Path));
+                                    else folders.Enqueue((child.Id, folder.Path.Length == 0 ? child.Name : $"{folder.Path}/{child.Name}"));
+                                }
+                            }
+                            catch (Exception ex) when (folder.Path.Length > 0 && !(ex is OperationCanceledException && _copyCts.Token.IsCancellationRequested))
+                            {
+                                AddFailedPart($"SitePages/{folder.Path}", $"{TargetUrl.TrimEnd('/')}/SitePages/{folder.Path}", Loc.T("VM_SitePagesWarning", ex.Message));
+                            }
+                        }
 
                         var pageJobs = pages
-                            .Where(p => p.Type == NodeType.File)
-                            .Select(p => new CopyJob
+                            .Select(entry => (p: entry.Page, folder: entry.Folder, rel: entry.Folder.Length == 0 ? entry.Page.Name : $"{entry.Folder}/{entry.Page.Name}"))
+                            .Select(x => new CopyJob
                             {
                                 SourceDriveId                  = srcSitePages.DriveId,
-                                SourceItemId                   = p.Id,
-                                SourceName                     = p.Name,
+                                SourceItemId                   = x.p.Id,
+                                SourceName                     = x.p.Name,
                                 SourceSiteUrl                  = SourceUrl.TrimEnd('/'),
-                                SourceDisplayPath              = $"{SourceUrl.TrimEnd('/')}/SitePages/{p.Name}",
+                                SourceDisplayPath              = $"{SourceUrl.TrimEnd('/')}/SitePages/{x.rel}",
                                 TargetDriveId                  = tgtSitePages.DriveId,
                                 TargetParentItemId             = tgtSitePages.Id,
-                                TargetSubFolderPath            = string.Empty,
+                                TargetSubFolderPath            = x.folder,
                                 TargetSiteId                   = TargetSiteId,
                                 TargetSiteUrl                  = TargetUrl.TrimEnd('/'),
-                                TargetDisplayPath              = $"{TargetUrl.TrimEnd('/')}/SitePages/{p.Name}",
+                                TargetDisplayPath              = $"{TargetUrl.TrimEnd('/')}/SitePages/{x.rel}",
                                 TargetLibraryServerRelativeUrl = tgtSitePages.ServerRelativePath ?? string.Empty,
                                 IsFolder                       = false,
-                                IsPage                         = true,
+                                IsPage                         = x.p.Name.EndsWith(".aspx", StringComparison.OrdinalIgnoreCase),
                             })
                             .ToList();
 
@@ -997,7 +1038,8 @@ public sealed class SiteRunService(
                 catch (OperationCanceledException) { throw; }
                 catch (Exception ex)
                 {
-                    StatusMessage = Loc.T("VM_SitePagesWarning", ex.Message);
+                    // this message was cleared straight away, so a site whose pages were never copied looked complete
+                    AddFailedPart("SitePages", $"{TargetUrl.TrimEnd('/')}/SitePages", Loc.T("VM_SitePagesWarning", ex.Message));
                 }
                 StatusMessage = string.Empty;
             }
@@ -1023,8 +1065,7 @@ public sealed class SiteRunService(
                         System.Windows.Application.Current.Dispatcher.Invoke(() => CopyResults.Add(lookupResult));
                     }
                 }
-                catch (OperationCanceledException) { throw; }
-                catch { /* best effort */ }
+                catch (Exception ex) when (!_copyCts.IsCancellationRequested) { AddFailedPart(Loc.T("VM_SiteLookupColumns"), TargetUrl.TrimEnd('/'), ex.Message); }
             }
             // Navigation (Quick Launch and Top Navigation) is copied with the site structure above (LibraryCopyService.CopySiteStructureAsync):
             // it only adds nodes the target does not have and reports each failure. A second pass that deleted every target node first
@@ -1142,8 +1183,7 @@ public sealed class SiteRunService(
                             if (perm.HasActivity)
                                 AddPermissionResult(perm, $"{TargetUrl.TrimEnd('/')}/{listTitle}");
                         }
-                        catch (OperationCanceledException) { throw; }
-                        catch { }
+                        catch (Exception ex) when (!_copyCts.IsCancellationRequested) { AddFailedPermissions(listTitle, $"{TargetUrl.TrimEnd('/')}/{listTitle}", ex); }
                     }
 
                     if (CopyLibraryContent)
@@ -1166,7 +1206,7 @@ public sealed class SiteRunService(
                                 TargetUrl.TrimEnd('/'), alreadyEx.ListId, definition.Columns, definition.SourceSiteUrl);
                             AddColumnCreationResult(listTitle, $"{TargetUrl.TrimEnd('/')}/{listTitle}", createdCols);
                         }
-                        catch { }
+                        catch (Exception ex) when (!_copyCts.IsCancellationRequested) { AddFailedColumns(listTitle, ex); }
                     }
 
                     // Existing list: add the content types and views it lacks (nothing it already has is changed).
@@ -1177,7 +1217,7 @@ public sealed class SiteRunService(
                             await _libraryCopyService.AddMissingStructureAsync(definition, TargetUrl.TrimEnd('/'), alreadyEx.ListId, isLibrary: false);
                             AppendViewNotes(listResult, definition.Title);
                         }
-                        catch (Exception ex) when (ex is not OperationCanceledException) { }
+                        catch (Exception ex) when (!_copyCts.IsCancellationRequested) { AddFailedStructure(definition.Title, ex); }
                     }
 
                     if (CopyLibraryContent && !string.IsNullOrEmpty(alreadyEx.ListId))
@@ -1195,7 +1235,7 @@ public sealed class SiteRunService(
             }
         }
         catch (OperationCanceledException) { throw; }
-        catch (Exception ex) { StatusMessage = Loc.T("VM_ListCopyWarning", ex.Message); }
+        catch (Exception ex) { AddFailedPart(Loc.T("VM_ListsRowTitle"), TargetUrl.TrimEnd('/'), Loc.T("VM_ListCopyWarning", ex.Message)); }
         StatusMessage = string.Empty;
     }
 
@@ -1238,8 +1278,13 @@ public sealed class SiteRunService(
         // when the same items are re-run and best-effort for a partial selection.
         var existingTargetItems = await SpService.GetListItemTitlesAsync(
             TargetUrl.TrimEnd('/'), targetListId, _copyCts!.Token);
+        // What earlier runs copied is remembered item by item (ListItemMap) and found through that, whatever its title is now. Titles are only
+        // for the rest: items copied before the map existed, or by another PC. An item the map knows is never matched by title.
+        var itemMap      = ListItemMap.Open(SourceUrl, def.SourceListId ?? string.Empty, TargetUrl, targetListId);
+        var claimed      = itemMap.ClaimedTargets();
+        var existingById = existingTargetItems.GroupBy(t => t.Id).ToDictionary(g => g.Key, g => g.First());
         var existingByTitle = new Dictionary<string, Queue<(string Id, DateTimeOffset? Modified)>>(StringComparer.OrdinalIgnoreCase);
-        foreach (var t in existingTargetItems.OrderBy(t => long.TryParse(t.Id, out var n) ? n : long.MaxValue))
+        foreach (var t in existingTargetItems.Where(t => !claimed.Contains(t.Id)).OrderBy(t => long.TryParse(t.Id, out var n) ? n : long.MaxValue))
         {
             if (!existingByTitle.TryGetValue(t.Title, out var queue))
                 existingByTitle[t.Title] = queue = new();
@@ -1319,6 +1364,8 @@ public sealed class SiteRunService(
             return result;
         }
 
+        try
+        {
         foreach (var item in items)
         {
             _copyCts.Token.ThrowIfCancellationRequested();
@@ -1351,13 +1398,19 @@ public sealed class SiteRunService(
             string? createdByEmail  = PreserveMetadata && item.TryGetValue("AuthorEmail", out var ae) ? ae?.ToString() : null;
             string? modifiedByEmail = PreserveMetadata && item.TryGetValue("EditorEmail", out var ee) ? ee?.ToString() : null;
 
-            // A blank/missing source title matches the target's blank-title items (stored under "").
+            // The item this one was copied to before; one that was deleted at the target since is created again.
+            // Otherwise by title: a blank/missing source title matches the target's blank-title items (stored under "").
             (string Id, DateTimeOffset? Modified)? existing =
-                existingByTitle.TryGetValue(itemTitle ?? string.Empty, out var matchQueue) && matchQueue.Count > 0
+                itemId != null && itemMap.TargetOf(itemId) is { } mappedTarget
+                    ? existingById.TryGetValue(mappedTarget, out var mappedItem) ? (mappedItem.Id, mappedItem.Modified) : null
+                : existingByTitle.TryGetValue(itemTitle ?? string.Empty, out var matchQueue) && matchQueue.Count > 0
                     ? matchQueue.Dequeue() : null;
             // An item already at the target (skipped or updated) is the copy of this one too, for lookups.
             if (existing is { } alreadyThere && int.TryParse(alreadyThere.Id, out var alreadyNo) && int.TryParse(itemId, out var itemNo))
+            {
                 SpService.RecordCopiedItem(targetListId, itemNo, alreadyNo);
+                itemMap.Set(itemId!, alreadyThere.Id);
+            }
             var hasUniquePerms = item.TryGetValue("HasUniqueRoleAssignments", out var hurv) && hurv is true;
             try
             {
@@ -1439,7 +1492,10 @@ public sealed class SiteRunService(
 
                 // Remember which target item this source item became: lookup values pointing at it are resolved through this.
                 if (resolvedTargetItemId != null && int.TryParse(resolvedTargetItemId, out var copiedTargetNo) && int.TryParse(itemId, out var copiedSourceNo))
+                {
                     SpService.RecordCopiedItem(targetListId, copiedSourceNo, copiedTargetNo);
+                    itemMap.Set(itemId!, resolvedTargetItemId);
+                }
 
                 if (CopyPermissions && resolvedTargetItemId != null && hasUniquePerms)
                 {
@@ -1475,5 +1531,7 @@ public sealed class SiteRunService(
                 listResult.Status       = CopyStatus.Failed;
             }
         }
+        }
+        finally { itemMap.Save(); }   // also when the run is canceled: what was copied is copied
     }
 }

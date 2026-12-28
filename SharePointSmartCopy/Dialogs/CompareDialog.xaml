@@ -145,7 +145,7 @@
                               ScrollViewer.VerticalScrollBarVisibility="Visible"
                               Padding="4">
                         <TreeView.ItemContainerStyle>
-                            <Style TargetType="TreeViewItem">
+                            <Style TargetType="TreeViewItem" BasedOn="{StaticResource {x:Type TreeViewItem}}">
                                 <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}"/>
                                 <EventSetter Event="Expanded" Handler="SourceTreeItem_Expanded"/>
                             </Style>
@@ -162,7 +162,7 @@
                               ScrollViewer.VerticalScrollBarVisibility="Visible"
                               Padding="4">
                         <TreeView.ItemContainerStyle>
-                            <Style TargetType="TreeViewItem">
+                            <Style TargetType="TreeViewItem" BasedOn="{StaticResource {x:Type TreeViewItem}}">
                                 <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}"/>
                                 <EventSetter Event="Expanded" Handler="SourceItemsTreeItem_Expanded"/>
                             </Style>
@@ -218,7 +218,7 @@
                               ScrollViewer.VerticalScrollBarVisibility="Visible"
                               Padding="4">
                         <TreeView.ItemContainerStyle>
-                            <Style TargetType="TreeViewItem">
+                            <Style TargetType="TreeViewItem" BasedOn="{StaticResource {x:Type TreeViewItem}}">
                                 <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}"/>
                                 <EventSetter Event="Expanded" Handler="TargetTreeItem_Expanded"/>
                             </Style>

@@ -135,10 +135,14 @@ public partial class SharePointService
     // Reads page metadata from a SharePoint modern page using a two-step SitePages API lookup.
     // Step 1: find the page's integer ID by filename ($filter avoids any path encoding issues).
     // Step 2: fetch the full content by that ID (/_api/sitepages/pages/{id}).
+    // pageId (the page's list item id, which is also its SitePages id) skips step 1: a name alone is not enough when two folders of the
+    // library hold a page with the same name. The name is then only the fallback, and only when exactly one page has it.
     // Returns (metadata, null) on success, (null, errorMessage) on failure.
     public async Task<(PageMetadata? meta, string? error)> GetPageMetadataAsync(
-        string siteUrl, string pageServerRelativeUrl)
+        string siteUrl, string pageServerRelativeUrl, int? knownPageId = null)
     {
+        if (knownPageId is { } known) return await ReadPageByIdAsync(siteUrl, known);
+
         var fileName    = System.IO.Path.GetFileName(pageServerRelativeUrl.Replace('\\', '/'));
         // The OData quote-doubling alone isn't enough — the result still gets interpolated
         // directly into the query string. A page named "Q3 #Review.aspx" truncated the request
@@ -174,6 +178,7 @@ public partial class SharePointService
             using var doc = JsonDocument.Parse(body);
             if (doc.RootElement.TryGetProperty("value", out var arr))
             {
+                if (arr.GetArrayLength() > 1) return (null, Loc.T("Svc_Sp_PageNameNotUnique", fileName));
                 foreach (var item in arr.EnumerateArray())
                 {
                     if (item.TryGetProperty("Id", out var idProp))
@@ -196,7 +201,12 @@ public partial class SharePointService
             return (null, Loc.T("Svc_Sp_PageNotFoundIn", fileName));
         }
 
-        // Step 2: fetch full content by integer ID
+        return await ReadPageByIdAsync(siteUrl, pageId);
+    }
+
+    // Step 2: fetch full content by integer ID
+    private async Task<(PageMetadata? meta, string? error)> ReadPageByIdAsync(string siteUrl, int pageId)
+    {
         var pageUrl = $"{siteUrl.TrimEnd('/')}/_api/sitepages/pages({pageId})" +
                       "?$select=Title,CanvasContent1,LayoutWebpartsContent,BannerImageUrl,Description,PageLayoutType,PromotedState";
         System.Diagnostics.Debug.WriteLine($"[GetPageMetadata] step2 GET {pageUrl}");

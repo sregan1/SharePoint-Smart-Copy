@@ -29,14 +29,16 @@ public partial class MainViewModel : ObservableObject
         var (taxRemapped, taxSkipped) = SpService.TaxonomyStats;
         if (_libraryCopyService.TermStoreNotes.Count > 0 || taxRemapped + taxSkipped > 0)
         {
+            foreach (var note in _libraryCopyService.TermStoreNotes) PushActivity(note);   // the row below shows only the first few
             var parts = new List<string>(_libraryCopyService.TermStoreNotes.Take(6));
+            if (_libraryCopyService.TermsFailed > 0) parts.Insert(0, Loc.T("Svc_Term_FailedCount", _libraryCopyService.TermsFailed));
             if (taxRemapped + taxSkipped > 0) parts.Add(Loc.T("VM_TaxonomySummary", taxRemapped, taxSkipped));
             System.Windows.Application.Current.Dispatcher.Invoke(() => CopyResults.Add(new CopyResult
             {
                 FileName          = Loc.T("VM_TaxonomySummaryTitle"),
                 SourcePath        = string.Empty,
                 TargetPath        = _runSitePairs.Count > 1 ? Loc.T("VM_AllSites") : TargetUrl.TrimEnd('/'),
-                Status            = taxSkipped > 0 ? CopyStatus.Failed : CopyStatus.Success,
+                Status            = taxSkipped > 0 || _libraryCopyService.TermsFailed > 0 ? CopyStatus.Failed : CopyStatus.Success,
                 ErrorMessage      = string.Join(" ", parts),
                 IsLibraryCreation = true,
                 SiteLabel         = _runSitePairs.Count > 1 ? Loc.T("VM_AllSites") : string.Empty,
@@ -77,6 +79,8 @@ public partial class MainViewModel : ObservableObject
         _copyEndTime   = null;
         // Library / site runs get the same crash journal as a file copy (SaveReport completes it), and the
         // same fresh "people the target can't find" log.
+        BeginRunLog();
+        AddMissingJobParts();
         BeginRunJournal();
         SpService.Unresolved.Clear();
         SpService.ClearLookupCache();   // lookup values resolve against the target as it is NOW
@@ -177,6 +181,7 @@ public partial class MainViewModel : ObservableObject
         try
         {
             await new SiteRunService(this, SpService, _libraryCopyService, _copyService, _permissionCopyService, _copyCts).RunPairsAsync(pairs, multiSite);
+            _runReachedEnd = true;
         }
         catch (OperationCanceledException)
         {
@@ -184,7 +189,7 @@ public partial class MainViewModel : ObservableObject
             // The sites that were never reached.
             foreach (var p in pairs.Where(p => multiSite && string.IsNullOrEmpty(p.RunStatus))) p.RunStatus = Loc.T("VM_SiteRunCancelled");
         }
-        catch (Exception ex)              { StatusMessage = Loc.T("VM_LibraryCopyError", ex.Message); }
+        catch (Exception ex)              { SetRunError(Loc.T("VM_LibraryCopyError", ex.Message), ex); }
         finally
         {
             CopyResults.CollectionChanged -= stampSite;

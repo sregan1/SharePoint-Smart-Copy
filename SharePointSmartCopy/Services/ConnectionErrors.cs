@@ -39,7 +39,7 @@ public static class ConnectionErrors
     // needsSettings: the fix is in Settings (so the UI offers an "Open Settings" button).
     public static (string Message, bool NeedsSettings) Translate(Exception ex, bool isConfigured)
     {
-        if (ex is NotASiteAddressException) return (ex.Message, false);
+        if (ex is NotASiteAddressException or SignInRequiredException) return (ex.Message, false);
         if (!isConfigured)
             return (Loc.T("Err_NoRegistration"), true);
 

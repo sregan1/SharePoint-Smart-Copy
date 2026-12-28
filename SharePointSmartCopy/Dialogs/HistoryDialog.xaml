@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:conv="clr-namespace:SharePointSmartCopy.Converters"
         Title="{loc:Loc Ui_CopyHistory}"
-        Width="980" Height="620" MinWidth="760" MinHeight="480"
+        Width="1040" Height="660" MinWidth="760" MinHeight="480"
         WindowStartupLocation="CenterOwner"
         FocusManager.FocusedElement="{Binding ElementName=ReportList}"
         Background="{DynamicResource WindowBgBrush}">
@@ -11,6 +11,8 @@
     <Window.Resources>
         <!-- The run list shows a site summary and notes only when a run has them (a run of several sites, or one with folder issues). -->
         <conv:BoolToVisibilityConverter x:Key="BoolToVis"/>
+        <conv:SitePathConverter x:Key="SitePath"/>
+        <conv:CopyStatusToColorConverter x:Key="StatusColor"/>
     </Window.Resources>
 
     <Grid Margin="20" TextElement.Foreground="{DynamicResource TextPrimaryBrush}">
@@ -28,12 +30,19 @@
                 <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="16"/>
                 <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
-            <Image Grid.Column="0" Source="pack://application:,,,/Resources/logo.png"
-                   Height="70" VerticalAlignment="Center"
+            <Image Grid.Column="0" Source="pack://application:,,,/Resources/logo-mark.png"
+                   Height="40" VerticalAlignment="Center"
                    RenderOptions.BitmapScalingMode="HighQuality"/>
-            <TextBlock Grid.Column="2" Text="{loc:Loc Ui_HistoryIntro}" FontSize="13" TextWrapping="Wrap"
-                       Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+            <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                <TextBlock Text="{loc:Loc Ui_CopyHistory}" FontSize="18" FontWeight="SemiBold"/>
+                <TextBlock Text="{loc:Loc Ui_HistoryIntro}" FontSize="13" TextWrapping="Wrap" Margin="0,4,0,0"
+                           Foreground="{DynamicResource TextSecondaryBrush}"/>
+            </StackPanel>
+            <!-- About every run on this PC, not the selected one: so not among the buttons below. -->
+            <Button Grid.Column="3" Content="{loc:Loc Ui_ExportAudit}" ToolTip="{loc:Loc Settings_AuditHelp}" Style="{StaticResource SecondaryBtn}"
+                    Click="AuditButton_Click" VerticalAlignment="Center" Margin="16,0,0,0"/>
         </Grid>
 
         <!-- Main area -->
@@ -67,9 +76,10 @@
 
                 <ListBox Grid.Row="2" x:Name="ReportList" Visibility="Collapsed" AutomationProperties.Name="{loc:Loc Ui_PreviousRuns}"
                          BorderBrush="{DynamicResource BorderLightBrush}" BorderThickness="1" Background="{DynamicResource SurfaceBrush}"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                          SelectionChanged="ReportList_SelectionChanged">
                     <ListBox.ItemContainerStyle>
-                        <Style TargetType="ListBoxItem">
+                        <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
                             <Setter Property="Padding" Value="10,8"/>
                             <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
                         </Style>
@@ -90,7 +100,17 @@
                                            Foreground="{DynamicResource TextTertiaryBrush}"
                                            Visibility="{Binding IsMultiSite, Converter={StaticResource BoolToVis}}"/>
                                 <TextBlock Text="{Binding ThrottleSummary}" FontSize="10" TextWrapping="Wrap" Margin="0,2,0,0"
-                                           Foreground="{DynamicResource TextTertiaryBrush}"/>
+                                           Foreground="{DynamicResource TextTertiaryBrush}">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Style.Triggers>
+                                                <Trigger Property="Text" Value="">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                </Trigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
                                 <TextBlock Text="{Binding NotesText}" FontSize="10" TextWrapping="Wrap" Margin="0,2,0,0"
                                            Foreground="{DynamicResource TextTertiaryBrush}"
                                            Visibility="{Binding HasNotes, Converter={StaticResource BoolToVis}}"/>
@@ -122,28 +142,22 @@
                 <!-- Summary cards for selected report -->
                 <StackPanel Grid.Row="2" x:Name="SummaryCards"
                             Orientation="Horizontal" Visibility="Collapsed">
-                    <Border Style="{StaticResource SummaryCard}" Padding="16,8" Margin="0,0,8,0" MinWidth="90"
-                            Background="{DynamicResource SuccessBgBrush}" BorderBrush="{DynamicResource SuccessBrush}">
+                    <Border x:Name="SucceededBox" Style="{StaticResource SuccessCard}" Padding="16,8" Margin="0,0,8,0" MinWidth="90">
                         <StackPanel>
-                            <TextBlock x:Name="SuccessCard" Text="0" FontSize="22" FontWeight="Bold"
-                                       Foreground="{DynamicResource SuccessBrush}" HorizontalAlignment="Center"/>
-                            <TextBlock Text="{loc:Loc Ui_Succeeded}" Foreground="{DynamicResource SuccessBrush}" FontSize="11" HorizontalAlignment="Center"/>
+                            <TextBlock x:Name="SuccessCard" Text="0" FontSize="22" FontWeight="Bold" HorizontalAlignment="Center"/>
+                            <TextBlock Text="{loc:Loc Ui_Succeeded}" FontSize="11" HorizontalAlignment="Center"/>
                         </StackPanel>
                     </Border>
-                    <Border Style="{StaticResource SummaryCard}" Padding="16,8" Margin="0,0,8,0" MinWidth="90"
-                            Background="{DynamicResource DangerBgBrush}" BorderBrush="{DynamicResource DangerBrush}">
+                    <Border x:Name="FailedBox" Style="{StaticResource DangerCard}" Padding="16,8" Margin="0,0,8,0" MinWidth="90">
                         <StackPanel>
-                            <TextBlock x:Name="FailedCard" Text="0" FontSize="22" FontWeight="Bold"
-                                       Foreground="{DynamicResource DangerBrush}" HorizontalAlignment="Center"/>
-                            <TextBlock Text="{loc:Loc Ui_Failed2}" Foreground="{DynamicResource DangerBrush}" FontSize="11" HorizontalAlignment="Center"/>
+                            <TextBlock x:Name="FailedCard" Text="0" FontSize="22" FontWeight="Bold" HorizontalAlignment="Center"/>
+                            <TextBlock Text="{loc:Loc Ui_Failed2}" FontSize="11" HorizontalAlignment="Center"/>
                         </StackPanel>
                     </Border>
-                    <Border Style="{StaticResource SummaryCard}" Padding="16,8" Margin="0" MinWidth="90"
-                            Background="{DynamicResource WarningBgBrush}" BorderBrush="{DynamicResource WarningBrush}">
+                    <Border x:Name="SkippedBox" Style="{StaticResource WarningCard}" Padding="16,8" Margin="0" MinWidth="90">
                         <StackPanel>
-                            <TextBlock x:Name="SkippedCard" Text="0" FontSize="22" FontWeight="Bold"
-                                       Foreground="{DynamicResource WarningTextBrush}" HorizontalAlignment="Center"/>
-                            <TextBlock Text="{loc:Loc Ui_Skipped2}" Foreground="{DynamicResource WarningTextBrush}" FontSize="11" HorizontalAlignment="Center"/>
+                            <TextBlock x:Name="SkippedCard" Text="0" FontSize="22" FontWeight="Bold" HorizontalAlignment="Center"/>
+                            <TextBlock Text="{loc:Loc Ui_Skipped2}" FontSize="11" HorizontalAlignment="Center"/>
                         </StackPanel>
                     </Border>
                 </StackPanel>
@@ -158,20 +172,41 @@
                               AlternatingRowBackground="{DynamicResource SurfaceAltBrush}" BorderThickness="0"
                               ScrollViewer.HorizontalScrollBarVisibility="Auto">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="{loc:Loc Ui_FileName}"   Binding="{Binding FileName}"   Width="200"/>
-                            <DataGridTemplateColumn Header="{loc:Loc Ui_Status}" Width="110">
+                            <DataGridTextColumn Header="{loc:Loc Ui_FileName}"   Binding="{Binding FileName}"   Width="170" MinWidth="130"/>
+                            <DataGridTemplateColumn Header="{loc:Loc Ui_Status}" Width="105" MinWidth="95">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <TextBlock Text="{Binding StatusDisplay}" Margin="4,2"
-                                                   Foreground="{Binding StatusColor}"
+                                                   Foreground="{Binding Status, Converter={StaticResource StatusColor}}"
                                                    FontWeight="SemiBold" FontSize="12"/>
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
-                            <DataGridTextColumn Header="{loc:Loc Ui_SourcePath}" Binding="{Binding SourcePath}" Width="220"/>
-                            <DataGridTextColumn Header="{loc:Loc Ui_TargetPath}" Binding="{Binding TargetPath}" Width="220"/>
-                            <DataGridTextColumn Header="{loc:Loc Ui_Versions2}"    Binding="{Binding VersionsCopied}" Width="65"/>
-                            <DataGridTextColumn Header="{loc:Loc Ui_Error}"       Binding="{Binding ErrorMessage}"  Width="200"/>
+                            <DataGridTextColumn Header="{loc:Loc Ui_SourcePath}" Binding="{Binding SourcePath, Converter={StaticResource SitePath}}" SortMemberPath="SourcePath" ClipboardContentBinding="{Binding SourcePath}" Width="160" MinWidth="110">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="ToolTip" Value="{Binding SourcePath}"/>
+                                        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Header="{loc:Loc Ui_TargetPath}" Binding="{Binding TargetPath, Converter={StaticResource SitePath}}" SortMemberPath="TargetPath" ClipboardContentBinding="{Binding TargetPath}" Width="160" MinWidth="110">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="ToolTip" Value="{Binding TargetPath}"/>
+                                        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Header="{loc:Loc Ui_Versions2}"    Binding="{Binding VersionsCopied}" Width="75" MinWidth="70"/>
+                            <DataGridTextColumn Header="{loc:Loc Ui_Error}"       Binding="{Binding ErrorMessage}"  Width="*" MinWidth="150">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="ToolTip" Value="{Binding ErrorMessage}"/>
+                                        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
                         </DataGrid.Columns>
                     </DataGrid>
                     <TextBlock x:Name="EmptyHint" Style="{StaticResource GhostText}"
@@ -186,34 +221,12 @@
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
-            <Grid Grid.Row="0">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-
-                <Button Grid.Column="0" x:Name="DeleteButton" Content="{loc:Loc Ui_DeleteRun}"
-                        Style="{StaticResource DangerBtn}"
-                        IsEnabled="False" Click="DeleteButton_Click"/>
-
-                <!-- Cancel is alone in this column now — the status message moved to its own
-                     full-width row below, so this button is never at the mercy of unbounded status
-                     text length (that was the earlier bug: sharing a column with it either pushed
-                     Cancel out of view, or truncating the text to protect Cancel cut the message off
-                     instead — neither is acceptable, so they no longer share space at all). -->
-                <Button Grid.Column="1" x:Name="VerifyCancelButton" Content="{loc:Loc Ui_Cancel}" Style="{StaticResource DangerBtn}"
-                        Visibility="Collapsed" Margin="16,0,0,0" HorizontalAlignment="Left"
-                        Click="VerifyCancelButton_Click"/>
-
-                <Button Grid.Column="2" Content="{loc:Loc Ui_Close}" Style="{StaticResource SecondaryBtn}" IsCancel="True" Click="Close_Click" VerticalAlignment="Center"/>
-            </Grid>
-
-            <!-- The actions for the selected run: a wrapping row of its own, so none of them can run off the edge of the dialog. -->
-            <WrapPanel Grid.Row="1" HorizontalAlignment="Right" Margin="0,12,0,0">
+            <!-- The actions for the selected run, Delete last; they wrap, so none can run off the edge. Close keeps its place. -->
+            <DockPanel Grid.Row="0">
+                <Button DockPanel.Dock="Right" Content="{loc:Loc Ui_Close}" Style="{StaticResource SecondaryBtn}" IsCancel="True" Click="Close_Click" VerticalAlignment="Top" Margin="12,0,0,0"/>
+                <WrapPanel>
                     <TextBlock Text="{loc:Loc Ui_HistorySelectedRun}" VerticalAlignment="Center" Margin="0,0,10,6" FontSize="12"
                                Foreground="{DynamicResource TextSecondaryBrush}"/>
                     <Button x:Name="ExportButton" Content="{loc:Loc Ui_ExportCsv}"
@@ -250,13 +263,17 @@
                             </TextBlock>
                         </StackPanel>
                     </CheckBox>
-
-            </WrapPanel>
+                    <Button x:Name="VerifyCancelButton" Content="{loc:Loc Ui_Cancel}" Style="{StaticResource DangerBtn}"
+                            Visibility="Collapsed" Margin="0,0,10,6" Click="VerifyCancelButton_Click"/>
+                    <Button x:Name="DeleteButton" Content="{loc:Loc Ui_DeleteRun}" Style="{StaticResource DangerBtn}"
+                            IsEnabled="False" Margin="6,0,0,6" Click="DeleteButton_Click"/>
+                </WrapPanel>
+            </DockPanel>
 
             <!-- Full-width row, own line below the buttons — wraps rather than truncates, so a long
                  status message (file counts, deep-verify progress, throttle notices) is always fully
                  visible instead of being clipped by a narrow shared column. -->
-            <TextBlock Grid.Row="2" x:Name="VerifyStatus" FontSize="12" Visibility="Collapsed"
+            <TextBlock Grid.Row="1" x:Name="VerifyStatus" FontSize="12" Visibility="Collapsed"
                        Margin="0,6,0,0" TextWrapping="Wrap"
                        Foreground="{DynamicResource TextTertiaryBrush}"/>
         </Grid>

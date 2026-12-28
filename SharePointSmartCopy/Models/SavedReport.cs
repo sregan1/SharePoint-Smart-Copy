@@ -38,16 +38,6 @@ public class SavedReportItem
         CopyStatus.Cancelled => Loc.T("VM_StatusCancelledBlocked"),
         _                    => Status.ToString()
     };
-
-    [JsonIgnore]
-    public string StatusColor => Status switch
-    {
-        CopyStatus.Success   => "#107C10",
-        CopyStatus.Failed    => "#A4262C",
-        CopyStatus.Skipped   => "#797775",
-        CopyStatus.Cancelled => "#797775",
-        _                    => "#323130"
-    };
 }
 
 // Root scan scope for a saved run, captured at save time so a "Verify" re-scan can be launched
@@ -62,6 +52,7 @@ public class SavedReportRoot
     public string SourceName { get; set; } = string.Empty;
     public bool IsFolder { get; set; }
     public bool IsLibrary { get; set; }
+    public bool IsPage { get; set; }
     public string TargetDriveId { get; set; } = string.Empty;
     public string TargetParentItemId { get; set; } = string.Empty;
     public string TargetSubFolderPath { get; set; } = string.Empty;
@@ -90,6 +81,8 @@ public class SavedReport
     // True for a run recovered from its crash journal (the app closed or crashed before the run finished):
     // the counts cover only the items that had finished, and TotalCount is unknown. See RunJournal.
     public bool Interrupted { get; set; }
+    // What stopped the run before its end (empty when it reached it): the counts then cover only what was reached.
+    public string RunError { get; set; } = string.Empty;
     // People the target could not find in a cross-tenant run (empty otherwise) — see UnresolvedIdentityLog.
     public List<UnresolvedUser> UnresolvedUsers { get; set; } = [];
     public int TotalCount { get; set; }
@@ -135,7 +128,9 @@ public class SavedReport
     public string SizeDisplay => TotalSize > 0 ? SizeFormatter.FormatBytes(TotalSize) : string.Empty;
 
     [JsonIgnore]
-    public string Summary => Interrupted ? Loc.T("VM_SummaryInterrupted", SuccessCount, FailedCount, SkippedCount, CancelledCount, DurationDisplay, SizeSummarySuffix) :
+    public string Summary => (RunError.Length > 0 ? Loc.T("VM_SummaryRunError") + "  ·  " : string.Empty) + CountsSummary;
+
+    private string CountsSummary => Interrupted ? Loc.T("VM_SummaryInterrupted", SuccessCount, FailedCount, SkippedCount, CancelledCount, DurationDisplay, SizeSummarySuffix) :
         CancelledCount > 0
         ? Loc.T("VM_SummaryWithCancelled", SuccessCount, FailedCount, SkippedCount, CancelledCount, DurationDisplay, SizeSummarySuffix)
         : Loc.T("VM_Summary", SuccessCount, FailedCount, SkippedCount, DurationDisplay, SizeSummarySuffix);
@@ -165,6 +160,8 @@ public class SavedReportSummary
     // True for a run recovered from its crash journal (the app closed or crashed before the run finished):
     // the counts cover only the items that had finished, and TotalCount is unknown. See RunJournal.
     public bool Interrupted { get; set; }
+    // What stopped the run before its end (empty when it reached it): the counts then cover only what was reached.
+    public string RunError { get; set; } = string.Empty;
     // People the target could not find in a cross-tenant run (empty otherwise) — see UnresolvedIdentityLog.
     public List<UnresolvedUser> UnresolvedUsers { get; set; } = [];
     public int TotalCount { get; set; }
@@ -194,9 +191,9 @@ public class SavedReportSummary
     // What the History list shows for the source and the target: the address for an ordinary run, "3 sites: A, B, C" for a multi-site
     // one (the Source/Target URLs themselves stay real addresses, as the report file name and Verify use them).
     [JsonIgnore]
-    public string SourceDisplay => Sites.Count > 1 ? SiteList(Sites.Select(x => x.Label)) : SourceUrl;
+    public string SourceDisplay => Sites.Count > 1 ? SiteList(Sites.Select(x => x.Label)) : SiteUrlHelperShort(SourceUrl);
     [JsonIgnore]
-    public string TargetDisplay => Sites.Count > 1 ? SiteList(Sites.Select(x => SiteUrlHelperShort(x.TargetUrl))) : TargetUrl;
+    public string TargetDisplay => Sites.Count > 1 ? SiteList(Sites.Select(x => SiteUrlHelperShort(x.TargetUrl))) : SiteUrlHelperShort(TargetUrl);
     // One line per site: its name, how it ended and its counts.
     [JsonIgnore]
     public string SitesDetail => string.Join("\n", Sites.Select(x => $"{x.Label}: {x.Status}{(string.IsNullOrEmpty(x.Summary) ? "" : " (" + x.Summary + ")")}"));
@@ -235,7 +232,9 @@ public class SavedReportSummary
     public string SizeDisplay => TotalSize > 0 ? SizeFormatter.FormatBytes(TotalSize) : string.Empty;
 
     [JsonIgnore]
-    public string Summary => Interrupted ? Loc.T("VM_SummaryInterrupted", SuccessCount, FailedCount, SkippedCount, CancelledCount, DurationDisplay, SizeSummarySuffix) :
+    public string Summary => (RunError.Length > 0 ? Loc.T("VM_SummaryRunError") + "  ·  " : string.Empty) + CountsSummary;
+
+    private string CountsSummary => Interrupted ? Loc.T("VM_SummaryInterrupted", SuccessCount, FailedCount, SkippedCount, CancelledCount, DurationDisplay, SizeSummarySuffix) :
         CancelledCount > 0
         ? Loc.T("VM_SummaryWithCancelled", SuccessCount, FailedCount, SkippedCount, CancelledCount, DurationDisplay, SizeSummarySuffix)
         : Loc.T("VM_Summary", SuccessCount, FailedCount, SkippedCount, DurationDisplay, SizeSummarySuffix);

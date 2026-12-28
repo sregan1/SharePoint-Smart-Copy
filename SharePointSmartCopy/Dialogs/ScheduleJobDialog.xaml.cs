@@ -14,9 +14,14 @@ public partial class ScheduleJobDialog : Window
     public DayOfWeek Day { get; private set; }
     public DateOnly? OnceDate { get; private set; }
 
-    public ScheduleJobDialog(string jobName)
+    // Set when the job should also run while nobody is signed in to Windows. Handed to the Task Scheduler, which keeps it; never saved here.
+    public string? WindowsPassword { get; private set; }
+
+    public ScheduleJobDialog(string jobName, bool canRunSignedOut = false)
     {
         InitializeComponent();
+        UnattendedPanel.Visibility = canRunSignedOut ? Visibility.Visible : Visibility.Collapsed;
+        PasswordLabel.Text = Loc.T("Ui_JobWindowsPassword", JobScheduler.CurrentUser);
         TitleText.Text = Loc.T("Ui_JobScheduleTitle", jobName);
         foreach (var d in Enum.GetValues<DayOfWeek>()) DayBox.Items.Add(CultureInfo.CurrentCulture.DateTimeFormat.GetDayName(d));
         DayBox.SelectedIndex = (int)DayOfWeek.Saturday;
@@ -33,6 +38,9 @@ public partial class ScheduleJobDialog : Window
         DateBox.Visibility = DateLabel.Visibility = once ? Visibility.Visible : Visibility.Collapsed;
     }
 
+    private void Unattended_Changed(object sender, RoutedEventArgs e) =>
+        PasswordPanel.Visibility = UnattendedBox.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+
     private void Create_Click(object sender, RoutedEventArgs e)
     {
         if (!TimeOnly.TryParse(TimeBox.Text, CultureInfo.CurrentCulture, out var time)) { Say(Loc.T("Ui_JobBadTime", TimeBox.Text)); return; }
@@ -41,7 +49,14 @@ public partial class ScheduleJobDialog : Window
         if (Frequency == JobScheduler.Frequency.Once)
         {
             if (!DateOnly.TryParse(DateBox.Text, CultureInfo.CurrentCulture, out var date)) { Say(Loc.T("Ui_JobBadDate", DateBox.Text)); return; }
+            if (date.ToDateTime(time) <= DateTime.Now) { Say(Loc.T("Ui_JobPastTime")); return; }
             OnceDate = date;
+        }
+        WindowsPassword = null;
+        if (UnattendedBox.IsChecked == true)
+        {
+            if (PasswordBox.Password.Length == 0) { Say(Loc.T("Ui_JobNeedPassword")); return; }
+            WindowsPassword = PasswordBox.Password;
         }
         DialogResult = true;
     }

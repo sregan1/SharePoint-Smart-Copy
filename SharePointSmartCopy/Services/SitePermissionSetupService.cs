@@ -26,8 +26,11 @@ public sealed class SitePermissionSetupService(SharePointService sp)
         || login.StartsWith("c:0(.s|true", StringComparison.OrdinalIgnoreCase) || login.Contains("spo-grid-all-users", StringComparison.OrdinalIgnoreCase)
         || login.Contains("SHAREPOINT\\", StringComparison.OrdinalIgnoreCase);
 
+    // The hidden group SharePoint keeps behind each sharing link. It belongs to one link on one item, so it cannot be recreated on the target.
+    internal static bool IsSharingLinkGroup(string title) => title.StartsWith("SharingLinks.", StringComparison.OrdinalIgnoreCase);
+
     private static bool IsSystemGroup(string title) =>
-        title.StartsWith("SharingLinks.", StringComparison.OrdinalIgnoreCase) || title.StartsWith("Limited Access", StringComparison.OrdinalIgnoreCase)
+        IsSharingLinkGroup(title) || title.StartsWith("Limited Access", StringComparison.OrdinalIgnoreCase)
         || title is "Excel Services Viewers" or "Style Resource Readers" or "Translation Managers" or "Restricted Readers" or "Quick Deploy Users" or "Designers" or "Viewers";
 
     // 1. Custom permission levels. Run BEFORE the role definitions of the target are read for copying role assignments.
@@ -125,6 +128,7 @@ public sealed class SitePermissionSetupService(SharePointService sp)
                 else failed.Add(Loc.T("Perm_AdminFailed", display, status, Short(text)));
             }
         }
+        else failed.Add(Loc.T("Perm_AdminsNotRead"));
         return new Outcome(levelsCreated, members, admins, left, failed);
     }
 

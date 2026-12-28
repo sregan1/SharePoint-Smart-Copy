@@ -161,6 +161,12 @@ public sealed class RunJournal : IDisposable
 
         // Keep the journal if the History entry couldn't be written, so the next launch can try again.
         if (!ReportHistoryService.Save(report)) return false;
+        AuditLog.Write(new AuditLog.Entry
+        {
+            RunId = report.Id, Started = report.Timestamp, Duration = report.Duration, Kind = "Copy", Source = report.SourceUrl, Target = report.TargetUrl,
+            Options = report.CopyMode.ToString(), Copied = report.SuccessCount, Failed = report.FailedCount, Skipped = report.SkippedCount, Canceled = report.CancelledCount,
+            Result = "Interrupted",
+        });
         try { File.Delete(file); } catch { }
         return true;
     }

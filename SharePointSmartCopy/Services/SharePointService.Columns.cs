@@ -104,6 +104,8 @@ public partial class SharePointService
         _lookupIdMap.Clear();
         _lookupResolvedById = _lookupResolvedByText = _lookupUnresolved = 0;
         TermMap.Clear();
+        _targetContentTypeFields.Clear();   // a type or column added since the last run counts
+        _numberFormats.Clear();
         _taxonomyRemapped = _taxonomySkipped = 0;
     }
 
@@ -730,47 +732,64 @@ public partial class SharePointService
 
     // The content type names of a target list, loaded once per list. Used to put a copied file on its type only when the
     // target list has that type, so a type that was not copied never turns into an error on every file.
-    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, Task<Dictionary<string, HashSet<string>>>> _targetContentTypeFields = new();
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, Task<Dictionary<string, HashSet<string>>?>> _targetContentTypeFields = new();
 
     // The content types of a target list with the columns each one carries (loaded once per list). Columns cannot be linked to
     // a content type over REST, so a copied file is put on a type only when that type carries every column being written to it:
     // a column the item's type lacks is silently not written.
-    internal Task<Dictionary<string, HashSet<string>>> GetTargetContentTypeFieldsAsync(string siteUrl, string listId, CancellationToken ct) =>
-        _targetContentTypeFields.GetOrAdd($"{siteUrl.TrimEnd('/')}|{listId}", async _ =>
+    internal async Task<Dictionary<string, HashSet<string>>> GetTargetContentTypeFieldsAsync(string siteUrl, string listId, CancellationToken ct)
+    {
+        // Only a complete answer is kept. A read that failed, was cut short or was canceled used to stay for the rest of the session, and
+        // every file after it lost its content type.
+        var key  = $"{siteUrl.TrimEnd('/')}|{listId}";
+        var read = _targetContentTypeFields.GetOrAdd(key, _ => ReadTargetContentTypeFieldsAsync(siteUrl, listId, ct));
+        try
         {
-            var result = new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
-            async Task<JsonDocument?> GetAsync(string url)
+            if (await read is { } fields) return fields;
+        }
+        // canceled by the caller that started the read, or timed out
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested) { }
+        catch { _targetContentTypeFields.TryRemove(System.Collections.Generic.KeyValuePair.Create(key, read)); throw; }
+        _targetContentTypeFields.TryRemove(System.Collections.Generic.KeyValuePair.Create(key, read));
+        return new(StringComparer.OrdinalIgnoreCase);   // no types known: nothing is bound
+    }
+
+    // Null when the types or their columns could not all be read.
+    private async Task<Dictionary<string, HashSet<string>>?> ReadTargetContentTypeFieldsAsync(string siteUrl, string listId, CancellationToken ct)
+    {
+        var result = new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
+        async Task<JsonDocument?> GetAsync(string url)
+        {
+            using var resp = await SendSharePointRequestAsync(token =>
             {
-                using var resp = await SendSharePointRequestAsync(token =>
-                {
-                    var r = new HttpRequestMessage(HttpMethod.Get, url);
-                    r.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
-                    r.Headers.Accept.ParseAdd("application/json;odata=nometadata");
-                    return r;
-                }, siteUrl, cancellationToken: ct);
-                return resp.IsSuccessStatusCode ? JsonDocument.Parse(await resp.Content.ReadAsStringAsync(ct)) : null;
-            }
-            try
+                var r = new HttpRequestMessage(HttpMethod.Get, url);
+                r.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+                r.Headers.Accept.ParseAdd("application/json;odata=nometadata");
+                return r;
+            }, siteUrl, cancellationToken: ct);
+            return resp.IsSuccessStatusCode ? JsonDocument.Parse(await resp.Content.ReadAsStringAsync(ct)) : null;
+        }
+        try
+        {
+            var baseUrl = $"{siteUrl.TrimEnd('/')}/_api/web/lists('{listId}')/contenttypes";
+            using var list = await GetAsync($"{baseUrl}?$select=Name,StringId");
+            if (list is null) return null;
+            foreach (var e in list.RootElement.GetProperty("value").EnumerateArray())
             {
-                var baseUrl = $"{siteUrl.TrimEnd('/')}/_api/web/lists('{listId}')/contenttypes";
-                using var list = await GetAsync($"{baseUrl}?$select=Name,StringId");
-                if (list is null) return result;
-                foreach (var e in list.RootElement.GetProperty("value").EnumerateArray())
-                {
-                    var name = e.TryGetProperty("Name", out var n) ? n.GetString() : null;
-                    var id = e.TryGetProperty("StringId", out var i) ? i.GetString() : null;
-                    if (string.IsNullOrEmpty(name) || string.IsNullOrEmpty(id)) continue;
-                    var links = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-                    using var fl = await GetAsync($"{baseUrl}('{id}')/fieldlinks?$select=Name");
-                    if (fl is not null)
-                        foreach (var l in fl.RootElement.GetProperty("value").EnumerateArray())
-                            if (l.TryGetProperty("Name", out var ln) && ln.GetString() is { Length: > 0 } s) links.Add(s);
-                    result[name] = links;
-                }
+                var name = e.TryGetProperty("Name", out var n) ? n.GetString() : null;
+                var id = e.TryGetProperty("StringId", out var i) ? i.GetString() : null;
+                if (string.IsNullOrEmpty(name) || string.IsNullOrEmpty(id)) continue;
+                var links = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                using var fl = await GetAsync($"{baseUrl}('{id}')/fieldlinks?$select=Name");
+                if (fl is null) return null;
+                    foreach (var l in fl.RootElement.GetProperty("value").EnumerateArray())
+                        if (l.TryGetProperty("Name", out var ln) && ln.GetString() is { Length: > 0 } s) links.Add(s);
+                result[name] = links;
             }
-            catch (Exception ex) when (ex is HttpRequestException or JsonException) { /* no types known: nothing is bound */ }
-            return result;
-        });
+        }
+        catch (Exception ex) when (ex is HttpRequestException or JsonException) { return null; }
+        return result;
+    }
 
     internal async Task<HashSet<string>> GetTargetContentTypeNamesAsync(string siteUrl, string listId, CancellationToken ct) =>
         new((await GetTargetContentTypeFieldsAsync(siteUrl, listId, ct)).Keys, StringComparer.OrdinalIgnoreCase);
@@ -890,8 +909,9 @@ public partial class SharePointService
 
         // Fetch target column defs (cached) to resolve lookup list GUIDs.
         List<SpColumnDef> targetCols;
-        try { targetCols = await GetLibraryColumnsAsync(siteUrl, listId); }
-        catch { targetCols = []; }
+        try { targetCols = await GetLibraryColumnsAsync(siteUrl, listId, ct: ct); }
+        // Without the column types a number could be written wrongly without any error, so nothing is written and the row says why.
+        catch (Exception ex) when (!(ex is OperationCanceledException && ct.IsCancellationRequested)) { return ex.Message; }
         var targetColsByName = targetCols.ToDictionary(c => c.InternalName, StringComparer.OrdinalIgnoreCase);
 
         var formValues      = new List<(string FieldName, string FieldValue)>();
@@ -942,6 +962,7 @@ public partial class SharePointService
             // 2/23/2012"); it wants the site-local form. Found by the live harness: the rejected date made the whole
             // all-or-nothing write fail, so EVERY custom column value on that file was lost, not only the date.
             if (IsoUtcDate.IsMatch(formattedValue)) formattedValue = await ToSiteLocalFormDateAsync(siteUrl, formattedValue);
+            else if (targetColsByName.TryGetValue(targetName, out var numberCol)) formattedValue = await ToSiteFormNumberAsync(siteUrl, numberCol, formattedValue, ct);
             formValues.Add((targetName, formattedValue));
             submittedFields.Add(targetName);
         }
@@ -1125,7 +1146,52 @@ public partial class SharePointService
         if (value is MultiChoiceFieldValue multi)
             return multi.Raw.Contains(";#") ? ";#" + multi.Raw + ";#" : multi.Raw;
 
-        return value.ToString() ?? "";
+        return value is IFormattable plain ? plain.ToString(null, System.Globalization.CultureInfo.InvariantCulture) : value.ToString() ?? "";
+    }
+
+    // Decimal separator per site, for ToSiteFormNumberAsync. Only a real answer is kept.
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, string> _numberFormats = new(StringComparer.OrdinalIgnoreCase);
+
+    // ValidateUpdateListItem reads a number the way someone would type it into the form: with the SITE's decimal separator, and a percentage as
+    // 25 for 0.25. The other separator is not refused but dropped, so "42.5" was stored as 425 on a German site.
+    private async Task<string> ToSiteFormNumberAsync(string siteUrl, SpColumnDef column, string text, CancellationToken ct)
+    {
+        if (column.FieldType is not (SupportedFieldType.Number or SupportedFieldType.Currency)) return text;
+        const System.Globalization.NumberStyles Style = System.Globalization.NumberStyles.Float;
+        var invariant = System.Globalization.CultureInfo.InvariantCulture;
+        if (!decimal.TryParse(text, Style, invariant, out var number)) return text;   // outside decimal's range, or not a number: SharePoint decides
+        if (IsPercentageColumn(column))
+        {
+            if (Math.Abs(number) > decimal.MaxValue / 100) return text;
+            number *= 100;
+        }
+        var form = number.ToString("0.############################", invariant);
+        return form.Contains('.') ? form.Replace(".", await DecimalSeparatorAsync(siteUrl, ct)) : form;
+    }
+
+    private static bool IsPercentageColumn(SpColumnDef column)
+    {
+        if (string.IsNullOrEmpty(column.SchemaXml)) return false;
+        try { return string.Equals((string?)System.Xml.Linq.XElement.Parse(column.SchemaXml).Attribute("Percentage"), "TRUE", StringComparison.OrdinalIgnoreCase); }
+        catch (System.Xml.XmlException) { return false; }
+    }
+
+    private async Task<string> DecimalSeparatorAsync(string siteUrl, CancellationToken ct)
+    {
+        var site = siteUrl.TrimEnd('/');
+        if (_numberFormats.TryGetValue(site, out var known)) return known;
+        using var resp = await SendSharePointRequestAsync(token =>
+        {
+            var r = new HttpRequestMessage(HttpMethod.Get, $"{site}/_api/web/RegionalSettings?$select=DecimalSeparator");
+            r.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+            r.Headers.Accept.ParseAdd("application/json;odata=nometadata");
+            return r;
+        }, siteUrl, cancellationToken: ct);
+        // No guessing: a wrong separator changes the number without any error. The caller reports the item instead.
+        if (!resp.IsSuccessStatusCode) throw new HttpRequestException(Loc.T("Svc_Sp_RegionalNotRead", (int)resp.StatusCode));
+        using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync(ct));
+        var separator = doc.RootElement.TryGetProperty("DecimalSeparator", out var d) && d.GetString() is { Length: > 0 } s ? s : ".";
+        return _numberFormats[site] = separator;
     }
 
     // ── System libraries ──────────────────────────────────────────────────────

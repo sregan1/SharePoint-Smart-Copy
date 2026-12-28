@@ -27,7 +27,7 @@ public partial class MainViewModel
     {
         var dlg = new Microsoft.Win32.SaveFileDialog
         {
-            Filter   = Loc.T("VM_FilterCsv"),
+            Filter   = Loc.T("VM_FilterCsvTxt"),
             FileName = $"{SiteUrlHelper.ReportFilenamePrefix(SourceUrl, TargetUrl, Settings.PrefixReportFilenamesWithSiteNames)}LinkReport_{DateTime.Now:yyyyMMdd_HHmmss}.csv",
         };
         if (dlg.ShowDialog() != true) return;

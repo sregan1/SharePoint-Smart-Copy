@@ -185,6 +185,21 @@ public class AppSettings
     // Keep the Microsoft sign-in between runs (encrypted for this Windows account) so a scheduled job can sign in without a browser. See TokenCacheStore.
     public bool RememberSignIn { get; set; } = false;
 
+    // What is kept on this PC (0 = no limit), and a second folder for the audit log (see AuditLog; empty = this PC only).
+    public int    ReportsToKeep  { get; set; } = 50;
+    public int    LogDaysToKeep  { get; set; } = 60;
+    public int    LogFilesToKeep { get; set; } = 200;
+    public string AuditFolder    { get; set; } = string.Empty;
+
+    // Hands the values above to the services that use them: at startup and when Settings are saved.
+    public void ApplyRetention()
+    {
+        Services.ReportHistoryService.Keep         = Math.Max(0, ReportsToKeep);
+        Services.DiagnosticsLog.KeepDays           = Math.Clamp(LogDaysToKeep, 0, 36500);
+        Services.DiagnosticsLog.KeepFiles          = Math.Max(0, LogFilesToKeep);
+        Services.AuditLog.FolderFromSettings       = AuditFolder ?? string.Empty;
+    }
+
     private static readonly JsonSerializerOptions _jsonOptions = new()
     {
         WriteIndented = true,
@@ -225,8 +240,12 @@ public class AppSettings
         return new AppSettings();
     }
 
+    // Set for a run without a window: a saved job applies its own sites, registrations and options, which must not become the window's.
+    public static bool ReadOnly { get; set; }
+
     public void Save()
     {
+        if (ReadOnly) return;
         Directory.CreateDirectory(Path.GetDirectoryName(SettingsPath)!);
         // Write-then-move so a crash mid-write can't corrupt the settings file
         // (Load silently resets to defaults on corrupt JSON, losing all registrations).
@@ -246,6 +265,15 @@ public class AppSettings
         TargetRegistrationIndex is { } i && i >= 0 && i < Registrations.Count
             ? Registrations[i]
             : ActiveRegistration;
+
+    // The registration a saved job was set up with, by what identifies it (its position in the list can change). -1 when it is gone.
+    public int IndexOfRegistration(SavedJobRegistration wanted)
+    {
+        bool SameApp(AzureRegistration r) => r.ClientId.Trim().Equals(wanted.ClientId.Trim(), StringComparison.OrdinalIgnoreCase)
+                                             && r.TenantId.Trim().Equals(wanted.TenantId.Trim(), StringComparison.OrdinalIgnoreCase);
+        var exact = Registrations.FindIndex(r => SameApp(r) && r.Name == wanted.Name);   // the same app can be listed twice, with and without a certificate
+        return exact >= 0 ? exact : Registrations.FindIndex(SameApp);
+    }
 
     public bool IsConfigured => !string.IsNullOrWhiteSpace(ActiveRegistration?.ClientId);
 }

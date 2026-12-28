@@ -82,7 +82,6 @@ public partial class CopyResult : ObservableObject
     public long? VersionsBytesTotal { get; set; }
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(StatusDisplay))]
-    [NotifyPropertyChangedFor(nameof(StatusColor))]
     private CopyStatus _status = CopyStatus.Pending;
     [ObservableProperty] private string? _errorMessage;
     [ObservableProperty] private int _versionsCopied;
@@ -96,7 +95,6 @@ public partial class CopyResult : ObservableObject
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(PermissionStatusDisplay))]
-    [NotifyPropertyChangedFor(nameof(PermissionStatusColor))]
     private CopyStatus? _permissionStatus;
 
     [ObservableProperty] private string? _permissionDetails;
@@ -109,7 +107,6 @@ public partial class CopyResult : ObservableObject
     // rather than folded into it.
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CustomFieldStatusDisplay))]
-    [NotifyPropertyChangedFor(nameof(CustomFieldStatusColor))]
     private CopyStatus? _customFieldStatus;
 
     [ObservableProperty] private string? _customFieldDetails;
@@ -145,30 +142,12 @@ public partial class CopyResult : ObservableObject
         _                    => string.Empty
     };
 
-    public string StatusColor => Status switch
-    {
-        CopyStatus.Success   => "#107C10",
-        CopyStatus.Failed    => "#A4262C",
-        CopyStatus.Skipped   => "#797775",
-        CopyStatus.Copying   => "#0078D4",
-        CopyStatus.Cancelled => "#797775",
-        _                    => "#323130"
-    };
-
     public string PermissionStatusDisplay => PermissionStatus switch
     {
         CopyStatus.Success => Loc.T("VM_StatusSuccess"),
         CopyStatus.Failed  => Loc.T("VM_StatusFailed"),
         CopyStatus.Skipped => Loc.T("VM_StatusSkipped"),
         _                  => Loc.T("VM_Dash")
-    };
-
-    public string PermissionStatusColor => PermissionStatus switch
-    {
-        CopyStatus.Success => "#107C10",
-        CopyStatus.Failed  => "#A4262C",
-        CopyStatus.Skipped => "#797775",
-        _                  => "#797775"
     };
 
     // "Warning" rather than "Failed" for the display text: a custom-field mismatch means the FILE
@@ -179,12 +158,5 @@ public partial class CopyResult : ObservableObject
         CopyStatus.Success => Loc.T("VM_StatusApplied"),
         CopyStatus.Failed  => Loc.T("VM_StatusWarning"),
         _                  => Loc.T("VM_Dash")
-    };
-
-    public string CustomFieldStatusColor => CustomFieldStatus switch
-    {
-        CopyStatus.Success => "#107C10",
-        CopyStatus.Failed  => "#C19C00",
-        _                  => "#797775"
     };
 }

@@ -27,6 +27,16 @@
             <TextBox x:Name="DateBox" Grid.Row="1" Grid.Column="1" Margin="0,0,16,0" AutomationProperties.Name="{loc:Loc Ui_JobOnDate}"/>
         </Grid>
 
+        <!-- Only for a job that signs in with a certificate: a remembered personal sign-in is meant for the signed-in person. -->
+        <StackPanel x:Name="UnattendedPanel" Margin="0,14,0,0" Visibility="Collapsed">
+            <CheckBox x:Name="UnattendedBox" Content="{loc:Loc Ui_JobUnattended}" FontSize="12" Checked="Unattended_Changed" Unchecked="Unattended_Changed"/>
+            <StackPanel x:Name="PasswordPanel" Margin="22,6,0,0" Visibility="Collapsed">
+                <TextBlock Text="{loc:Loc Ui_JobUnattendedHelp}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                <TextBlock x:Name="PasswordLabel" FontSize="12" Margin="0,8,0,4"/>
+                <PasswordBox x:Name="PasswordBox" Width="260" HorizontalAlignment="Left" AutomationProperties.Name="{loc:Loc Ui_JobWindowsPasswordName}"/>
+            </StackPanel>
+        </StackPanel>
+
         <TextBlock x:Name="ProblemText" Margin="0,10,0,0" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource WarningTextBrush}" Visibility="Collapsed"/>
 
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">

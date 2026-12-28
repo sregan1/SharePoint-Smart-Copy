@@ -51,6 +51,7 @@ public partial class MainViewModel : ObservableObject
         _connectSourceCts = new CancellationTokenSource();
         var ct = _connectSourceCts.Token;
         SourceUrl = NormalizeSiteUrl(SourceUrl);
+        _missingJobParts.Clear();   // they belong to the saved job that was opened last
 
         SourceStatus       = Loc.T("VM_Connecting");
         ConnectionNotice   = string.Empty;
@@ -70,7 +71,7 @@ public partial class MainViewModel : ObservableObject
                 await AuthService.SignOutAsync();
                 _signedInTenant = string.Empty;
             }
-            await AuthService.GetAccessTokenAsync(forceInteractive: !AuthService.IsAuthenticated, cancellationToken: ct);
+            await AuthService.SignInForTenantAsync(urlTenant, ct);
             ct.ThrowIfCancellationRequested();
             if (!IsMultiTenant) _signedInTenant = urlTenant;
             SignedInUser = AuthService.UserName ?? string.Empty;
@@ -85,6 +86,7 @@ public partial class MainViewModel : ObservableObject
                 Router.RegisterHost(SourceUrl.Trim(), AuthService);
             }
             SourceSiteId = await SpService.GetSiteIdAsync(SourceUrl.Trim());
+            await AuthService.RememberAccountForTenantAsync(urlTenant);
             ct.ThrowIfCancellationRequested();
             SourceStatus    = Loc.T("VM_SourceConnectedAs", SignedInUser);
             SourceConnected = true;
@@ -92,7 +94,7 @@ public partial class MainViewModel : ObservableObject
             Settings.SourceUrl = SourceUrl.Trim();
             Settings.Save();
             CurrentStep = 1;
-            _ = LoadLibrariesAsync();
+            _librariesLoad = LoadLibrariesAsync();
             _ = RefreshToolAccessAsync();
         }
         catch (OperationCanceledException) { SourceStatus = string.Empty; }
@@ -139,10 +141,15 @@ public partial class MainViewModel : ObservableObject
 
     [ObservableProperty] private ObservableCollection<SharePointNode> _sourceLibraries = [];
 
+    // The read of the source's libraries and lists that a connection started, and what went wrong with the last one (null = nothing).
+    private Task? _librariesLoad;
+    private string? LibrariesLoadProblem { get; set; }
+
     public async Task LoadLibrariesAsync()
     {
         IsBusy = true;
         StatusMessage = Loc.T("VM_LoadingLibraries");
+        string? problem = null;   // shown at the end: set earlier, it was cleared again before anyone could read it
         try
         {
             var libs = await SpService.GetLibrariesAsync(SourceSiteId, SourceUrl.Trim());
@@ -151,7 +158,10 @@ public partial class MainViewModel : ObservableObject
             // Library scope picks lists in the tree; Site scope copies every list, so they are loaded too (the Options
             // step lists them, counts them, and decides from them whether the list item version option applies).
             if (CopyScope is CopyScope.Library or CopyScope.Site)
-                customLists = await SpService.GetCustomListsAsync(SourceUrl.TrimEnd('/'));
+            {
+                try { customLists = await SpService.GetCustomListsAsync(SourceUrl.TrimEnd('/')); }
+                catch (Exception ex) { problem = Loc.T("VM_ListCopyWarning", ex.Message); }   // the libraries are still shown
+            }
 
             System.Windows.Application.Current.Dispatcher.Invoke(() =>
             {
@@ -189,12 +199,13 @@ public partial class MainViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            StatusMessage = Loc.T("VM_ErrorLoadingLibraries", ex.Message);
+            problem = Loc.T("VM_ErrorLoadingLibraries", ex.Message);
         }
         finally
         {
             IsBusy = false;
-            StatusMessage = string.Empty;
+            StatusMessage = problem ?? string.Empty;
+            LibrariesLoadProblem = problem;
         }
     }
 
@@ -430,13 +441,14 @@ public partial class MainViewModel : ObservableObject
                     && srcUri.Host.Equals(tgtUri.Host, StringComparison.OrdinalIgnoreCase))
                     throw new InvalidOperationException(Loc.T("VM_SameTenantError"));
 
-                await TargetAuthService.GetAccessTokenAsync(forceInteractive: !TargetAuthService.IsAuthenticated, cancellationToken: ct);
+                await TargetAuthService.SignInForTenantAsync(TenantOf(TargetUrl), ct);
                 ct.ThrowIfCancellationRequested();
                 TargetSignedInUser = TargetAuthService.UserName ?? string.Empty;
                 Router.RegisterHost(TargetUrl.Trim(), TargetAuthService);
             }
 
             TargetSiteId = await SpService.GetSiteIdAsync(TargetUrl.Trim());
+            if (IsMultiTenant) await TargetAuthService.RememberAccountForTenantAsync(TenantOf(TargetUrl));
             ct.ThrowIfCancellationRequested();
             var libs = await SpService.GetLibrariesAsync(TargetSiteId, TargetUrl.Trim());
             ct.ThrowIfCancellationRequested();

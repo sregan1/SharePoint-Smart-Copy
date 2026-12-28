@@ -9,7 +9,12 @@ namespace SharePointSmartCopy.ViewModels;
 public sealed record SavedJobRunSummary(
     bool Ran, string? Problem, int Success, int Failed, int Skipped, int Cancelled, TimeSpan Duration, string SourceUrl, string TargetUrl)
 {
-    public bool Clean => Ran && Failed == 0 && Cancelled == 0;
+    // Ran with a Problem: the run started and then broke off, so what it did copy is counted but it is never clean.
+    public bool Clean => Ran && Problem == null && Failed == 0 && Cancelled == 0;
+    // The History entry of the run, the first items that failed ("name: why"), and what else the message should say.
+    public string ReportId { get; init; } = string.Empty;
+    public IReadOnlyList<string> FirstFailures { get; init; } = [];
+    public IReadOnlyList<string> Notes { get; init; } = [];
 }
 
 // Partial class MainViewModel: saved jobs. Save the wizard's current setup as a job; load a job back into the wizard; or run one start to
@@ -17,8 +22,7 @@ public sealed record SavedJobRunSummary(
 // and the History entry are exactly what a run from the window would produce.
 public partial class MainViewModel
 {
-    // Files and Site scope can be saved; a Library-scope run (tick libraries and lists in the tree) has no saved form yet.
-    public bool CanSaveAsJob => (IsFilesScope && CopyJobs.Count > 0) || IsSiteScope;
+    public bool CanSaveAsJob => (IsFilesScope && CopyJobs.Count > 0) || IsSiteScope || (IsLibraryScope && LibraryPreviewItems.Any());
 
     // The wizard's setup as it is now.
     public SavedJob BuildSavedJob(string name)
@@ -54,6 +58,7 @@ public partial class MainViewModel
             FilterMinSizeMb         = FilterMinSizeMb,
             FilterMaxSizeMb         = FilterMaxSizeMb,
             FilterCreatedBy         = FilterCreatedBy,
+            Settings                = BuildSavedJobSettings(),
         };
         if (IsSiteScope)
         {
@@ -62,13 +67,171 @@ public partial class MainViewModel
             else
                 job.SitePairs.Add(new SavedJobPair { Source = job.SourceUrl, Target = job.TargetUrl, Content = BuildRunSitePairs()[0].Selection?.Libraries, ContentLists = BuildRunSitePairs()[0].Selection?.ListTitles?.ToList() });
         }
+        else if (IsLibraryScope)
+            job.Libraries = LibraryPreviewItems.Select(SaveLibrary).ToList();
         else
             job.Roots = BuildSavedRoots();
         return job;
     }
 
+    private SavedJobLibrary SaveLibrary(SharePointNode n)
+    {
+        var saved = new SavedJobLibrary
+        {
+            Title      = n.Name,
+            DriveId    = n.IsCustomList ? string.Empty : n.DriveId,
+            ListId     = n.IsCustomList ? n.Id : string.Empty,
+            TargetName = string.IsNullOrWhiteSpace(n.OverrideName) ? null : n.OverrideName.Trim(),
+        };
+        if (!IsItemLevelList(n)) return saved;
+        var loaded = n.Children.Where(c => c.Type == NodeType.ListItem).ToList();
+        var ticked = loaded.Where(c => c.IsChecked == true).Select(c => c.Id).ToList();
+        saved.ItemsOnly         = true;
+        saved.ItemIds           = ticked.Count > 0 && ticked.Count < loaded.Count ? ticked : null;   // all of them = the whole list, also later
+        saved.DestinationListId = n.IsCreatingNewDestination ? null : n.DestinationList?.Id;
+        saved.DestinationName   = n.EffectiveDestinationName;
+        saved.ColumnMappings    = [.. ListMappingContexts.FirstOrDefault(c => c.SourceListId == n.Id)?.Mappings ?? []];
+        return saved;
+    }
+
+    // Parts of a saved job that are no longer there: the run starts with a failed row for each and copies the rest.
+    private readonly List<(string Name, string Why)> _missingJobParts = [];
+
+    // Ticks the job's libraries and lists in the tree. Returns null when at least one can be copied, else why not.
+    private async Task<string?> SelectSavedLibrariesAsync(SavedJob job)
+    {
+        if (job.Libraries.Count == 0) return Loc.T("Job_NothingSelected");
+        if (_librariesLoad != null) await _librariesLoad;   // started by the connection; a second read would replace the nodes ticked here
+        if (LibrariesLoadProblem != null) return LibrariesLoadProblem;
+        static string Id(string id) => id.Trim('{', '}');
+        var found = new List<(SavedJobLibrary Saved, SharePointNode Node)>();
+        foreach (var saved in job.Libraries)
+        {
+            var node = SourceLibraries.FirstOrDefault(n => saved.ListId.Length > 0
+                ? n.IsCustomList && Id(n.Id).Equals(Id(saved.ListId), StringComparison.OrdinalIgnoreCase)
+                : !n.IsCustomList && n.DriveId.Equals(saved.DriveId, StringComparison.OrdinalIgnoreCase));
+            if (node == null) { _missingJobParts.Add((saved.Title, Loc.T("Job_PartMissing"))); continue; }
+            node.OverrideName = saved.TargetName;
+            if (!saved.ItemsOnly) node.IsChecked = true;
+            else if (saved.ItemIds == null) node.IsChecked = null;
+            else
+            {
+                await LoadNodeChildrenAsync(node);
+                var wanted = saved.ItemIds.ToHashSet();
+                var here   = node.Children.Where(c => wanted.Contains(c.Id)).ToList();
+                if (here.Count == 0) { _missingJobParts.Add((saved.Title, Loc.T("Job_PartMissing"))); continue; }
+                foreach (var child in here) child.IsChecked = true;
+            }
+            found.Add((saved, node));
+        }
+
+        RebuildItemDestinations();
+        foreach (var (saved, node) in found.Where(f => f.Saved.ItemsOnly).ToList())
+        {
+            var destination = TargetCustomLists.FirstOrDefault(l => saved.DestinationListId == null
+                ? l.Id == SharePointNode.NewDestinationSentinelId
+                : Id(l.Id).Equals(Id(saved.DestinationListId), StringComparison.OrdinalIgnoreCase));
+            if (destination == null)
+            {
+                _missingJobParts.Add((saved.Title, Loc.T("Job_DestinationMissing", saved.DestinationName)));
+                node.SetCheckedDeep(false);
+                found.Remove((saved, node));
+                continue;
+            }
+            node.DestinationList = destination;
+            if (saved.DestinationListId == null) node.NewDestinationName = saved.DestinationName;
+        }
+        RebuildItemDestinations();
+        NotifySelectionChanged();
+        if (found.Count == 0) return string.Join(" ", _missingJobParts.Select(m => $"{m.Name}: {m.Why}"));
+
+        if (IsItemSelectionActive)
+        {
+            _columnLoadTask = LoadTargetColumnsAsync();
+            await _columnLoadTask;
+            foreach (var (saved, node) in found.Where(f => f.Saved.ColumnMappings.Count > 0))
+                if (ListMappingContexts.FirstOrDefault(c => c.SourceListId == node.Id) is { } context) { context.Mappings.Clear(); context.Mappings.AddRange(saved.ColumnMappings); }
+            OnPropertyChanged(nameof(MappingButtonLabel));
+        }
+        return null;
+    }
+
+    // Called at the start of a library or site run.
+    private void AddMissingJobParts()
+    {
+        foreach (var (name, why) in _missingJobParts)
+            CopyResults.Add(new CopyResult { FileName = name, SourcePath = $"{SourceUrl.TrimEnd('/')}/{name}", TargetPath = TargetUrl.TrimEnd('/'), Status = CopyStatus.Failed, ErrorMessage = why, IsLibraryCreation = true });
+        _missingJobParts.Clear();
+    }
+
+    private SavedJobSettings BuildSavedJobSettings()
+    {
+        static SavedJobRegistration? Of(AzureRegistration? r) => r == null ? null : new SavedJobRegistration { Name = r.Name, ClientId = r.ClientId, TenantId = r.TenantId };
+        return new SavedJobSettings
+        {
+            ConnectionMode                = Settings.ConnectionMode,
+            SourceRegistration            = Of(Settings.ActiveRegistration),
+            TargetRegistration            = IsMultiTenant && Settings.TargetRegistrationIndex != null ? Of(Settings.TargetRegistration) : null,
+            IdentityMapping               = EffectiveIdentityMapping,
+            ColumnMappings                = [.. ColumnMappings],
+            ReapplyFolderMetadataEveryRun = ReapplyFolderMetadataEveryRun,
+            CopyLibraryContent            = CopyLibraryContent,
+            RemapPageWebPartUrls          = RemapPageWebPartUrls,
+            CopyNavigation                = CopyNavigation,
+            CopyLookupDependencies        = CopyLookupDependencies,
+            CopyTermSets                  = CopyTermSets,
+            CopyViews                     = CopyViews,
+            CopyListSettings              = CopyListSettings,
+            CopyContentTypes              = CopyContentTypes,
+            CopyColumnRules               = CopyColumnRules,
+            CopyTemplates                 = CopyTemplates,
+            UpdateExistingStructure       = UpdateExistingStructure,
+            CopySiteDefinitions           = CopySiteDefinitions,
+            CopySiteSettings              = CopySiteSettings,
+        };
+    }
+
+    // The job's connection mode, registrations and people mapping. Returns null when they are in place, else why not.
+    private string? ApplySavedJobConnection(SavedJobSettings? s)
+    {
+        UseIdentityMapping(s?.IdentityMapping);
+        if (s == null) return null;
+        var multi  = s.ConnectionMode == ConnectionMode.MultiTenant;
+        var source = s.SourceRegistration == null ? Settings.ActiveRegistrationIndex : Settings.IndexOfRegistration(s.SourceRegistration);
+        if (source < 0) return Loc.T("Job_RegistrationGone", s.SourceRegistration!.Name);
+        int? target = multi && s.TargetRegistration != null ? Settings.IndexOfRegistration(s.TargetRegistration) : null;
+        if (target < 0) return Loc.T("Job_RegistrationGone", s.TargetRegistration!.Name);
+
+        if (Settings.ConnectionMode == s.ConnectionMode && Settings.ActiveRegistrationIndex == source && (!multi || Settings.TargetRegistrationIndex == target)) return null;
+        Settings.ConnectionMode          = s.ConnectionMode;
+        Settings.ActiveRegistrationIndex = source;
+        if (multi) Settings.TargetRegistrationIndex = target;
+        ApplyRegistrationChoice();
+        OnPropertyChanged(nameof(IsMultiTenant));
+        OnPropertyChanged(nameof(IsSingleTenant));
+        OnPropertyChanged(nameof(HeaderAccountsText));
+        return null;
+    }
+
     private void ApplySavedJobOptions(SavedJob job)
     {
+        if (job.Settings is { } s)
+        {
+            ReapplyFolderMetadataEveryRun = s.ReapplyFolderMetadataEveryRun;
+            CopyLibraryContent      = s.CopyLibraryContent;
+            RemapPageWebPartUrls    = s.RemapPageWebPartUrls;
+            CopyNavigation          = s.CopyNavigation;
+            CopyLookupDependencies  = s.CopyLookupDependencies;
+            CopyTermSets            = s.CopyTermSets;
+            CopyViews               = s.CopyViews;
+            CopyListSettings        = s.CopyListSettings;
+            CopyContentTypes        = s.CopyContentTypes;
+            CopyColumnRules         = s.CopyColumnRules;
+            CopyTemplates           = s.CopyTemplates;
+            UpdateExistingStructure = s.UpdateExistingStructure;
+            CopySiteDefinitions     = s.CopySiteDefinitions;
+            CopySiteSettings        = s.CopySiteSettings;
+        }
         CopyMode             = job.CopyMode;
         OverwriteMode        = job.OverwriteMode;
         CopyVersions         = job.CopyVersions;
@@ -103,8 +266,12 @@ public partial class MainViewModel
         IsCopyComplete = false;
         ColumnMappings.Clear();
         CopyJobs.Clear();
+        _missingJobParts.Clear();
         CopyScope = job.Scope;
+        if (ApplySavedJobConnection(job.Settings) is { } connectionProblem) return connectionProblem;
         ApplySavedJobOptions(job);
+        foreach (var mapping in job.Settings?.ColumnMappings ?? []) ColumnMappings.Add(mapping);
+        OnPropertyChanged(nameof(MappingButtonLabel));
 
         var firstPair = job.SitePairs.FirstOrDefault();
         SourceUrl = job.Scope == CopyScope.Site && firstPair != null ? firstPair.Source : job.SourceUrl;
@@ -115,14 +282,18 @@ public partial class MainViewModel
             _restoredSelections[pair.Source.TrimEnd('/')] = new ContentSelection { Libraries = new Dictionary<string, List<string>?>(pair.Content!, StringComparer.OrdinalIgnoreCase), ListTitles = pair.ContentLists == null ? null : new HashSet<string>(pair.ContentLists, StringComparer.OrdinalIgnoreCase) };
 
         await ConnectSourceCommand.ExecuteAsync(null);
-        if (!SourceConnected) return Loc.T("Job_CouldNotConnect", SourceUrl, StatusMessage);
+        if (!SourceConnected) return Loc.T("Job_CouldNotConnect", SourceUrl, SourceStatus);
         await ConnectTargetCommand.ExecuteAsync(null);
-        if (!TargetConnected) return Loc.T("Job_CouldNotConnect", TargetUrl, StatusMessage);
+        if (!TargetConnected) return Loc.T("Job_CouldNotConnect", TargetUrl, TargetStatus);
 
         if (job.Scope == CopyScope.Files)
         {
             if (job.Roots.Count == 0) return Loc.T("Job_NothingSelected");
             foreach (var j in await BuildJobsFromRootsAsync(job.Roots)) CopyJobs.Add(j);
+        }
+        else if (job.Scope == CopyScope.Library)
+        {
+            if (await SelectSavedLibrariesAsync(job) is { } libraryProblem) return libraryProblem;
         }
         else if (job.Scope == CopyScope.Site && job.SitePairs.Count > 1)
         {
@@ -154,13 +325,22 @@ public partial class MainViewModel
         SavedJobRunSummary Failed(string why) => new(false, why, 0, 0, 0, 0, DateTimeOffset.Now - started, job.SourceUrl, job.TargetUrl);
         try
         {
+            // never quietly run with other choices than the ones that were saved
+            if (AdminPolicy.Current.Problem(job.OverwriteMode == Models.OverwriteMode.Overwrite, job.CopyPermissions) is { } blocked) return Failed(blocked);
             if (await ApplySavedJobAsync(job) is { } problem) return Failed(problem);
             CurrentStep = 3;
-            if (job.Scope == CopyScope.Site) await StartLibraryCopyAsync(); else await StartCopyAsync();
+            if (job.Scope is CopyScope.Site or CopyScope.Library) await StartLibraryCopyAsync(); else await StartCopyAsync();
             // the metadata pass (folder dates, people, permissions) outlives the copy call
             var deadline = DateTimeOffset.Now.AddHours(12);
             while ((IsCopying || IsUpdatingMetadata) && DateTimeOffset.Now < deadline) await Task.Delay(1000);
-            return new SavedJobRunSummary(true, null, SuccessCount, FailedCount, SkippedCount, CancelledCount, DateTimeOffset.Now - started, job.SourceUrl, job.TargetUrl);
+            var runProblem = RunError != null ? Loc.T("VM_VerdictRunError", RunError)
+                : IsCopying || IsUpdatingMetadata || IsMetadataCancelled ? Loc.T("Job_MetadataUnfinished") : null;
+            return new SavedJobRunSummary(true, runProblem, SuccessCount, FailedCount, SkippedCount, CancelledCount, DateTimeOffset.Now - started, job.SourceUrl, job.TargetUrl)
+            {
+                ReportId      = _lastLinkReportRunId,
+                FirstFailures = CopyResults.Where(r => r.Status == CopyStatus.Failed).Take(JobNotifier.MostFailures).Select(r => $"{r.FileName}: {r.ErrorMessage}").ToList(),
+                Notes         = _sourceChangesText.Length > 0 ? [_sourceChangesText] : [],
+            };
         }
         catch (Exception ex)
         {
@@ -169,9 +349,25 @@ public partial class MainViewModel
         }
     }
 
-    // A line for the job list and the report: "2 sites, copy if newer, 3 selected items".
+    // The certificates this window or run signs in with that expire soon.
+    public List<CertificateCheck.Expiring> ExpiringCertificates() =>
+        CertificateCheck.Soon(IsMultiTenant ? [Settings.ActiveRegistration, Settings.TargetRegistration] : [Settings.ActiveRegistration]);
+
+    // Said on the first screen when the app starts.
+    public void ShowCertificateWarnings()
+    {
+        var soon = ExpiringCertificates();
+        if (soon.Count == 0) return;
+        ConnectionNotice = string.Join("\n", soon.Select(s => s.Text));
+        ConnectionNoticeNeedsSettings = true;
+    }
+
+    // A line for the job list and the report: "sites/Marketing → sites/Archive (selected items: 3)".
     public static string DescribeJob(SavedJob j) =>
-        j.Scope == CopyScope.Site
-            ? Loc.T("Job_DescSite", Math.Max(1, j.SitePairs.Count), SitePair.ShortUrl(j.SourceUrl), SitePair.ShortUrl(j.TargetUrl))
-            : Loc.T("Job_DescFiles", j.Roots.Count, SitePair.ShortUrl(j.SourceUrl), SitePair.ShortUrl(j.TargetUrl));
+        $"{SitePair.ShortUrl(j.SourceUrl)} → {SitePair.ShortUrl(j.TargetUrl)} (" + (j.Scope switch
+        {
+            CopyScope.Site    => Loc.T("VM_StartSummarySites", Math.Max(1, j.SitePairs.Count)),
+            CopyScope.Library => Loc.T("VM_StartSummaryLibraries", j.Libraries.Count),
+            _                 => Loc.T("VM_StartSummaryItems", j.Roots.Count, string.Empty),
+        }) + ")";
 }

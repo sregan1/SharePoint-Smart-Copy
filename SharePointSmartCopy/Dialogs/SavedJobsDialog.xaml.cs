@@ -36,7 +36,7 @@ public partial class SavedJobsDialog : Window
         var keep = Selected?.Name;
         var rows = SavedJobStore.LoadAll().Select(j => new Row { Job = j }).ToList();
         JobList.ItemsSource = rows;
-        if (rows.Count == 0) StatusText.Text = Loc.T("Ui_SavedJobsNone");
+        EmptyHint.Visibility = rows.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         JobList.SelectedItem = rows.FirstOrDefault(r => r.Name == keep) ?? rows.FirstOrDefault();
         UpdateButtons();
         // The schedule lines come from the Task Scheduler (one call per job, in the background).
@@ -52,7 +52,7 @@ public partial class SavedJobsDialog : Window
     private void UpdateButtons()
     {
         var has = Selected != null;
-        OpenBtn.IsEnabled = RunBtn.IsEnabled = ScheduleBtn.IsEnabled = DeleteBtn.IsEnabled = has;
+        OpenBtn.IsEnabled = RunBtn.IsEnabled = ScheduleBtn.IsEnabled = NotifyBtn.IsEnabled = DeleteBtn.IsEnabled = has;
         Unschedule.IsEnabled = has && !string.IsNullOrEmpty(Selected!.ScheduleText);
     }
 
@@ -70,7 +70,7 @@ public partial class SavedJobsDialog : Window
         if (Selected == null || string.IsNullOrEmpty(JobScheduler.ExePath)) return;
         try
         {
-            Process.Start(new ProcessStartInfo(JobScheduler.ExePath) { UseShellExecute = false, ArgumentList = { "--run-job", Selected.Name } });
+            Process.Start(new ProcessStartInfo(JobScheduler.ExePath) { UseShellExecute = false, ArgumentList = { "--run-job", Selected.Name, "--sign-in" } });
             StatusText.Text = Loc.T("Ui_JobStarted", Selected.Name);
         }
         catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException) { StatusText.Text = ex.Message; }
@@ -79,10 +79,21 @@ public partial class SavedJobsDialog : Window
     private async void Schedule_Click(object sender, RoutedEventArgs e)
     {
         if (Selected == null) return;
-        var dlg = new ScheduleJobDialog(Selected.Name) { Owner = this };
+        var dlg = new ScheduleJobDialog(Selected.Name, Selected.Job.UsesOnlyCertificates(AppSettings.Load())) { Owner = this };
         if (dlg.ShowDialog() != true) return;
-        var problem = await JobScheduler.CreateAsync(Selected.Name, dlg.Frequency, dlg.Time, dlg.Day, dlg.OnceDate);
+        var problem = await JobScheduler.CreateAsync(Selected.Name, dlg.Frequency, dlg.Time, dlg.Day, dlg.OnceDate, dlg.WindowsPassword);
         StatusText.Text = problem ?? Loc.T("Ui_JobScheduleCreated", Selected.Name);
+        await ReloadAsync();
+    }
+
+    // Who is told when the job ends, changed without setting the whole copy up again.
+    private async void Notify_Click(object sender, RoutedEventArgs e)
+    {
+        if (Selected == null || SavedJobStore.Find(Selected.Name) is not { } job) return;   // read again: a run may have written its result meanwhile
+        var dlg = new SaveJobDialog(job, notificationsOnly: true) { Owner = this };
+        if (dlg.ShowDialog() != true) return;
+        try { SavedJobStore.Save(dlg.Job); StatusText.Text = Loc.T("Ui_SaveJobSaved", dlg.Job.Name); }
+        catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException) { StatusText.Text = ex.Message; }
         await ReloadAsync();
     }
 

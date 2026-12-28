@@ -211,21 +211,21 @@
   <data name="Settings_LanguageRestart" xml:space="preserve"><value>次回アプリの起動時に有効になります。</value></data>
   <data name="VM_StatusPending" xml:space="preserve"><value>⏳ 保留中</value></data>
   <data name="VM_StatusProcessing" xml:space="preserve"><value>⟳ 処理中…</value></data>
-  <data name="VM_StatusFailed" xml:space="preserve"><value>❌ 失敗</value></data>
-  <data name="VM_StatusSkipped" xml:space="preserve"><value>⏭ スキップ</value></data>
+  <data name="VM_StatusFailed" xml:space="preserve"><value>✗ 失敗</value></data>
+  <data name="VM_StatusSkipped" xml:space="preserve"><value>↷ スキップ</value></data>
   <data name="VM_StatusCancelledSymbol" xml:space="preserve"><value>⊘ キャンセル済み</value></data>
-  <data name="VM_StatusSuccess" xml:space="preserve"><value>✅ 成功</value></data>
+  <data name="VM_StatusSuccess" xml:space="preserve"><value>✓ 成功</value></data>
   <data name="VM_Dash" xml:space="preserve"><value>—</value></data>
-  <data name="VM_StatusApplied" xml:space="preserve"><value>✅ 適用済み</value></data>
+  <data name="VM_StatusApplied" xml:space="preserve"><value>✓ 適用済み</value></data>
   <data name="VM_StatusWarning" xml:space="preserve"><value>⚠ 警告</value></data>
-  <data name="VM_StatusCancelledBlocked" xml:space="preserve"><value>🚫 キャンセル済み</value></data>
+  <data name="VM_StatusCancelledBlocked" xml:space="preserve"><value>⊘ キャンセル済み</value></data>
   <data name="VM_DurationHMS" xml:space="preserve"><value>{0}時間{1}分{2}秒</value></data>
   <data name="VM_DurationMS" xml:space="preserve"><value>{0}分{1}秒</value></data>
   <data name="VM_DurationS" xml:space="preserve"><value>{0}秒</value></data>
-  <data name="VM_SummaryWithCancelled" xml:space="preserve"><value>✅ {0}   ❌ {1}   ⏭ {2}   🚫 {3}   ⏱ {4}{5}</value></data>
-  <data name="VM_Summary" xml:space="preserve"><value>✅ {0}   ❌ {1}   ⏭ {2}   ⏱ {3}{4}</value></data>
+  <data name="VM_SummaryWithCancelled" xml:space="preserve"><value>✓ {0}   ✗ {1}   ↷ {2}   ⊘ {3}   ⏱ {4}{5}</value></data>
+  <data name="VM_Summary" xml:space="preserve"><value>✓ {0}   ✗ {1}   ↷ {2}   ⏱ {3}{4}</value></data>
   <data name="VM_Unnamed" xml:space="preserve"><value>(名前なし)</value></data>
-  <data name="VM_SourceConnectedAs" xml:space="preserve"><value>✅ {0} として接続しました</value></data>
+  <data name="VM_SourceConnectedAs" xml:space="preserve"><value>✓ {0} として接続しました</value></data>
   <data name="VM_DemoCheckedOut" xml:space="preserve"><value>ファイルはコピー元でチェックアウトされています</value></data>
   <data name="VM_DemoSizeLimit" xml:space="preserve"><value>ファイルがアップロード上限の 250 GB を超えています</value></data>
   <data name="VM_ThrottleRetryAttempt" xml:space="preserve"><value>SharePoint が要求を調整しています。{0:N0} 秒後に再試行します (試行 {1}/{2})…</value></data>
@@ -233,7 +233,7 @@
   <data name="VM_ParallelismReduced" xml:space="preserve"><value>並列度を {0} スレッドに減らしました (調整対策)…</value></data>
   <data name="VM_ParallelismRestored" xml:space="preserve"><value>並列度を {0} スレッドに戻しました。</value></data>
   <data name="VM_Connecting" xml:space="preserve"><value>接続中…</value></data>
-  <data name="VM_ErrorPrefix" xml:space="preserve"><value>❌ {0}</value></data>
+  <data name="VM_ErrorPrefix" xml:space="preserve"><value>✗ {0}</value></data>
   <data name="VM_LoadingLibraries" xml:space="preserve"><value>ライブラリを読み込み中…</value></data>
   <data name="VM_ErrorLoadingLibraries" xml:space="preserve"><value>ライブラリの読み込みエラー: {0}</value></data>
   <data name="VM_LoadingSitePages" xml:space="preserve"><value>サイト ページを読み込み中…</value></data>
@@ -241,9 +241,9 @@
   <data name="VM_ErrorLoadingSitePages" xml:space="preserve"><value>サイト ページの読み込みエラー: {0}</value></data>
   <data name="VM_ItemNumber" xml:space="preserve"><value>(アイテム {0})</value></data>
   <data name="VM_ErrorLoadingFolder" xml:space="preserve"><value>フォルダーの読み込みエラー: {0}</value></data>
-  <data name="VM_Connected" xml:space="preserve"><value>✅ 接続済み</value></data>
+  <data name="VM_Connected" xml:space="preserve"><value>✓ 接続済み</value></data>
   <data name="VM_CreateNewList" xml:space="preserve"><value>[ 新しいリストを作成 ]</value></data>
-  <data name="VM_ConnectedConsentNote" xml:space="preserve"><value>✅ 接続済み · 注: メタデータには追加の同意が必要です。再接続して許可してください</value></data>
+  <data name="VM_ConnectedConsentNote" xml:space="preserve"><value>✓ 接続済み · 注: メタデータには追加の同意が必要です。再接続して許可してください</value></data>
   <data name="VM_ConfigureMappingsCount" xml:space="preserve"><value>マッピングを構成 ({0} 列)</value></data>
   <data name="VM_ConfigureMappings" xml:space="preserve"><value>マッピングを構成</value></data>
   <data name="VM_ConfigureMappingsUnmatched" xml:space="preserve"><value>マッピングを構成  ⚠ {1} 件中 {0} 件が未マッチ</value></data>
@@ -319,7 +319,7 @@
   <data name="VM_VerifyScanProgress" xml:space="preserve"><value>{0}… コピー元ファイル {1:N0} 件、コピー先ファイル {2:N0} 件を検出</value></data>
   <data name="VM_VerifyRescanning" xml:space="preserve"><value>{0}のためコピー元とコピー先を再スキャン中…</value></data>
   <data name="VM_VerifyWriting" xml:space="preserve"><value>{0}ブックを書き込み中…</value></data>
-  <data name="VM_VerifyComplete" xml:space="preserve"><value>✔ {0}が完了: 一致 {1:N0} 件、内容の不一致 {2:N0} 件、日付の不一致 {3:N0} 件、コピー元のみ {4:N0} 件、コピー先のみ {5:N0} 件</value></data>
+  <data name="VM_VerifyComplete" xml:space="preserve"><value>✓ {0}が完了: 一致 {1:N0} 件、内容の不一致 {2:N0} 件、日付の不一致 {3:N0} 件、コピー元のみ {4:N0} 件、コピー先のみ {5:N0} 件</value></data>
   <data name="VM_VerifyUnverified" xml:space="preserve"><value>、未検証 {0:N0} 件 (比較可能な情報なし)</value></data>
   <data name="VM_VerifyReportWritten" xml:space="preserve"><value>{0}レポートを書き込みました: {1}</value></data>
   <data name="VM_VerifyScanErrors" xml:space="preserve"><value>⚠ {0} 件のルートをスキャンできませんでした。[スキャン エラー] タブを参照してください</value></data>
@@ -328,9 +328,9 @@
   <data name="VM_VerifyErrorWarn" xml:space="preserve"><value>⚠ {0}エラー: {1}</value></data>
   <data name="Dlg_ColLoadWarn" xml:space="preserve"><value>⚠ {0}</value></data>
   <data name="Dlg_NoMappableColumns" xml:space="preserve"><value>ℹ マッピング可能な列が見つかりません。サポートされる種類: テキスト、複数行テキスト、数値、ブール値、日付、選択肢、複数選択肢、ユーザー、マネージド メタデータ。</value></data>
-  <data name="Dlg_ColStatusCreateSkip" xml:space="preserve"><value>✅ {0} 件を作成    ⚠ {1} 件をスキップ</value></data>
-  <data name="Dlg_ColStatusMapCreateSkip" xml:space="preserve"><value>✅ {0} 件をマップ済み    + {1} 件を作成    ⚠ {2} 件をスキップ</value></data>
-  <data name="Dlg_ColStatusMapSkip" xml:space="preserve"><value>✅ {0} 件をマップ済み    ⚠ {1} 件をスキップ</value></data>
+  <data name="Dlg_ColStatusCreateSkip" xml:space="preserve"><value>✓ {0} 件を作成    ⚠ {1} 件をスキップ</value></data>
+  <data name="Dlg_ColStatusMapCreateSkip" xml:space="preserve"><value>✓ {0} 件をマップ済み    + {1} 件を作成    ⚠ {2} 件をスキップ</value></data>
+  <data name="Dlg_ColStatusMapSkip" xml:space="preserve"><value>✓ {0} 件をマップ済み    ⚠ {1} 件をスキップ</value></data>
   <data name="Dlg_ColHeaderLibrary" xml:space="preserve"><value>新しいコピー先ライブラリに作成する列を選択してください。「スキップ」に設定した列は作成されません。</value></data>
   <data name="Dlg_ColHeaderFiles" xml:space="preserve"><value>コピー元の列をコピー先の列にマップするか、「コピー先に作成」を選択して不足している列をコピー先ライブラリに追加します。コピー先を割り当てない限り、一致しない列はスキップされます。「自動マッチ」を使用すると、名前で列を自動的に照合できます。</value></data>
   <data name="Dlg_ColAction" xml:space="preserve"><value>アクション</value></data>
@@ -339,7 +339,7 @@
   <data name="Dlg_SkipThisColumn" xml:space="preserve"><value>── この列をスキップ ──</value></data>
   <data name="Dlg_ColTargetColumn" xml:space="preserve"><value>コピー先の列</value></data>
   <data name="Dlg_Connecting" xml:space="preserve"><value>接続中…</value></data>
-  <data name="Dlg_Connected" xml:space="preserve"><value>✅ 接続済み</value></data>
+  <data name="Dlg_Connected" xml:space="preserve"><value>✓ 接続済み</value></data>
   <data name="Dlg_FilterXlsx" xml:space="preserve"><value>Excel ブック (*.xlsx)|*.xlsx</value></data>
   <data name="Dlg_Scanning" xml:space="preserve"><value>スキャン中…</value></data>
   <data name="Dlg_DeepComparison" xml:space="preserve"><value>詳細比較</value></data>
@@ -366,7 +366,7 @@
 
 {0}</value></data>
   <data name="Dlg_ErrorTitle" xml:space="preserve"><value>エラー</value></data>
-  <data name="Dlg_ConnectFailed" xml:space="preserve"><value>❌ {0}</value></data>
+  <data name="Dlg_ConnectFailed" xml:space="preserve"><value>✗ {0}</value></data>
   <data name="Svc_Sheet_Overview" xml:space="preserve"><value>概要</value></data>
   <data name="Svc_Sheet_Source" xml:space="preserve"><value>コピー元</value></data>
   <data name="Svc_Sheet_Target" xml:space="preserve"><value>コピー先</value></data>
@@ -460,7 +460,7 @@
   <data name="Svc_ScanConcUp" xml:space="preserve"><value>⬆ スキャンの同時実行数: {0}/{1} (回復中)</value></data>
   <data name="Svc_ScanningSource" xml:space="preserve"><value>コピーするファイルをコピー元でスキャン中...</value></data>
   <data name="Svc_NativeCopying" xml:space="preserve"><value>特殊フォルダー '{0}' をネイティブでコピー中 (ノートブック/パッケージの関連付けを保持)...</value></data>
-  <data name="Svc_SkippedExists" xml:space="preserve"><value>⏭ '{0}' をスキップしました — コピー先に既に存在します</value></data>
+  <data name="Svc_SkippedExists" xml:space="preserve"><value>↷ '{0}' をスキップしました — コピー先に既に存在します</value></data>
   <data name="Svc_NativeDone" xml:space="preserve"><value>✓ '{0}' のネイティブ コピーが完了しました</value></data>
   <data name="Svc_NativeFailedErr" xml:space="preserve"><value>⚠ '{0}' のネイティブ コピーに失敗しました: {1}</value></data>
   <data name="Svc_ScanProgress" xml:space="preserve"><value>コピー元をスキャン中: これまでに {0:N0} 件のファイルを検出...</value></data>
@@ -675,7 +675,7 @@
   <data name="Ui2_CustomColumnsAuto" xml:space="preserve"><value>すべてのカスタム列の値が自動的にコピーされます。</value></data>
   <data name="Ui2_FoldersEnumerated" xml:space="preserve"><value>フォルダーはコピー中に再帰的に列挙されます。</value></data>
   <data name="Ui2_FilesItemsEnumerated" xml:space="preserve"><value>各ライブラリ内のファイルと各リスト内のアイテムは、コピー時に列挙されます。</value></data>
-  <data name="Ui2_AppRegsIntro" xml:space="preserve"><value>1 つ以上の Azure AD アプリの登録を保存します。[保存] をクリックしたときに選択されている登録が、アクティブな登録になります。各アプリには、委任されたアクセス許可 Sites.ReadWrite.All と Files.ReadWrite.All が必要で、管理者の同意が必要です。</value></data>
+  <data name="Ui2_AppRegsIntro" xml:space="preserve"><value>1 つ以上の Azure AD アプリの登録を保存します。各アプリには、委任されたアクセス許可 Sites.ReadWrite.All と Files.ReadWrite.All (Microsoft Graph) が必要で、管理者の同意が必要です。</value></data>
   <data name="Ui2_AppRegsSetup" xml:space="preserve"><value>セットアップ: portal.azure.com → Azure Active Directory → アプリの登録 → 新規登録。モバイル/デスクトップのリダイレクト URI として http://localhost を追加します。[API のアクセス許可] で、Graph の委任されたアクセス許可 Sites.ReadWrite.All + Files.ReadWrite.All を追加し、管理者の同意を付与します。</value></data>
   <data name="Ui2_NoMappableColumnsDetail" xml:space="preserve"><value>コピー元ライブラリには、サポートされている種類のカスタム列がありません。サポートされる種類: テキスト、複数行テキスト、数値、ブール値、日付、選択肢、複数選択肢、ユーザー、マネージド メタデータ。参照列はサポートされていません。</value></data>
   <data name="Ui_ProgressItems" xml:space="preserve"><value>{0} / {1} 個のアイテムを処理済み</value></data>
@@ -692,7 +692,7 @@
   <data name="Svc_Sp_MigrationJobStalled" xml:space="preserve"><value>SharePoint がこのインポートの進行を {0} 分間報告しなかったため、中止されました。そのファイルは失敗としてマークされます。コピーを再実行して再試行してください。</value></data>
   <data name="Ui_SingleTenant" xml:space="preserve"><value>シングルテナント</value></data>
   <data name="Ui_MultiTenant" xml:space="preserve"><value>マルチテナント</value></data>
-  <data name="Ui_MultiTenantHint" xml:space="preserve"><value>2 つの異なる Microsoft 365 テナント間でコピーします。コピー元とコピー先に別々にサインインします。コピー先のアプリの登録は [設定] で選択します。</value></data>
+  <data name="Ui_MultiTenantHint" xml:space="preserve"><value>2 つの異なる Microsoft 365 テナント間でコピーします。コピー元とコピー先に別々にサインインします。</value></data>
   <data name="Ui_TargetRegistration" xml:space="preserve"><value>コピー先の登録:</value></data>
   <data name="Ui_TargetRegistrationHint" xml:space="preserve"><value>マルチテナント モード: コピー先テナントへのサインインに使用するアプリの登録です。「コピー元と同じ」を選ぶとコピー元の登録を再利用します。その場合、コピー元の登録はマルチテナント アプリである必要があります。</value></data>
   <data name="Ui_ResumeRun" xml:space="preserve"><value>再開 / 再実行</value></data>
@@ -1458,7 +1458,7 @@
   <data name="Forms_LogCopied" xml:space="preserve"><value>ログをクリップボードにコピーしました。</value></data>
   <data name="Forms_LogCopyFailed" xml:space="preserve"><value>別のプログラムがクリップボードを使用しているため、ログをコピーできませんでした。もう一度お試しください。</value></data>
   <data name="Forms_LogName" xml:space="preserve"><value>コピー ログ</value></data>
-  <data name="Forms_NextRewriteFlows" xml:space="preserve"><value>次の手順: フローがこれらのフォームを使用している場合は、メイン ウィンドウから「コピー先向けにフローを書き換え」を開いてください。このコピーで保存されたフォーム ID を読み取り、各フローを新しいフォームに向けます。</value></data>
+  <data name="Forms_NextRewriteFlows" xml:space="preserve"><value>次の手順: フローがこれらのフォームを使用している場合は、メイン ウィンドウから「フロー」を開いてください。このコピーで保存されたフォーム ID を読み取り、各フローを新しいフォームに向けます。</value></data>
   <data name="Forms_NoFormsTitle" xml:space="preserve"><value>フォームが見つかりません</value></data>
   <data name="Forms_NotCopiedNote" xml:space="preserve"><value>コピーされるもの: 質問、分岐、設定、テーマ。コピーされないもの: 回答 (最初の手順の「回答をエクスポート…」で Excel に保存できます)、共同作成者、フォームの共有先。コピーごとにコピー先アカウントが所有する新しいフォームが作成され、画像は再度追加が必要な場合があります。</value></data>
   <data name="Forms_ResultSuccessOne" xml:space="preserve"><value>コピーが完了しました: フォームをコピーしました</value></data>
@@ -1771,7 +1771,7 @@
   <data name="Teams_Res_RowChannels" xml:space="preserve"><value>{0} 件作成、{1} 件は既に存在。</value></data>
   <data name="Teams_Res_RowChat" xml:space="preserve"><value>テナント {1} にグループ チャット「{0}」を作成しました。所有者: {2}。</value></data>
   <data name="Teams_Res_RowFiles" xml:space="preserve"><value>{0} 件コピー、{1} 件失敗。</value></data>
-  <data name="Teams_Res_RowLeftOut" xml:space="preserve"><value>{0} はコピー先に一致するユーザーがないため、除外されました。[設定] &gt; [ID マッピング] でマップしてから、もう一度コピーを実行してください。</value></data>
+  <data name="Teams_Res_RowLeftOut" xml:space="preserve"><value>{0} はコピー先に一致するユーザーがないため、除外されました。[ID マッピング] でマップしてから、もう一度コピーを実行してください。</value></data>
   <data name="Teams_Res_RowMembers" xml:space="preserve"><value>{0} 人追加。</value></data>
   <data name="Teams_Res_RowMessages" xml:space="preserve"><value>{0} 件インポート、{1} 件は既に存在、{2} 件は失敗、投稿者に一致するユーザーがいないため {3} 件はコピーを実行したユーザーの名義で投稿。</value></data>
   <data name="Teams_Res_RowTeam" xml:space="preserve"><value>テナント {1} に「{0}」を作成しました。所有者: {2}。</value></data>
@@ -1815,7 +1815,7 @@
   <data name="Teams_SummaryMessages" xml:space="preserve"><value>メッセージ: {0} 件インポート、{1} 件は既に存在、{2} 件は失敗、コピー先に投稿者と一致するユーザーがいないため {3} 件はあなたの名義で投稿。</value></data>
   <data name="Teams_Target" xml:space="preserve"><value>コピーは、サインインしているアカウント ({0}) に作成されます。</value></data>
   <data name="Teams_TargetOtherTenant" xml:space="preserve"><value>コピーは、{0} としてコピー先テナントに作成されます。ユーザーは、ID マッピングを使用して、メール アドレスでコピー先のアカウントと照合されます。</value></data>
-  <data name="Teams_UnresolvedPeople" xml:space="preserve"><value>{0} 人はコピー先に一致するユーザーがないため、除外されました。[設定] &gt; [ID マッピング] でマップしてから、もう一度コピーを実行してください:</value></data>
+  <data name="Teams_UnresolvedPeople" xml:space="preserve"><value>{0} 人はコピー先に一致するユーザーがないため、除外されました。[ID マッピング] でマップしてから、もう一度コピーを実行してください:</value></data>
   <data name="Teams_Warn_Channel" xml:space="preserve"><value>チャネル {0} は作成されませんでした: {1}</value></data>
   <data name="Teams_Warn_ChannelMembers" xml:space="preserve"><value>{0} のメンバーを読み取れませんでした: {1}</value></data>
   <data name="Teams_Warn_FilesFailed" xml:space="preserve"><value>{0}: {1} 件のファイルをコピーできませんでした。もう一度コピーを実行して再試行してください。</value></data>
@@ -1839,7 +1839,7 @@
   <data name="VM_ColumnNotReadable" xml:space="preserve"><value>列 &apos;{0}&apos; はコピーされませんでした: SharePoint から、コピー元のリストにこの列が存在しないと報告されました (内部名が変更されたか、列が削除された可能性があります)。他の列とアイテムはコピーされました。</value></data>
   <data name="Pre_CancelledByUser" xml:space="preserve"><value>コピー前チェックでコピーがキャンセルされました。何もコピーされていません。</value></data>
   <data name="Pre_NotAttempted" xml:space="preserve"><value>コピーされませんでした: コピー前チェックでコピーがキャンセルされました。</value></data>
-  <data name="Ui_PrecheckPassedLine" xml:space="preserve"><value>✔ コピー前チェックに合格しました: コピー先で {0:N0} 件のファイル名、フォルダー名、パスを確認しました (先頭または末尾のスペース、ピリオドで終わる名前、255 文字を超える名前、400 文字を超えるパス)。</value></data>
+  <data name="Ui_PrecheckPassedLine" xml:space="preserve"><value>✓ コピー前チェックに合格しました: コピー先で {0:N0} 件のファイル名、フォルダー名、パスを確認しました (先頭または末尾のスペース、ピリオドで終わる名前、255 文字を超える名前、400 文字を超えるパス)。</value></data>
   <data name="Ui_PrecheckFlaggedLine" xml:space="preserve"><value>⚠ コピー前チェック: {1:N0} 件中 {0:N0} 件のファイル名、フォルダー名、パスは、このままではコピーできません (先頭または末尾のスペース、ピリオドで終わる名前、255 文字を超える名前、または 400 文字を超えるパス)。</value></data>
   <data name="Ui_PrecheckTitle" xml:space="preserve"><value>コピー前チェック: コピーできない項目</value></data>
   <data name="Ui_PrecheckIntro" xml:space="preserve"><value>{0:N0} 件の項目に、コピー先で SharePoint に拒否される名前またはパスがあります。その他はすべてコピーできます。</value></data>
@@ -1913,7 +1913,7 @@ SharePointSmartCopy.exe --list-jobs                          保存済みジョ�
   <data name="Job_NotifyWebhookFailed" xml:space="preserve"><value>Webhook がメッセージを受け付けませんでした: {0}。</value></data>
   <data name="Job_NotifyMailFailed" xml:space="preserve"><value>メールを送信できませんでした (Microsoft Graph の委任されたアクセス許可 Mail.Send が必要です): {0}。</value></data>
   <data name="Job_ScheduleNoExe" xml:space="preserve"><value>このプログラムのパスを読み取れないため、タスクを作成できません。</value></data>
-  <data name="Job_ScheduleNoStart" xml:space="preserve"><value>Windows タスク スケジューラ (schtasks.exe) を起動できませんでした。</value></data>
+  <data name="Job_ScheduleNoStart" xml:space="preserve"><value>Windows タスク スケジューラ を起動できませんでした。</value></data>
   <data name="Ui_SavedJobs" xml:space="preserve"><value>保存済みジョブ</value></data>
   <data name="Ui_SavedJobsIntro" xml:space="preserve"><value>保存済みジョブには、コピー元とコピー先、選択内容、オプションが保存されます。ここから開いたり、バックグラウンドで実行したり、誰も操作しなくてもスケジュールで実行したりできます。</value></data>
   <data name="Ui_SavedJobsNone" xml:space="preserve"><value>保存済みジョブはまだありません。コピーを設定し、[オプション] ステップで「ジョブとして保存」をクリックしてください。</value></data>
@@ -2026,10 +2026,10 @@ SharePointSmartCopy.exe --list-jobs                          保存済みジョ�
   <data name="Delta_Unavailable" xml:space="preserve"><value>変更の追跡を使用できませんでした ({0}): すべてを読み取ります。</value></data>
   <data name="Delta_TargetGone" xml:space="preserve"><value>コピー先フォルダー「{0}」が見つからないため、保存済みの変更ブックマークは使用されません: すべてコピーします。</value></data>
   <data name="Delta_Restart" xml:space="preserve"><value>保存済みの変更ブックマークを使用できませんでした ({0}): すべてを再度読み取り、新しいブックマークを保持します。</value></data>
-  <data name="Delta_Changes" xml:space="preserve"><value>前回の実行以降の変更 ({1}): コピーするファイル {0:N0} 件。</value></data>
-  <data name="Delta_Deleted" xml:space="preserve"><value>前回の実行以降に、コピー元で {0:N0} 件の項目が削除されました。コピー先では削除されません。</value></data>
+  <data name="Delta_Changes" xml:space="preserve"><value>前回の実行以降にコピーするファイル ({1}): {0:N0}。</value></data>
+  <data name="Delta_Deleted" xml:space="preserve"><value>前回の実行以降にコピー元で削除: {0:N0}。コピー先では削除されません。</value></data>
   <data name="Delta_FolderMoved" xml:space="preserve"><value>コピー元でフォルダーの名前が変更されたか移動されました: {0}。コピー先には古い名前が残ります。</value></data>
-  <data name="Delta_FolderMovedMore" xml:space="preserve"><value>コピー元でさらに {0:N0} 件のフォルダーの名前が変更されたか移動されました。</value></data>
+  <data name="Delta_FolderMovedMore" xml:space="preserve"><value>コピー元で名前変更または移動されたその他のフォルダー: {0:N0}。</value></data>
   <data name="Delta_FirstRun" xml:space="preserve"><value>変更追跡での最初の実行: すべてを読み取り、次回の実行用にブックマークを保持します。</value></data>
   <data name="Delta_NoBookmarkSaved" xml:space="preserve"><value>この選択内容の変更ブックマークを保持できませんでした (変更の追跡が使用できないか、読み取りが不完全でした): 次回の実行ではすべてを再度読み取ります。</value></data>
   <data name="Delta_BookmarkExpired" xml:space="preserve"><value>コピー元が拒否しました (HTTP {0})</value></data>
@@ -2089,8 +2089,6 @@ SharePointSmartCopy.exe --list-jobs                          保存済みジョ�
   <data name="Job_CouldNotConnect" xml:space="preserve"><value>{0} に接続できませんでした: {1}</value></data>
   <data name="Job_NothingSelected" xml:space="preserve"><value>保存済みジョブに選択内容がありません。</value></data>
   <data name="Job_TargetsNotReady" xml:space="preserve"><value>保存済みジョブのコピー先サイトの 1 つ以上を使用できませんでした (「コピー先を確認」を参照)。</value></data>
-  <data name="Job_DescSite" xml:space="preserve"><value>{0} 件のサイト: {1} から {2}</value></data>
-  <data name="Job_DescFiles" xml:space="preserve"><value>選択した {0} 件の項目: {1} から {2}</value></data>
   <data name="Ui_AutoFixNames" xml:space="preserve"><value>無効な名前を自動的に修正する</value></data>
   <data name="Ui_AutoFixNamesHelp" xml:space="preserve"><value>SharePoint は一部の名前とパスを拒否します: 先頭または末尾のスペース、ピリオドで終わる名前、* : &lt; &gt; ? | &quot; \ などの文字、予約名 (CON、PRN、~$ プレフィックス、_vti_)、長すぎる名前やパス。オンにすると、これらの項目はスキップされる代わりに修復された名前でコピーされ (使用できない文字は _ に置き換えられ、長い名前は拡張子を保ったまま短縮されます)、名前を変更した各項目には元の名前が記録されます。フォルダーも同様に修復されるため、ファイルは正しいフォルダーに入ります。オフの場合は、コピー前チェックで指摘されてスキップされます。</value></data>
   <data name="VM_CheckNowPreview" xml:space="preserve"><value>「コピーを開始」では、新規ファイル {0:N0} 件をコピーし、{1:N0} 件を置き換え、{2:N0} 件はそのままにします。</value></data>
@@ -2133,12 +2131,11 @@ SharePointSmartCopy.exe --list-jobs                          保存済みジョ�
   <data name="Ui_HistoryExportTip" xml:space="preserve"><value>選択した実行の結果を CSV ファイルとして保存します。先に実行を選択してください。</value></data>
   <data name="Ui_SkipDefault" xml:space="preserve"><value>スキップ (既定)</value></data>
   <data name="Ui_OverwriteWarning" xml:space="preserve"><value>「上書き」では、コピー先に既に存在するファイルが、そのバージョン履歴ごと置き換えられます。コピー先の既存の内容を残すには、「スキップ」または「新しい場合のみ」を使用してください。</value></data>
-  <data name="VM_StartSummary" xml:space="preserve"><value>{1} から {2} へ {0} をコピーする準備ができました。ファイルが既に存在する場合: {3}。</value></data>
-  <data name="VM_StartSummaryItems" xml:space="preserve"><value>選択した {0} 件の項目{1}</value></data>
-  <data name="VM_StartSummarySites" xml:space="preserve"><value>{0} 件のサイト</value></data>
+  <data name="VM_StartSummary" xml:space="preserve"><value>{1} から {2} へコピーする準備ができました ({0})。</value></data>
+  <data name="VM_StartSummaryItems" xml:space="preserve"><value>選択したアイテム: {0}{1}</value></data>
+  <data name="VM_StartSummarySites" xml:space="preserve"><value>サイト: {0}</value></data>
   <data name="VM_StartSummaryWholeSite" xml:space="preserve"><value>サイト全体</value></data>
-  <data name="VM_StartSummaryLibraries" xml:space="preserve"><value>{0} 件のライブラリとリスト</value></data>
-  <data name="VM_StartSummarySkip" xml:space="preserve"><value>スキップする</value></data>
+  <data name="VM_StartSummaryLibraries" xml:space="preserve"><value>ライブラリとリスト: {0}</value></data>
   <data name="VM_StartSummaryOverwrite" xml:space="preserve"><value>置き換える</value></data>
   <data name="VM_StartSummaryIfNewer" xml:space="preserve"><value>コピー元が新しい場合のみ置き換える</value></data>
   <data name="Ui_HistoryResultsGrid" xml:space="preserve"><value>選択した実行の結果</value></data>
@@ -2148,7 +2145,6 @@ SharePointSmartCopy.exe --list-jobs                          保存済みジョ�
   <data name="Ui_FileChipsTip" xml:space="preserve"><value>これらのフィルターはファイルとアイテムの行を数えます。上のタイルはライブラリ、リスト、アクセス許可の行も数えるため、合計が多くなることがあります。</value></data>
   <data name="Ui_RemoveRegistration" xml:space="preserve"><value>登録を削除</value></data>
   <data name="Settings_GeneralHeader" xml:space="preserve"><value>全般</value></data>
-  <data name="Settings_AccountSupport" xml:space="preserve"><value>アカウントとサポート:</value></data>
   <data name="Settings_LanguageRestartHint" xml:space="preserve"><value>(再起動が必要)</value></data>
   <data name="Settings_ApplyOnSave" xml:space="preserve"><value>このウィンドウの変更は [保存] をクリックすると適用されます。</value></data>
   <data name="Svc_Perm_NothingApplicableKept" xml:space="preserve"><value>アクセス許可はコピーされませんでした。適用できるものがなかったため、項目は引き続きアクセス許可を継承します: {0}</value></data>
@@ -2158,7 +2154,7 @@ SharePointSmartCopy.exe --list-jobs                          保存済みジョ�
   <data name="Ui_CancelCheck" xml:space="preserve"><value>チェックをキャンセル</value></data>
   <data name="VM_CheckNowCanceled" xml:space="preserve"><value>チェックがキャンセルされました。何もコピーされていません。</value></data>
   <data name="VM_CheckNowRunning" xml:space="preserve"><value>確認中…</value></data>
-  <data name="VM_CheckNowPassed" xml:space="preserve"><value>✔ チェックに合格しました: {0:N0} 件の名前とパスがコピー先で有効です。</value></data>
+  <data name="VM_CheckNowPassed" xml:space="preserve"><value>✓ チェックに合格しました: {0:N0} 件の名前とパスがコピー先で有効です。</value></data>
   <data name="VM_CheckNowFlagged" xml:space="preserve"><value>⚠ {1:N0} 件中 {0:N0} 件の名前とパスが拒否されます。</value></data>
   <data name="VM_CheckNowFailed" xml:space="preserve"><value>チェックを完了できませんでした: {0}</value></data>
   <data name="Pre_RenamedFrom" xml:space="preserve"><value>名前を変更しました (無効な名前を修正)。元の名前: {0}</value></data>
@@ -2347,4 +2343,82 @@ Target: コピー先となる既存サイトの完全なアドレス。空のま
   <data name="Teams_Choose_PeopleList" xml:space="preserve"><value>見つかったユーザー</value></data>
   <data name="Teams_Choose_PeopleSelectAll" xml:space="preserve"><value>すべてのユーザーを選択</value></data>
   <data name="Teams_Choose_PeopleClear" xml:space="preserve"><value>ユーザーの選択を解除</value></data>
+  <data name="VM_VerdictRunError" xml:space="preserve"><value>実行が完了前に停止したため、一部のアイテムがコピーされていない可能性があります: {0}</value></data>
+  <data name="VM_OutcomeRunError" xml:space="preserve"><value> エラーによりコピーが停止しました: コピー済み {0:N0}、失敗 {1:N0}、スキップ {2:N0}。</value></data>
+  <data name="VM_SummaryRunError" xml:space="preserve"><value>エラーにより停止</value></data>
+  <data name="VM_ListsRowTitle" xml:space="preserve"><value>リスト</value></data>
+  <data name="VM_ListsNotRead" xml:space="preserve"><value>サイトのリストを読み取れなかったため、リストは 1 つもコピーされませんでした: {0}</value></data>
+  <data name="VM_LookupListsNotRead" xml:space="preserve"><value>選択したリストが参照するリストを読み取れなかったため、コピーに追加されませんでした: {0}</value></data>
+  <data name="VM_LibraryNotRead" xml:space="preserve"><value>このライブラリを読み取れなかったため、コピーされませんでした: {0}</value></data>
+  <data name="VM_StructureFailedTitle" xml:space="preserve"><value>構造の失敗 → {0}</value></data>
+  <data name="Svc_RootFailed" xml:space="preserve"><value>このアイテムを読み取れなかったため、内容のすべてはコピーされませんでした: {0}</value></data>
+  <data name="Svc_ReplayFailedOriginalRestored" xml:space="preserve"><value>バージョン履歴のコピーが途中で停止したため、以前ターゲットにあったファイルを元に戻しました: {0}</value></data>
+  <data name="Svc_ReplayFailedOriginalInBin" xml:space="preserve"><value>バージョン履歴のコピーが途中で停止しました。以前ターゲットにあったファイルはターゲット サイトのごみ箱にあります。そこから復元してください: {0}</value></data>
+  <data name="Svc_NoVersionsRead" xml:space="preserve"><value>ソース ファイルのバージョンを読み取れなかったため、コピーは行われず、ターゲットは元のままです。</value></data>
+  <data name="Svc_PermSharingLinks" xml:space="preserve"><value>; 共有リンク {0} 件はコピーされませんでした</value></data>
+  <data name="Svc_Auth_SignInRequired" xml:space="preserve"><value>この実行には Microsoft へのサインインが必要ですが、サインイン ウィンドウを表示できません。アプリを開き、設定で「スケジュール済みジョブ用にサインインを記憶する」をオンにして、ジョブのサイトに一度接続してください。</value></data>
+  <data name="Job_RegistrationGone" xml:space="preserve"><value>このジョブがサインインに使用するアプリ登録「{0}」は、設定に存在しなくなりました。</value></data>
+  <data name="Job_SameJobRunning" xml:space="preserve"><value>「{0}」は既に実行中です。</value></data>
+  <data name="Job_MetadataUnfinished" xml:space="preserve"><value>ファイルはコピーされましたが、フォルダーの日付、ユーザー、またはアクセス許可の処理が完了しませんでした。</value></data>
+  <data name="Job_NotifyWebhookUnreadable" xml:space="preserve"><value>Webhook アドレスは別の Windows アカウントまたは PC で保存されたため、ここでは読み取れません。アドレスを入力してジョブを保存し直してください。</value></data>
+  <data name="Job_CliUsageSignIn" xml:space="preserve"><value>--sign-in: 必要なときに Microsoft のサインイン ウィンドウを表示します (指定しない場合、ジョブは終了コード 2 で終了します)。</value></data>
+  <data name="Ui_JobUnattended" xml:space="preserve"><value>Windows にサインインしていないときも実行する</value></data>
+  <data name="Ui_JobUnattendedHelp" xml:space="preserve"><value>Windows タスク スケジューラはこのために Windows パスワードを必要とし、保持します。このアプリはパスワードを保存しません。パスワードを変更した後は、ジョブをもう一度スケジュールしてください。</value></data>
+  <data name="Ui_JobWindowsPassword" xml:space="preserve"><value>{0} の Windows パスワード</value></data>
+  <data name="Ui_JobWindowsPasswordName" xml:space="preserve"><value>Windows パスワード</value></data>
+  <data name="Ui_JobNeedPassword" xml:space="preserve"><value>Windows パスワードを入力してください。</value></data>
+  <data name="Ui_JobPastTime" xml:space="preserve"><value>その日時は過去のものです。</value></data>
+  <data name="Svc_Mig_FolderDatesUnread" xml:space="preserve"><value>⚠ 再試行後も、既存のターゲット フォルダー {0:N0} 個の現在の日付を読み取れませんでした — 仮の日付が表示される場合があります。パス: {1}</value></data>
+  <data name="Flows_Live_LogReference" xml:space="preserve"><value>{0}: 接続 {1} は、ご自分の接続「{3}」にバインドされた接続参照「{2}」を使用します。</value></data>
+  <data name="Flows_Live_LogReferenceOther" xml:space="preserve"><value>{0}: 接続 {1} は、ご自分の接続にバインドされていない接続参照「{2}」を使用します。目的のものかどうかを Power Automate で確認してください。</value></data>
+  <data name="Forms_DetailedLog" xml:space="preserve"><value>このコピーの詳細ログを書き込む</value></data>
+  <data name="Forms_DetailedLogTip" xml:space="preserve"><value>フォームの問題を解決するためのものです。ログ ファイルには、コピーしたフォームの質問と選択肢が含まれます。</value></data>
+  <data name="Perm_AdminsNotRead" xml:space="preserve"><value>ソース サイトの管理者を読み取れませんでした。</value></data>
+  <data name="Prov_GroupSiteDenied" xml:space="preserve"><value>Microsoft 365 グループ {0} は作成されましたが、サイトへのアクセスが拒否されました: {1} もう一度作成しないでください。アクセスできるようになったらサイトを使用してください。</value></data>
+  <data name="Prov_GroupSiteTimedOut" xml:space="preserve"><value>Microsoft 365 グループ {0} は作成されましたが、5 分たってもサイトの準備ができませんでした。もう一度作成しないで、後でサイトを確認してください。{1}</value></data>
+  <data name="Svc_FolderIssueSpecialType" xml:space="preserve"><value>特殊フォルダーの種類</value></data>
+  <data name="Svc_Mig_RequestTimedOut" xml:space="preserve"><value>要求がタイムアウトしました</value></data>
+  <data name="Svc_PageMoveFailed" xml:space="preserve"><value>ページをフォルダー「{0}」に移動できなかったため、削除しました: {1}</value></data>
+  <data name="Svc_Rpt_Scope" xml:space="preserve"><value>このレポートはファイルのみ (名前、内容、日付) を比較します。空のフォルダー、古いバージョン、アクセス許可、列の値は確認しません。</value></data>
+  <data name="Svc_Sp_PageNameNotUnique" xml:space="preserve"><value>ソース ライブラリに「{0}」という名前のページが複数あります。</value></data>
+  <data name="Svc_Sp_RegionalNotRead" xml:space="preserve"><value>ターゲット サイトの数値形式を読み取れませんでした (HTTP {0})。</value></data>
+  <data name="Svc_Term_DefaultLabelOnly" xml:space="preserve"><value>用語「{0}」は既定のラベルのみで作成されました: {1}</value></data>
+  <data name="Svc_Term_FailedCount" xml:space="preserve"><value>ターゲットに {0} 個の用語がありません。</value></data>
+  <data name="Svc_Term_NotCreated" xml:space="preserve"><value>用語「{0}」は作成されませんでした: {1}</value></data>
+  <data name="Svc_Term_NotCreatedWithChildren" xml:space="preserve"><value>用語「{0}」とその下の {1} 個の用語は作成されませんでした: {2}</value></data>
+  <data name="Svc_Term_SetDetailsFailed" xml:space="preserve"><value>用語セット「{0}」の説明またはプロパティを設定できませんでした: {1}</value></data>
+  <data name="Teams_Step_WaitingForTeam" xml:space="preserve"><value>以前の実行で開始された {0} の作成を Teams が完了するのを待っています...</value></data>
+  <data name="Teams_Warn_FilesError" xml:space="preserve"><value>{0}: ファイルをコピーできませんでした: {1}</value></data>
+  <data name="Audit_None" xml:space="preserve"><value>まだ何も記録されていません。</value></data>
+  <data name="Audit_NotWritten" xml:space="preserve"><value>この実行を {0} の監査ログに書き込めませんでした: {1}</value></data>
+  <data name="Cert_Expired" xml:space="preserve"><value>「{0}」の証明書は {1} に期限切れになりました。証明書を交換するまでサインインできません。</value></data>
+  <data name="Cert_Expires" xml:space="preserve"><value>「{0}」の証明書は {1} に期限切れになります (残り日数: {2})。その後は、証明書を交換するまでサインインできません。</value></data>
+  <data name="Delta_RowDeleted" xml:space="preserve"><value>前回の実行以降にソースで削除されました。コピーはそのまま残されています。</value></data>
+  <data name="Delta_RowMovedOut" xml:space="preserve"><value>前回の実行以降に、ソースで選択したフォルダーの外に移動されました。コピーはそのまま残されています。</value></data>
+  <data name="Delta_RowRenamed" xml:space="preserve"><value>前回の実行以降にソースで名前の変更または移動が行われました。以前は {0} でした。以前のコピーはそのまま残されています。</value></data>
+  <data name="Delta_RowsSummary" xml:space="preserve"><value>前回の実行以降のソースの変更のうち、ターゲットに反映されなかったもの: 削除 {0} 件、名前の変更または移動 {1} 件。レポートに一覧があります。</value></data>
+  <data name="Job_DestinationMissing" xml:space="preserve"><value>ターゲット リスト「{0}」が見つかりませんでした。</value></data>
+  <data name="Job_NotifyFailures" xml:space="preserve"><value>失敗したアイテム ({0} 件):</value></data>
+  <data name="Job_NotifyMoreFailures" xml:space="preserve"><value>ほか {0} 件</value></data>
+  <data name="Job_NotifyReportNotAttached" xml:space="preserve"><value>レポートを添付できませんでした。{0} のアプリの履歴にあります。</value></data>
+  <data name="Job_PartMissing" xml:space="preserve"><value>ソースで見つかりませんでした。削除されたか、このアカウントにアクセス権がありません。</value></data>
+  <data name="Policy_ClientBlocked" xml:space="preserve"><value>組織はアプリの登録「{0}」を許可していません。</value></data>
+  <data name="Policy_OverwriteBlocked" xml:space="preserve"><value>組織によって上書きが無効にされています。</value></data>
+  <data name="Policy_PermissionsBlocked" xml:space="preserve"><value>組織によってアクセス許可のコピーが無効にされています。</value></data>
+  <data name="Policy_SetByOrganization" xml:space="preserve"><value>組織によって設定されています</value></data>
+  <data name="Policy_TenantBlocked" xml:space="preserve"><value>組織はテナント「{0}」とのコピーを許可していません。</value></data>
+  <data name="Policy_TenantUnknown" xml:space="preserve"><value>組織がこのテナントを許可しているかどうかを確認できませんでした: {0}</value></data>
+  <data name="Settings_AuditFolder" xml:space="preserve"><value>監査ログのフォルダー</value></data>
+  <data name="Settings_AuditHelp" xml:space="preserve"><value>実行ごとに、この PC の監査ログに 1 行が追加されます: 実行者、日時、コピー元とコピー先、結果。ネットワーク共有などのフォルダーを選択すると、そこにも書き込まれます。</value></data>
+  <data name="Settings_BadNumber" xml:space="preserve"><value>整数を入力してください。0 は無制限です。</value></data>
+  <data name="Settings_KeepHint" xml:space="preserve"><value>0 = 無制限</value></data>
+  <data name="Settings_KeepLogDays" xml:space="preserve"><value>ログの保持 (日数)</value></data>
+  <data name="Settings_KeepLogFiles" xml:space="preserve"><value>保持するログ ファイル数</value></data>
+  <data name="Settings_KeepRuns" xml:space="preserve"><value>保持するレポート数</value></data>
+  <data name="Ui_ExportAudit" xml:space="preserve"><value>監査ログのエクスポート</value></data>
+  <data name="Ui_SaveJobDetails" xml:space="preserve"><value>失敗したアイテムをメッセージに記載し、メールにレポートを添付する</value></data>
+  <data name="VM_StartSummaryExists" xml:space="preserve"><value>ファイルが既に存在する場合: {0}。</value></data>
+  <data name="Settings_TabLogs" xml:space="preserve"><value>ログと監査</value></data>
+  <data name="Settings_KeepHeader" xml:space="preserve"><value>この PC に保存するもの</value></data>
+  <data name="Ui_JobNotifications" xml:space="preserve"><value>通知...</value></data>
 </root>

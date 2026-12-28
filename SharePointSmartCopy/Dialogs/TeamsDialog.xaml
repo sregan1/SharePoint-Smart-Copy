@@ -26,7 +26,7 @@
             <models:StepInfo Index="3" Display="4" Label="{loc:Loc Teams_StepOptions}"/>
             <models:StepInfo Index="4" Display="5" Label="{loc:Loc Teams_StepReview}"/>
             <models:StepInfo Index="5" Display="6" Label="{loc:Loc Teams_StepCopy}"/>
-            <models:StepInfo Index="6" Display="✓" Label="{loc:Loc Teams_StepResults}" IsFinal="True"/>
+            <models:StepInfo Index="6" Display="7" Label="{loc:Loc Teams_StepResults}" IsFinal="True"/>
         </x:Array>
 
         <Style x:Key="StepBubble" TargetType="Border">
@@ -98,6 +98,20 @@
                     </DataTrigger.Binding>
                     <Setter Property="Foreground" Value="White"/>
                 </DataTrigger>
+                <MultiDataTrigger>
+                    <MultiDataTrigger.Conditions>
+                        <Condition Value="True">
+                            <Condition.Binding>
+                                <MultiBinding Converter="{StaticResource MultiEqual}">
+                                    <Binding Path="DataContext.CurrentStep" RelativeSource="{RelativeSource AncestorType=Window}"/>
+                                    <Binding Path="Index"/>
+                                </MultiBinding>
+                            </Condition.Binding>
+                        </Condition>
+                        <Condition Binding="{Binding IsFinal}" Value="True"/>
+                    </MultiDataTrigger.Conditions>
+                    <Setter Property="Text" Value="✓"/>
+                </MultiDataTrigger>
             </Style.Triggers>
         </Style>
     </Window.Resources>
@@ -296,7 +310,7 @@
                         <StackPanel>
                             <StackPanel x:Name="TeamOptions">
                                 <TextBlock Text="{loc:Loc Teams_NewName}" Style="{StaticResource SectionHeader}"/>
-                                <TextBox x:Name="NewNameBox" MaxWidth="460" HorizontalAlignment="Left" Margin="0,6,0,0" TextChanged="NewNameBox_TextChanged"/>
+                                <TextBox x:Name="NewNameBox" Width="460" HorizontalAlignment="Left" Margin="0,6,0,0" TextChanged="NewNameBox_TextChanged"/>
                                 <TextBlock Text="{loc:Loc Teams_NewNameHint}" TextWrapping="Wrap" Margin="0,4,0,0" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
                                 <TextBlock Text="{loc:Loc Teams_WhatToCopy}" Style="{StaticResource SectionHeader}" Margin="0,16,0,0"/>
                                 <CheckBox x:Name="OptSettings" Content="{loc:Loc Teams_OptSettings}" IsChecked="True" Margin="0,6,0,0"/>

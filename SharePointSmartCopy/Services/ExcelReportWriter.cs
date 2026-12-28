@@ -103,6 +103,10 @@ public static class ExcelReportWriter
         ws.Range(6, 1, 15, 1).Style.Font.Bold = true;
 
         ws.Columns(1, 2).AdjustToContents();
+
+        // Written after the columns are sized, so this long line does not widen them. A green banner must not be read as more than it says.
+        ws.Cell(17, 1).Value = Loc.T("Svc_Rpt_Scope");
+        ws.Cell(17, 1).Style.Font.Italic = true;
     }
 
     private static void WriteFileSheet(IXLWorksheet ws, List<ScannedFile> files)

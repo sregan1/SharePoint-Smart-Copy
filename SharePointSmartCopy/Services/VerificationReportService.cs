@@ -401,6 +401,10 @@ public sealed class VerificationReportService(SharePointService spService)
         activityLog?.Report(
             Loc.T("Svc_Ver_DeepNeeded", candidates.Count));
 
+        // Both copies of a file are held in memory while they are compared, and unpacked part by part (hence twice the size), several files at a
+        // time: the total is capped, so a run of large workbooks waits its turn instead of using up the computer's memory.
+        var memory = new TransferMemoryBudget(1024L * 1024 * 1024);
+
         int attempted = 0, resolvedToMatch = 0, mismatched = 0, inconclusive = 0;
 
         var reportLock = new object();
@@ -424,6 +428,10 @@ public sealed class VerificationReportService(SharePointService spService)
             new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, maxParallel), CancellationToken = ct },
             async (candidate, itemCt) =>
             {
+                var charge = memory.ClampCharge(2 * ((candidate.Source.Size ?? 0) + (candidate.Target.Size ?? 0)));
+                await memory.WaitAsync(charge, itemCt);
+                try
+                {
                 await controller.WaitAsync(itemCt);
                 try
                 {
@@ -438,6 +446,8 @@ public sealed class VerificationReportService(SharePointService spService)
                     }
                 }
                 finally { controller.Release(); }
+                }
+                finally { memory.Release(charge); }
 
                 ReportDeepProgress(attempted, candidates.Count);
             });
@@ -471,8 +481,8 @@ public sealed class VerificationReportService(SharePointService spService)
                 ? Loc.T("Svc_Ver_NotOoxml")
                 : null);
         }
-        catch (OperationCanceledException) { throw; }
-        catch (Exception ex)
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
+        catch (Exception ex)   // a download that timed out included: that one file is inconclusive
         {
             return (new OpcCompareOutcome(OpcCompareResult.NotComparable, []), Loc.T("Svc_Ver_DownloadFailed", ex.Message));
         }
@@ -480,7 +490,7 @@ public sealed class VerificationReportService(SharePointService spService)
 
     private async Task DownloadIntoAsync(string driveId, string itemId, Stream destination, CancellationToken ct)
     {
-        using var stream = await spService.DownloadFileAsync(driveId, itemId);
+        using var stream = await spService.DownloadFileAsync(driveId, itemId, ct);
         await stream.CopyToAsync(destination, ct);
     }
 

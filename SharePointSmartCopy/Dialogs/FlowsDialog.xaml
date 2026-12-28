@@ -29,7 +29,7 @@
             <models:StepInfo Index="2" Display="3" Label="{loc:Loc Flows_StepMatch}"/>
             <models:StepInfo Index="3" Display="4" Label="{loc:Loc Flows_StepFormsEmail}"/>
             <models:StepInfo Index="4" Display="5" Label="{loc:Loc Flows_StepWrite}"/>
-            <models:StepInfo Index="5" Display="✓" Label="{loc:Loc Flows_StepReport}" IsFinal="True"/>
+            <models:StepInfo Index="5" Display="6" Label="{loc:Loc Flows_StepReport}" IsFinal="True"/>
         </x:Array>
 
         <Style x:Key="StepBubble" TargetType="Border">
@@ -101,6 +101,20 @@
                     </DataTrigger.Binding>
                     <Setter Property="Foreground" Value="White"/>
                 </DataTrigger>
+                <MultiDataTrigger>
+                    <MultiDataTrigger.Conditions>
+                        <Condition Value="True">
+                            <Condition.Binding>
+                                <MultiBinding Converter="{StaticResource MultiEqual}">
+                                    <Binding Path="DataContext.CurrentStep" RelativeSource="{RelativeSource AncestorType=Window}"/>
+                                    <Binding Path="Index"/>
+                                </MultiBinding>
+                            </Condition.Binding>
+                        </Condition>
+                        <Condition Binding="{Binding IsFinal}" Value="True"/>
+                    </MultiDataTrigger.Conditions>
+                    <Setter Property="Text" Value="✓"/>
+                </MultiDataTrigger>
             </Style.Triggers>
         </Style>
 

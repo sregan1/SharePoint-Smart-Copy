@@ -213,6 +213,7 @@ public partial class FlowsDialog
         await RunAsync(Loc.T("Flows_Live_Creating"), async ct =>
         {
             var clock = Stopwatch.StartNew();
+            var started = DateTimeOffset.Now;
             var map = BuildMapping();
             Directory.CreateDirectory(outDir);
             var review = BuildReviewItems();
@@ -226,7 +227,7 @@ public partial class FlowsDialog
             var allLeftovers = new List<Finding>();
             int replacements = 0, failed = 0, unbound = 0, globalColumnRenames = 0, omittedInQueries = 0;
             var connections = new Dictionary<string, List<FlowConnection>?>(StringComparer.OrdinalIgnoreCase);
-            var solutionConnections = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);   // connector -> connected connection name (solution flows)
+            var solutionConnections = new Dictionary<string, List<FlowConnection>?>(StringComparer.OrdinalIgnoreCase);   // connector -> the user's connected connections (solution flows)
             var bindUnavailable = false;
             var alreadyCreated = 0;
             var boundLog = new List<string>();   // "flow: connector -> connection", for the report
@@ -259,19 +260,30 @@ public partial class FlowsDialog
                     if (solution is not null)
                     {
                         // Inside a solution: the flow's connections go through Dataverse connection references of the target.
-                        async Task<string?> ConnectionFor(string connector)
+                        async Task<List<FlowConnection>?> ConnectionsFor(string connector)
                         {
                             // Listed once per connector for the whole run (it used to be listed again for every flow and every reference).
                             if (solutionConnections.TryGetValue(connector, out var known)) return known;
                             try
                             {
-                                var name = (await _dstPa.ListConnectionsAsync(target.Name, connector, ct)).FirstOrDefault(c => c.IsConnected)?.Name;
-                                solutionConnections[connector] = name;
-                                return name;
+                                return solutionConnections[connector] = (await _dstPa.ListConnectionsAsync(target.Name, connector, ct)).Where(c => c.IsConnected).ToList();
                             }
-                            catch (FlowApiException ex) { Log(Loc.T("Flows_Live_LogBindUnavailable", FlowErrorText(ex)), important: true); return null; }
+                            catch (FlowApiException ex)
+                            {
+                                Log(Loc.T("Flows_Live_LogBindUnavailable", FlowErrorText(ex)), important: true);
+                                return solutionConnections[connector] = null;   // said once per connector, not for every flow
+                            }
                         }
-                        (newId, notBound) = await TargetDataverse(target).CreateSolutionFlowAsync(solution, json, ConnectionFor, _vm.BindConnections, ct);
+                        (newId, notBound) = await TargetDataverse(target).CreateSolutionFlowAsync(solution, json, ConnectionsFor, _vm.BindConnections, ct,
+                            (connector, reference, connection, kind) =>
+                            {
+                                if (kind == DataverseFlowService.ReferenceKind.Unbound) return;   // counted and reported as not bound
+                                var said = kind == DataverseFlowService.ReferenceKind.Mine
+                                    ? Loc.T("Flows_Live_LogReference", original.DisplayName, connector, reference, connection ?? string.Empty)
+                                    : Loc.T("Flows_Live_LogReferenceOther", original.DisplayName, connector, reference);
+                                boundLog.Add(said);
+                                Log(said, important: kind == DataverseFlowService.ReferenceKind.Other);
+                            });
                     }
                     else
                     {
@@ -356,6 +368,13 @@ public partial class FlowsDialog
                 File.WriteAllText(reportBase + ".html", FlowReport.ToHtml(report.ToString(), Loc.T("Flows_ReportTitle")), new UTF8Encoding(false));
             }, CancellationToken.None);   // written even after a cancel, so what was created is on record
             clock.Stop();
+            if (AuditLog.Write(new AuditLog.Entry
+                {
+                    RunId = started.ToString("yyyyMMdd_HHmmss"), Started = started, Duration = clock.Elapsed, Kind = "Flows",
+                    SourceAccount = _signedInUser(true), TargetAccount = _signedInUser(false), Source = source.DisplayName, Target = target.DisplayName,
+                    Copied = rows.Count - failed - alreadyCreated, Failed = failed, Skipped = alreadyCreated, Canceled = cancelled ? picked.Count - rows.Count : 0,
+                    Result = cancelled ? "Canceled" : string.Empty,
+                }) is { } auditProblem) Log(auditProblem, important: true);
 
             _lastOutput = outDir;
             _lastReport = reportBase + ".html";

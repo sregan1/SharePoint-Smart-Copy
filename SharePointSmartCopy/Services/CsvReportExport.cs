@@ -21,11 +21,24 @@ public static class CsvReportExport
     // written exactly as before.
     public static void SaveWithSites(string path, string headerLine, IEnumerable<(string? Site, string Row)> rows)
     {
+        var (header, lines) = WithSites(headerLine, rows);
+        Save(path, header, lines);
+    }
+
+    private static (string Header, IEnumerable<string> Rows) WithSites(string headerLine, IEnumerable<(string? Site, string Row)> rows)
+    {
         var list = rows.ToList();
-        if (list.Any(r => !string.IsNullOrEmpty(r.Site)))
-            Save(path, Field(Loc.T("Ui_SiteColumn")) + "," + headerLine, list.Select(r => Field(r.Site) + "," + r.Row));
-        else
-            Save(path, headerLine, list.Select(r => r.Row));
+        return list.Any(r => !string.IsNullOrEmpty(r.Site))
+            ? (Field(Loc.T("Ui_SiteColumn")) + "," + headerLine, list.Select(r => Field(r.Site) + "," + r.Row))
+            : (headerLine, list.Select(r => r.Row));
+    }
+
+    // A saved run's report, as History exports it.
+    public static byte[] ReportBytes(SavedReport report)
+    {
+        var rows = report.Items.Select(i => ((string?)i.SiteLabel, Row(i.FileName, i.SourcePath, i.TargetPath, i.Status, i.VersionsCopied, i.ErrorMessage, i.PermissionStatus, i.PermissionDetails)));
+        var (header, lines) = WithSites(Loc.T("Dlg_CsvHeader"), rows);
+        return [.. Encoding.UTF8.GetPreamble(), .. Encoding.UTF8.GetBytes(Text(header, lines))];
     }
 
     // The pre-copy check's list of items to fix: where each one is, and why SharePoint would refuse it.
@@ -33,11 +46,14 @@ public static class CsvReportExport
         Save(path, Loc.T("Ui_PrecheckCsvHeader"),
             issues.Select(i => $"{Field(i.SourcePath)},{Field(i.TargetPath)},{Field(i.Reason)}"));
 
-    public static void Save(string path, string headerLine, IEnumerable<string> rows)
+    public static void Save(string path, string headerLine, IEnumerable<string> rows) =>
+        File.WriteAllText(path, Text(headerLine, rows), new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
+
+    private static string Text(string headerLine, IEnumerable<string> rows)
     {
         var sb = new StringBuilder();
         sb.AppendLine(headerLine);
         foreach (var row in rows) sb.AppendLine(row);
-        File.WriteAllText(path, sb.ToString(), new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
+        return sb.ToString();
     }
 }

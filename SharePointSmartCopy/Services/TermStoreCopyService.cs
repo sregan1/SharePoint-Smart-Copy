@@ -3,6 +3,7 @@ using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using SharePointSmartCopy.Localization;
 
 namespace SharePointSmartCopy.Services;
 
@@ -11,6 +12,9 @@ namespace SharePointSmartCopy.Services;
 // does not accept chosen ones, so a copy always has new GUIDs; the returned map (source term GUID -> target
 // term GUID) lets column bindings and item values be remapped. Copying into a new group inside ONE term store
 // exercises exactly the same logic as a cross-tenant copy.
+//
+// Microsoft Graph v1.0 does not show a term's deprecated state, pinned or reused links, or the custom sort order, so those cannot be copied
+// (the user guide says so).
 //
 // Needs the delegated Graph permission TermStore.ReadWrite.All (target) / TermStore.Read.All (source), with
 // admin consent, and a term store role for the signed-in user at the target.
@@ -40,7 +44,8 @@ public sealed class TermStoreCopyService
 
     public sealed record TermSetTree(
         string SetId, string SetName, string GroupName, string GroupScope,
-        List<(string Name, string Lang)> LocalizedNames, List<TermNode> Roots);
+        List<(string Name, string Lang)> LocalizedNames, List<TermNode> Roots,
+        string? Description = null, List<(string Key, string Value)>? Props = null);
 
     public sealed class CopyOutcome
     {
@@ -49,11 +54,14 @@ public sealed class TermStoreCopyService
         public string SetName       { get; set; } = "";
         public int Created  { get; set; }
         public int Existing { get; set; }
+        public int Failed   { get; set; }   // terms that are not at the target, the ones below a failed term included
         public List<string> Notes { get; } = [];
     }
 
     // The permission or role is missing: the message tells the user what to grant.
     public sealed class TermStoreAccessException(string message) : Exception(message);
+
+    private sealed class TermStoreHttpException(int status, string message) : Exception(message) { public int Status { get; } = status; }
 
     // ── Reading ──────────────────────────────────────────────────────────────
 
@@ -71,10 +79,12 @@ public sealed class TermStoreCopyService
             foreach (var n in ln) names.Add((n?["name"]?.GetValue<string>() ?? "", n?["languageTag"]?.GetValue<string>() ?? ""));
         var group = set["parentGroup"];
         var tree = new TermSetTree(setId,
-            names.FirstOrDefault().Item1 ?? setId,
+            names.FirstOrDefault().Item1 ?? setId,   // the first language; matching at the target looks at all of them
             group?["displayName"]?.GetValue<string>() ?? "",
             group?["scope"]?.GetValue<string>() ?? "global",
-            names, []);
+            names, [],
+            set["description"]?.GetValue<string>(),
+            (set["properties"] as JsonArray)?.Select(p => (p?["key"]?.GetValue<string>() ?? "", p?["value"]?.GetValue<string>() ?? "")).ToList());
 
         tree.Roots.AddRange(await ReadChildrenAsync($"{Base}/sites/{site}/termStore/sets/{setId}/children", site, setId, token, ct));
         return tree;
@@ -97,11 +107,9 @@ public sealed class TermStoreCopyService
             if (t["properties"] is JsonArray ps)
                 foreach (var p in ps)
                     node.Props.Add((p?["key"]?.GetValue<string>() ?? "", p?["value"]?.GetValue<string>() ?? ""));
-            // A leaf term needs no listing of its children: childrenCount says so (when the service did not return it, ask as before).
-            var hasChildren = t["childrenCount"] is not JsonValue cc || !cc.TryGetValue<int>(out var count) || count > 0;
-            if (hasChildren)
-                node.Children.AddRange(await ReadChildrenAsync(
-                    $"{Base}/sites/{site}/termStore/sets/{setId}/terms/{id}/children", site, setId, token, ct));
+            // Graph v1.0 has no child count, so every term is asked for its children.
+            node.Children.AddRange(await ReadChildrenAsync(
+                $"{Base}/sites/{site}/termStore/sets/{setId}/terms/{id}/children", site, setId, token, ct));
             result.Add(node);
         }
         return result;
@@ -126,12 +134,14 @@ public sealed class TermStoreCopyService
         var siteScoped = tree.GroupScope.Equals("siteCollection", StringComparison.OrdinalIgnoreCase) && targetGroupName == null;
         var groupId = await EnsureGroupAsync(site, siteScoped ? null : (targetGroupName ?? tree.GroupName), siteScoped, token, outcome, ct);
 
-        // The set: matched by name inside the group.
+        // The set: matched by name inside the group. The names come in no fixed order, so any language counts: the first name of one store
+        // can be the second of the other, and comparing only the first ones made a second set with the same name.
         string? setId = null;
         foreach (var s in await GetAllPagesAsync($"{Base}/sites/{site}/termStore/groups/{groupId}/sets", token, ct))
         {
-            var existingName = (s["localizedNames"] as JsonArray)?.FirstOrDefault()?["name"]?.GetValue<string>();
-            if (string.Equals(existingName, tree.SetName, StringComparison.OrdinalIgnoreCase))
+            var there = (s["localizedNames"] as JsonArray)?.Select(n => n?["name"]?.GetValue<string>() ?? "").ToList() ?? [];
+            if (there.Contains(tree.SetName, StringComparer.OrdinalIgnoreCase)
+                || tree.LocalizedNames.Any(n => n.Name.Length > 0 && there.Contains(n.Name, StringComparer.OrdinalIgnoreCase)))
             { setId = s["id"]?.GetValue<string>(); break; }
         }
         if (setId == null)
@@ -145,6 +155,16 @@ public sealed class TermStoreCopyService
             }, ct);
             setId = created["id"]?.GetValue<string>() ?? throw new Exception("The term store did not return the new term set.");
             outcome.Created++;
+            // Its description and custom properties, in a second step: a store that refuses them must not cost the set itself.
+            var extra = new JsonObject();
+            if (!string.IsNullOrWhiteSpace(tree.Description)) extra["description"] = tree.Description;
+            if (tree.Props is { Count: > 0 } props)
+                extra["properties"] = new JsonArray(props.Select(p => (JsonNode)new JsonObject { ["key"] = p.Key, ["value"] = p.Value }).ToArray());
+            if (extra.Count > 0)
+            {
+                try { await SendAsync(HttpMethod.Patch, $"{Base}/sites/{site}/termStore/sets/{setId}", token, extra, ct); }
+                catch (Exception ex) when (!ct.IsCancellationRequested) { outcome.Notes.Add(Loc.T("Svc_Term_SetDetailsFailed", tree.SetName, ex.Message)); }
+            }
         }
         outcome.TargetSetId = setId;
 
@@ -213,15 +233,29 @@ public sealed class TermStoreCopyService
                         { ["key"] = p.Key, ["value"] = p.Value }).ToArray());
                 try
                 {
-                    var created = await PostJsonAsync(url, token, body, ct);
+                    JsonNode created;
+                    try { created = await PostJsonAsync(url, token, body, ct); }
+                    catch (TermStoreHttpException ex) when (ex.Status == 400 && node.Labels.Count > 1)
+                    {
+                        // Typically a label in a language the target term store does not offer: the term with its default label alone is
+                        // better than losing it and everything below it.
+                        var label = node.Labels.FirstOrDefault(l => l.IsDefault);
+                        if (label.Name == null) label = node.Labels[0];
+                        body["labels"] = new JsonArray(new JsonObject { ["name"] = label.Name, ["languageTag"] = label.Lang, ["isDefault"] = true });
+                        body.Remove("descriptions");
+                        created = await PostJsonAsync(url, token, body, ct);
+                        outcome.Notes.Add(Loc.T("Svc_Term_DefaultLabelOnly", defaultName, ex.Message));
+                    }
                     targetId = created["id"]?.GetValue<string>() ?? "";
                     outcome.Created++;
                     createdHere = true;
                 }
-                catch (Exception ex) when (ex is not OperationCanceledException and not TermStoreAccessException)
+                catch (Exception ex) when (ex is not TermStoreAccessException && !ct.IsCancellationRequested)
                 {
-                    // Typically a label in a language the target term store does not offer.
-                    outcome.Notes.Add($"Term '{defaultName}' was not created: {ex.Message}");
+                    // The terms below it have no parent to go under, so they are missing too: say how many.
+                    var below = CountBelow(node);
+                    outcome.Failed += 1 + below;
+                    outcome.Notes.Add(below == 0 ? Loc.T("Svc_Term_NotCreated", defaultName, ex.Message) : Loc.T("Svc_Term_NotCreatedWithChildren", defaultName, below, ex.Message));
                     continue;
                 }
             }
@@ -230,6 +264,8 @@ public sealed class TermStoreCopyService
                 await EnsureTermsAsync(site, setId, targetId, node.Children, token, map, outcome, ct, createdHere);
         }
     }
+
+    private static int CountBelow(TermNode node) => node.Children.Sum(c => 1 + CountBelow(c));
 
     // ── Schema rewrite ───────────────────────────────────────────────────────
 
@@ -352,7 +388,7 @@ public sealed class TermStoreCopyService
                     "TermStore.ReadWrite.All (with admin consent), and the signed-in account needs a term store role at the target. " +
                     "See the README for details.");
             if (!resp.IsSuccessStatusCode)
-                throw new Exception($"Term store HTTP {code}: {(text.Length > 200 ? text[..200] : text)}");
+                throw new TermStoreHttpException(code, $"Term store HTTP {code}: {(text.Length > 200 ? text[..200] : text)}");
             return string.IsNullOrWhiteSpace(text) ? new JsonObject() : JsonNode.Parse(text) ?? new JsonObject();
         }
     }

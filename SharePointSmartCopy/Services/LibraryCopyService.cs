@@ -25,7 +25,8 @@ public class LibraryCopyService(SharePointService spService)
     // Reads all library definitions for all document libraries on a site (parallel).
     // Also includes system libraries (Site Assets, Style Library) that the Graph Drives
     // API does not enumerate, fetching them by title via SharePoint REST.
-    public async Task<List<LibraryDefinition>> ReadAllLibraryDefinitionsAsync(string sourceSiteId, string sourceSiteUrl)
+    // A library that cannot be read is returned in Failed, so the caller can report it and copy the others.
+    public async Task<(List<LibraryDefinition> Definitions, List<(string Title, string Error)> Failed)> ReadAllLibraryDefinitionsAsync(string sourceSiteId, string sourceSiteUrl)
     {
         var libraries = await spService.GetLibrariesAsync(sourceSiteId, sourceSiteUrl);
 
@@ -43,11 +44,13 @@ public class LibraryCopyService(SharePointService spService)
         var tasks = libraries.Select(async lib =>
         {
             await gate.WaitAsync();
-            try { return await ReadLibraryDefinitionAsync(sourceSiteUrl, lib.DriveId); }
+            try { return (Definition: await ReadLibraryDefinitionAsync(sourceSiteUrl, lib.DriveId), lib.Name, Error: string.Empty); }
+            catch (Exception ex) { return (Definition: (LibraryDefinition?)null, lib.Name, Error: ex.Message); }
             finally { gate.Release(); }
         });
         var results = await Task.WhenAll(tasks);
-        return [.. results];
+        return ([.. results.Where(r => r.Definition != null).Select(r => r.Definition!)],
+                [.. results.Where(r => r.Definition == null).Select(r => (r.Name, r.Error))]);
     }
 
     // The title of the target document library that is this one: same title, else same URL name. Null when there is none
@@ -1688,12 +1691,14 @@ public class LibraryCopyService(SharePointService spService)
     public bool CopyTermSets { get; set; } = true;
     // What the term store copy did (sets created/reused, terms skipped), for the run report.
     public List<string> TermStoreNotes { get; } = [];
+    public int TermsFailed { get; private set; }
     private readonly Dictionary<string, TermStoreCopyService.CopyOutcome> _copiedTermSets = new(StringComparer.OrdinalIgnoreCase);
 
     public void ResetTermStoreRun()
     {
         _copiedTermSets.Clear();
         TermStoreNotes.Clear();
+        TermsFailed = 0;
     }
 
     // Cross-tenant managed metadata: copy the term set (once per run), then create the column bound to the copy.
@@ -1713,6 +1718,7 @@ public class LibraryCopyService(SharePointService spService)
             _copiedTermSets[srcSetId] = outcome;
             TermStoreNotes.Add(Loc.T("Svc_Lib_TermSetCopied", outcome.SetName, outcome.Created, outcome.Existing));
             TermStoreNotes.AddRange(outcome.Notes);
+            TermsFailed += outcome.Failed;
         }
 
         var rewritten = TermStoreCopyService.RewriteSchema(col.SchemaXml!, outcome.TargetStoreId, outcome.TargetSetId, srcSetId, spService.TermMap);

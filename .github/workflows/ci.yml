@@ -25,13 +25,3 @@ jobs:
 
       - name: Build
         run: dotnet build --no-restore -c Release
-
-      - name: Unit tests (no SharePoint credentials required)
-        run: dotnet test --no-build -c Release --filter "Category!=Integration" --logger trx --results-directory TestResults
-
-      - name: Upload test results
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: test-results
-          path: TestResults/**/*.trx

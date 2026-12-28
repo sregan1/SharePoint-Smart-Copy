@@ -25,7 +25,7 @@ public partial class SettingsDialog : Window
         Result       = current;
 
         foreach (var r in current.Registrations)
-            _registrations.Add(new AzureRegistration { Name = r.Name, ClientId = r.ClientId, TenantId = r.TenantId, ProtectedClientSecret = r.ProtectedClientSecret });
+            _registrations.Add(new AzureRegistration { Name = r.Name, ClientId = r.ClientId, TenantId = r.TenantId, ProtectedClientSecret = r.ProtectedClientSecret, CertificateThumbprint = r.CertificateThumbprint });
 
         RegistrationList.ItemsSource = _registrations;
 
@@ -47,6 +47,16 @@ public partial class SettingsDialog : Window
         PrefixFilenamesCheckBox.IsChecked = current.PrefixReportFilenamesWithSiteNames;
         RememberSignInCheckBox.IsChecked = current.RememberSignIn;
 
+        KeepRunsBox.Text = current.ReportsToKeep.ToString();
+        KeepLogDaysBox.Text = current.LogDaysToKeep.ToString();
+        KeepLogFilesBox.Text = current.LogFilesToKeep.ToString();
+        // The administrator's folder is shown, and cannot be changed here.
+        var folderSet = AdminPolicy.Current.AuditFolder.Length > 0;
+        AuditFolderBox.Text = folderSet ? AdminPolicy.Current.AuditFolder : current.AuditFolder;
+        AuditFolderBox.IsReadOnly = folderSet;
+        AuditBrowseButton.IsEnabled = !folderSet;
+        AuditManagedText.Visibility = folderSet ? Visibility.Visible : Visibility.Collapsed;
+
         // The target registration only matters in multi-tenant mode — don't offer it otherwise.
         TargetRegistrationPanel.Visibility = current.ConnectionMode == ConnectionMode.MultiTenant
             ? Visibility.Visible : Visibility.Collapsed;
@@ -54,6 +64,12 @@ public partial class SettingsDialog : Window
         _sameAsSource = new AzureRegistration { Name = Localization.Loc.T("Ui_SameAsSource") };
         var targetIdx = current.TargetRegistrationIndex;
         RefreshTargetRegistrationCombo(targetIdx is { } i && i >= 0 && i < _registrations.Count ? _registrations[i] : null);
+    }
+
+    private void AuditBrowse_Click(object sender, RoutedEventArgs e)
+    {
+        var dlg = new Microsoft.Win32.OpenFolderDialog { Title = Localization.Loc.T("Settings_AuditFolder") };
+        if (dlg.ShowDialog(this) == true) AuditFolderBox.Text = dlg.FolderName;
     }
 
     // First entry means "no separate target registration" (the target falls back to the source one).
@@ -121,6 +137,7 @@ public partial class SettingsDialog : Window
     {
         if (_registrations.Count == 0)
         {
+            RegistrationsTab.IsSelected = true;
             MessageBox.Show(Localization.Loc.T("Dlg_AddAtLeastOneRegistration"), Localization.Loc.T("Dlg_ValidationTitle"),
                 MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
@@ -136,8 +153,22 @@ public partial class SettingsDialog : Window
 
         if (string.IsNullOrWhiteSpace(active.ClientId))
         {
+            RegistrationsTab.IsSelected = true;
+            RegistrationList.SelectedItem = active;
             MessageBox.Show(Localization.Loc.T("Dlg_ClientIdRequired"), Localization.Loc.T("Dlg_ValidationTitle"),
                 MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        var kept = new List<int>();
+        foreach (var box in new[] { KeepRunsBox, KeepLogDaysBox, KeepLogFilesBox })
+        {
+            if (int.TryParse(box.Text.Trim(), out var number) && number >= 0) { kept.Add(number); continue; }
+            LogsTab.IsSelected = true;
+            UpdateLayout();   // the box can take the focus only once its tab is shown
+            MessageBox.Show(Localization.Loc.T("Settings_BadNumber"), Localization.Loc.T("Dlg_ValidationTitle"), MessageBoxButton.OK, MessageBoxImage.Warning);
+            box.Focus();
+            box.SelectAll();
             return;
         }
 
@@ -191,9 +222,14 @@ public partial class SettingsDialog : Window
             DeepVerifyOfficeFiles   = _original.DeepVerifyOfficeFiles,
             PrefixReportFilenamesWithSiteNames = PrefixFilenamesCheckBox.IsChecked ?? true,
             RememberSignIn = RememberSignInCheckBox.IsChecked ?? false,
+            ReportsToKeep  = kept[0],
+            LogDaysToKeep  = kept[1],
+            LogFilesToKeep = kept[2],
+            AuditFolder    = AdminPolicy.Current.AuditFolder.Length > 0 ? _original.AuditFolder : AuditFolderBox.Text.Trim(),
         };
 
         Result.Save();
+        Result.ApplyRetention();
         // Turning the setting off removes every remembered sign-in; turning it on takes effect with the next sign-in.
         if (_original.RememberSignIn && !Result.RememberSignIn) TokenCacheStore.DeleteAll();
         TokenCacheStore.Enabled = Result.RememberSignIn;

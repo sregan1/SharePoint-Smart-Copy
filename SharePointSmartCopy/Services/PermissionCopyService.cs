@@ -97,8 +97,11 @@ public class PermissionCopyService(SharePointService spService)
             .Where(a => a.RoleNames.Count > 0)
             .ToList();
 
+        // Sharing links are left out and counted: granting their hidden group would create an empty, useless group per shared file.
+        var sharingLinks = assignments.RemoveAll(a => a.PrincipalType == 8 && SitePermissionSetupService.IsSharingLinkGroup(a.Title));
+
         if (assignments.Count == 0)
-            return new PermissionCopyResult(itemDisplayName, 0, []);
+            return new PermissionCopyResult(itemDisplayName, 0, [], SharingLinksLeft: sharingLinks);
 
         bool isRootWeb = string.Equals(targetApiPath, "web", StringComparison.OrdinalIgnoreCase);
 
@@ -138,7 +141,7 @@ public class PermissionCopyService(SharePointService spService)
             // Nothing can be applied: leave the target as it is (still inheriting) and say why.
             var why = failed.Count > 0 ? string.Join("; ", failed.Take(3)) : string.Join("; ", skipped.Take(3));
             return new PermissionCopyResult(itemDisplayName, 0, skipped,
-                isRootWeb ? null : Loc.T("Svc_Perm_NothingApplicableKept", why), failed);
+                isRootWeb ? null : Loc.T("Svc_Perm_NothingApplicableKept", why), failed, sharingLinks);
         }
 
         // The root web is already the top of the permission hierarchy — BreakRoleInheritance is
@@ -152,7 +155,7 @@ public class PermissionCopyService(SharePointService spService)
             catch (OperationCanceledException) { throw; }
             catch (Exception ex)
             {
-                return new PermissionCopyResult(itemDisplayName, 0, [], Loc.T("Svc_Perm_BreakFailed", ex.Message));
+                return new PermissionCopyResult(itemDisplayName, 0, [], Loc.T("Svc_Perm_BreakFailed", ex.Message), SharingLinksLeft: sharingLinks);
             }
         }
 
@@ -176,7 +179,7 @@ public class PermissionCopyService(SharePointService spService)
         if (!isRootWeb && applied == 0 && failed.Count > 0)
             error = Loc.T("Svc_Perm_NoneApplied", string.Join("; ", failed.Take(3)));
 
-        return new PermissionCopyResult(itemDisplayName, applied, skipped, error, failed);
+        return new PermissionCopyResult(itemDisplayName, applied, skipped, error, failed, sharingLinks);
     }
 
     // The target role for one of the source's roles: by name first (also right for custom roles), then, for a built-in role, by its
@@ -197,8 +200,20 @@ public class PermissionCopyService(SharePointService spService)
     public bool CreateMissingGroups { get; set; } = true;
 
     private readonly System.Collections.Concurrent.ConcurrentDictionary<string, Task<SharePointService.AssociatedGroups>> _associated = new(StringComparer.OrdinalIgnoreCase);
-    private Task<SharePointService.AssociatedGroups> AssociatedAsync(string siteUrl, CancellationToken ct)
-        => _associated.GetOrAdd(siteUrl.TrimEnd('/'), u => spService.GetAssociatedGroupsAsync(u, ct));
+    private async Task<SharePointService.AssociatedGroups> AssociatedAsync(string siteUrl, CancellationToken ct)
+    {
+        var key  = siteUrl.TrimEnd('/');
+        var task = _associated.GetOrAdd(key, u => spService.GetAssociatedGroupsAsync(u, ct));
+        var known = false;
+        try
+        {
+            var groups = await task;
+            known = groups.Known;
+            return groups;
+        }
+        // A failed or canceled read is asked again next time instead of being remembered for the whole session.
+        finally { if (!known) _associated.TryRemove(new KeyValuePair<string, Task<SharePointService.AssociatedGroups>>(key, task)); }
+    }
 
     // A group the target does not have under that name. The source's Owners / Members / Visitors groups ("Team Site Owners") are named after the
     // site, so they never match by title: they are mapped to the target's own Owners / Members / Visitors. Any other group is created.
@@ -206,6 +221,9 @@ public class PermissionCopyService(SharePointService spService)
     {
         var source = await AssociatedAsync(sourceSiteUrl, ct);
         var target = await AssociatedAsync(targetSiteUrl, ct);
+        // Without both answers this could be the source's own Owners / Members / Visitors group: leave the grant out (and say so) rather than
+        // create an empty group in its place.
+        if (!source.Known || !target.Known) return null;
         static bool Is((int Id, string Title)? g, string title) => g is { } v && string.Equals(v.Title, title, StringComparison.OrdinalIgnoreCase);
         if (Is(source.Owners, groupTitle) && target.Owners is { } o) return o.Id;
         if (Is(source.Members, groupTitle) && target.Members is { } m) return m.Id;
@@ -213,7 +231,21 @@ public class PermissionCopyService(SharePointService spService)
         if (!CreateMissingGroups) return null;
         var created = await spService.CreateSiteGroupAsync(targetSiteUrl, groupTitle, ct);
         if (created != null) GroupCreated?.Invoke(Loc.T("Svc_Perm_GroupCreated", groupTitle));
-        return created;
+        // The create is refused when the group is there after all (the first lookup failed, or someone else just made it).
+        return created ?? await spService.GetSiteGroupIdAsync(targetSiteUrl, groupTitle, ct);
+    }
+
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, Lazy<Task<int?>>> _groupsInFlight = new(StringComparer.OrdinalIgnoreCase);
+
+    private async Task<int?> ResolveGroupAsync(string sourceSiteUrl, string targetSiteUrl, string groupTitle, CancellationToken ct)
+    {
+        // answered between the caller's cache check and this lookup starting
+        if (_groupCache.TryGet(groupTitle, out var cached)) return cached;
+        var id = await spService.GetSiteGroupIdAsync(targetSiteUrl, groupTitle, ct);
+        // Not there under that name: the source's standard groups map to the target's, anything else is created.
+        id ??= await ResolveMissingGroupAsync(sourceSiteUrl, targetSiteUrl, groupTitle, ct);
+        _groupCache.Set(groupTitle, id);   // before the in-flight entry is dropped, so nobody can start a second lookup in between
+        return id;
     }
 
     private async Task<int?> ResolvePrincipalAsync(
@@ -226,11 +258,12 @@ public class PermissionCopyService(SharePointService spService)
             var groupTitle = spService.Identity.MapPrincipal(string.Empty, assignment.Title);
             if (_groupCache.TryGet(groupTitle, out var cached))
                 return cached;
-            var id = await spService.GetSiteGroupIdAsync(targetSiteUrl, groupTitle, ct);
-            // Not there under that name: the source's standard groups map to the target's, anything else is created.
-            id ??= await ResolveMissingGroupAsync(sourceSiteUrl, targetSiteUrl, groupTitle, ct);
-            _groupCache.Set(groupTitle, id);
-            return id;
+            // Many files copied at once can name the same missing group. One of them resolves (and creates) it and the others wait for that
+            // answer: separate attempts made the second create fail, and its "not found" then replaced the good id for everyone.
+            var lookup = _groupsInFlight.GetOrAdd(groupTitle,
+                t => new Lazy<Task<int?>>(() => ResolveGroupAsync(sourceSiteUrl, targetSiteUrl, t, ct)));
+            try { return await lookup.Value; }
+            finally { _groupsInFlight.TryRemove(new KeyValuePair<string, Lazy<Task<int?>>>(groupTitle, lookup)); }
         }
 
         // PrincipalType 1 (user) or 4 (AAD security group) → resolve via ensureuser.
@@ -249,9 +282,20 @@ public record PermissionCopyResult(
     int Applied,
     List<string> SkippedPrincipals,
     string? Error = null,
-    List<string>? FailedRoles = null)
+    List<string>? FailedRoles = null,
+    int SharingLinksLeft = 0)
 {
     // True when there is anything worth showing in the copy log.
     public bool HasActivity => Applied > 0 || SkippedPrincipals.Count > 0
-                            || Error != null || (FailedRoles?.Count ?? 0) > 0;
+                            || Error != null || (FailedRoles?.Count ?? 0) > 0 || SharingLinksLeft > 0;
+
+    // Everything that was left out, as the tail of a result line ("; skipped 2 unresolvable: ...; 1 failed: ...").
+    public string LeftOutText()
+    {
+        var text = string.Empty;
+        if (SkippedPrincipals.Count > 0) text += Loc.T("Svc_PermSkipped", SkippedPrincipals.Count, string.Join(", ", SkippedPrincipals));
+        if (FailedRoles is { Count: > 0 }) text += Loc.T("Svc_PermFailed", FailedRoles.Count, string.Join(", ", FailedRoles.Take(3)));
+        if (SharingLinksLeft > 0) text += Loc.T("Svc_PermSharingLinks", SharingLinksLeft);
+        return text;
+    }
 }

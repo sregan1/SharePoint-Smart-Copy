@@ -610,6 +610,26 @@ public partial class TeamsDialog : Window
     private Brush Res(string key) => (Brush)FindResource(key);
 
     // Builds the Results page like the Files report: an outcome banner, number tiles, and one status line per part of the copy.
+    // One line in the audit log; the counts are teams and chats, the files and messages that failed are in the options.
+    private void WriteAudit()
+    {
+        var started = DateTimeOffset.Now - _copyWatch.Elapsed;
+        var done    = _runs.Count(r => r.Outcome != null) + _chatRuns.Count(r => r.Outcome != null);
+        var errors  = _runs.Count(r => r.Error != null) + _chatRuns.Count(r => r.Error != null);
+        var files   = _runs.Sum(r => r.Outcome?.FilesFailed ?? 0);
+        var posts   = _runs.Sum(r => r.Outcome?.MessagesFailed ?? 0) + _chatRuns.Sum(r => r.Outcome?.MessagesFailed ?? 0);
+        var problem = AuditLog.Write(new AuditLog.Entry
+        {
+            RunId = started.ToString("yyyyMMdd_HHmmss"), Started = started, Duration = _copyWatch.Elapsed, Kind = "Teams",
+            SourceAccount = _source.UserName ?? string.Empty, TargetAccount = _target.UserName ?? string.Empty,
+            Target = string.Join("; ", _runs.Select(r => r.Plan.NewName.Trim())),
+            Options = $"Members={OptMembers.IsChecked == true}; Files={OptFiles.IsChecked == true}; Messages={OptMessages.IsChecked == true}; Chats={_chatRuns.Count}; FilesFailed={files}; MessagesFailed={posts}",
+            Copied = done, Failed = errors, Canceled = _runs.Count + _chatRuns.Count - done - errors,
+            Result = _copyCanceled ? "Canceled" : _copyError == null && errors == 0 && files + posts > 0 ? "Failures" : string.Empty, Problem = _copyError ?? string.Empty,
+        });
+        if (problem != null) Report(problem);
+    }
+
     private void BuildResults(string headline)
     {
         var tiles = new List<TeamsResultTile>();
@@ -622,7 +642,7 @@ public partial class TeamsDialog : Window
             _         => new(value, label, Res("WindowBgBrush"), Res("BorderLightBrush"), Res("TextSecondaryBrush")),
         };
         void Row(string kind, string area, string message) => rows.Add(new TeamsResultRow(
-            kind switch { "Success" => "✔", "Danger" => "✖", "Warning" => "⚠", _ => "ℹ" },
+            kind switch { "Success" => "✓", "Danger" => "✗", "Warning" => "⚠", _ => "ℹ" },
             kind switch { "Success" => Res("SuccessBrush"), "Danger" => Res("DangerBrush"), "Warning" => Res("WarningTextBrush"), _ => Res("TextSecondaryBrush") },
             area, message));
         // A warning reads "Part: text"; the part before the first colon becomes the area when it is short, else it is general.
@@ -804,6 +824,7 @@ public partial class TeamsDialog : Window
             _step = 6;
             _copyWatch.Stop();
             BuildResults(headline);
+            WriteAudit();
             RefreshWizard();
         }
     }

@@ -213,6 +213,23 @@ public class MigrationPackageBuilder
             ModerationComments: fileMetadata.ModerationComments));
     }
 
+    // The sign-in name the target site itself uses for a person, by (mapped) email. Filled by ResolveLoginsAsync before the manifest is built.
+    private readonly Dictionary<string, string> _logins = new(StringComparer.OrdinalIgnoreCase);
+
+    // Looks up everyone the package names. Without this a guest, or anyone whose email is not their sign-in name, went into the package under
+    // a sign-in name that does not exist, and the import then CHANGED that person's entry on the target site to it. Someone the target does
+    // not know (an account deleted since, say) keeps the email form, so their name still shows on the copy.
+    public async Task ResolveLoginsAsync(IEnumerable<FileMetadata>? folderMetadata, Func<string, Task<string?>> resolve)
+    {
+        foreach (var f in folderMetadata ?? []) { GetUserId(f.CreatedByEmail); GetUserId(f.ModifiedByEmail); }
+        var found = new System.Collections.Concurrent.ConcurrentDictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        await Parallel.ForEachAsync(_userIdMap.Keys.Where(e => !_logins.ContainsKey(e)).ToList(), new ParallelOptions { MaxDegreeOfParallelism = 4 },
+            async (email, _) => { if (await resolve(email) is { Length: > 0 } login) found[email] = login; });
+        foreach (var (email, login) in found) _logins[email] = login;
+    }
+
+    private string LoginOf(string email) => _logins.GetValueOrDefault(email) ?? $"i:0#.f|membership|{email}";
+
     private int GetUserId(string? email)
     {
         email = _identity.MapEmail(email);
@@ -350,7 +367,7 @@ public class MigrationPackageBuilder
             usersEl.Add(new XElement(NsUserGroup + "User",
                 new XAttribute("Id", id.ToString()),
                 new XAttribute("Name", email),
-                new XAttribute("Login", $"i:0#.f|membership|{email}"),
+                new XAttribute("Login", LoginOf(email)),
                 new XAttribute("Email", email),
                 new XAttribute("IsDomainGroup", "false"),
                 new XAttribute("IsSiteAdmin", "false"),
@@ -927,7 +944,7 @@ public class MigrationPackageBuilder
         dt.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ", System.Globalization.CultureInfo.InvariantCulture);
 
     private string Claims(string? email) =>
-        string.IsNullOrEmpty(email) ? "" : $"i:0#.f|membership|{_identity.MapEmail(email)}";
+        string.IsNullOrEmpty(email) ? "" : LoginOf(_identity.MapEmail(email) ?? email);
 
     private static XElement Field(string name, string value) =>
         new XElement("Field",

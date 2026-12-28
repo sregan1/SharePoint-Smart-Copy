@@ -135,6 +135,8 @@ public partial class HistoryDialog : Window
         SuccessCard.Text  = report.SuccessCount.ToString();
         FailedCard.Text   = report.FailedCount.ToString();
         SkippedCard.Text  = report.SkippedCount.ToString();
+        (SucceededBox.Tag, FailedBox.Tag, SkippedBox.Tag) = (report.SuccessCount, report.FailedCount, report.SkippedCount);   // a card is colored only when it counts something
+        ((Converters.SitePathConverter)Resources["SitePath"]).KeepSite = report.IsMultiSite;                                  // the paths leave the site out unless there are several
 
         // Items lives only in the full report on disk (see SavedReportSummary) — load it now that
         // this specific run's detail is actually being viewed, not for every row up front. Parsed
@@ -182,11 +184,22 @@ public partial class HistoryDialog : Window
         };
         if (dlg.ShowDialog() != true) return;
 
-        CsvReportExport.SaveWithSites(dlg.FileName, Loc.T("Dlg_CsvHeader"),
-            report.Items.Select(item => ((string?)item.SiteLabel, CsvReportExport.Row(
-                item.FileName, item.SourcePath, item.TargetPath, item.Status, item.VersionsCopied, item.ErrorMessage, item.PermissionStatus, item.PermissionDetails))));
+        System.IO.File.WriteAllBytes(dlg.FileName, CsvReportExport.ReportBytes(report));
         System.Diagnostics.Process.Start(
             new System.Diagnostics.ProcessStartInfo(dlg.FileName) { UseShellExecute = true });
+    }
+
+    // Who ran what and how it ended, for every run on this PC (AuditLog), also those whose report is gone.
+    private void AuditButton_Click(object sender, RoutedEventArgs e)
+    {
+        var dlg = new Microsoft.Win32.SaveFileDialog { Filter = Loc.T("Dlg_FilterCsv"), FileName = $"SmartCopy-audit-{Environment.MachineName}-{DateTime.Now:yyyyMMdd}.csv" };
+        if (dlg.ShowDialog(this) != true) return;
+        try
+        {
+            if (!AuditLog.Export(dlg.FileName)) { MessageBox.Show(this, Loc.T("Audit_None"), Title, MessageBoxButton.OK, MessageBoxImage.Information); return; }
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(dlg.FileName) { UseShellExecute = true });
+        }
+        catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException) { MessageBox.Show(this, ex.Message, Title, MessageBoxButton.OK, MessageBoxImage.Warning); }
     }
 
     // The link report of a run that used "Fix links to copied content": the CSV kept beside the run, saved where the user chooses.

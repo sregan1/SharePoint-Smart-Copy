@@ -109,27 +109,37 @@ public partial class MainViewModel : ObservableObject
                 what = Loc.T("VM_StartSummaryWholeSite");
             else
                 what = Loc.T("VM_StartSummaryLibraries", LibrarySummaryCount);
+            var summary = Loc.T("VM_StartSummary", what, SitePair.ShortUrl(SourceUrl), SitePair.ShortUrl(TargetUrl));
+            // Only what differs from the defaults is named: a line that lists the usual settings every time is not read.
             var exists = OverwriteMode switch
             {
                 OverwriteMode.Overwrite => Loc.T("VM_StartSummaryOverwrite"),
                 OverwriteMode.IfNewer   => Loc.T("VM_StartSummaryIfNewer"),
                 OverwriteMode.KeepBoth  => Loc.T("VM_StartSummaryKeepBoth"),
-                _                       => Loc.T("VM_StartSummarySkip"),
+                _                       => null,
             };
-            var summary = Loc.T("VM_StartSummary", what, SitePair.ShortUrl(SourceUrl), SitePair.ShortUrl(TargetUrl), exists);
+            if (exists != null) summary += " " + Loc.T("VM_StartSummaryExists", exists);
             if (BuildCopyFilter() is { } active) summary += " " + Loc.T("Flt_Summary", active.Describe());
             // the opt-in options live under Advanced options: a set one is named here so it is never a surprise
             var extras = new List<string>();
             if (FixLinks) extras.Add(Loc.T("Ui_FixLinks"));
             if (IncrementalChanges && IsFilesScope) extras.Add(Loc.T("Ui_IncrementalChanges"));
-            if (KeepVersionLabels && CanKeepVersionLabels) extras.Add(Loc.T("Ui_KeepVersionLabels"));
             if (ParseSpeedLimit() > 0) extras.Add(Loc.T("Ui_SpeedLimit"));
             if (!string.IsNullOrWhiteSpace(RunWindowFromText) && !string.IsNullOrWhiteSpace(RunWindowToText)) extras.Add(Loc.T("Ui_OnlyBetween") + " " + RunWindowFromText + "-" + RunWindowToText);
             return extras.Count > 0 ? summary + " " + Loc.T("VM_StartSummaryExtras", string.Join(", ", extras)) : summary;
         }
     }
 
-    partial void OnOverwriteModeChanged(OverwriteMode value) => OnPropertyChanged(nameof(StartCopySummary));
+    // What the administrator turned off (AdminPolicy): the controls are disabled, and a value that comes from saved settings or a job is not kept.
+    public bool   CanChooseOverwrite    => !AdminPolicy.Current.BlockOverwrite;
+    public bool   CanCopyPermissions    => !AdminPolicy.Current.BlockPermissionCopy;
+    partial void OnCopyPermissionsChanged(bool value) { if (value && !CanCopyPermissions) CopyPermissions = false; }
+
+    partial void OnOverwriteModeChanged(OverwriteMode value)
+    {
+        if (value == OverwriteMode.Overwrite && !CanChooseOverwrite) { OverwriteMode = OverwriteMode.Skip; return; }
+        OnPropertyChanged(nameof(StartCopySummary));
+    }
 
     // Called from code-behind when any source node check state changes.
     public void NotifySelectionChanged()
@@ -193,7 +203,6 @@ public partial class MainViewModel : ObservableObject
     partial void OnSpeedLimitMbTextChanged(string value) { OnPropertyChanged(nameof(RunControlsProblem)); OnPropertyChanged(nameof(StartCopySummary)); }
     partial void OnFixLinksChanged(bool value) => OnPropertyChanged(nameof(StartCopySummary));
     partial void OnIncrementalChangesChanged(bool value) => OnPropertyChanged(nameof(StartCopySummary));
-    partial void OnKeepVersionLabelsChanged(bool value) => OnPropertyChanged(nameof(StartCopySummary));
     partial void OnRunWindowFromTextChanged(string value) => OnPropertyChanged(nameof(RunControlsProblem));
     partial void OnRunWindowToTextChanged(string value) => OnPropertyChanged(nameof(RunControlsProblem));
 
@@ -241,7 +250,8 @@ public partial class MainViewModel : ObservableObject
     private void CommitDeltaIfClean()
     {
         if (!IncrementalChanges || _copyService.PendingDeltaCount == 0) return;
-        var clean = !(_copyCts?.IsCancellationRequested ?? false) && CopyResults.All(r => r.Status is CopyStatus.Success or CopyStatus.Skipped);
+        // "Every row is fine" also holds for no rows at all, so the run must have reached its end too.
+        var clean = _runReachedEnd && RunError == null && !(_copyCts?.IsCancellationRequested ?? false) && CopyResults.All(r => r.Status is CopyStatus.Success or CopyStatus.Skipped);
         if (clean) { var saved = _copyService.CommitDeltaStates(); if (saved > 0) PushActivity(Loc.T("Delta_Saved")); }
         else { _copyService.DiscardDeltaStates(); PushActivity(Loc.T("Delta_NotSaved")); }
     }
@@ -433,7 +443,8 @@ public partial class MainViewModel : ObservableObject
                     TargetLibraryServerRelativeUrl = libraryNode.ServerRelativePath ?? string.Empty,
                     IsFolder                       = node.Type != NodeType.File,
                     IsLibrary                      = isLibrary,
-                    IsPage                         = node.IsPage,
+                    // a page picked inside a folder of the library is a page too, not only the ones listed at the top
+                    IsPage                         = node.Type == NodeType.File && (node.IsPage || IsPagesScope) && node.Name.EndsWith(".aspx", StringComparison.OrdinalIgnoreCase),
                 };
                 CopyJobs.Add(job);
             }
@@ -446,8 +457,16 @@ public partial class MainViewModel : ObservableObject
         var sourceSite = SourceUrl.TrimEnd('/');
         var targetSite = TargetUrl.TrimEnd('/');
         var jobs = new List<CopyJob>();
+        var sizeGate = new SemaphoreSlim(8);
+        var sizeReads = new List<Task>();
         foreach (var root in roots)
         {
+            // Connect lists the source libraries in the background, so in a multi-tenant copy their sign-in may not be known yet.
+            if (IsMultiTenant)
+            {
+                Router.RegisterDrive(root.SourceDriveId, AuthService);
+                Router.RegisterDrive(root.TargetDriveId, TargetAuthService);
+            }
             var libraryRelUrl = await SpService.GetLibraryServerRelativeUrlAsync(root.TargetDriveId) ?? string.Empty;
             var libraryName   = libraryRelUrl.TrimEnd('/').Split('/').LastOrDefault() ?? string.Empty;
             var sub           = root.TargetSubFolderPath;
@@ -455,7 +474,7 @@ public partial class MainViewModel : ObservableObject
             var targetDisplay = root.IsLibrary
                 ? (string.IsNullOrEmpty(sub) ? $"{targetSite}/{libraryName}" : $"{targetSite}/{libraryName}/{sub}")
                 : (string.IsNullOrEmpty(sub) ? $"{targetSite}/{libraryName}/{root.SourceName}" : $"{targetSite}/{libraryName}/{sub}/{root.SourceName}");
-            jobs.Add(new CopyJob
+            var job = new CopyJob
             {
                 SourceDriveId                  = root.SourceDriveId,
                 SourceItemId                   = root.SourceItemId,
@@ -471,9 +490,22 @@ public partial class MainViewModel : ObservableObject
                 TargetLibraryServerRelativeUrl = libraryRelUrl,
                 IsFolder                       = root.IsFolder,
                 IsLibrary                      = root.IsLibrary,
-            });
+                IsPage                         = root.IsPage,
+            };
+            jobs.Add(job);
+            if (!root.IsFolder && !root.IsLibrary) sizeReads.Add(ReadSizeAsync(job));
         }
+        await Task.WhenAll(sizeReads);
         return jobs;
+
+        // The size as it is now (the file may have grown since the selection was saved): without it the file counts as "size unknown".
+        async Task ReadSizeAsync(CopyJob job)
+        {
+            await sizeGate.WaitAsync();
+            try { job.SourceSize = (await SpService.GetFileMetadataAsync(job.SourceDriveId, job.SourceItemId)).Size; }
+            catch (Exception) { /* the copy itself reports a file that cannot be read */ }
+            finally { sizeGate.Release(); }
+        }
     }
 
     // Resumes a file-selection run from History (typically one that was interrupted): reconnects both
@@ -488,6 +520,7 @@ public partial class MainViewModel : ObservableObject
         // Start from a clean wizard so nothing from an earlier run in this window leaks in.
         IsCopyComplete = false;
         ColumnMappings.Clear();
+        UseIdentityMapping(null);
         CopyScope = CopyScope.Files;
         SourceUrl = report.SourceUrl;
         TargetUrl = report.TargetUrl;

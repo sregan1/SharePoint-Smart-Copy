@@ -211,21 +211,21 @@
   <data name="Settings_LanguageRestart" xml:space="preserve"><value>Вступит в силу при следующем запуске приложения.</value></data>
   <data name="VM_StatusPending" xml:space="preserve"><value>⏳ Ожидание</value></data>
   <data name="VM_StatusProcessing" xml:space="preserve"><value>⟳ Обработка…</value></data>
-  <data name="VM_StatusFailed" xml:space="preserve"><value>❌ Сбой</value></data>
-  <data name="VM_StatusSkipped" xml:space="preserve"><value>⏭ Пропущено</value></data>
+  <data name="VM_StatusFailed" xml:space="preserve"><value>✗ Сбой</value></data>
+  <data name="VM_StatusSkipped" xml:space="preserve"><value>↷ Пропущено</value></data>
   <data name="VM_StatusCancelledSymbol" xml:space="preserve"><value>⊘ Отменено</value></data>
-  <data name="VM_StatusSuccess" xml:space="preserve"><value>✅ Успешно</value></data>
+  <data name="VM_StatusSuccess" xml:space="preserve"><value>✓ Успешно</value></data>
   <data name="VM_Dash" xml:space="preserve"><value>—</value></data>
-  <data name="VM_StatusApplied" xml:space="preserve"><value>✅ Применено</value></data>
+  <data name="VM_StatusApplied" xml:space="preserve"><value>✓ Применено</value></data>
   <data name="VM_StatusWarning" xml:space="preserve"><value>⚠ Предупреждение</value></data>
-  <data name="VM_StatusCancelledBlocked" xml:space="preserve"><value>🚫 Отменено</value></data>
+  <data name="VM_StatusCancelledBlocked" xml:space="preserve"><value>⊘ Отменено</value></data>
   <data name="VM_DurationHMS" xml:space="preserve"><value>{0} ч {1} мин {2} с</value></data>
   <data name="VM_DurationMS" xml:space="preserve"><value>{0} мин {1} с</value></data>
   <data name="VM_DurationS" xml:space="preserve"><value>{0} с</value></data>
-  <data name="VM_SummaryWithCancelled" xml:space="preserve"><value>✅ {0}   ❌ {1}   ⏭ {2}   🚫 {3}   ⏱ {4}{5}</value></data>
-  <data name="VM_Summary" xml:space="preserve"><value>✅ {0}   ❌ {1}   ⏭ {2}   ⏱ {3}{4}</value></data>
+  <data name="VM_SummaryWithCancelled" xml:space="preserve"><value>✓ {0}   ✗ {1}   ↷ {2}   ⊘ {3}   ⏱ {4}{5}</value></data>
+  <data name="VM_Summary" xml:space="preserve"><value>✓ {0}   ✗ {1}   ↷ {2}   ⏱ {3}{4}</value></data>
   <data name="VM_Unnamed" xml:space="preserve"><value>(Без имени)</value></data>
-  <data name="VM_SourceConnectedAs" xml:space="preserve"><value>✅ Подключено как {0}</value></data>
+  <data name="VM_SourceConnectedAs" xml:space="preserve"><value>✓ Подключено как {0}</value></data>
   <data name="VM_DemoCheckedOut" xml:space="preserve"><value>Файл извлечен в источнике</value></data>
   <data name="VM_DemoSizeLimit" xml:space="preserve"><value>Файл превышает предел загрузки 250 ГБ</value></data>
   <data name="VM_ThrottleRetryAttempt" xml:space="preserve"><value>SharePoint регулирует запросы — повтор через {0:N0} с (попытка {1}/{2})…</value></data>
@@ -233,7 +233,7 @@
   <data name="VM_ParallelismReduced" xml:space="preserve"><value>Параллелизм снижен до {0} потоков (защита от регулирования)…</value></data>
   <data name="VM_ParallelismRestored" xml:space="preserve"><value>Параллелизм восстановлен до {0} потоков.</value></data>
   <data name="VM_Connecting" xml:space="preserve"><value>Подключение…</value></data>
-  <data name="VM_ErrorPrefix" xml:space="preserve"><value>❌ {0}</value></data>
+  <data name="VM_ErrorPrefix" xml:space="preserve"><value>✗ {0}</value></data>
   <data name="VM_LoadingLibraries" xml:space="preserve"><value>Загрузка библиотек…</value></data>
   <data name="VM_ErrorLoadingLibraries" xml:space="preserve"><value>Ошибка загрузки библиотек: {0}</value></data>
   <data name="VM_LoadingSitePages" xml:space="preserve"><value>Загрузка страниц сайта…</value></data>
@@ -241,9 +241,9 @@
   <data name="VM_ErrorLoadingSitePages" xml:space="preserve"><value>Ошибка загрузки страниц сайта: {0}</value></data>
   <data name="VM_ItemNumber" xml:space="preserve"><value>(Элемент {0})</value></data>
   <data name="VM_ErrorLoadingFolder" xml:space="preserve"><value>Ошибка загрузки папки: {0}</value></data>
-  <data name="VM_Connected" xml:space="preserve"><value>✅ Подключено</value></data>
+  <data name="VM_Connected" xml:space="preserve"><value>✓ Подключено</value></data>
   <data name="VM_CreateNewList" xml:space="preserve"><value>[ Создать новый список ]</value></data>
-  <data name="VM_ConnectedConsentNote" xml:space="preserve"><value>✅ Подключено · Примечание: для метаданных требуется дополнительное согласие — переподключитесь, чтобы предоставить его</value></data>
+  <data name="VM_ConnectedConsentNote" xml:space="preserve"><value>✓ Подключено · Примечание: для метаданных требуется дополнительное согласие — переподключитесь, чтобы предоставить его</value></data>
   <data name="VM_ConfigureMappingsCount" xml:space="preserve"><value>Настроить сопоставления (столбцов: {0})</value></data>
   <data name="VM_ConfigureMappings" xml:space="preserve"><value>Настроить сопоставления</value></data>
   <data name="VM_ConfigureMappingsUnmatched" xml:space="preserve"><value>Настроить сопоставления  ⚠ не сопоставлено: {0} из {1}</value></data>
@@ -319,7 +319,7 @@
   <data name="VM_VerifyScanProgress" xml:space="preserve"><value>{0}… найдено файлов в источнике: {1:N0}, в назначении: {2:N0}</value></data>
   <data name="VM_VerifyRescanning" xml:space="preserve"><value>Повторное сканирование источника и назначения: {0}…</value></data>
   <data name="VM_VerifyWriting" xml:space="preserve"><value>Запись книги: {0}…</value></data>
-  <data name="VM_VerifyComplete" xml:space="preserve"><value>✔ {0} завершена: совпадает {1:N0}, различается содержимое {2:N0}, различается дата {3:N0}, только в источнике {4:N0}, только в назначении {5:N0}</value></data>
+  <data name="VM_VerifyComplete" xml:space="preserve"><value>✓ {0} завершена: совпадает {1:N0}, различается содержимое {2:N0}, различается дата {3:N0}, только в источнике {4:N0}, только в назначении {5:N0}</value></data>
   <data name="VM_VerifyUnverified" xml:space="preserve"><value>, не проверено {0:N0} (нет сопоставимого признака)</value></data>
   <data name="VM_VerifyReportWritten" xml:space="preserve"><value>Отчет ({0}) записан: {1}</value></data>
   <data name="VM_VerifyScanErrors" xml:space="preserve"><value>⚠ Не удалось просканировать корневых расположений: {0} — см. вкладку «Ошибки сканирования»</value></data>
@@ -328,9 +328,9 @@
   <data name="VM_VerifyErrorWarn" xml:space="preserve"><value>⚠ {0}: ошибка: {1}</value></data>
   <data name="Dlg_ColLoadWarn" xml:space="preserve"><value>⚠ {0}</value></data>
   <data name="Dlg_NoMappableColumns" xml:space="preserve"><value>ℹ Столбцы для сопоставления не найдены. Поддерживаемые типы: Текст, Примечание, Число, Логический, Дата, Выбор, Множественный выбор, Пользователь, Управляемые метаданные.</value></data>
-  <data name="Dlg_ColStatusCreateSkip" xml:space="preserve"><value>✅ будет создано: {0}    ⚠ пропущено: {1}</value></data>
-  <data name="Dlg_ColStatusMapCreateSkip" xml:space="preserve"><value>✅ сопоставлено: {0}    + будет создано: {1}    ⚠ пропущено: {2}</value></data>
-  <data name="Dlg_ColStatusMapSkip" xml:space="preserve"><value>✅ сопоставлено: {0}    ⚠ пропущено: {1}</value></data>
+  <data name="Dlg_ColStatusCreateSkip" xml:space="preserve"><value>✓ будет создано: {0}    ⚠ пропущено: {1}</value></data>
+  <data name="Dlg_ColStatusMapCreateSkip" xml:space="preserve"><value>✓ сопоставлено: {0}    + будет создано: {1}    ⚠ пропущено: {2}</value></data>
+  <data name="Dlg_ColStatusMapSkip" xml:space="preserve"><value>✓ сопоставлено: {0}    ⚠ пропущено: {1}</value></data>
   <data name="Dlg_ColHeaderLibrary" xml:space="preserve"><value>Выберите столбцы, которые нужно создать в новой целевой библиотеке. Столбцы со значением «Пропустить» создаваться не будут.</value></data>
   <data name="Dlg_ColHeaderFiles" xml:space="preserve"><value>Сопоставьте столбцы источника со столбцами назначения или выберите «Создать в назначении», чтобы добавить отсутствующий столбец в целевую библиотеку. Несопоставленные столбцы будут пропущены, если не указать столбец назначения. Используйте автосопоставление, чтобы автоматически сопоставить столбцы по имени.</value></data>
   <data name="Dlg_ColAction" xml:space="preserve"><value>Действие</value></data>
@@ -339,7 +339,7 @@
   <data name="Dlg_SkipThisColumn" xml:space="preserve"><value>── Пропустить этот столбец ──</value></data>
   <data name="Dlg_ColTargetColumn" xml:space="preserve"><value>Столбец назначения</value></data>
   <data name="Dlg_Connecting" xml:space="preserve"><value>Подключение…</value></data>
-  <data name="Dlg_Connected" xml:space="preserve"><value>✅ Подключено</value></data>
+  <data name="Dlg_Connected" xml:space="preserve"><value>✓ Подключено</value></data>
   <data name="Dlg_FilterXlsx" xml:space="preserve"><value>Книга Excel (*.xlsx)|*.xlsx</value></data>
   <data name="Dlg_Scanning" xml:space="preserve"><value>Сканирование…</value></data>
   <data name="Dlg_DeepComparison" xml:space="preserve"><value>Глубокое сравнение</value></data>
@@ -366,7 +366,7 @@
 
 {0}</value></data>
   <data name="Dlg_ErrorTitle" xml:space="preserve"><value>Ошибка</value></data>
-  <data name="Dlg_ConnectFailed" xml:space="preserve"><value>❌ {0}</value></data>
+  <data name="Dlg_ConnectFailed" xml:space="preserve"><value>✗ {0}</value></data>
   <data name="Svc_Sheet_Overview" xml:space="preserve"><value>Обзор</value></data>
   <data name="Svc_Sheet_Source" xml:space="preserve"><value>Источник</value></data>
   <data name="Svc_Sheet_Target" xml:space="preserve"><value>Назначение</value></data>
@@ -460,7 +460,7 @@
   <data name="Svc_ScanConcUp" xml:space="preserve"><value>⬆ Параллелизм сканирования: {0}/{1} (восстановление)</value></data>
   <data name="Svc_ScanningSource" xml:space="preserve"><value>Сканирование источника для поиска файлов к копированию...</value></data>
   <data name="Svc_NativeCopying" xml:space="preserve"><value>Собственное копирование специальной папки «{0}» (сохраняется связь с блокнотом/пакетом)...</value></data>
-  <data name="Svc_SkippedExists" xml:space="preserve"><value>⏭ Пропущено «{0}» — уже существует в назначении</value></data>
+  <data name="Svc_SkippedExists" xml:space="preserve"><value>↷ Пропущено «{0}» — уже существует в назначении</value></data>
   <data name="Svc_NativeDone" xml:space="preserve"><value>✓ Собственное копирование «{0}» завершено</value></data>
   <data name="Svc_NativeFailedErr" xml:space="preserve"><value>⚠ Сбой собственного копирования «{0}»: {1}</value></data>
   <data name="Svc_ScanProgress" xml:space="preserve"><value>Сканирование источника: пока найдено файлов: {0:N0}...</value></data>
@@ -675,7 +675,7 @@
   <data name="Ui2_CustomColumnsAuto" xml:space="preserve"><value>Все значения пользовательских столбцов копируются автоматически.</value></data>
   <data name="Ui2_FoldersEnumerated" xml:space="preserve"><value>Папки перечисляются рекурсивно во время копирования.</value></data>
   <data name="Ui2_FilesItemsEnumerated" xml:space="preserve"><value>Файлы в каждой библиотеке и элементы в каждом списке перечисляются во время копирования.</value></data>
-  <data name="Ui2_AppRegsIntro" xml:space="preserve"><value>Сохраните одну или несколько регистраций приложений Azure AD. Регистрация, выбранная при нажатии «Сохранить», становится активной. Каждому приложению нужны делегированные разрешения Sites.ReadWrite.All и Files.ReadWrite.All с согласием администратора.</value></data>
+  <data name="Ui2_AppRegsIntro" xml:space="preserve"><value>Сохраните одну или несколько регистраций приложений Azure AD. Каждому приложению нужны делегированные разрешения Sites.ReadWrite.All и Files.ReadWrite.All (Microsoft Graph) с согласием администратора.</value></data>
   <data name="Ui2_AppRegsSetup" xml:space="preserve"><value>Настройка: portal.azure.com → Azure Active Directory → Регистрация приложений → Новая регистрация. Добавьте URI перенаправления для мобильных и классических приложений: http://localhost. В разделе «Разрешения API» добавьте делегированные разрешения Graph: Sites.ReadWrite.All + Files.ReadWrite.All, затем предоставьте согласие администратора.</value></data>
   <data name="Ui2_NoMappableColumnsDetail" xml:space="preserve"><value>В исходной библиотеке нет пользовательских столбцов поддерживаемого типа. Поддерживаемые типы: Текст, Примечание, Число, Логический, Дата, Выбор, Множественный выбор, Пользователь, Управляемые метаданные. Столбцы подстановки не поддерживаются.</value></data>
   <data name="Ui_ProgressItems" xml:space="preserve"><value>{0} из {1} элементов обработано</value></data>
@@ -692,7 +692,7 @@
   <data name="Svc_Sp_MigrationJobStalled" xml:space="preserve"><value>SharePoint не сообщал о ходе этого импорта в течение {0} мин., поэтому он был прекращен. Его файлы помечены как «Сбой»; повторите копирование, чтобы попробовать снова.</value></data>
   <data name="Ui_SingleTenant" xml:space="preserve"><value>Один клиент</value></data>
   <data name="Ui_MultiTenant" xml:space="preserve"><value>Несколько клиентов</value></data>
-  <data name="Ui_MultiTenantHint" xml:space="preserve"><value>Копирование между двумя разными клиентами Microsoft 365. Вход в источник и в назначение выполняется отдельно. Регистрация приложения для назначения выбирается в разделе «Параметры».</value></data>
+  <data name="Ui_MultiTenantHint" xml:space="preserve"><value>Копирование между двумя разными клиентами Microsoft 365. Вход в источник и в назначение выполняется отдельно.</value></data>
   <data name="Ui_TargetRegistration" xml:space="preserve"><value>Регистрация назначения:</value></data>
   <data name="Ui_TargetRegistrationHint" xml:space="preserve"><value>Режим нескольких клиентов: регистрация приложения, используемая для входа в целевой клиент. Вариант «Как у источника» использует регистрацию источника, которая в этом случае должна быть мультиклиентским приложением.</value></data>
   <data name="Ui_ResumeRun" xml:space="preserve"><value>Продолжить / запустить снова</value></data>
@@ -1458,7 +1458,7 @@
   <data name="Forms_LogCopied" xml:space="preserve"><value>Журнал скопирован в буфер обмена.</value></data>
   <data name="Forms_LogCopyFailed" xml:space="preserve"><value>Не удалось скопировать журнал, так как буфер обмена используется другой программой. Повторите попытку.</value></data>
   <data name="Forms_LogName" xml:space="preserve"><value>Журнал копирования</value></data>
-  <data name="Forms_NextRewriteFlows" xml:space="preserve"><value>Далее: если потоки используют эти формы, откройте «Перезапись потоков» в главном окне. Она считывает ID форм, сохраненные этим копированием, и направляет каждый поток на новую форму.</value></data>
+  <data name="Forms_NextRewriteFlows" xml:space="preserve"><value>Далее: если потоки используют эти формы, откройте «Потоки» в главном окне. Она считывает ID форм, сохраненные этим копированием, и направляет каждый поток на новую форму.</value></data>
   <data name="Forms_NoFormsTitle" xml:space="preserve"><value>Формы не найдены</value></data>
   <data name="Forms_NotCopiedNote" xml:space="preserve"><value>Что копируется: вопросы, ветвление, параметры и тема. Что не копируется: ответы (используйте «Экспорт ответов…» на первом шаге, чтобы сохранить их в Excel), соавторы и пользователи, которым предоставлен доступ к форме. Каждая копия — это новая форма, принадлежащая целевой учетной записи; изображения, возможно, придется добавить снова.</value></data>
   <data name="Forms_ResultSuccessOne" xml:space="preserve"><value>Копирование завершено: форма скопирована</value></data>
@@ -1771,7 +1771,7 @@
   <data name="Teams_Res_RowChannels" xml:space="preserve"><value>Создано: {0}, уже было: {1}.</value></data>
   <data name="Teams_Res_RowChat" xml:space="preserve"><value>Создан групповой чат «{0}» в клиенте {1}, владелец: {2}.</value></data>
   <data name="Teams_Res_RowFiles" xml:space="preserve"><value>Скопировано: {0}, с ошибкой: {1}.</value></data>
-  <data name="Teams_Res_RowLeftOut" xml:space="preserve"><value>У пользователя {0} нет соответствия в целевом клиенте, он исключен. Сопоставьте его в разделе «Параметры» &gt; «Сопоставление удостоверений» и снова запустите копирование.</value></data>
+  <data name="Teams_Res_RowLeftOut" xml:space="preserve"><value>У пользователя {0} нет соответствия в целевом клиенте, он исключен. Сопоставьте его в разделе «Сопоставление удостоверений» и снова запустите копирование.</value></data>
   <data name="Teams_Res_RowMembers" xml:space="preserve"><value>Добавлено: {0}.</value></data>
   <data name="Teams_Res_RowMessages" xml:space="preserve"><value>Импортировано: {0}, уже было: {1}, с ошибкой: {2}, опубликовано от имени копирующего пользователя: {3} (у автора нет соответствия).</value></data>
   <data name="Teams_Res_RowTeam" xml:space="preserve"><value>Создана команда «{0}» в клиенте {1}, владелец: {2}.</value></data>
@@ -1815,7 +1815,7 @@
   <data name="Teams_SummaryMessages" xml:space="preserve"><value>Сообщения: импортировано {0}, уже было {1}, с ошибкой {2}; опубликовано от вашего имени: {3} (у автора нет соответствия в целевом клиенте).</value></data>
   <data name="Teams_Target" xml:space="preserve"><value>Копия будет создана в учетной записи, с которой вы вошли ({0}).</value></data>
   <data name="Teams_TargetOtherTenant" xml:space="preserve"><value>Копия будет создана в целевом клиенте от имени {0}. Пользователи сопоставляются с целевыми учетными записями по адресу электронной почты с учетом вашего сопоставления удостоверений.</value></data>
-  <data name="Teams_UnresolvedPeople" xml:space="preserve"><value>У пользователей ({0}) нет соответствия в целевом клиенте, они исключены. Сопоставьте их в разделе «Параметры» &gt; «Сопоставление удостоверений» и снова запустите копирование:</value></data>
+  <data name="Teams_UnresolvedPeople" xml:space="preserve"><value>У пользователей ({0}) нет соответствия в целевом клиенте, они исключены. Сопоставьте их в разделе «Сопоставление удостоверений» и снова запустите копирование:</value></data>
   <data name="Teams_Warn_Channel" xml:space="preserve"><value>Канал {0} не создан: {1}</value></data>
   <data name="Teams_Warn_ChannelMembers" xml:space="preserve"><value>Не удалось прочитать участников {0}: {1}</value></data>
   <data name="Teams_Warn_FilesFailed" xml:space="preserve"><value>{0}: не удалось скопировать файлов: {1}. Запустите копирование снова, чтобы повторить попытку.</value></data>
@@ -1839,7 +1839,7 @@
   <data name="VM_ColumnNotReadable" xml:space="preserve"><value>Столбец «{0}» не скопирован: SharePoint сообщил, что его нет в исходном списке (возможно, изменилось внутреннее имя или столбец удален). Остальные столбцы и элементы скопированы.</value></data>
   <data name="Pre_CancelledByUser" xml:space="preserve"><value>Копирование отменено на предварительной проверке. Ничего не скопировано.</value></data>
   <data name="Pre_NotAttempted" xml:space="preserve"><value>Не скопировано: копирование отменено на предварительной проверке.</value></data>
-  <data name="Ui_PrecheckPassedLine" xml:space="preserve"><value>✔ Предварительная проверка пройдена: проверено имен и путей файлов и папок в месте назначения: {0:N0} (пробелы в начале или конце, имена, заканчивающиеся точкой, имена длиннее 255 символов и пути длиннее 400 символов).</value></data>
+  <data name="Ui_PrecheckPassedLine" xml:space="preserve"><value>✓ Предварительная проверка пройдена: проверено имен и путей файлов и папок в месте назначения: {0:N0} (пробелы в начале или конце, имена, заканчивающиеся точкой, имена длиннее 255 символов и пути длиннее 400 символов).</value></data>
   <data name="Ui_PrecheckFlaggedLine" xml:space="preserve"><value>⚠ Предварительная проверка: {0:N0} из {1:N0} имен и путей файлов и папок нельзя скопировать с текущими именами (пробелы в начале или конце, имена, заканчивающиеся точкой, имена длиннее 255 символов или пути длиннее 400 символов).</value></data>
   <data name="Ui_PrecheckTitle" xml:space="preserve"><value>Предварительная проверка: элементы, которые нельзя скопировать</value></data>
   <data name="Ui_PrecheckIntro" xml:space="preserve"><value>Элементов с именем или путем, которые SharePoint отклонит в месте назначения: {0:N0}. Все остальное готово к копированию.</value></data>
@@ -1913,7 +1913,7 @@ SharePointSmartCopy.exe --list-jobs                          показывае�
   <data name="Job_NotifyWebhookFailed" xml:space="preserve"><value>Webhook не принял сообщение: {0}.</value></data>
   <data name="Job_NotifyMailFailed" xml:space="preserve"><value>Не удалось отправить письмо (требуется делегированное разрешение Microsoft Graph Mail.Send): {0}.</value></data>
   <data name="Job_ScheduleNoExe" xml:space="preserve"><value>Не удалось получить путь к этой программе, поэтому задачу создать нельзя.</value></data>
-  <data name="Job_ScheduleNoStart" xml:space="preserve"><value>Не удалось запустить Планировщик заданий Windows (schtasks.exe).</value></data>
+  <data name="Job_ScheduleNoStart" xml:space="preserve"><value>Не удалось запустить Планировщик заданий Windows.</value></data>
   <data name="Ui_SavedJobs" xml:space="preserve"><value>Сохраненные задания</value></data>
   <data name="Ui_SavedJobsIntro" xml:space="preserve"><value>Сохраненное задание хранит, откуда и куда вы копируете, что выбрано и параметры, чтобы его можно было открыть здесь, запустить в фоновом режиме или по расписанию без участия пользователя.</value></data>
   <data name="Ui_SavedJobsNone" xml:space="preserve"><value>Сохраненных заданий пока нет. Настройте копирование и на шаге «Параметры» нажмите «Сохранить как задание».</value></data>
@@ -2026,10 +2026,10 @@ SharePointSmartCopy.exe --list-jobs                          показывае�
   <data name="Delta_Unavailable" xml:space="preserve"><value>Не удалось использовать отслеживание изменений ({0}): читается все.</value></data>
   <data name="Delta_TargetGone" xml:space="preserve"><value>Целевой папки «{0}» больше нет, поэтому сохраненная закладка изменений не используется: копируется все.</value></data>
   <data name="Delta_Restart" xml:space="preserve"><value>Не удалось использовать сохраненную закладку изменений ({0}): все читается заново и сохраняется новая закладка.</value></data>
-  <data name="Delta_Changes" xml:space="preserve"><value>Изменения с прошлого запуска ({1}): файлов для копирования: {0:N0}.</value></data>
-  <data name="Delta_Deleted" xml:space="preserve"><value>Элементов, удаленных в источнике с прошлого запуска: {0:N0}. В назначении они не удаляются.</value></data>
+  <data name="Delta_Changes" xml:space="preserve"><value>Файлы для копирования с последнего запуска ({1}): {0:N0}.</value></data>
+  <data name="Delta_Deleted" xml:space="preserve"><value>Удалено в источнике с последнего запуска: {0:N0}. В назначении они не удаляются.</value></data>
   <data name="Delta_FolderMoved" xml:space="preserve"><value>Папка была переименована или перемещена в источнике: {0}. В назначении сохраняется старое имя.</value></data>
-  <data name="Delta_FolderMovedMore" xml:space="preserve"><value>Еще папок, переименованных или перемещенных в источнике: {0:N0}.</value></data>
+  <data name="Delta_FolderMovedMore" xml:space="preserve"><value>Другие папки, переименованные или перемещенные в источнике: {0:N0}.</value></data>
   <data name="Delta_FirstRun" xml:space="preserve"><value>Первый запуск с отслеживанием изменений: прочитано все, закладка сохранена для следующего запуска.</value></data>
   <data name="Delta_NoBookmarkSaved" xml:space="preserve"><value>Не удалось сохранить закладку изменений для этого выбора (отслеживание изменений было недоступно или чтение было неполным): следующий запуск снова прочитает все.</value></data>
   <data name="Delta_BookmarkExpired" xml:space="preserve"><value>источник отклонил ее (HTTP {0})</value></data>
@@ -2089,8 +2089,6 @@ SharePointSmartCopy.exe --list-jobs                          показывае�
   <data name="Job_CouldNotConnect" xml:space="preserve"><value>Не удалось подключиться к {0}: {1}</value></data>
   <data name="Job_NothingSelected" xml:space="preserve"><value>В сохраненном задании ничего не выбрано.</value></data>
   <data name="Job_TargetsNotReady" xml:space="preserve"><value>Один или несколько целевых сайтов сохраненного задания нельзя использовать (см. «Проверить назначения»).</value></data>
-  <data name="Job_DescSite" xml:space="preserve"><value>Сайтов: {0}: из {1} в {2}</value></data>
-  <data name="Job_DescFiles" xml:space="preserve"><value>Выбрано элементов: {0}: из {1} в {2}</value></data>
   <data name="Ui_AutoFixNames" xml:space="preserve"><value>Автоматически исправлять недопустимые имена</value></data>
   <data name="Ui_AutoFixNamesHelp" xml:space="preserve"><value>SharePoint отклоняет некоторые имена и пути: пробелы в начале или в конце, имя, оканчивающееся точкой, символы вроде * : &lt; &gt; ? | &quot; и \, зарезервированные имена (CON, PRN, префикс ~$, _vti_), а также слишком длинные имена и пути. Если включено, такие элементы копируются с исправленным именем (недопустимые символы становятся _, длинные имена сокращаются с сохранением расширения) вместо того, чтобы быть пропущенными, и для каждого переименованного элемента указано прежнее имя. Папки исправляются так же, поэтому файлы остаются в нужной папке. Если выключено, они отмечаются проверкой перед копированием и пропускаются.</value></data>
   <data name="VM_CheckNowPreview" xml:space="preserve"><value>«Начать копирование» скопирует новых файлов: {0:N0}, заменит: {1:N0} и оставит без изменений: {2:N0}.</value></data>
@@ -2133,12 +2131,11 @@ SharePointSmartCopy.exe --list-jobs                          показывае�
   <data name="Ui_HistoryExportTip" xml:space="preserve"><value>Сохраняет результаты выбранного запуска в файл CSV. Сначала выберите запуск.</value></data>
   <data name="Ui_SkipDefault" xml:space="preserve"><value>Пропустить (по умолчанию)</value></data>
   <data name="Ui_OverwriteWarning" xml:space="preserve"><value>«Перезаписать» заменяет файлы, которые уже есть в назначении, вместе с их историей версий там. Используйте «Пропустить» или «Если новее», чтобы сохранить то, что уже есть в назначении.</value></data>
-  <data name="VM_StartSummary" xml:space="preserve"><value>Готово к копированию: {0} из {1} в {2}. Если файл уже существует: {3}.</value></data>
-  <data name="VM_StartSummaryItems" xml:space="preserve"><value>выбрано элементов: {0}{1}</value></data>
-  <data name="VM_StartSummarySites" xml:space="preserve"><value>сайтов: {0}</value></data>
+  <data name="VM_StartSummary" xml:space="preserve"><value>Готово к копированию из {1} в {2}: {0}.</value></data>
+  <data name="VM_StartSummaryItems" xml:space="preserve"><value>выбранные элементы: {0}{1}</value></data>
+  <data name="VM_StartSummarySites" xml:space="preserve"><value>сайты: {0}</value></data>
   <data name="VM_StartSummaryWholeSite" xml:space="preserve"><value>весь сайт</value></data>
-  <data name="VM_StartSummaryLibraries" xml:space="preserve"><value>библиотек и списков: {0}</value></data>
-  <data name="VM_StartSummarySkip" xml:space="preserve"><value>пропустить</value></data>
+  <data name="VM_StartSummaryLibraries" xml:space="preserve"><value>библиотеки и списки: {0}</value></data>
   <data name="VM_StartSummaryOverwrite" xml:space="preserve"><value>заменить</value></data>
   <data name="VM_StartSummaryIfNewer" xml:space="preserve"><value>заменить, только если источник новее</value></data>
   <data name="Ui_HistoryResultsGrid" xml:space="preserve"><value>Результаты выбранного запуска</value></data>
@@ -2148,7 +2145,6 @@ SharePointSmartCopy.exe --list-jobs                          показывае�
   <data name="Ui_FileChipsTip" xml:space="preserve"><value>Эти фильтры учитывают строки файлов и элементов. Плитки выше также учитывают строки библиотек, списков и разрешений, поэтому их итоги могут быть больше.</value></data>
   <data name="Ui_RemoveRegistration" xml:space="preserve"><value>Удалить регистрацию</value></data>
   <data name="Settings_GeneralHeader" xml:space="preserve"><value>Общие</value></data>
-  <data name="Settings_AccountSupport" xml:space="preserve"><value>Учетная запись и поддержка:</value></data>
   <data name="Settings_LanguageRestartHint" xml:space="preserve"><value>(требуется перезапуск)</value></data>
   <data name="Settings_ApplyOnSave" xml:space="preserve"><value>Изменения в этом окне применяются при нажатии «Сохранить».</value></data>
   <data name="Svc_Perm_NothingApplicableKept" xml:space="preserve"><value>Разрешения не скопированы; элемент по-прежнему наследует свои разрешения, потому что ни одно не удалось применить: {0}</value></data>
@@ -2158,7 +2154,7 @@ SharePointSmartCopy.exe --list-jobs                          показывае�
   <data name="Ui_CancelCheck" xml:space="preserve"><value>Отменить проверку</value></data>
   <data name="VM_CheckNowCanceled" xml:space="preserve"><value>Проверка отменена. Ничего не скопировано.</value></data>
   <data name="VM_CheckNowRunning" xml:space="preserve"><value>Проверка…</value></data>
-  <data name="VM_CheckNowPassed" xml:space="preserve"><value>✔ Проверка пройдена: имен и путей, допустимых в назначении: {0:N0}.</value></data>
+  <data name="VM_CheckNowPassed" xml:space="preserve"><value>✓ Проверка пройдена: имен и путей, допустимых в назначении: {0:N0}.</value></data>
   <data name="VM_CheckNowFlagged" xml:space="preserve"><value>⚠ Будет отклонено имен и путей: {0:N0} из {1:N0}.</value></data>
   <data name="VM_CheckNowFailed" xml:space="preserve"><value>Не удалось завершить проверку: {0}</value></data>
   <data name="Pre_RenamedFrom" xml:space="preserve"><value>Переименовано (недопустимое имя исправлено). Было: {0}</value></data>
@@ -2347,4 +2343,82 @@ Target: полный адрес существующего сайта, в кот
   <data name="Teams_Choose_PeopleList" xml:space="preserve"><value>Найденные пользователи</value></data>
   <data name="Teams_Choose_PeopleSelectAll" xml:space="preserve"><value>Выбрать всех пользователей</value></data>
   <data name="Teams_Choose_PeopleClear" xml:space="preserve"><value>Снять выбор пользователей</value></data>
+  <data name="VM_VerdictRunError" xml:space="preserve"><value>Выполнение остановилось до завершения, поэтому некоторые элементы могли не скопироваться: {0}</value></data>
+  <data name="VM_OutcomeRunError" xml:space="preserve"><value> Копирование остановлено из-за ошибки: скопировано {0:N0}, с ошибкой {1:N0}, пропущено {2:N0}.</value></data>
+  <data name="VM_SummaryRunError" xml:space="preserve"><value>ОСТАНОВЛЕНО ИЗ-ЗА ОШИБКИ</value></data>
+  <data name="VM_ListsRowTitle" xml:space="preserve"><value>Списки</value></data>
+  <data name="VM_ListsNotRead" xml:space="preserve"><value>Не удалось прочитать списки сайта, поэтому ни один из них не скопирован: {0}</value></data>
+  <data name="VM_LookupListsNotRead" xml:space="preserve"><value>Не удалось прочитать списки, на которые ссылаются выбранные списки, поэтому они не добавлены в копирование: {0}</value></data>
+  <data name="VM_LibraryNotRead" xml:space="preserve"><value>Не удалось прочитать эту библиотеку, поэтому она не скопирована: {0}</value></data>
+  <data name="VM_StructureFailedTitle" xml:space="preserve"><value>Ошибка структуры → {0}</value></data>
+  <data name="Svc_RootFailed" xml:space="preserve"><value>Не удалось прочитать этот элемент, поэтому его содержимое скопировано не полностью: {0}</value></data>
+  <data name="Svc_ReplayFailedOriginalRestored" xml:space="preserve"><value>Копирование журнала версий прервалось, поэтому файл, который был в месте назначения раньше, возвращен на место: {0}</value></data>
+  <data name="Svc_ReplayFailedOriginalInBin" xml:space="preserve"><value>Копирование журнала версий прервалось. Файл, который был в месте назначения раньше, находится в корзине целевого сайта; восстановите его оттуда: {0}</value></data>
+  <data name="Svc_NoVersionsRead" xml:space="preserve"><value>Не удалось прочитать ни одной версии исходного файла, поэтому он не скопирован, а место назначения осталось без изменений.</value></data>
+  <data name="Svc_PermSharingLinks" xml:space="preserve"><value>; не скопировано ссылок общего доступа: {0}</value></data>
+  <data name="Svc_Auth_SignInRequired" xml:space="preserve"><value>Для этого запуска нужен вход в Microsoft, но показать окно входа невозможно. Откройте приложение, включите «Запоминать вход для заданий по расписанию» в параметрах и один раз подключитесь к сайтам задания.</value></data>
+  <data name="Job_RegistrationGone" xml:space="preserve"><value>Регистрации приложения «{0}», с которой входит это задание, больше нет в параметрах.</value></data>
+  <data name="Job_SameJobRunning" xml:space="preserve"><value>«{0}» уже выполняется.</value></data>
+  <data name="Job_MetadataUnfinished" xml:space="preserve"><value>Файлы скопированы, но обработка дат папок, пользователей или разрешений не завершена.</value></data>
+  <data name="Job_NotifyWebhookUnreadable" xml:space="preserve"><value>Адрес веб-перехватчика сохранён другой учётной записью Windows или на другом ПК, и прочитать его здесь нельзя. Сохраните задание снова вместе с адресом.</value></data>
+  <data name="Job_CliUsageSignIn" xml:space="preserve"><value>--sign-in: при необходимости показывает окно входа Microsoft (без этого параметра задание завершается с кодом 2).</value></data>
+  <data name="Ui_JobUnattended" xml:space="preserve"><value>Выполнять, даже если я не вошёл в Windows</value></data>
+  <data name="Ui_JobUnattendedHelp" xml:space="preserve"><value>Планировщику заданий Windows для этого нужен ваш пароль Windows, и он его хранит. Это приложение пароль не сохраняет. После смены пароля запланируйте задание заново.</value></data>
+  <data name="Ui_JobWindowsPassword" xml:space="preserve"><value>Пароль Windows для {0}</value></data>
+  <data name="Ui_JobWindowsPasswordName" xml:space="preserve"><value>Пароль Windows</value></data>
+  <data name="Ui_JobNeedPassword" xml:space="preserve"><value>Введите пароль Windows.</value></data>
+  <data name="Ui_JobPastTime" xml:space="preserve"><value>Эти дата и время уже прошли.</value></data>
+  <data name="Svc_Mig_FolderDatesUnread" xml:space="preserve"><value>⚠ После повторных попыток не удалось прочитать текущие даты существующих целевых папок ({0:N0}) — в них может отображаться временная дата. Пути: {1}</value></data>
+  <data name="Flows_Live_LogReference" xml:space="preserve"><value>{0}: подключение {1} использует ссылку на подключение &quot;{2}&quot;, привязанную к вашему подключению &quot;{3}&quot;.</value></data>
+  <data name="Flows_Live_LogReferenceOther" xml:space="preserve"><value>{0}: подключение {1} использует ссылку на подключение &quot;{2}&quot;, которая не привязана ни к одному из ваших подключений. Проверьте в Power Automate, что это нужная ссылка.</value></data>
+  <data name="Forms_DetailedLog" xml:space="preserve"><value>Записать подробный журнал этого копирования</value></data>
+  <data name="Forms_DetailedLogTip" xml:space="preserve"><value>Для устранения проблем с формой. Файл журнала содержит вопросы и варианты ответов скопированных форм.</value></data>
+  <data name="Perm_AdminsNotRead" xml:space="preserve"><value>Не удалось прочитать администраторов исходного сайта.</value></data>
+  <data name="Prov_GroupSiteDenied" xml:space="preserve"><value>Группа Microsoft 365 {0} создана, но в доступе к ее сайту отказано: {1} Не создавайте ее повторно; используйте сайт, когда получите доступ.</value></data>
+  <data name="Prov_GroupSiteTimedOut" xml:space="preserve"><value>Группа Microsoft 365 {0} создана, но ее сайт не был готов через 5 минут. Не создавайте ее повторно; проверьте сайт позже. {1}</value></data>
+  <data name="Svc_FolderIssueSpecialType" xml:space="preserve"><value>особый тип папки</value></data>
+  <data name="Svc_Mig_RequestTimedOut" xml:space="preserve"><value>истекло время ожидания запроса</value></data>
+  <data name="Svc_PageMoveFailed" xml:space="preserve"><value>Не удалось переместить страницу в папку &quot;{0}&quot;, и она была удалена: {1}</value></data>
+  <data name="Svc_Rpt_Scope" xml:space="preserve"><value>Этот отчет сравнивает только файлы: имена, содержимое и даты. Он не проверяет пустые папки, предыдущие версии, разрешения и значения столбцов.</value></data>
+  <data name="Svc_Sp_PageNameNotUnique" xml:space="preserve"><value>В исходной библиотеке несколько страниц с именем &quot;{0}&quot;.</value></data>
+  <data name="Svc_Sp_RegionalNotRead" xml:space="preserve"><value>Не удалось прочитать формат чисел целевого сайта (HTTP {0}).</value></data>
+  <data name="Svc_Term_DefaultLabelOnly" xml:space="preserve"><value>Термин &quot;{0}&quot; создан только с меткой по умолчанию: {1}</value></data>
+  <data name="Svc_Term_FailedCount" xml:space="preserve"><value>Терминов, отсутствующих в целевом расположении: {0}.</value></data>
+  <data name="Svc_Term_NotCreated" xml:space="preserve"><value>Термин &quot;{0}&quot; не создан: {1}</value></data>
+  <data name="Svc_Term_NotCreatedWithChildren" xml:space="preserve"><value>Термин &quot;{0}&quot; и термины под ним ({1}) не созданы: {2}</value></data>
+  <data name="Svc_Term_SetDetailsFailed" xml:space="preserve"><value>Не удалось задать описание или свойства набора терминов &quot;{0}&quot;: {1}</value></data>
+  <data name="Teams_Step_WaitingForTeam" xml:space="preserve"><value>Ожидание, пока Teams завершит создание команды {0}, начатое предыдущим запуском...</value></data>
+  <data name="Teams_Warn_FilesError" xml:space="preserve"><value>{0}: не удалось скопировать файлы: {1}</value></data>
+  <data name="Audit_None" xml:space="preserve"><value>Пока ничего не записано.</value></data>
+  <data name="Audit_NotWritten" xml:space="preserve"><value>Не удалось записать этот запуск в журнал аудита в {0}: {1}</value></data>
+  <data name="Cert_Expired" xml:space="preserve"><value>Срок действия сертификата &quot;{0}&quot; истек {1}. Вход не будет выполняться, пока его не заменят.</value></data>
+  <data name="Cert_Expires" xml:space="preserve"><value>Срок действия сертификата "{0}" истекает {1} (осталось дней: {2}). После этого вход не будет выполняться, пока его не заменят.</value></data>
+  <data name="Delta_RowDeleted" xml:space="preserve"><value>Удалено в источнике после последнего запуска. Копия оставлена без изменений.</value></data>
+  <data name="Delta_RowMovedOut" xml:space="preserve"><value>Перемещено в источнике за пределы выбранной папки после последнего запуска. Копия оставлена без изменений.</value></data>
+  <data name="Delta_RowRenamed" xml:space="preserve"><value>Переименовано или перемещено в источнике после последнего запуска; ранее: {0}. Прежняя копия оставлена без изменений.</value></data>
+  <data name="Delta_RowsSummary" xml:space="preserve"><value>Изменения в источнике после последнего запуска, не повторенные в целевом расположении: удалено {0}, переименовано или перемещено {1}. Они перечислены в отчете.</value></data>
+  <data name="Job_DestinationMissing" xml:space="preserve"><value>Целевой список &quot;{0}&quot; не найден.</value></data>
+  <data name="Job_NotifyFailures" xml:space="preserve"><value>Элементы с ошибками ({0}):</value></data>
+  <data name="Job_NotifyMoreFailures" xml:space="preserve"><value>и еще {0}</value></data>
+  <data name="Job_NotifyReportNotAttached" xml:space="preserve"><value>Не удалось вложить отчет. Он находится в журнале приложения на компьютере {0}.</value></data>
+  <data name="Job_PartMissing" xml:space="preserve"><value>Не найдено в источнике. Элемент удален, или у этой учетной записи нет доступа.</value></data>
+  <data name="Policy_ClientBlocked" xml:space="preserve"><value>Ваша организация не разрешает регистрацию приложения &quot;{0}&quot;.</value></data>
+  <data name="Policy_OverwriteBlocked" xml:space="preserve"><value>Ваша организация отключила перезапись.</value></data>
+  <data name="Policy_PermissionsBlocked" xml:space="preserve"><value>Ваша организация отключила копирование разрешений.</value></data>
+  <data name="Policy_SetByOrganization" xml:space="preserve"><value>Задано вашей организацией</value></data>
+  <data name="Policy_TenantBlocked" xml:space="preserve"><value>Ваша организация не разрешает копирование с клиентом &quot;{0}&quot;.</value></data>
+  <data name="Policy_TenantUnknown" xml:space="preserve"><value>Не удалось проверить, разрешает ли ваша организация этот клиент: {0}</value></data>
+  <data name="Settings_AuditFolder" xml:space="preserve"><value>Папка журнала аудита</value></data>
+  <data name="Settings_AuditHelp" xml:space="preserve"><value>Каждый запуск добавляет строку в журнал аудита на этом компьютере: кто, когда, откуда и куда, а также результат. Выберите папку, чтобы записывать его и туда, например в общую сетевую папку.</value></data>
+  <data name="Settings_BadNumber" xml:space="preserve"><value>Введите целое число или 0, чтобы не ограничивать.</value></data>
+  <data name="Settings_KeepHint" xml:space="preserve"><value>0 = без ограничений</value></data>
+  <data name="Settings_KeepLogDays" xml:space="preserve"><value>Хранить журналы (дней)</value></data>
+  <data name="Settings_KeepLogFiles" xml:space="preserve"><value>Хранить файлов журнала</value></data>
+  <data name="Settings_KeepRuns" xml:space="preserve"><value>Хранить отчетов</value></data>
+  <data name="Ui_ExportAudit" xml:space="preserve"><value>Экспорт журнала аудита</value></data>
+  <data name="Ui_SaveJobDetails" xml:space="preserve"><value>Указывать элементы с ошибками в сообщении и вкладывать отчет в письма</value></data>
+  <data name="VM_StartSummaryExists" xml:space="preserve"><value>Если файл уже существует: {0}.</value></data>
+  <data name="Settings_TabLogs" xml:space="preserve"><value>Журналы и аудит</value></data>
+  <data name="Settings_KeepHeader" xml:space="preserve"><value>Хранится на этом компьютере</value></data>
+  <data name="Ui_JobNotifications" xml:space="preserve"><value>Уведомления...</value></data>
 </root>

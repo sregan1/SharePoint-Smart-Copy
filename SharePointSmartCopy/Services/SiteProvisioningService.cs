@@ -126,6 +126,10 @@ public sealed class SiteProvisioningService(SharePointService sp)
             MailNickname = nickname, MailEnabled = true, SecurityEnabled = false, GroupTypes = ["Unified"],
             Visibility = string.Equals(info.Visibility, "Public", StringComparison.OrdinalIgnoreCase) ? "Public" : "Private",
         }, cancellationToken: ct) ?? throw new InvalidOperationException(Loc.T("Prov_GroupNotCreated"));
+        // From here on the group exists, whatever happens to its site: every way out below that is not a success says so, or a second try
+        // would make a second group.
+        var groupName = $"{group.DisplayName ?? nickname} ({group.Id})";
+        string? lastProblem = null;
         for (var attempt = 0; attempt < 60; attempt++)
         {
             ct.ThrowIfCancellationRequested();
@@ -134,11 +138,18 @@ public sealed class SiteProvisioningService(SharePointService sp)
                 var site = await sp.GraphClient.Groups[group.Id].Sites["root"].GetAsync(cancellationToken: ct);
                 if (!string.IsNullOrEmpty(site?.WebUrl)) return new Result(true, site.WebUrl, null);
             }
-            catch (Microsoft.Graph.Models.ODataErrors.ODataError) { /* the site is not provisioned yet */ }
+            catch (Microsoft.Graph.Models.ODataErrors.ODataError ex)
+            {
+                // Not found = not provisioned yet. "Access denied" is normal for a moment too, until the new membership is known everywhere;
+                // when it stays, waiting longer does not help.
+                lastProblem = ex.Error?.Message ?? ex.Message;
+                if (ex.ResponseStatusCode is 401 or 403 && attempt >= 12) return new Result(false, null, Loc.T("Prov_GroupSiteDenied", groupName, lastProblem));
+            }
+            catch (Exception ex) when (!ct.IsCancellationRequested) { lastProblem = ex.Message; }   // a dropped or timed-out request: ask again
             progress?.Report(Loc.T("Prov_Waiting", (attempt + 1) * 5));
             await Task.Delay(TimeSpan.FromSeconds(5), ct);
         }
-        return new Result(false, null, Loc.T("Prov_TimedOut"));
+        return new Result(false, null, Loc.T("Prov_GroupSiteTimedOut", groupName, lastProblem ?? string.Empty).TrimEnd());
     }
 
     private async Task<string> CurrentLoginAsync(string siteUrl, CancellationToken ct)
