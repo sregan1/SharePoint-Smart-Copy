@@ -881,8 +881,8 @@
   <data name="Forms_TileTitle" xml:space="preserve"><value>양식</value></data>
   <data name="Forms_TileDesc" xml:space="preserve"><value>Microsoft Forms를 복사하고 응답을 내보냅니다</value></data>
   <data name="Forms_AutoTile" xml:space="preserve"><value>양식 도구</value></data>
-  <data name="Flows_Title" xml:space="preserve"><value>대상에 맞게 흐름 다시 쓰기</value></data>
-  <data name="Flows_Subtitle" xml:space="preserve"><value>내보낸 Power Automate 패키지(.zip)가 대상(사이트, 목록, 열, 복사된 양식, 이메일 도메인)을 가리키도록 업데이트합니다. 원본 패키지는 변경되지 않습니다.</value></data>
+  <data name="Flows_Title" xml:space="preserve"><value>대상으로 흐름 복사</value></data>
+  <data name="Flows_Subtitle" xml:space="preserve"><value>Power Automate 흐름이 대상의 사이트, 목록, 열, 복사한 양식, 메일 도메인을 가리키도록 복사합니다. 원본 흐름과 패키지는 변경되지 않습니다.</value></data>
   <data name="Flows_Step1" xml:space="preserve"><value>1. 내보낸 흐름 패키지 선택</value></data>
   <data name="Flows_Step1Hint" xml:space="preserve"><value>Power Automate에서 내보낸 흐름 패키지(.zip)를 추가하세요.</value></data>
   <data name="Flows_AddZips" xml:space="preserve"><value>파일 추가…</value></data>
@@ -1517,10 +1517,9 @@
   <data name="Flows_Live_ModeLive" xml:space="preserve"><value>Power Automate 환경에서 복사</value></data>
   <data name="Flows_Live_ModeZip" xml:space="preserve"><value>내보낸 패키지(.zip) 사용</value></data>
   <data name="Flows_Live_Intro" xml:space="preserve"><value>원본 환경에서 흐름을 선택하면 도구가 대상 환경에 흐름을 만들며, 이미 대상의 사이트, 목록, 양식을 가리키도록 설정됩니다. 흐름은 꺼진 상태로 만들어지므로 검토하기 전에는 아무것도 실행되지 않습니다.</value></data>
-  <data name="Flows_Live_LoadEnvs" xml:space="preserve"><value>로그인 및 환경 로드</value></data>
+  <data name="Flows_Live_LoadEnvs" xml:space="preserve"><value>환경 로드</value></data>
   <data name="Flows_Live_FromEnv" xml:space="preserve"><value>복사 원본(원본 환경)</value></data>
-  <data name="Flows_Live_SignInTarget" xml:space="preserve"><value>대상 테넌트에 로그인</value></data>
-  <data name="Flows_Live_TargetNeedsSignIn" xml:space="preserve"><value>대상은 다른 테넌트입니다. 그곳에서 흐름을 만들 수 있는 계정으로 로그인한 다음 환경을 선택하세요.</value></data>
+  <data name="Flows_Live_SignInTarget" xml:space="preserve"><value>계정 전환</value></data>
   <data name="Flows_Live_ToEnv" xml:space="preserve"><value>복사 대상(대상 환경)</value></data>
   <data name="Flows_Live_SelectAll" xml:space="preserve"><value>모두 선택</value></data>
   <data name="Flows_Live_SelectNone" xml:space="preserve"><value>선택 안 함</value></data>
@@ -1606,8 +1605,6 @@
   <data name="Flows_Live_What5" xml:space="preserve"><value>아래 목록을 확인하고 보고서를 저장할 위치를 선택한 다음 흐름을 복사하세요.</value></data>
   <data name="Flows_Live_Why5" xml:space="preserve"><value>이 도구는 각 흐름의 복사본에 매핑을 적용하고 대상 환경에 꺼진 상태로 만들므로 검토하기 전에는 아무것도 실행되지 않습니다. 원래 흐름은 변경되지 않습니다. 변경되었거나 제외되었거나 아직 검토가 필요한 모든 내용의 보고서가 보고서 폴더에 저장됩니다. 그런 다음 Power Automate에서 각 새 흐름을 열고, 표시된 연결을 수정한 후 켜세요.</value></data>
   <data name="Flows_Live_ReadyToCopy" xml:space="preserve"><value>복사할 준비가 되었나요?</value></data>
-  <data name="Flows_Live_TargetEnvPlaceholderMulti" xml:space="preserve"><value>대상 테넌트에 로그인하여 환경 목록 보기</value></data>
-  <data name="Flows_Live_TargetEnvPlaceholderSingle" xml:space="preserve"><value>먼저 환경을 로드하세요</value></data>
   <data name="Flows_Live_NoTargetEnvs" xml:space="preserve"><value>대상 계정에 대한 Power Automate 환경을 찾을 수 없습니다. Power Automate 라이선스 또는 해당 위치의 환경에 대한 액세스 권한이 필요합니다. 다른 계정으로 다시 로그인해 보세요.</value></data>
   <data name="Ui_StructSelectAll" xml:space="preserve"><value>모두 선택</value></data>
   <data name="Ui_StructSelectNone" xml:space="preserve"><value>모두 해제</value></data>
@@ -1924,8 +1921,7 @@ SharePointSmartCopy.exe --list-jobs                          저장된 작업을
   <data name="Ui_SaveJobName" xml:space="preserve"><value>작업 이름</value></data>
   <data name="Ui_SaveJobNeedName" xml:space="preserve"><value>작업 이름을 지정하세요.</value></data>
   <data name="Ui_SaveJobReplace" xml:space="preserve"><value>&quot;{0}&quot;이라는 작업이 이미 있습니다. 바꾸시겠습니까?</value></data>
-  <data name="Ui_SaveJobNotify" xml:space="preserve"><value>무인 실행이 끝나면 알림(선택 사항)</value></data>
-  <data name="Ui_SaveJobNotifyHelp" xml:space="preserve"><value>Microsoft Teams 또는 Slack 수신 웹후크 주소는 등록이 필요 없습니다. 이메일은 로그인한 계정에서 Microsoft Graph로 전송되며 선택 사항인 위임된 권한 Mail.Send가 필요합니다.</value></data>
+  <data name="Ui_SaveJobNotifyHelp" xml:space="preserve"><value>전자 메일은 선택 사항입니다. 사용자 계정에서 보내며 Microsoft Graph 위임 권한 Mail.Send가 필요합니다. 나머지는 이 권한 없이도 작동합니다.</value></data>
   <data name="Ui_SaveJobWebhook" xml:space="preserve"><value>Teams 또는 Slack 웹후크 주소</value></data>
   <data name="Ui_SaveJobEmail" xml:space="preserve"><value>이메일 주소</value></data>
   <data name="Ui_SaveJobOnlyProblems" xml:space="preserve"><value>실패했거나 실행할 수 없을 때만 알림</value></data>
@@ -2421,4 +2417,13 @@ Target: 복사 대상이 되는 기존 사이트의 전체 주소. 비워 두면
   <data name="Settings_TabLogs" xml:space="preserve"><value>로그 및 감사</value></data>
   <data name="Settings_KeepHeader" xml:space="preserve"><value>이 PC에 보관</value></data>
   <data name="Ui_JobNotifications" xml:space="preserve"><value>알림...</value></data>
+  <data name="Flows_Live_SignInTo" xml:space="preserve"><value>{0}에 로그인</value></data>
+  <data name="Flows_Live_NotSignedIn" xml:space="preserve"><value>로그인되지 않음</value></data>
+  <data name="Flows_Live_BrowserHint" xml:space="preserve"><value>브라우저가 열립니다. 거기에서 흐름을 만들 수 있는 계정을 선택하세요.</value></data>
+  <data name="Flows_Live_Header" xml:space="preserve"><value>복사할 흐름 선택</value></data>
+  <data name="Flows_Live_What" xml:space="preserve"><value>원본 및 대상 환경을 고른 다음 원하는 흐름을 선택하세요.</value></data>
+  <data name="Flows_Live_Why" xml:space="preserve"><value>도구는 선택한 각 흐름을 원본 환경에서 읽어 사용하는 사이트, 목록, 열, 양식을 찾습니다. 쓰기 단계 전까지는 대상에 아무것도 만들지 않습니다.</value></data>
+  <data name="Ui_SaveJobWebhookHelp" xml:space="preserve"><value>Microsoft Teams 또는 Slack의 수신 웹후크 주소는 결과를 채널에 게시합니다. 권한이나 등록이 필요하지 않습니다.</value></data>
+  <data name="Ui_SaveJobWebhookHow" xml:space="preserve"><value>이 주소는 어떻게 얻나요?</value></data>
+  <data name="Ui_SaveJobNotifications" xml:space="preserve"><value>알림(선택 사항)</value></data>
 </root>

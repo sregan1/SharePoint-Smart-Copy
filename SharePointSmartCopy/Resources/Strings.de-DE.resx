@@ -881,8 +881,8 @@
   <data name="Forms_TileTitle" xml:space="preserve"><value>Formulare</value></data>
   <data name="Forms_TileDesc" xml:space="preserve"><value>Microsoft Forms kopieren und ihre Antworten exportieren</value></data>
   <data name="Forms_AutoTile" xml:space="preserve"><value>Formulartool</value></data>
-  <data name="Flows_Title" xml:space="preserve"><value>Flows für das Ziel umschreiben</value></data>
-  <data name="Flows_Subtitle" xml:space="preserve"><value>Aktualisieren Sie exportierte Power Automate-Pakete (.zip), sodass sie auf das Ziel verweisen: Sites, Listen, Spalten, kopierte Formulare und E-Mail-Domänen. Ihre Originalpakete werden nie geändert.</value></data>
+  <data name="Flows_Title" xml:space="preserve"><value>Flows zum Ziel kopieren</value></data>
+  <data name="Flows_Subtitle" xml:space="preserve"><value>Kopieren Sie Power Automate-Flows so, dass sie auf das Ziel verweisen: Websites, Listen, Spalten, kopierte Formulare und E-Mail-Domänen. Ihre ursprünglichen Flows und Pakete werden nie geändert.</value></data>
   <data name="Flows_Step1" xml:space="preserve"><value>1. Exportierte Flowpakete auswählen</value></data>
   <data name="Flows_Step1Hint" xml:space="preserve"><value>Fügen Sie die Flowpakete (.zip) hinzu, die Sie aus Power Automate exportiert haben.</value></data>
   <data name="Flows_AddZips" xml:space="preserve"><value>Dateien hinzufügen…</value></data>
@@ -1517,10 +1517,9 @@ Beim erneuten Kopieren wird von jedem eine zweite Kopie erstellt. Fortfahren?</v
   <data name="Flows_Live_ModeLive" xml:space="preserve"><value>Aus einer Power Automate-Umgebung kopieren</value></data>
   <data name="Flows_Live_ModeZip" xml:space="preserve"><value>Exportierte Pakete (.zip) verwenden</value></data>
   <data name="Flows_Live_Intro" xml:space="preserve"><value>Wählen Sie Flows in der Quellumgebung aus, und das Tool erstellt sie in der Zielumgebung, bereits mit Verweisen auf die Sites, Listen und Formulare des Ziels. Flows werden ausgeschaltet erstellt, daher wird nichts ausgeführt, bevor Sie es geprüft haben.</value></data>
-  <data name="Flows_Live_LoadEnvs" xml:space="preserve"><value>Anmelden und Umgebungen laden</value></data>
+  <data name="Flows_Live_LoadEnvs" xml:space="preserve"><value>Umgebungen laden</value></data>
   <data name="Flows_Live_FromEnv" xml:space="preserve"><value>Kopieren von (Quellumgebung)</value></data>
-  <data name="Flows_Live_SignInTarget" xml:space="preserve"><value>Beim Zielmandanten anmelden</value></data>
-  <data name="Flows_Live_TargetNeedsSignIn" xml:space="preserve"><value>Das Ziel ist ein anderer Mandant: Melden Sie sich mit einem Konto an, das dort Flows erstellen kann, und wählen Sie dann die Umgebung.</value></data>
+  <data name="Flows_Live_SignInTarget" xml:space="preserve"><value>Konto wechseln</value></data>
   <data name="Flows_Live_ToEnv" xml:space="preserve"><value>Kopieren nach (Zielumgebung)</value></data>
   <data name="Flows_Live_SelectAll" xml:space="preserve"><value>Alle auswählen</value></data>
   <data name="Flows_Live_SelectNone" xml:space="preserve"><value>Keine auswählen</value></data>
@@ -1606,8 +1605,6 @@ Beim erneuten Kopieren wird von jedem eine zweite Kopie erstellt. Fortfahren?</v
   <data name="Flows_Live_What5" xml:space="preserve"><value>Prüfen Sie die Liste unten, wählen Sie den Speicherort für den Bericht aus und kopieren Sie dann die Flows.</value></data>
   <data name="Flows_Live_Why5" xml:space="preserve"><value>Das Tool wendet Ihre Zuordnung auf eine Kopie jedes Flows an und erstellt ihn ausgeschaltet in der Zielumgebung, daher wird nichts ausgeführt, bevor Sie ihn geprüft haben. Ihre ursprünglichen Flows werden nicht geändert. Ein Bericht über alles, was geändert oder ausgelassen wurde oder noch Ihrer Prüfung bedarf, wird im Berichtsordner gespeichert. Öffnen Sie anschließend jeden neuen Flow in Power Automate, beheben Sie alle markierten Verbindungen und schalten Sie ihn ein.</value></data>
   <data name="Flows_Live_ReadyToCopy" xml:space="preserve"><value>Bereit zum Kopieren?</value></data>
-  <data name="Flows_Live_TargetEnvPlaceholderMulti" xml:space="preserve"><value>Beim Zielmandanten anmelden, um dessen Umgebungen aufzulisten</value></data>
-  <data name="Flows_Live_TargetEnvPlaceholderSingle" xml:space="preserve"><value>Zuerst die Umgebungen laden</value></data>
   <data name="Flows_Live_NoTargetEnvs" xml:space="preserve"><value>Für das Zielkonto wurden keine Power Automate-Umgebungen gefunden. Es benötigt eine Power Automate-Lizenz oder Zugriff auf eine Umgebung dort. Melden Sie sich erneut mit einem anderen Konto an.</value></data>
   <data name="Ui_StructSelectAll" xml:space="preserve"><value>Alle auswählen</value></data>
   <data name="Ui_StructSelectNone" xml:space="preserve"><value>Alle abwählen</value></data>
@@ -1924,8 +1921,7 @@ Exitcodes: 0 fertig, nichts fehlgeschlagen; 1 fertig, einige Elemente fehlgeschl
   <data name="Ui_SaveJobName" xml:space="preserve"><value>Jobname</value></data>
   <data name="Ui_SaveJobNeedName" xml:space="preserve"><value>Geben Sie dem Job einen Namen.</value></data>
   <data name="Ui_SaveJobReplace" xml:space="preserve"><value>Ein Job namens &quot;{0}&quot; ist bereits vorhanden. Ersetzen?</value></data>
-  <data name="Ui_SaveJobNotify" xml:space="preserve"><value>Benachrichtigen, wenn ein unbeaufsichtigter Lauf endet (optional)</value></data>
-  <data name="Ui_SaveJobNotifyHelp" xml:space="preserve"><value>Für eine eingehende Webhook-Adresse von Microsoft Teams oder Slack muss nichts registriert werden. Eine E-Mail wird vom angemeldeten Konto mit Microsoft Graph gesendet und benötigt die optionale delegierte Berechtigung Mail.Send.</value></data>
+  <data name="Ui_SaveJobNotifyHelp" xml:space="preserve"><value>E-Mail ist optional. Sie wird von Ihrem Konto gesendet und benötigt die delegierte Microsoft Graph-Berechtigung Mail.Send; alles andere funktioniert ohne sie.</value></data>
   <data name="Ui_SaveJobWebhook" xml:space="preserve"><value>Webhook-Adresse für Teams oder Slack</value></data>
   <data name="Ui_SaveJobEmail" xml:space="preserve"><value>E-Mail-Adresse</value></data>
   <data name="Ui_SaveJobOnlyProblems" xml:space="preserve"><value>Nur benachrichtigen, wenn etwas fehlgeschlagen ist oder nicht ausgeführt werden konnte</value></data>
@@ -2421,4 +2417,13 @@ Vorlage speichern schreibt eine Datei mit diesem Layout als Ausgangspunkt. CSV e
   <data name="Settings_TabLogs" xml:space="preserve"><value>Protokolle und Überwachung</value></data>
   <data name="Settings_KeepHeader" xml:space="preserve"><value>Auf diesem PC aufbewahrt</value></data>
   <data name="Ui_JobNotifications" xml:space="preserve"><value>Benachrichtigungen...</value></data>
+  <data name="Flows_Live_SignInTo" xml:space="preserve"><value>Bei {0} anmelden</value></data>
+  <data name="Flows_Live_NotSignedIn" xml:space="preserve"><value>Nicht angemeldet</value></data>
+  <data name="Flows_Live_BrowserHint" xml:space="preserve"><value>Öffnet Ihren Browser. Wählen Sie ein Konto, das dort Flows erstellen kann.</value></data>
+  <data name="Flows_Live_Header" xml:space="preserve"><value>Zu kopierende Flows auswählen</value></data>
+  <data name="Flows_Live_What" xml:space="preserve"><value>Wählen Sie Quell- und Zielumgebung und markieren Sie dann die gewünschten Flows.</value></data>
+  <data name="Flows_Live_Why" xml:space="preserve"><value>Das Tool liest jeden markierten Flow aus der Quellumgebung, um die verwendeten Websites, Listen, Spalten und Formulare zu ermitteln. Im Ziel wird erst im Schritt „Schreiben“ etwas erstellt.</value></data>
+  <data name="Ui_SaveJobWebhookHelp" xml:space="preserve"><value>Eine Incoming-Webhook-Adresse von Microsoft Teams oder Slack veröffentlicht das Ergebnis in einem Kanal. Sie braucht weder eine Berechtigung noch eine Registrierung.</value></data>
+  <data name="Ui_SaveJobWebhookHow" xml:space="preserve"><value>Wie erhalte ich diese Adresse?</value></data>
+  <data name="Ui_SaveJobNotifications" xml:space="preserve"><value>Benachrichtigungen (optional)</value></data>
 </root>

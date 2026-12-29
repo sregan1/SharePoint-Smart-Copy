@@ -881,8 +881,8 @@
   <data name="Forms_TileTitle" xml:space="preserve"><value>Skjemaer</value></data>
   <data name="Forms_TileDesc" xml:space="preserve"><value>Kopier Microsoft Forms og eksporter svarene</value></data>
   <data name="Forms_AutoTile" xml:space="preserve"><value>Skjemaverktøy</value></data>
-  <data name="Flows_Title" xml:space="preserve"><value>Skriv om flyter for målet</value></data>
-  <data name="Flows_Subtitle" xml:space="preserve"><value>Oppdater eksporterte Power Automate-pakker (.zip) slik at de peker til målet: nettsteder, lister, kolonner, kopierte skjemaer og e-postdomener. De opprinnelige pakkene endres aldri.</value></data>
+  <data name="Flows_Title" xml:space="preserve"><value>Kopier flyter til målet</value></data>
+  <data name="Flows_Subtitle" xml:space="preserve"><value>Kopier Power Automate-flyter slik at de peker på målet: nettsteder, lister, kolonner, kopierte skjemaer og e-postdomener. De opprinnelige flytene og pakkene endres aldri.</value></data>
   <data name="Flows_Step1" xml:space="preserve"><value>1. Velg eksporterte flytpakker</value></data>
   <data name="Flows_Step1Hint" xml:space="preserve"><value>Legg til flytpakkene (.zip) du eksporterte fra Power Automate.</value></data>
   <data name="Flows_AddZips" xml:space="preserve"><value>Legg til filer…</value></data>
@@ -1517,10 +1517,9 @@ Hvis du kopierer igjen, opprettes en ny kopi av hvert. Fortsette?</value></data>
   <data name="Flows_Live_ModeLive" xml:space="preserve"><value>Kopier fra et Power Automate-miljø</value></data>
   <data name="Flows_Live_ModeZip" xml:space="preserve"><value>Bruk eksporterte pakker (.zip)</value></data>
   <data name="Flows_Live_Intro" xml:space="preserve"><value>Velg flyter i kildemiljøet, så oppretter verktøyet dem i målmiljøet, allerede rettet mot målets nettsteder, lister og skjemaer. Flyter opprettes slått av, så ingenting kjører før du har gjennomgått det.</value></data>
-  <data name="Flows_Live_LoadEnvs" xml:space="preserve"><value>Logg på og last inn miljøer</value></data>
+  <data name="Flows_Live_LoadEnvs" xml:space="preserve"><value>Last inn miljøer</value></data>
   <data name="Flows_Live_FromEnv" xml:space="preserve"><value>Kopier fra (kildemiljø)</value></data>
-  <data name="Flows_Live_SignInTarget" xml:space="preserve"><value>Logg på målleietakeren</value></data>
-  <data name="Flows_Live_TargetNeedsSignIn" xml:space="preserve"><value>Målet er en annen leietaker: logg på den med en konto som kan opprette flyter der, og velg deretter miljøet.</value></data>
+  <data name="Flows_Live_SignInTarget" xml:space="preserve"><value>Bytt konto</value></data>
   <data name="Flows_Live_ToEnv" xml:space="preserve"><value>Kopier til (målmiljø)</value></data>
   <data name="Flows_Live_SelectAll" xml:space="preserve"><value>Merk alle</value></data>
   <data name="Flows_Live_SelectNone" xml:space="preserve"><value>Fjern all merking</value></data>
@@ -1606,8 +1605,6 @@ Hvis du kopierer igjen, opprettes en ny kopi av hvert. Fortsette?</value></data>
   <data name="Flows_Live_What5" xml:space="preserve"><value>Sjekk listen nedenfor, velg hvor rapporten skal lagres, og kopier deretter flytene.</value></data>
   <data name="Flows_Live_Why5" xml:space="preserve"><value>Verktøyet bruker tilordningen din på en kopi av hver flyt og oppretter den i målmiljøet, slått av, så ingenting kjører før du har gjennomgått den. De opprinnelige flytene dine endres ikke. En rapport over alt som ble endret, utelatt eller fortsatt må gjennomgås, lagres i rapportmappen. Åpne deretter hver nye flyt i Power Automate, rett opp eventuelle tilkoblinger den merker, og slå den på.</value></data>
   <data name="Flows_Live_ReadyToCopy" xml:space="preserve"><value>Klar til å kopiere?</value></data>
-  <data name="Flows_Live_TargetEnvPlaceholderMulti" xml:space="preserve"><value>Logg på målleietakeren for å vise miljøene</value></data>
-  <data name="Flows_Live_TargetEnvPlaceholderSingle" xml:space="preserve"><value>Last inn miljøene først</value></data>
   <data name="Flows_Live_NoTargetEnvs" xml:space="preserve"><value>Fant ingen Power Automate-miljøer for målkontoen. Den trenger en Power Automate-lisens eller tilgang til et miljø der. Prøv å logge på igjen med en annen konto.</value></data>
   <data name="Ui_StructSelectAll" xml:space="preserve"><value>Merk alle</value></data>
   <data name="Ui_StructSelectNone" xml:space="preserve"><value>Fjern alle</value></data>
@@ -1924,8 +1921,7 @@ Avslutningskoder: 0 ferdig, ingenting feilet; 1 ferdig, noen elementer feilet el
   <data name="Ui_SaveJobName" xml:space="preserve"><value>Jobbnavn</value></data>
   <data name="Ui_SaveJobNeedName" xml:space="preserve"><value>Gi jobben et navn.</value></data>
   <data name="Ui_SaveJobReplace" xml:space="preserve"><value>En jobb som heter &quot;{0}&quot; finnes allerede. Vil du erstatte den?</value></data>
-  <data name="Ui_SaveJobNotify" xml:space="preserve"><value>Gi meg beskjed når en uovervåket kjøring slutter (valgfritt)</value></data>
-  <data name="Ui_SaveJobNotifyHelp" xml:space="preserve"><value>En innkommende webhook-adresse for Microsoft Teams eller Slack krever ingen registrering. En e-post sendes fra den påloggede kontoen med Microsoft Graph og krever den valgfrie delegerte tillatelsen Mail.Send.</value></data>
+  <data name="Ui_SaveJobNotifyHelp" xml:space="preserve"><value>E-post er valgfritt. Den sendes fra kontoen din og krever den delegerte Microsoft Graph-tillatelsen Mail.Send; alt annet virker uten den.</value></data>
   <data name="Ui_SaveJobWebhook" xml:space="preserve"><value>Webhook-adresse for Teams eller Slack</value></data>
   <data name="Ui_SaveJobEmail" xml:space="preserve"><value>E-postadresse</value></data>
   <data name="Ui_SaveJobOnlyProblems" xml:space="preserve"><value>Gi bare beskjed når noe feilet eller ikke kunne kjøres</value></data>
@@ -2421,4 +2417,13 @@ Lagre mal skriver en fil med dette oppsettet som utgangspunkt. Eksporter CSV, ve
   <data name="Settings_TabLogs" xml:space="preserve"><value>Logger og revisjon</value></data>
   <data name="Settings_KeepHeader" xml:space="preserve"><value>Beholdes på denne PC-en</value></data>
   <data name="Ui_JobNotifications" xml:space="preserve"><value>Varsler...</value></data>
+  <data name="Flows_Live_SignInTo" xml:space="preserve"><value>Logg på {0}</value></data>
+  <data name="Flows_Live_NotSignedIn" xml:space="preserve"><value>Ikke pålogget</value></data>
+  <data name="Flows_Live_BrowserHint" xml:space="preserve"><value>Åpner nettleseren. Velg en konto som kan opprette flyter der.</value></data>
+  <data name="Flows_Live_Header" xml:space="preserve"><value>Velg flytene som skal kopieres</value></data>
+  <data name="Flows_Live_What" xml:space="preserve"><value>Velg kilde- og målmiljø, og merk deretter av flytene du vil ha.</value></data>
+  <data name="Flows_Live_Why" xml:space="preserve"><value>Verktøyet leser hver avmerkede flyt fra kildemiljøet for å finne nettstedene, listene, kolonnene og skjemaene den bruker. Ingenting opprettes i målet før skrivetrinnet.</value></data>
+  <data name="Ui_SaveJobWebhookHelp" xml:space="preserve"><value>En innkommende webhook-adresse for Microsoft Teams eller Slack legger ut resultatet i en kanal. Den krever ingen tillatelse eller registrering.</value></data>
+  <data name="Ui_SaveJobWebhookHow" xml:space="preserve"><value>Hvordan får jeg denne adressen?</value></data>
+  <data name="Ui_SaveJobNotifications" xml:space="preserve"><value>Varsler (valgfritt)</value></data>
 </root>

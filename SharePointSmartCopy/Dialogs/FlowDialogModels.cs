@@ -8,6 +8,9 @@ namespace SharePointSmartCopy.Dialogs;
 public partial class SideConnection : ObservableObject
 {
     [ObservableProperty] private string _host = string.Empty;
+    // Live copy's cards: the app registration chosen on the first screen, and the sign-in button that names it.
+    [ObservableProperty] private string _name = string.Empty;
+    [ObservableProperty] private string _signInText = string.Empty;
     [ObservableProperty] private string _account = string.Empty;
     // Extra line under the account: what the tool is waiting for, why a sign-in failed, or a warning.
     [ObservableProperty, NotifyPropertyChangedFor(nameof(HasNote))] private string _note = string.Empty;

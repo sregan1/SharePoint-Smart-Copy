@@ -881,8 +881,8 @@
   <data name="Forms_TileTitle" xml:space="preserve"><value>Formulieren</value></data>
   <data name="Forms_TileDesc" xml:space="preserve"><value>Kopieer Microsoft Forms en exporteer de antwoorden</value></data>
   <data name="Forms_AutoTile" xml:space="preserve"><value>Hulpmiddel Formulieren</value></data>
-  <data name="Flows_Title" xml:space="preserve"><value>Flows herschrijven voor het doel</value></data>
-  <data name="Flows_Subtitle" xml:space="preserve"><value>Werk geëxporteerde Power Automate-pakketten (.zip) bij zodat ze naar het doel verwijzen: sites, lijsten, kolommen, gekopieerde formulieren en e-maildomeinen. Uw oorspronkelijke pakketten worden nooit gewijzigd.</value></data>
+  <data name="Flows_Title" xml:space="preserve"><value>Stromen naar het doel kopiëren</value></data>
+  <data name="Flows_Subtitle" xml:space="preserve"><value>Kopieer Power Automate-stromen zodat ze naar het doel verwijzen: sites, lijsten, kolommen, gekopieerde formulieren en e-maildomeinen. Uw oorspronkelijke stromen en pakketten worden nooit gewijzigd.</value></data>
   <data name="Flows_Step1" xml:space="preserve"><value>1. Geëxporteerde flowpakketten kiezen</value></data>
   <data name="Flows_Step1Hint" xml:space="preserve"><value>Voeg de flowpakketten (.zip) toe die u hebt geëxporteerd uit Power Automate.</value></data>
   <data name="Flows_AddZips" xml:space="preserve"><value>Bestanden toevoegen…</value></data>
@@ -1517,10 +1517,9 @@ Opnieuw kopiëren maakt van elk een tweede kopie. Doorgaan?</value></data>
   <data name="Flows_Live_ModeLive" xml:space="preserve"><value>Kopiëren vanuit een Power Automate-omgeving</value></data>
   <data name="Flows_Live_ModeZip" xml:space="preserve"><value>Geëxporteerde pakketten gebruiken (.zip)</value></data>
   <data name="Flows_Live_Intro" xml:space="preserve"><value>Kies flows in de bronomgeving en het hulpmiddel maakt ze in de doelomgeving, al gericht op de sites, lijsten en formulieren van het doel. Flows worden uitgeschakeld gemaakt, zodat er niets wordt uitgevoerd totdat u ze hebt gecontroleerd.</value></data>
-  <data name="Flows_Live_LoadEnvs" xml:space="preserve"><value>Aanmelden en omgevingen laden</value></data>
+  <data name="Flows_Live_LoadEnvs" xml:space="preserve"><value>Omgevingen laden</value></data>
   <data name="Flows_Live_FromEnv" xml:space="preserve"><value>Kopiëren van (bronomgeving)</value></data>
-  <data name="Flows_Live_SignInTarget" xml:space="preserve"><value>Aanmelden bij doeltenant</value></data>
-  <data name="Flows_Live_TargetNeedsSignIn" xml:space="preserve"><value>Het doel is een andere tenant: meld u ernaar aan met een account waarmee u daar flows kunt maken en kies vervolgens de omgeving.</value></data>
+  <data name="Flows_Live_SignInTarget" xml:space="preserve"><value>Ander account</value></data>
   <data name="Flows_Live_ToEnv" xml:space="preserve"><value>Kopiëren naar (doelomgeving)</value></data>
   <data name="Flows_Live_SelectAll" xml:space="preserve"><value>Alles selecteren</value></data>
   <data name="Flows_Live_SelectNone" xml:space="preserve"><value>Niets selecteren</value></data>
@@ -1606,8 +1605,6 @@ Opnieuw kopiëren maakt van elk een tweede kopie. Doorgaan?</value></data>
   <data name="Flows_Live_What5" xml:space="preserve"><value>Controleer de onderstaande lijst, kies waar het rapport moet worden opgeslagen en kopieer daarna de flows.</value></data>
   <data name="Flows_Live_Why5" xml:space="preserve"><value>De tool past uw toewijzing toe op een kopie van elke flow en maakt die uitgeschakeld aan in de doelomgeving, zodat er niets wordt uitgevoerd totdat u de flow hebt gecontroleerd. Uw oorspronkelijke flows worden niet gewijzigd. Een rapport van alles wat is gewijzigd, weggelaten of nog moet worden gecontroleerd, wordt opgeslagen in de rapportmap. Open daarna elke nieuwe flow in Power Automate, los eventuele gemarkeerde verbindingen op en schakel de flow in.</value></data>
   <data name="Flows_Live_ReadyToCopy" xml:space="preserve"><value>Klaar om te kopiëren?</value></data>
-  <data name="Flows_Live_TargetEnvPlaceholderMulti" xml:space="preserve"><value>Meld u aan bij de doeltenant om de omgevingen weer te geven</value></data>
-  <data name="Flows_Live_TargetEnvPlaceholderSingle" xml:space="preserve"><value>Laad eerst de omgevingen</value></data>
   <data name="Flows_Live_NoTargetEnvs" xml:space="preserve"><value>Er zijn geen Power Automate-omgevingen gevonden voor het doelaccount. Het heeft een Power Automate-licentie of toegang tot een omgeving daar nodig. Probeer u opnieuw aan te melden met een ander account.</value></data>
   <data name="Ui_StructSelectAll" xml:space="preserve"><value>Alles selecteren</value></data>
   <data name="Ui_StructSelectNone" xml:space="preserve"><value>Alles wissen</value></data>
@@ -1924,8 +1921,7 @@ Afsluitcodes: 0 klaar, niets mislukt; 1 klaar, sommige items mislukt of geannule
   <data name="Ui_SaveJobName" xml:space="preserve"><value>Taaknaam</value></data>
   <data name="Ui_SaveJobNeedName" xml:space="preserve"><value>Geef de taak een naam.</value></data>
   <data name="Ui_SaveJobReplace" xml:space="preserve"><value>Er bestaat al een taak met de naam &quot;{0}&quot;. Vervangen?</value></data>
-  <data name="Ui_SaveJobNotify" xml:space="preserve"><value>Waarschuw mij als een onbeheerde uitvoering eindigt (optioneel)</value></data>
-  <data name="Ui_SaveJobNotifyHelp" xml:space="preserve"><value>Voor een inkomend webhook-adres van Microsoft Teams of Slack hoeft niets te worden geregistreerd. Een e-mail wordt verzonden vanaf het aangemelde account met Microsoft Graph en vereist de optionele gedelegeerde machtiging Mail.Send.</value></data>
+  <data name="Ui_SaveJobNotifyHelp" xml:space="preserve"><value>E-mail is optioneel. Het wordt vanaf uw account verzonden en vereist de gedelegeerde Microsoft Graph-machtiging Mail.Send; al het andere werkt zonder.</value></data>
   <data name="Ui_SaveJobWebhook" xml:space="preserve"><value>Webhook-adres van Teams of Slack</value></data>
   <data name="Ui_SaveJobEmail" xml:space="preserve"><value>E-mailadres</value></data>
   <data name="Ui_SaveJobOnlyProblems" xml:space="preserve"><value>Alleen waarschuwen als iets is mislukt of niet kon worden uitgevoerd</value></data>
@@ -2421,4 +2417,13 @@ Sjabloon opslaan schrijft een bestand met deze indeling om mee te beginnen. CSV 
   <data name="Settings_TabLogs" xml:space="preserve"><value>Logboeken en controle</value></data>
   <data name="Settings_KeepHeader" xml:space="preserve"><value>Bewaard op deze pc</value></data>
   <data name="Ui_JobNotifications" xml:space="preserve"><value>Meldingen...</value></data>
+  <data name="Flows_Live_SignInTo" xml:space="preserve"><value>Aanmelden bij {0}</value></data>
+  <data name="Flows_Live_NotSignedIn" xml:space="preserve"><value>Niet aangemeld</value></data>
+  <data name="Flows_Live_BrowserHint" xml:space="preserve"><value>Opent uw browser. Kies een account dat daar stromen kan maken.</value></data>
+  <data name="Flows_Live_Header" xml:space="preserve"><value>Kies de stromen om te kopiëren</value></data>
+  <data name="Flows_Live_What" xml:space="preserve"><value>Kies de bron- en doelomgeving en vink daarna de gewenste stromen aan.</value></data>
+  <data name="Flows_Live_Why" xml:space="preserve"><value>Het hulpprogramma leest elke aangevinkte stroom uit de bronomgeving om de gebruikte sites, lijsten, kolommen en formulieren te vinden. In het doel wordt niets gemaakt vóór de schrijfstap.</value></data>
+  <data name="Ui_SaveJobWebhookHelp" xml:space="preserve"><value>Een inkomend webhookadres van Microsoft Teams of Slack plaatst het resultaat in een kanaal. Er is geen machtiging of registratie nodig.</value></data>
+  <data name="Ui_SaveJobWebhookHow" xml:space="preserve"><value>Hoe kom ik aan dit adres?</value></data>
+  <data name="Ui_SaveJobNotifications" xml:space="preserve"><value>Meldingen (optioneel)</value></data>
 </root>

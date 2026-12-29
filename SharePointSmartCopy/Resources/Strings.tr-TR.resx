@@ -881,8 +881,8 @@
   <data name="Forms_TileTitle" xml:space="preserve"><value>Formlar</value></data>
   <data name="Forms_TileDesc" xml:space="preserve"><value>Microsoft Forms formlarını kopyalayın ve yanıtlarını dışa aktarın</value></data>
   <data name="Forms_AutoTile" xml:space="preserve"><value>Formlar aracı</value></data>
-  <data name="Flows_Title" xml:space="preserve"><value>Akışları Hedef İçin Yeniden Yaz</value></data>
-  <data name="Flows_Subtitle" xml:space="preserve"><value>Dışa aktarılan Power Automate paketlerini (.zip) hedefi gösterecek şekilde güncelleyin: siteler, listeler, sütunlar, kopyalanan formlar ve e-posta etki alanları. Orijinal paketleriniz asla değiştirilmez.</value></data>
+  <data name="Flows_Title" xml:space="preserve"><value>Akışları hedefe kopyala</value></data>
+  <data name="Flows_Subtitle" xml:space="preserve"><value>Power Automate akışlarını hedefi gösterecek şekilde kopyalayın: siteler, listeler, sütunlar, kopyalanan formlar ve e-posta etki alanları. Özgün akışlarınız ve paketleriniz hiçbir zaman değiştirilmez.</value></data>
   <data name="Flows_Step1" xml:space="preserve"><value>1. Dışa aktarılan akış paketlerini seçin</value></data>
   <data name="Flows_Step1Hint" xml:space="preserve"><value>Power Automate&apos;ten dışa aktardığınız akış paketlerini (.zip) ekleyin.</value></data>
   <data name="Flows_AddZips" xml:space="preserve"><value>Dosya ekle…</value></data>
@@ -1517,10 +1517,9 @@ Yeniden kopyalamak her birinin ikinci bir kopyasını oluşturur. Devam edilsin 
   <data name="Flows_Live_ModeLive" xml:space="preserve"><value>Bir Power Automate ortamından kopyala</value></data>
   <data name="Flows_Live_ModeZip" xml:space="preserve"><value>Dışa aktarılan paketleri (.zip) kullan</value></data>
   <data name="Flows_Live_Intro" xml:space="preserve"><value>Kaynak ortamdaki akışları seçin; araç bunları hedef ortamda, hedefin sitelerine, listelerine ve formlarına zaten işaret edecek şekilde oluşturur. Akışlar kapalı olarak oluşturulur, böylece siz gözden geçirene kadar hiçbir şey çalışmaz.</value></data>
-  <data name="Flows_Live_LoadEnvs" xml:space="preserve"><value>Oturum aç ve ortamları yükle</value></data>
+  <data name="Flows_Live_LoadEnvs" xml:space="preserve"><value>Ortamları yükle</value></data>
   <data name="Flows_Live_FromEnv" xml:space="preserve"><value>Kopyalanacak yer (kaynak ortam)</value></data>
-  <data name="Flows_Live_SignInTarget" xml:space="preserve"><value>Hedef kiracıda oturum aç</value></data>
-  <data name="Flows_Live_TargetNeedsSignIn" xml:space="preserve"><value>Hedef farklı bir kiracı: orada akış oluşturabilen bir hesapla oturum açın, ardından ortamı seçin.</value></data>
+  <data name="Flows_Live_SignInTarget" xml:space="preserve"><value>Hesap değiştir</value></data>
   <data name="Flows_Live_ToEnv" xml:space="preserve"><value>Kopyalanacak yer (hedef ortam)</value></data>
   <data name="Flows_Live_SelectAll" xml:space="preserve"><value>Tümünü seç</value></data>
   <data name="Flows_Live_SelectNone" xml:space="preserve"><value>Hiçbirini seçme</value></data>
@@ -1606,8 +1605,6 @@ Yeniden kopyalamak her birinin ikinci bir kopyasını oluşturur. Devam edilsin 
   <data name="Flows_Live_What5" xml:space="preserve"><value>Aşağıdaki listeyi denetleyin, raporun nereye kaydedileceğini seçin, ardından akışları kopyalayın.</value></data>
   <data name="Flows_Live_Why5" xml:space="preserve"><value>Araç, eşlemenizi her akışın bir kopyasına uygular ve akışı hedef ortamda kapalı olarak oluşturur, böylece siz gözden geçirene kadar hiçbir şey çalışmaz. Özgün akışlarınız değiştirilmez. Değiştirilen, dışarıda bırakılan veya hâlâ gözden geçirilmesi gereken her şeyin raporu rapor klasörüne kaydedilir. Ardından Power Automate&apos;te her yeni akışı açın, işaretlenen bağlantıları düzeltin ve akışı açın.</value></data>
   <data name="Flows_Live_ReadyToCopy" xml:space="preserve"><value>Kopyalamaya hazır mı?</value></data>
-  <data name="Flows_Live_TargetEnvPlaceholderMulti" xml:space="preserve"><value>Ortamlarını listelemek için hedef kiracıda oturum açın</value></data>
-  <data name="Flows_Live_TargetEnvPlaceholderSingle" xml:space="preserve"><value>Önce ortamları yükleyin</value></data>
   <data name="Flows_Live_NoTargetEnvs" xml:space="preserve"><value>Hedef hesap için Power Automate ortamı bulunamadı. Power Automate lisansı veya orada bir ortama erişim gerekir. Başka bir hesapla yeniden oturum açmayı deneyin.</value></data>
   <data name="Ui_StructSelectAll" xml:space="preserve"><value>Tümünü seç</value></data>
   <data name="Ui_StructSelectNone" xml:space="preserve"><value>Tümünü temizle</value></data>
@@ -1924,8 +1921,7 @@ SharePointSmartCopy.exe --list-jobs                          kayıtlı işleri l
   <data name="Ui_SaveJobName" xml:space="preserve"><value>İş adı</value></data>
   <data name="Ui_SaveJobNeedName" xml:space="preserve"><value>İşe bir ad verin.</value></data>
   <data name="Ui_SaveJobReplace" xml:space="preserve"><value>&quot;{0}&quot; adlı bir iş zaten var. Değiştirilsin mi?</value></data>
-  <data name="Ui_SaveJobNotify" xml:space="preserve"><value>Gözetimsiz bir çalıştırma bittiğinde bana bildir (isteğe bağlı)</value></data>
-  <data name="Ui_SaveJobNotifyHelp" xml:space="preserve"><value>Microsoft Teams veya Slack gelen webhook adresi için hiçbir şey kaydettirmek gerekmez. E-posta, oturum açmış hesaptan Microsoft Graph ile gönderilir ve isteğe bağlı temsilci izni Mail.Send gerekir.</value></data>
+  <data name="Ui_SaveJobNotifyHelp" xml:space="preserve"><value>E-posta isteğe bağlıdır. Hesabınızdan gönderilir ve Microsoft Graph temsilci izni Mail.Send gerektirir; diğer her şey bu izin olmadan çalışır.</value></data>
   <data name="Ui_SaveJobWebhook" xml:space="preserve"><value>Teams veya Slack webhook adresi</value></data>
   <data name="Ui_SaveJobEmail" xml:space="preserve"><value>E-posta adresi</value></data>
   <data name="Ui_SaveJobOnlyProblems" xml:space="preserve"><value>Yalnızca bir şey başarısız olduğunda veya çalıştırılamadığında bildir</value></data>
@@ -2421,4 +2417,13 @@ Diğer ayrıntılar:
   <data name="Settings_TabLogs" xml:space="preserve"><value>Günlükler ve denetim</value></data>
   <data name="Settings_KeepHeader" xml:space="preserve"><value>Bu bilgisayarda saklananlar</value></data>
   <data name="Ui_JobNotifications" xml:space="preserve"><value>Bildirimler...</value></data>
+  <data name="Flows_Live_SignInTo" xml:space="preserve"><value>{0} oturumu aç</value></data>
+  <data name="Flows_Live_NotSignedIn" xml:space="preserve"><value>Oturum açılmadı</value></data>
+  <data name="Flows_Live_BrowserHint" xml:space="preserve"><value>Tarayıcınızı açar. Orada akış oluşturabilen bir hesap seçin.</value></data>
+  <data name="Flows_Live_Header" xml:space="preserve"><value>Kopyalanacak akışları seçin</value></data>
+  <data name="Flows_Live_What" xml:space="preserve"><value>Kaynak ve hedef ortamları seçin, ardından istediğiniz akışları işaretleyin.</value></data>
+  <data name="Flows_Live_Why" xml:space="preserve"><value>Araç, kullandığı siteleri, listeleri, sütunları ve formları bulmak için işaretlenen her akışı kaynak ortamdan okur. Yazma adımına kadar hedefte hiçbir şey oluşturulmaz.</value></data>
+  <data name="Ui_SaveJobWebhookHelp" xml:space="preserve"><value>Bir Microsoft Teams veya Slack gelen web kancası adresi sonucu bir kanala gönderir. İzin veya kayıt gerektirmez.</value></data>
+  <data name="Ui_SaveJobWebhookHow" xml:space="preserve"><value>Bu adresi nasıl alırım?</value></data>
+  <data name="Ui_SaveJobNotifications" xml:space="preserve"><value>Bildirimler (isteğe bağlı)</value></data>
 </root>

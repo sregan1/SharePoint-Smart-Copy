@@ -294,6 +294,17 @@ public partial class MainViewModel
         await PrepareSiteAccessAsync(root, isSource: false, ct);
         return root;
     }
+    // The Flows tool's live copy on two tenants: the wizard signs in to the target only at its own Target step, which comes
+    // later. Uses the sign-in already made or remembered, and opens the window only when there is none. Returns the address.
+    public async Task<string?> EnsureTargetSignedInAsync(CancellationToken ct = default)
+    {
+        await TargetAuthService.SignInForTenantAsync(TenantOf(TargetUrl), ct);
+        TargetSignedInUser = TargetAuthService.UserName ?? TargetSignedInUser;
+        var root = await TargetAuthService.GetRootSiteUrlAsync(ct);
+        await PrepareSiteAccessAsync(root, isSource: false, ct);
+        return root;
+    }
+
     // Same, for a saved run: both sites, plus the drives its roots refer to (so a verify started in a
     // later session — when nothing has been listed yet — can still route every request).
     public async Task PrepareReportAccessAsync(

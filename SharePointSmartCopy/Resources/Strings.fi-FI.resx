@@ -881,8 +881,8 @@
   <data name="Forms_TileTitle" xml:space="preserve"><value>Lomakkeet</value></data>
   <data name="Forms_TileDesc" xml:space="preserve"><value>Kopioi Microsoft Forms -lomakkeita ja vie niiden vastaukset</value></data>
   <data name="Forms_AutoTile" xml:space="preserve"><value>Lomaketyökalu</value></data>
-  <data name="Flows_Title" xml:space="preserve"><value>Kirjoita työnkulut uudelleen kohteelle</value></data>
-  <data name="Flows_Subtitle" xml:space="preserve"><value>Päivitä viedyt Power Automate -paketit (.zip) osoittamaan kohteeseen: sivustot, luettelot, sarakkeet, kopioidut lomakkeet ja sähköpostin verkkotunnukset. Alkuperäisiä pakettejasi ei koskaan muuteta.</value></data>
+  <data name="Flows_Title" xml:space="preserve"><value>Kopioi työnkulut kohteeseen</value></data>
+  <data name="Flows_Subtitle" xml:space="preserve"><value>Kopioi Power Automate -työnkulut niin, että ne osoittavat kohteeseen: sivustot, luettelot, sarakkeet, kopioidut lomakkeet ja sähköpostitoimialueet. Alkuperäisiä työnkulkuja ja paketteja ei koskaan muuteta.</value></data>
   <data name="Flows_Step1" xml:space="preserve"><value>1. Valitse viedyt työnkulkupaketit</value></data>
   <data name="Flows_Step1Hint" xml:space="preserve"><value>Lisää työnkulkupaketit (.zip), jotka veit Power Automatesta.</value></data>
   <data name="Flows_AddZips" xml:space="preserve"><value>Lisää tiedostoja…</value></data>
@@ -1517,10 +1517,9 @@ Uudelleen kopioiminen luo jokaisesta toisen kopion. Jatketaanko?</value></data>
   <data name="Flows_Live_ModeLive" xml:space="preserve"><value>Kopioi Power Automate -ympäristöstä</value></data>
   <data name="Flows_Live_ModeZip" xml:space="preserve"><value>Käytä vietyjä paketteja (.zip)</value></data>
   <data name="Flows_Live_Intro" xml:space="preserve"><value>Valitse työnkulut lähdeympäristöstä, niin työkalu luo ne kohdeympäristöön valmiiksi kohteen sivustoihin, luetteloihin ja lomakkeisiin osoittaen. Työnkulut luodaan pois päältä, joten mikään ei suoriteta ennen kuin olet tarkistanut ne.</value></data>
-  <data name="Flows_Live_LoadEnvs" xml:space="preserve"><value>Kirjaudu ja lataa ympäristöt</value></data>
+  <data name="Flows_Live_LoadEnvs" xml:space="preserve"><value>Lataa ympäristöt</value></data>
   <data name="Flows_Live_FromEnv" xml:space="preserve"><value>Kopioi kohteesta (lähdeympäristö)</value></data>
-  <data name="Flows_Live_SignInTarget" xml:space="preserve"><value>Kirjaudu kohdevuokraajaan</value></data>
-  <data name="Flows_Live_TargetNeedsSignIn" xml:space="preserve"><value>Kohde on eri vuokraaja: kirjaudu siihen tilillä, joka voi luoda siellä työnkulkuja, ja valitse sitten ympäristö.</value></data>
+  <data name="Flows_Live_SignInTarget" xml:space="preserve"><value>Vaihda tiliä</value></data>
   <data name="Flows_Live_ToEnv" xml:space="preserve"><value>Kopioi kohteeseen (kohdeympäristö)</value></data>
   <data name="Flows_Live_SelectAll" xml:space="preserve"><value>Valitse kaikki</value></data>
   <data name="Flows_Live_SelectNone" xml:space="preserve"><value>Poista valinnat</value></data>
@@ -1606,8 +1605,6 @@ Uudelleen kopioiminen luo jokaisesta toisen kopion. Jatketaanko?</value></data>
   <data name="Flows_Live_What5" xml:space="preserve"><value>Tarkista alla oleva luettelo, valitse raportin tallennuspaikka ja kopioi sitten työnkulut.</value></data>
   <data name="Flows_Live_Why5" xml:space="preserve"><value>Työkalu käyttää määritystäsi jokaisen työnkulun kopioon ja luo sen kohdeympäristöön pois päältä, joten mikään ei suoriteta ennen kuin olet tarkistanut sen. Alkuperäiset työnkulkusi eivät muutu. Raportti kaikesta, mitä muutettiin, jätettiin pois tai mikä vaatii vielä tarkistustasi, tallennetaan raporttikansioon. Avaa sen jälkeen jokainen uusi työnkulku Power Automatessa, korjaa sen ilmoittamat yhteydet ja kytke se päälle.</value></data>
   <data name="Flows_Live_ReadyToCopy" xml:space="preserve"><value>Valmis kopioimaan?</value></data>
-  <data name="Flows_Live_TargetEnvPlaceholderMulti" xml:space="preserve"><value>Kirjaudu kohdevuokraajaan nähdäksesi sen ympäristöt</value></data>
-  <data name="Flows_Live_TargetEnvPlaceholderSingle" xml:space="preserve"><value>Lataa ympäristöt ensin</value></data>
   <data name="Flows_Live_NoTargetEnvs" xml:space="preserve"><value>Kohdetilille ei löytynyt Power Automate -ympäristöjä. Tarvitaan Power Automate -lisenssi tai pääsy ympäristöön siellä. Yritä kirjautua uudelleen toisella tilillä.</value></data>
   <data name="Ui_StructSelectAll" xml:space="preserve"><value>Valitse kaikki</value></data>
   <data name="Ui_StructSelectNone" xml:space="preserve"><value>Tyhjennä kaikki</value></data>
@@ -1924,8 +1921,7 @@ Poistumiskoodit: 0 valmis, mikään ei epäonnistunut; 1 valmis, jotkin kohteet 
   <data name="Ui_SaveJobName" xml:space="preserve"><value>Työn nimi</value></data>
   <data name="Ui_SaveJobNeedName" xml:space="preserve"><value>Anna työlle nimi.</value></data>
   <data name="Ui_SaveJobReplace" xml:space="preserve"><value>Työ nimeltä &quot;{0}&quot; on jo olemassa. Korvataanko se?</value></data>
-  <data name="Ui_SaveJobNotify" xml:space="preserve"><value>Ilmoita, kun valvomaton ajo päättyy (valinnainen)</value></data>
-  <data name="Ui_SaveJobNotifyHelp" xml:space="preserve"><value>Microsoft Teamsin tai Slackin saapuvan webhookin osoite ei vaadi mitään rekisteröintiä. Sähköposti lähetetään sisäänkirjautuneelta tililtä Microsoft Graphilla, ja se vaatii valinnaisen delegoidun käyttöoikeuden Mail.Send.</value></data>
+  <data name="Ui_SaveJobNotifyHelp" xml:space="preserve"><value>Sähköposti on valinnainen. Se lähetetään tililtäsi ja vaatii Microsoft Graphin delegoidun Mail.Send-oikeuden; kaikki muu toimii ilman sitä.</value></data>
   <data name="Ui_SaveJobWebhook" xml:space="preserve"><value>Teamsin tai Slackin webhook-osoite</value></data>
   <data name="Ui_SaveJobEmail" xml:space="preserve"><value>Sähköpostiosoite</value></data>
   <data name="Ui_SaveJobOnlyProblems" xml:space="preserve"><value>Ilmoita vain, kun jokin epäonnistui tai sitä ei voitu suorittaa</value></data>
@@ -2421,4 +2417,13 @@ Tallenna malli kirjoittaa tiedoston tällä rakenteella, josta aloittaa. Vie CSV
   <data name="Settings_TabLogs" xml:space="preserve"><value>Lokit ja valvonta</value></data>
   <data name="Settings_KeepHeader" xml:space="preserve"><value>Säilytetään tällä tietokoneella</value></data>
   <data name="Ui_JobNotifications" xml:space="preserve"><value>Ilmoitukset...</value></data>
+  <data name="Flows_Live_SignInTo" xml:space="preserve"><value>Kirjaudu kohteeseen {0}</value></data>
+  <data name="Flows_Live_NotSignedIn" xml:space="preserve"><value>Ei kirjautunut</value></data>
+  <data name="Flows_Live_BrowserHint" xml:space="preserve"><value>Avaa selaimen. Valitse tili, joka voi luoda siellä työnkulkuja.</value></data>
+  <data name="Flows_Live_Header" xml:space="preserve"><value>Valitse kopioitavat työnkulut</value></data>
+  <data name="Flows_Live_What" xml:space="preserve"><value>Valitse lähde- ja kohdeympäristö ja merkitse sitten haluamasi työnkulut.</value></data>
+  <data name="Flows_Live_Why" xml:space="preserve"><value>Työkalu lukee jokaisen merkityn työnkulun lähdeympäristöstä ja selvittää, mitä sivustoja, luetteloita, sarakkeita ja lomakkeita se käyttää. Kohteeseen ei luoda mitään ennen kirjoitusvaihetta.</value></data>
+  <data name="Ui_SaveJobWebhookHelp" xml:space="preserve"><value>Microsoft Teamsin tai Slackin saapuvan webhookin osoite julkaisee tuloksen kanavalle. Se ei vaadi oikeutta eikä rekisteröintiä.</value></data>
+  <data name="Ui_SaveJobWebhookHow" xml:space="preserve"><value>Mistä saan tämän osoitteen?</value></data>
+  <data name="Ui_SaveJobNotifications" xml:space="preserve"><value>Ilmoitukset (valinnainen)</value></data>
 </root>

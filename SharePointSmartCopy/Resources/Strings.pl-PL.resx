@@ -881,8 +881,8 @@
   <data name="Forms_TileTitle" xml:space="preserve"><value>Formularze</value></data>
   <data name="Forms_TileDesc" xml:space="preserve"><value>Kopiuj Microsoft Forms i eksportuj ich odpowiedzi</value></data>
   <data name="Forms_AutoTile" xml:space="preserve"><value>Narzędzie Formularze</value></data>
-  <data name="Flows_Title" xml:space="preserve"><value>Przepisz przepływy dla celu</value></data>
-  <data name="Flows_Subtitle" xml:space="preserve"><value>Zaktualizuj wyeksportowane pakiety Power Automate (.zip), aby wskazywały cel: witryny, listy, kolumny, skopiowane formularze i domeny e-mail. Oryginalne pakiety nigdy nie są zmieniane.</value></data>
+  <data name="Flows_Title" xml:space="preserve"><value>Kopiowanie przepływów do celu</value></data>
+  <data name="Flows_Subtitle" xml:space="preserve"><value>Skopiuj przepływy Power Automate tak, aby wskazywały cel: witryny, listy, kolumny, skopiowane formularze i domeny poczty. Oryginalne przepływy i pakiety nigdy nie są zmieniane.</value></data>
   <data name="Flows_Step1" xml:space="preserve"><value>1. Wybierz wyeksportowane pakiety przepływów</value></data>
   <data name="Flows_Step1Hint" xml:space="preserve"><value>Dodaj pakiety przepływów (.zip) wyeksportowane z Power Automate.</value></data>
   <data name="Flows_AddZips" xml:space="preserve"><value>Dodaj pliki…</value></data>
@@ -1517,10 +1517,9 @@ Ponowne kopiowanie tworzy drugą kopię każdego z nich. Kontynuować?</value></
   <data name="Flows_Live_ModeLive" xml:space="preserve"><value>Kopiuj ze środowiska Power Automate</value></data>
   <data name="Flows_Live_ModeZip" xml:space="preserve"><value>Użyj wyeksportowanych pakietów (.zip)</value></data>
   <data name="Flows_Live_Intro" xml:space="preserve"><value>Wybierz przepływy w środowisku źródłowym, a narzędzie utworzy je w środowisku docelowym, już wskazujące witryny, listy i formularze celu. Przepływy są tworzone jako wyłączone, więc nic nie działa, dopóki ich nie sprawdzisz.</value></data>
-  <data name="Flows_Live_LoadEnvs" xml:space="preserve"><value>Zaloguj się i załaduj środowiska</value></data>
+  <data name="Flows_Live_LoadEnvs" xml:space="preserve"><value>Załaduj środowiska</value></data>
   <data name="Flows_Live_FromEnv" xml:space="preserve"><value>Kopiuj z (środowisko źródłowe)</value></data>
-  <data name="Flows_Live_SignInTarget" xml:space="preserve"><value>Zaloguj się do tenanta docelowego</value></data>
-  <data name="Flows_Live_TargetNeedsSignIn" xml:space="preserve"><value>Cel to inny tenant: zaloguj się do niego kontem, które może tworzyć tam przepływy, a następnie wybierz środowisko.</value></data>
+  <data name="Flows_Live_SignInTarget" xml:space="preserve"><value>Przełącz konto</value></data>
   <data name="Flows_Live_ToEnv" xml:space="preserve"><value>Kopiuj do (środowisko docelowe)</value></data>
   <data name="Flows_Live_SelectAll" xml:space="preserve"><value>Zaznacz wszystko</value></data>
   <data name="Flows_Live_SelectNone" xml:space="preserve"><value>Odznacz wszystko</value></data>
@@ -1606,8 +1605,6 @@ Ponowne kopiowanie tworzy drugą kopię każdego z nich. Kontynuować?</value></
   <data name="Flows_Live_What5" xml:space="preserve"><value>Sprawdź poniższą listę, wybierz miejsce zapisu raportu, a następnie skopiuj przepływy.</value></data>
   <data name="Flows_Live_Why5" xml:space="preserve"><value>Narzędzie stosuje Twoje mapowanie do kopii każdego przepływu i tworzy go w środowisku docelowym jako wyłączony, więc nic nie działa, dopóki go nie sprawdzisz. Oryginalne przepływy nie są zmieniane. Raport ze wszystkim, co zmieniono, pominięto lub nadal wymaga sprawdzenia, jest zapisywany w folderze raportu. Potem otwórz każdy nowy przepływ w Power Automate, popraw oznaczone połączenia i włącz go.</value></data>
   <data name="Flows_Live_ReadyToCopy" xml:space="preserve"><value>Gotowe do kopiowania?</value></data>
-  <data name="Flows_Live_TargetEnvPlaceholderMulti" xml:space="preserve"><value>Zaloguj się do tenanta docelowego, aby wyświetlić jego środowiska</value></data>
-  <data name="Flows_Live_TargetEnvPlaceholderSingle" xml:space="preserve"><value>Najpierw załaduj środowiska</value></data>
   <data name="Flows_Live_NoTargetEnvs" xml:space="preserve"><value>Nie znaleziono środowisk Power Automate dla konta docelowego. Wymaga ono licencji Power Automate lub dostępu do środowiska tam. Spróbuj zalogować się ponownie innym kontem.</value></data>
   <data name="Ui_StructSelectAll" xml:space="preserve"><value>Zaznacz wszystko</value></data>
   <data name="Ui_StructSelectNone" xml:space="preserve"><value>Wyczyść wszystko</value></data>
@@ -1924,8 +1921,7 @@ Kody zakończenia: 0 gotowe, nic się nie powiodło; 1 gotowe, niektóre element
   <data name="Ui_SaveJobName" xml:space="preserve"><value>Nazwa zadania</value></data>
   <data name="Ui_SaveJobNeedName" xml:space="preserve"><value>Nadaj zadaniu nazwę.</value></data>
   <data name="Ui_SaveJobReplace" xml:space="preserve"><value>Zadanie o nazwie &quot;{0}&quot; już istnieje. Zastąpić je?</value></data>
-  <data name="Ui_SaveJobNotify" xml:space="preserve"><value>Powiadom mnie o zakończeniu uruchomienia bez nadzoru (opcjonalnie)</value></data>
-  <data name="Ui_SaveJobNotifyHelp" xml:space="preserve"><value>Adres przychodzącego webhooka Microsoft Teams lub Slack nie wymaga żadnej rejestracji. Wiadomość e-mail jest wysyłana z zalogowanego konta za pomocą Microsoft Graph i wymaga opcjonalnego uprawnienia delegowanego Mail.Send.</value></data>
+  <data name="Ui_SaveJobNotifyHelp" xml:space="preserve"><value>E-mail jest opcjonalny. Jest wysyłany z Twojego konta i wymaga delegowanego uprawnienia Microsoft Graph Mail.Send; wszystko inne działa bez niego.</value></data>
   <data name="Ui_SaveJobWebhook" xml:space="preserve"><value>Adres webhooka Teams lub Slack</value></data>
   <data name="Ui_SaveJobEmail" xml:space="preserve"><value>Adres e-mail</value></data>
   <data name="Ui_SaveJobOnlyProblems" xml:space="preserve"><value>Powiadamiaj tylko wtedy, gdy coś się nie powiodło lub nie można było uruchomić</value></data>
@@ -2421,4 +2417,13 @@ Zapisz szablon zapisuje plik o tym układzie jako punkt wyjścia. Eksportuj CSV,
   <data name="Settings_TabLogs" xml:space="preserve"><value>Dzienniki i inspekcja</value></data>
   <data name="Settings_KeepHeader" xml:space="preserve"><value>Przechowywane na tym komputerze</value></data>
   <data name="Ui_JobNotifications" xml:space="preserve"><value>Powiadomienia...</value></data>
+  <data name="Flows_Live_SignInTo" xml:space="preserve"><value>Zaloguj się do {0}</value></data>
+  <data name="Flows_Live_NotSignedIn" xml:space="preserve"><value>Nie zalogowano</value></data>
+  <data name="Flows_Live_BrowserHint" xml:space="preserve"><value>Otwiera przeglądarkę. Wybierz konto, które może tam tworzyć przepływy.</value></data>
+  <data name="Flows_Live_Header" xml:space="preserve"><value>Wybierz przepływy do skopiowania</value></data>
+  <data name="Flows_Live_What" xml:space="preserve"><value>Wybierz środowisko źródłowe i docelowe, a następnie zaznacz żądane przepływy.</value></data>
+  <data name="Flows_Live_Why" xml:space="preserve"><value>Narzędzie odczytuje każdy zaznaczony przepływ ze środowiska źródłowego, aby znaleźć używane witryny, listy, kolumny i formularze. Przed krokiem zapisu nic nie jest tworzone w celu.</value></data>
+  <data name="Ui_SaveJobWebhookHelp" xml:space="preserve"><value>Adres przychodzącego elementu webhook usługi Microsoft Teams lub Slack publikuje wynik w kanale. Nie wymaga uprawnień ani rejestracji.</value></data>
+  <data name="Ui_SaveJobWebhookHow" xml:space="preserve"><value>Jak uzyskać ten adres?</value></data>
+  <data name="Ui_SaveJobNotifications" xml:space="preserve"><value>Powiadomienia (opcjonalne)</value></data>
 </root>

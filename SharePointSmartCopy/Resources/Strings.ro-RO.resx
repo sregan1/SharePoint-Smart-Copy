@@ -881,8 +881,8 @@
   <data name="Forms_TileTitle" xml:space="preserve"><value>Formulare</value></data>
   <data name="Forms_TileDesc" xml:space="preserve"><value>Copiați Microsoft Forms și exportați răspunsurile lor</value></data>
   <data name="Forms_AutoTile" xml:space="preserve"><value>Instrumentul Formulare</value></data>
-  <data name="Flows_Title" xml:space="preserve"><value>Rescrierea fluxurilor pentru destinație</value></data>
-  <data name="Flows_Subtitle" xml:space="preserve"><value>Actualizați pachetele Power Automate exportate (.zip) astfel încât să indice spre destinație: site-uri, liste, coloane, formulare copiate și domenii de e-mail. Pachetele dvs. originale nu sunt niciodată modificate.</value></data>
+  <data name="Flows_Title" xml:space="preserve"><value>Copiați fluxurile în destinație</value></data>
+  <data name="Flows_Subtitle" xml:space="preserve"><value>Copiați fluxurile Power Automate astfel încât să indice destinația: siteuri, liste, coloane, formulare copiate și domenii de e-mail. Fluxurile și pachetele originale nu se modifică niciodată.</value></data>
   <data name="Flows_Step1" xml:space="preserve"><value>1. Alegeți pachetele de fluxuri exportate</value></data>
   <data name="Flows_Step1Hint" xml:space="preserve"><value>Adăugați pachetele de fluxuri (.zip) pe care le-ați exportat din Power Automate.</value></data>
   <data name="Flows_AddZips" xml:space="preserve"><value>Adăugați fișiere…</value></data>
@@ -1517,10 +1517,9 @@ Copierea din nou creează o a doua copie a fiecăruia. Continuați?</value></dat
   <data name="Flows_Live_ModeLive" xml:space="preserve"><value>Copiere dintr-un mediu Power Automate</value></data>
   <data name="Flows_Live_ModeZip" xml:space="preserve"><value>Folosire pachete exportate (.zip)</value></data>
   <data name="Flows_Live_Intro" xml:space="preserve"><value>Alegeți fluxurile din mediul sursă, iar instrumentul le creează în mediul destinație, indicând deja spre site-urile, listele și formularele destinației. Fluxurile sunt create dezactivate, deci nimic nu rulează până când le verificați.</value></data>
-  <data name="Flows_Live_LoadEnvs" xml:space="preserve"><value>Autentificare și încărcare medii</value></data>
+  <data name="Flows_Live_LoadEnvs" xml:space="preserve"><value>Încărcați mediile</value></data>
   <data name="Flows_Live_FromEnv" xml:space="preserve"><value>Copiere din (mediu sursă)</value></data>
-  <data name="Flows_Live_SignInTarget" xml:space="preserve"><value>Autentificare în tenantul destinație</value></data>
-  <data name="Flows_Live_TargetNeedsSignIn" xml:space="preserve"><value>Destinația este un alt tenant: autentificați-vă în el cu un cont care poate crea fluxuri acolo, apoi alegeți mediul.</value></data>
+  <data name="Flows_Live_SignInTarget" xml:space="preserve"><value>Schimbați contul</value></data>
   <data name="Flows_Live_ToEnv" xml:space="preserve"><value>Copiere în (mediu destinație)</value></data>
   <data name="Flows_Live_SelectAll" xml:space="preserve"><value>Selectare totală</value></data>
   <data name="Flows_Live_SelectNone" xml:space="preserve"><value>Anulare selecție</value></data>
@@ -1606,8 +1605,6 @@ Copierea din nou creează o a doua copie a fiecăruia. Continuați?</value></dat
   <data name="Flows_Live_What5" xml:space="preserve"><value>Verificați lista de mai jos, alegeți unde se salvează raportul, apoi copiați fluxurile.</value></data>
   <data name="Flows_Live_Why5" xml:space="preserve"><value>Instrumentul aplică maparea dumneavoastră pe o copie a fiecărui flux și îl creează în mediul destinație, dezactivat, deci nimic nu rulează până când îl verificați. Fluxurile originale nu sunt modificate. Un raport cu tot ce a fost modificat, omis sau mai trebuie verificat este salvat în folderul pentru raport. Apoi deschideți fiecare flux nou în Power Automate, corectați conexiunea semnalată și activați-l.</value></data>
   <data name="Flows_Live_ReadyToCopy" xml:space="preserve"><value>Gata de copiere?</value></data>
-  <data name="Flows_Live_TargetEnvPlaceholderMulti" xml:space="preserve"><value>Autentificați-vă în tenantul destinație pentru a-i lista mediile</value></data>
-  <data name="Flows_Live_TargetEnvPlaceholderSingle" xml:space="preserve"><value>Încărcați mai întâi mediile</value></data>
   <data name="Flows_Live_NoTargetEnvs" xml:space="preserve"><value>Nu au fost găsite medii Power Automate pentru contul destinație. Are nevoie de o licență Power Automate sau de acces la un mediu de acolo. Încercați să vă autentificați din nou cu alt cont.</value></data>
   <data name="Ui_StructSelectAll" xml:space="preserve"><value>Selectează tot</value></data>
   <data name="Ui_StructSelectNone" xml:space="preserve"><value>Deselectează tot</value></data>
@@ -1924,8 +1921,7 @@ Coduri de ieșire: 0 terminat, nimic eșuat; 1 terminat, unele elemente au eșua
   <data name="Ui_SaveJobName" xml:space="preserve"><value>Nume job</value></data>
   <data name="Ui_SaveJobNeedName" xml:space="preserve"><value>Dați un nume jobului.</value></data>
   <data name="Ui_SaveJobReplace" xml:space="preserve"><value>Există deja un job numit „{0}”. Îl înlocuiți?</value></data>
-  <data name="Ui_SaveJobNotify" xml:space="preserve"><value>Anunță-mă când se termină o rulare nesupravegheată (opțional)</value></data>
-  <data name="Ui_SaveJobNotifyHelp" xml:space="preserve"><value>O adresă webhook de intrare Microsoft Teams sau Slack nu necesită nicio înregistrare. Un e-mail este trimis din contul conectat prin Microsoft Graph și necesită permisiunea delegată opțională Mail.Send.</value></data>
+  <data name="Ui_SaveJobNotifyHelp" xml:space="preserve"><value>E-mailul este opțional. Este trimis din contul dvs. și necesită permisiunea delegată Mail.Send din Microsoft Graph; tot restul funcționează fără ea.</value></data>
   <data name="Ui_SaveJobWebhook" xml:space="preserve"><value>Adresă webhook Teams sau Slack</value></data>
   <data name="Ui_SaveJobEmail" xml:space="preserve"><value>Adresă de e-mail</value></data>
   <data name="Ui_SaveJobOnlyProblems" xml:space="preserve"><value>Anunță-mă doar când ceva a eșuat sau nu a putut rula</value></data>
@@ -2421,4 +2417,13 @@ Salvează șablonul scrie un fișier cu acest aspect, ca punct de pornire. Expor
   <data name="Settings_TabLogs" xml:space="preserve"><value>Jurnale și audit</value></data>
   <data name="Settings_KeepHeader" xml:space="preserve"><value>Păstrate pe acest PC</value></data>
   <data name="Ui_JobNotifications" xml:space="preserve"><value>Notificări...</value></data>
+  <data name="Flows_Live_SignInTo" xml:space="preserve"><value>Conectare la {0}</value></data>
+  <data name="Flows_Live_NotSignedIn" xml:space="preserve"><value>Neconectat</value></data>
+  <data name="Flows_Live_BrowserHint" xml:space="preserve"><value>Deschide browserul. Alegeți un cont care poate crea fluxuri acolo.</value></data>
+  <data name="Flows_Live_Header" xml:space="preserve"><value>Alegeți fluxurile de copiat</value></data>
+  <data name="Flows_Live_What" xml:space="preserve"><value>Alegeți mediile sursă și destinație, apoi bifați fluxurile dorite.</value></data>
+  <data name="Flows_Live_Why" xml:space="preserve"><value>Instrumentul citește fiecare flux bifat din mediul sursă pentru a găsi siteurile, listele, coloanele și formularele folosite. Nimic nu se creează în destinație până la pasul de scriere.</value></data>
+  <data name="Ui_SaveJobWebhookHelp" xml:space="preserve"><value>O adresă de webhook de intrare Microsoft Teams sau Slack publică rezultatul într-un canal. Nu necesită nicio permisiune sau înregistrare.</value></data>
+  <data name="Ui_SaveJobWebhookHow" xml:space="preserve"><value>Cum obțin această adresă?</value></data>
+  <data name="Ui_SaveJobNotifications" xml:space="preserve"><value>Notificări (opțional)</value></data>
 </root>

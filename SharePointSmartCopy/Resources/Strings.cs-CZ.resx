@@ -881,8 +881,8 @@
   <data name="Forms_TileTitle" xml:space="preserve"><value>Formuláře</value></data>
   <data name="Forms_TileDesc" xml:space="preserve"><value>Kopírování formulářů Microsoft Forms a export jejich odpovědí</value></data>
   <data name="Forms_AutoTile" xml:space="preserve"><value>Nástroj Formuláře</value></data>
-  <data name="Flows_Title" xml:space="preserve"><value>Přepsat toky pro cíl</value></data>
-  <data name="Flows_Subtitle" xml:space="preserve"><value>Aktualizujte exportované balíčky Power Automate (.zip), aby odkazovaly na cíl: weby, seznamy, sloupce, zkopírované formuláře a e-mailové domény. Vaše původní balíčky se nikdy nemění.</value></data>
+  <data name="Flows_Title" xml:space="preserve"><value>Kopírování toků do cíle</value></data>
+  <data name="Flows_Subtitle" xml:space="preserve"><value>Zkopírujte toky Power Automate tak, aby odkazovaly na cíl: weby, seznamy, sloupce, zkopírované formuláře a e-mailové domény. Původní toky a balíčky se nikdy nemění.</value></data>
   <data name="Flows_Step1" xml:space="preserve"><value>1. Vyberte exportované balíčky toků</value></data>
   <data name="Flows_Step1Hint" xml:space="preserve"><value>Přidejte balíčky toků (.zip), které jste exportovali z Power Automate.</value></data>
   <data name="Flows_AddZips" xml:space="preserve"><value>Přidat soubory…</value></data>
@@ -1517,10 +1517,9 @@ Při opakovaném kopírování se z každého vytvoří druhá kopie. Pokračova
   <data name="Flows_Live_ModeLive" xml:space="preserve"><value>Kopírovat z prostředí Power Automate</value></data>
   <data name="Flows_Live_ModeZip" xml:space="preserve"><value>Použít exportované balíčky (.zip)</value></data>
   <data name="Flows_Live_Intro" xml:space="preserve"><value>Vyberte toky ve zdrojovém prostředí a nástroj je vytvoří v cílovém prostředí, již odkazující na weby, seznamy a formuláře cíle. Toky se vytvářejí vypnuté, takže nic neběží, dokud je nezkontrolujete.</value></data>
-  <data name="Flows_Live_LoadEnvs" xml:space="preserve"><value>Přihlásit se a načíst prostředí</value></data>
+  <data name="Flows_Live_LoadEnvs" xml:space="preserve"><value>Načíst prostředí</value></data>
   <data name="Flows_Live_FromEnv" xml:space="preserve"><value>Kopírovat z (zdrojové prostředí)</value></data>
-  <data name="Flows_Live_SignInTarget" xml:space="preserve"><value>Přihlásit se k cílovému tenantu</value></data>
-  <data name="Flows_Live_TargetNeedsSignIn" xml:space="preserve"><value>Cíl je jiný tenant: přihlaste se k němu účtem, který tam může vytvářet toky, a poté zvolte prostředí.</value></data>
+  <data name="Flows_Live_SignInTarget" xml:space="preserve"><value>Přepnout účet</value></data>
   <data name="Flows_Live_ToEnv" xml:space="preserve"><value>Kopírovat do (cílové prostředí)</value></data>
   <data name="Flows_Live_SelectAll" xml:space="preserve"><value>Vybrat vše</value></data>
   <data name="Flows_Live_SelectNone" xml:space="preserve"><value>Nevybírat nic</value></data>
@@ -1606,8 +1605,6 @@ Při opakovaném kopírování se z každého vytvoří druhá kopie. Pokračova
   <data name="Flows_Live_What5" xml:space="preserve"><value>Zkontrolujte seznam níže, vyberte, kam sestavu uložit, a poté toky zkopírujte.</value></data>
   <data name="Flows_Live_Why5" xml:space="preserve"><value>Nástroj použije vaše mapování na kopii každého toku a vytvoří ji v cílovém prostředí vypnutou, takže nic neběží, dokud ji nezkontrolujete. Původní toky se nemění. Sestava všeho, co bylo změněno, vynecháno nebo ještě vyžaduje vaši kontrolu, se uloží do složky sestavy. Poté otevřete každý nový tok v Power Automate, opravte všechna připojení, na která upozorní, a zapněte jej.</value></data>
   <data name="Flows_Live_ReadyToCopy" xml:space="preserve"><value>Připraveno ke kopírování?</value></data>
-  <data name="Flows_Live_TargetEnvPlaceholderMulti" xml:space="preserve"><value>Přihlaste se k cílovému tenantu a zobrazte jeho prostředí</value></data>
-  <data name="Flows_Live_TargetEnvPlaceholderSingle" xml:space="preserve"><value>Nejprve načtěte prostředí</value></data>
   <data name="Flows_Live_NoTargetEnvs" xml:space="preserve"><value>Pro cílový účet nebyla nalezena žádná prostředí Power Automate. Účet potřebuje licenci Power Automate nebo přístup k prostředí tam. Zkuste se přihlásit znovu jiným účtem.</value></data>
   <data name="Ui_StructSelectAll" xml:space="preserve"><value>Vybrat vše</value></data>
   <data name="Ui_StructSelectNone" xml:space="preserve"><value>Zrušit výběr</value></data>
@@ -1924,8 +1921,7 @@ Kódy ukončení: 0 hotovo, nic selhalo; 1 hotovo, některé položky selhaly ne
   <data name="Ui_SaveJobName" xml:space="preserve"><value>Název úlohy</value></data>
   <data name="Ui_SaveJobNeedName" xml:space="preserve"><value>Zadejte název úlohy.</value></data>
   <data name="Ui_SaveJobReplace" xml:space="preserve"><value>Úloha s názvem „{0}“ již existuje. Nahradit ji?</value></data>
-  <data name="Ui_SaveJobNotify" xml:space="preserve"><value>Upozornit mě na konec nenaváděného běhu (volitelné)</value></data>
-  <data name="Ui_SaveJobNotifyHelp" xml:space="preserve"><value>Adresa příchozího webhooku Microsoft Teams nebo Slack nevyžaduje žádnou registraci. E-mail se odesílá z přihlášeného účtu přes Microsoft Graph a vyžaduje volitelné delegované oprávnění Mail.Send.</value></data>
+  <data name="Ui_SaveJobNotifyHelp" xml:space="preserve"><value>E-mail je volitelný. Odesílá se z vašeho účtu a vyžaduje delegované oprávnění Microsoft Graph Mail.Send; vše ostatní funguje i bez něj.</value></data>
   <data name="Ui_SaveJobWebhook" xml:space="preserve"><value>Adresa webhooku Teams nebo Slack</value></data>
   <data name="Ui_SaveJobEmail" xml:space="preserve"><value>E-mailová adresa</value></data>
   <data name="Ui_SaveJobOnlyProblems" xml:space="preserve"><value>Upozornit jen při selhání nebo když úloha nešla spustit</value></data>
@@ -2421,4 +2417,13 @@ Uložit šablonu zapíše soubor s tímto rozvržením, od kterého můžete za�
   <data name="Settings_TabLogs" xml:space="preserve"><value>Protokoly a audit</value></data>
   <data name="Settings_KeepHeader" xml:space="preserve"><value>Uchováváno v tomto počítači</value></data>
   <data name="Ui_JobNotifications" xml:space="preserve"><value>Oznámení...</value></data>
+  <data name="Flows_Live_SignInTo" xml:space="preserve"><value>Přihlásit se k {0}</value></data>
+  <data name="Flows_Live_NotSignedIn" xml:space="preserve"><value>Nepřihlášeno</value></data>
+  <data name="Flows_Live_BrowserHint" xml:space="preserve"><value>Otevře prohlížeč. Vyberte účet, který tam může vytvářet toky.</value></data>
+  <data name="Flows_Live_Header" xml:space="preserve"><value>Vyberte toky ke zkopírování</value></data>
+  <data name="Flows_Live_What" xml:space="preserve"><value>Vyberte zdrojové a cílové prostředí a pak zaškrtněte požadované toky.</value></data>
+  <data name="Flows_Live_Why" xml:space="preserve"><value>Nástroj přečte každý zaškrtnutý tok ze zdrojového prostředí a zjistí, jaké weby, seznamy, sloupce a formuláře používá. V cíli se nic nevytvoří až do kroku zápisu.</value></data>
+  <data name="Ui_SaveJobWebhookHelp" xml:space="preserve"><value>Adresa příchozího webhooku Microsoft Teams nebo Slack zveřejní výsledek v kanálu. Nepotřebuje žádné oprávnění ani registraci.</value></data>
+  <data name="Ui_SaveJobWebhookHow" xml:space="preserve"><value>Jak tuto adresu získám?</value></data>
+  <data name="Ui_SaveJobNotifications" xml:space="preserve"><value>Oznámení (volitelné)</value></data>
 </root>

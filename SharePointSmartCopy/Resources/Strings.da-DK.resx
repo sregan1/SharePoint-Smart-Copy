@@ -881,8 +881,8 @@
   <data name="Forms_TileTitle" xml:space="preserve"><value>Formularer</value></data>
   <data name="Forms_TileDesc" xml:space="preserve"><value>Kopiér Microsoft Forms, og eksportér deres svar</value></data>
   <data name="Forms_AutoTile" xml:space="preserve"><value>Værktøjet Formularer</value></data>
-  <data name="Flows_Title" xml:space="preserve"><value>Omskriv flows til målet</value></data>
-  <data name="Flows_Subtitle" xml:space="preserve"><value>Opdatér eksporterede Power Automate-pakker (.zip), så de peger på målet: websteder, lister, kolonner, kopierede formularer og e-maildomæner. Dine originale pakker ændres aldrig.</value></data>
+  <data name="Flows_Title" xml:space="preserve"><value>Kopiér flows til målet</value></data>
+  <data name="Flows_Subtitle" xml:space="preserve"><value>Kopiér Power Automate-flows, så de peger på målet: websteder, lister, kolonner, kopierede formularer og maildomæner. Dine oprindelige flows og pakker ændres aldrig.</value></data>
   <data name="Flows_Step1" xml:space="preserve"><value>1. Vælg eksporterede flowpakker</value></data>
   <data name="Flows_Step1Hint" xml:space="preserve"><value>Tilføj de flowpakker (.zip), du eksporterede fra Power Automate.</value></data>
   <data name="Flows_AddZips" xml:space="preserve"><value>Tilføj filer…</value></data>
@@ -1517,10 +1517,9 @@ Kopiering igen opretter en ekstra kopi af hver. Fortsæt?</value></data>
   <data name="Flows_Live_ModeLive" xml:space="preserve"><value>Kopier fra et Power Automate-miljø</value></data>
   <data name="Flows_Live_ModeZip" xml:space="preserve"><value>Brug eksporterede pakker (.zip)</value></data>
   <data name="Flows_Live_Intro" xml:space="preserve"><value>Vælg flows i kildemiljøet, så opretter værktøjet dem i målmiljøet, allerede peget mod målets websteder, lister og formularer. Flows oprettes slået fra, så intet kører, før du har gennemgået det.</value></data>
-  <data name="Flows_Live_LoadEnvs" xml:space="preserve"><value>Log på og indlæs miljøer</value></data>
+  <data name="Flows_Live_LoadEnvs" xml:space="preserve"><value>Indlæs miljøer</value></data>
   <data name="Flows_Live_FromEnv" xml:space="preserve"><value>Kopier fra (kildemiljø)</value></data>
-  <data name="Flows_Live_SignInTarget" xml:space="preserve"><value>Log på målets lejer</value></data>
-  <data name="Flows_Live_TargetNeedsSignIn" xml:space="preserve"><value>Målet er en anden lejer: log på den med en konto, der kan oprette flows der, og vælg derefter miljøet.</value></data>
+  <data name="Flows_Live_SignInTarget" xml:space="preserve"><value>Skift konto</value></data>
   <data name="Flows_Live_ToEnv" xml:space="preserve"><value>Kopier til (målmiljø)</value></data>
   <data name="Flows_Live_SelectAll" xml:space="preserve"><value>Markér alle</value></data>
   <data name="Flows_Live_SelectNone" xml:space="preserve"><value>Fravælg alle</value></data>
@@ -1606,8 +1605,6 @@ Kopiering igen opretter en ekstra kopi af hver. Fortsæt?</value></data>
   <data name="Flows_Live_What5" xml:space="preserve"><value>Kontrollér listen nedenfor, vælg, hvor rapporten skal gemmes, og kopiér derefter flowene.</value></data>
   <data name="Flows_Live_Why5" xml:space="preserve"><value>Værktøjet anvender din tilknytning på en kopi af hvert flow og opretter det i målmiljøet slået fra, så intet kører, før du har gennemgået det. Dine oprindelige flows ændres ikke. En rapport over alt, der blev ændret, udeladt eller stadig kræver din gennemgang, gemmes i rapportmappen. Åbn bagefter hvert nyt flow i Power Automate, ret eventuelle forbindelser, det markerer, og slå det til.</value></data>
   <data name="Flows_Live_ReadyToCopy" xml:space="preserve"><value>Klar til at kopiere?</value></data>
-  <data name="Flows_Live_TargetEnvPlaceholderMulti" xml:space="preserve"><value>Log på målets lejer for at vise dens miljøer</value></data>
-  <data name="Flows_Live_TargetEnvPlaceholderSingle" xml:space="preserve"><value>Indlæs miljøerne først</value></data>
   <data name="Flows_Live_NoTargetEnvs" xml:space="preserve"><value>Der blev ikke fundet nogen Power Automate-miljøer for målkontoen. Den skal have en Power Automate-licens eller adgang til et miljø der. Prøv at logge på igen med en anden konto.</value></data>
   <data name="Ui_StructSelectAll" xml:space="preserve"><value>Vælg alle</value></data>
   <data name="Ui_StructSelectNone" xml:space="preserve"><value>Ryd alle</value></data>
@@ -1924,8 +1921,7 @@ Afslutningskoder: 0 fuldført, intet mislykkedes; 1 fuldført, nogle elementer m
   <data name="Ui_SaveJobName" xml:space="preserve"><value>Jobnavn</value></data>
   <data name="Ui_SaveJobNeedName" xml:space="preserve"><value>Giv jobbet et navn.</value></data>
   <data name="Ui_SaveJobReplace" xml:space="preserve"><value>Et job med navnet &quot;{0}&quot; findes allerede. Vil du erstatte det?</value></data>
-  <data name="Ui_SaveJobNotify" xml:space="preserve"><value>Giv mig besked, når en uovervåget kørsel slutter (valgfrit)</value></data>
-  <data name="Ui_SaveJobNotifyHelp" xml:space="preserve"><value>En indgående webhook-adresse til Microsoft Teams eller Slack kræver ingen registrering. En mail sendes fra den loggede ind konto med Microsoft Graph og kræver den valgfrie delegerede tilladelse Mail.Send.</value></data>
+  <data name="Ui_SaveJobNotifyHelp" xml:space="preserve"><value>Mail er valgfrit. Den sendes fra din konto og kræver den delegerede Microsoft Graph-tilladelse Mail.Send; alt andet virker uden den.</value></data>
   <data name="Ui_SaveJobWebhook" xml:space="preserve"><value>Webhook-adresse til Teams eller Slack</value></data>
   <data name="Ui_SaveJobEmail" xml:space="preserve"><value>E-mailadresse</value></data>
   <data name="Ui_SaveJobOnlyProblems" xml:space="preserve"><value>Giv kun besked, når noget mislykkedes eller ikke kunne køre</value></data>
@@ -2421,4 +2417,13 @@ Gem skabelon skriver en fil med dette layout, du kan starte fra. Eksportér CSV 
   <data name="Settings_TabLogs" xml:space="preserve"><value>Logge og revision</value></data>
   <data name="Settings_KeepHeader" xml:space="preserve"><value>Gemmes på denne pc</value></data>
   <data name="Ui_JobNotifications" xml:space="preserve"><value>Meddelelser...</value></data>
+  <data name="Flows_Live_SignInTo" xml:space="preserve"><value>Log på {0}</value></data>
+  <data name="Flows_Live_NotSignedIn" xml:space="preserve"><value>Ikke logget på</value></data>
+  <data name="Flows_Live_BrowserHint" xml:space="preserve"><value>Åbner din browser. Vælg en konto, der kan oprette flows der.</value></data>
+  <data name="Flows_Live_Header" xml:space="preserve"><value>Vælg de flows, der skal kopieres</value></data>
+  <data name="Flows_Live_What" xml:space="preserve"><value>Vælg kilde- og målmiljø, og markér derefter de ønskede flows.</value></data>
+  <data name="Flows_Live_Why" xml:space="preserve"><value>Værktøjet læser hvert markeret flow fra kildemiljøet for at finde de websteder, lister, kolonner og formularer, det bruger. Intet oprettes i målet før skrivetrinnet.</value></data>
+  <data name="Ui_SaveJobWebhookHelp" xml:space="preserve"><value>En indgående webhook-adresse til Microsoft Teams eller Slack slår resultatet op i en kanal. Den kræver ingen tilladelse eller registrering.</value></data>
+  <data name="Ui_SaveJobWebhookHow" xml:space="preserve"><value>Hvordan får jeg denne adresse?</value></data>
+  <data name="Ui_SaveJobNotifications" xml:space="preserve"><value>Meddelelser (valgfrit)</value></data>
 </root>

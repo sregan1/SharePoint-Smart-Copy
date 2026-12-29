@@ -250,7 +250,12 @@ public class AuthService
             _authResult = await AllowedAsync(await _app.AcquireTokenInteractive(_scopes)
                 .WithPrompt(Prompt.SelectAccount)
                 .ExecuteAsync(cancellationToken), cancellationToken);
-            _pinnedAccountId = _authResult.Account?.HomeAccountId?.Identifier;
+            var signedIn = _authResult.Account?.HomeAccountId?.Identifier;
+            // Another account: the tokens held for the other APIs (SharePoint, Power Automate, Dataverse, Forms) belong to the
+            // previous one and would keep showing its tenant until they expire.
+            if (signedIn != _pinnedAccountId) { _formsAccountId = null; FormsUserName = null; }
+            _tokenCache.Clear();
+            _pinnedAccountId = signedIn;
             _tokenCache[cacheKey] = _authResult;
             return _authResult.AccessToken;
         }

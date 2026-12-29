@@ -29,6 +29,18 @@ A free and open source Windows desktop application for copying files, libraries,
 
 ---
 
+## Keep Two Sites in Sync, Even Across Tenants
+
+Copy once, then let a schedule carry new and changed files from the source to the target, between two sites in one tenant or in two different tenants.
+
+1. Connect both sites (choose **Multi-tenant** for two tenants) and select the libraries or folders.
+2. On the Options step, turn on **Copy only what changed since the last run** (under **Advanced options**) and click **Save as job...**.
+3. Open **Saved jobs**, select the job and click **Schedule...**.
+
+Later runs ask SharePoint only what changed since the last one, so they do not read the whole source again.  It is a **one-way** sync: changes made at the target do not go back to the source, and deletes and folder renames or moves at the source are listed in the report, not applied.  See [Keeping two sites in sync](USER-GUIDE.md#keeping-two-sites-in-sync) for what a scheduled run needs.
+
+---
+
 ## Installation (No Build Required)
 
 1. **Download** the latest `.exe` from the [Releases page](https://github.com/sregan1/SharePoint-Smart-Copy/releases/latest) — it is a self-contained single-file binary, no extraction needed.
@@ -176,6 +188,12 @@ Each optional feature (managed metadata, Forms, Flows, and every part of Teams) 
 Without the first two nothing connects to SharePoint. Without the third, Migration API mode is refused ("Permission Denied") and Enhanced REST mode still works. Click **Grant admin consent** once they are added.
 
 **Optional: add only what you want.** Each item says what you want to do, which permissions to add *on top of the required ones*, and what happens if you leave them out. Permissions are **Delegated** (the app acts as the signed-in user) unless marked **Application**.
+
+**If you want a finished unattended job to send you an email**
+
+- Add: Microsoft Graph, Delegated: `Mail.Send`
+- Without it: the email is not sent and the run says so.  Everything else works, and a Teams or Slack webhook needs no permission.
+- Not available when the app signs in with a certificate (the mail is sent from a signed-in person).
 
 **If you want to copy managed-metadata (term set) columns to a different tenant**
 

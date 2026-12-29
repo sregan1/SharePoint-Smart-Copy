@@ -633,7 +633,7 @@ public partial class MainWindow : Window
     }
 
     private FlowsDialog CreateFlowsDialog()
-        => new FlowsDialog(VM.SpService, (url, isSource, ct) => VM.PrepareSiteAccessAsync(url, isSource, ct),
+        => Named(new FlowsDialog(VM.SpService, (url, isSource, ct) => VM.PrepareSiteAccessAsync(url, isSource, ct),
             isSource => isSource || !VM.IsMultiTenant ? VM.SignedInUser : VM.TargetSignedInUser,   // single tenant: one shared sign-in
             isSource => (isSource ? VM.AuthService : VM.TargetAuthService).TenantId,
             (ct, force) => VM.TargetAuthService.GetFormsTokenAsync(ct, force),
@@ -645,7 +645,16 @@ public partial class MainWindow : Window
             (isSource, ct) => (isSource || !VM.IsMultiTenant ? VM.AuthService : VM.TargetAuthService).GetFlowTokenAsync(ct),
             (isSource, ct) => (isSource || !VM.IsMultiTenant ? VM.AuthService : VM.TargetAuthService).GetPowerAppsTokenAsync(ct),
             VM.SourceUrl, VM.TargetUrl, VM.IsMultiTenant,
-            (isSource, org, ct) => (isSource || !VM.IsMultiTenant ? VM.AuthService : VM.TargetAuthService).GetDataverseTokenAsync(org, ct)) { Owner = this };
+            (isSource, org, ct) => (isSource || !VM.IsMultiTenant ? VM.AuthService : VM.TargetAuthService).GetDataverseTokenAsync(org, ct))
+            { Owner = this, AutoLoadEnvironments = true, SignInTargetIfNeeded = ct => VM.EnsureTargetSignedInAsync(ct) });
+
+    // The live-copy cards are headed by the app registrations chosen on the first screen.
+    private FlowsDialog Named(FlowsDialog dialog)
+    {
+        var source = VM.Settings.ActiveRegistration?.DisplayName ?? string.Empty;
+        dialog.SetRegistrationNames(source, VM.IsMultiTenant ? VM.Settings.TargetRegistration?.DisplayName ?? source : source);
+        return dialog;
+    }
 
     // ── Step 4 Copy log column sorting ───────────────────────────────────────────
 

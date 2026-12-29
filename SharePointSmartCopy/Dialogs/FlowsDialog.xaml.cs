@@ -128,7 +128,12 @@ public partial class FlowsDialog : Window
         PreviewKeyDown += OnNavigationKey;
         _vm.TargetConn.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(SideConnection.State)) UpdateGates(); };
         ShowConnectionStatus();
-        Loaded += async (_, _) => await RefreshRootsAsync();
+        Loaded += async (_, _) =>
+        {
+            await RefreshRootsAsync();
+            if (AutoLoadEnvironments && _vm.IsLiveSource && !_vm.LiveEnvironmentsLoaded && _vm.SourceConn.State == "Connected")
+                LoadEnvironments_Click(this, new RoutedEventArgs());
+        };
     }
 
     // Alt+Left = Back, Alt+Right = Next (when the buttons would work). Enter is deliberately not Next: inside a box it would
@@ -302,12 +307,13 @@ public partial class FlowsDialog : Window
     // "Change source…" / "Sign in to target…": always opens the sign-in window (so it also switches account or browser),
     // then reads that tenant's SharePoint address from the account and shows it. For the target it also fills the empty
     // target sites from that address. No site has to be typed first. While it waits, the button is replaced by Cancel.
-    private async Task ConnectSideAsync(bool isSource)
+    private async Task ConnectSideAsync(bool isSource, Func<CancellationToken, Task<string?>>? signIn = null)
     {
         var side = isSource ? _vm.SourceConn : _vm.TargetConn;
         _vm.ConnectingSide = isSource ? "source" : "target";
         side.State = "Waiting";
         side.Note = Loc.T("Flows_ConnWaiting");
+        var signedIn = false;
         try
         {
             await RunAsync(Loc.T(isSource ? "Flows_ConnectingSource" : "Flows_ConnectingTarget"), async ct =>
@@ -315,8 +321,9 @@ public partial class FlowsDialog : Window
                 try
                 {
                     Log(Loc.T(isSource ? "Flows_LogConnectSource" : "Flows_LogConnectTarget"));
-                    var root = await (isSource ? _signInSource(ct) : _signInTarget(ct));
+                    var root = await (signIn ?? (isSource ? _signInSource : _signInTarget))(ct);
                     Settle(side);
+                    signedIn = true;
                     if (string.IsNullOrWhiteSpace(root)) return;   // single tenant: nothing to infer
 
                     var host = new Uri(root);
@@ -364,6 +371,7 @@ public partial class FlowsDialog : Window
             _vm.ConnectingSide = string.Empty;
             if (side.State == "Waiting") Settle(side);
         }
+        if (signedIn) await ReloadEnvironmentsAsync(isSource);
     }
 
     // ── Step 1: packages (scan runs automatically when files are added) ───────

@@ -881,8 +881,8 @@
   <data name="Forms_TileTitle" xml:space="preserve"><value>Biểu mẫu</value></data>
   <data name="Forms_TileDesc" xml:space="preserve"><value>Sao chép Microsoft Forms và xuất phản hồi của chúng</value></data>
   <data name="Forms_AutoTile" xml:space="preserve"><value>Công cụ Biểu mẫu</value></data>
-  <data name="Flows_Title" xml:space="preserve"><value>Ghi lại luồng cho đích</value></data>
-  <data name="Flows_Subtitle" xml:space="preserve"><value>Cập nhật các gói Power Automate (.zip) đã xuất để chúng trỏ tới đích: trang web, danh sách, cột, biểu mẫu đã sao chép và miền email. Gói gốc của bạn không bao giờ bị thay đổi.</value></data>
+  <data name="Flows_Title" xml:space="preserve"><value>Sao chép luồng sang đích</value></data>
+  <data name="Flows_Subtitle" xml:space="preserve"><value>Sao chép các luồng Power Automate để trỏ đến đích: site, danh sách, cột, biểu mẫu đã sao chép và tên miền email. Luồng và gói gốc của bạn không bao giờ bị thay đổi.</value></data>
   <data name="Flows_Step1" xml:space="preserve"><value>1. Chọn các gói luồng đã xuất</value></data>
   <data name="Flows_Step1Hint" xml:space="preserve"><value>Thêm các gói luồng (.zip) bạn đã xuất từ Power Automate.</value></data>
   <data name="Flows_AddZips" xml:space="preserve"><value>Thêm tệp…</value></data>
@@ -1517,10 +1517,9 @@ Sao chép lại sẽ tạo bản sao thứ hai cho mỗi biểu mẫu. Tiếp t�
   <data name="Flows_Live_ModeLive" xml:space="preserve"><value>Sao chép từ môi trường Power Automate</value></data>
   <data name="Flows_Live_ModeZip" xml:space="preserve"><value>Dùng các gói đã xuất (.zip)</value></data>
   <data name="Flows_Live_Intro" xml:space="preserve"><value>Chọn các luồng trong môi trường nguồn và công cụ sẽ tạo chúng trong môi trường đích, đã trỏ sẵn tới các trang web, danh sách và biểu mẫu của đích. Các luồng được tạo ở trạng thái tắt, nên sẽ không có gì chạy cho đến khi bạn xem xét.</value></data>
-  <data name="Flows_Live_LoadEnvs" xml:space="preserve"><value>Đăng nhập và tải môi trường</value></data>
+  <data name="Flows_Live_LoadEnvs" xml:space="preserve"><value>Tải môi trường</value></data>
   <data name="Flows_Live_FromEnv" xml:space="preserve"><value>Sao chép từ (môi trường nguồn)</value></data>
-  <data name="Flows_Live_SignInTarget" xml:space="preserve"><value>Đăng nhập vào tenant đích</value></data>
-  <data name="Flows_Live_TargetNeedsSignIn" xml:space="preserve"><value>Đích là một tenant khác: hãy đăng nhập vào đó bằng tài khoản có thể tạo luồng ở đó, rồi chọn môi trường.</value></data>
+  <data name="Flows_Live_SignInTarget" xml:space="preserve"><value>Chuyển tài khoản</value></data>
   <data name="Flows_Live_ToEnv" xml:space="preserve"><value>Sao chép đến (môi trường đích)</value></data>
   <data name="Flows_Live_SelectAll" xml:space="preserve"><value>Chọn tất cả</value></data>
   <data name="Flows_Live_SelectNone" xml:space="preserve"><value>Bỏ chọn tất cả</value></data>
@@ -1606,8 +1605,6 @@ Sao chép lại sẽ tạo bản sao thứ hai cho mỗi biểu mẫu. Tiếp t�
   <data name="Flows_Live_What5" xml:space="preserve"><value>Kiểm tra danh sách bên dưới, chọn nơi lưu báo cáo, rồi sao chép các luồng.</value></data>
   <data name="Flows_Live_Why5" xml:space="preserve"><value>Công cụ áp dụng ánh xạ của bạn cho một bản sao của từng luồng và tạo luồng đó trong môi trường đích ở trạng thái tắt, nên sẽ không có gì chạy cho đến khi bạn xem xét. Các luồng gốc của bạn không bị thay đổi. Báo cáo về mọi thứ đã thay đổi, bị bỏ qua hoặc vẫn cần xem xét được lưu trong thư mục báo cáo. Sau đó, mở từng luồng mới trong Power Automate, sửa mọi kết nối được đánh dấu và bật luồng.</value></data>
   <data name="Flows_Live_ReadyToCopy" xml:space="preserve"><value>Sẵn sàng sao chép?</value></data>
-  <data name="Flows_Live_TargetEnvPlaceholderMulti" xml:space="preserve"><value>Đăng nhập vào tenant đích để liệt kê các môi trường</value></data>
-  <data name="Flows_Live_TargetEnvPlaceholderSingle" xml:space="preserve"><value>Hãy tải môi trường trước</value></data>
   <data name="Flows_Live_NoTargetEnvs" xml:space="preserve"><value>Không tìm thấy môi trường Power Automate nào cho tài khoản đích. Tài khoản cần có giấy phép Power Automate hoặc quyền truy cập vào một môi trường ở đó. Hãy thử đăng nhập lại bằng tài khoản khác.</value></data>
   <data name="Ui_StructSelectAll" xml:space="preserve"><value>Chọn tất cả</value></data>
   <data name="Ui_StructSelectNone" xml:space="preserve"><value>Bỏ chọn tất cả</value></data>
@@ -1924,8 +1921,7 @@ Mã thoát: 0 hoàn tất, không có lỗi; 1 hoàn tất, một số mục l�
   <data name="Ui_SaveJobName" xml:space="preserve"><value>Tên tác vụ</value></data>
   <data name="Ui_SaveJobNeedName" xml:space="preserve"><value>Hãy đặt tên cho tác vụ.</value></data>
   <data name="Ui_SaveJobReplace" xml:space="preserve"><value>Đã có tác vụ tên &quot;{0}&quot;. Thay thế nó?</value></data>
-  <data name="Ui_SaveJobNotify" xml:space="preserve"><value>Thông báo cho tôi khi lần chạy không giám sát kết thúc (tùy chọn)</value></data>
-  <data name="Ui_SaveJobNotifyHelp" xml:space="preserve"><value>Địa chỉ incoming-webhook của Microsoft Teams hoặc Slack không cần đăng ký gì. Email được gửi từ tài khoản đã đăng nhập bằng Microsoft Graph và cần quyền ủy quyền tùy chọn Mail.Send.</value></data>
+  <data name="Ui_SaveJobNotifyHelp" xml:space="preserve"><value>Email là tùy chọn. Email được gửi từ tài khoản của bạn và cần quyền được ủy quyền Mail.Send của Microsoft Graph; mọi thứ khác vẫn hoạt động khi không có quyền này.</value></data>
   <data name="Ui_SaveJobWebhook" xml:space="preserve"><value>Địa chỉ webhook Teams hoặc Slack</value></data>
   <data name="Ui_SaveJobEmail" xml:space="preserve"><value>Địa chỉ email</value></data>
   <data name="Ui_SaveJobOnlyProblems" xml:space="preserve"><value>Chỉ thông báo khi có lỗi hoặc không thể chạy</value></data>
@@ -2421,4 +2417,13 @@ Lưu mẫu ghi một tệp có bố cục này để bạn bắt đầu. Xuất 
   <data name="Settings_TabLogs" xml:space="preserve"><value>Nhật ký và kiểm tra</value></data>
   <data name="Settings_KeepHeader" xml:space="preserve"><value>Lưu trên PC này</value></data>
   <data name="Ui_JobNotifications" xml:space="preserve"><value>Thông báo...</value></data>
+  <data name="Flows_Live_SignInTo" xml:space="preserve"><value>Đăng nhập vào {0}</value></data>
+  <data name="Flows_Live_NotSignedIn" xml:space="preserve"><value>Chưa đăng nhập</value></data>
+  <data name="Flows_Live_BrowserHint" xml:space="preserve"><value>Mở trình duyệt. Chọn tài khoản có thể tạo luồng ở đó.</value></data>
+  <data name="Flows_Live_Header" xml:space="preserve"><value>Chọn các luồng cần sao chép</value></data>
+  <data name="Flows_Live_What" xml:space="preserve"><value>Chọn môi trường nguồn và đích, rồi đánh dấu các luồng bạn muốn.</value></data>
+  <data name="Flows_Live_Why" xml:space="preserve"><value>Công cụ đọc từng luồng được đánh dấu từ môi trường nguồn để tìm các site, danh sách, cột và biểu mẫu mà luồng dùng. Không có gì được tạo ở đích cho đến bước Ghi.</value></data>
+  <data name="Ui_SaveJobWebhookHelp" xml:space="preserve"><value>Địa chỉ webhook đến của Microsoft Teams hoặc Slack đăng kết quả vào một kênh. Không cần quyền hay đăng ký gì.</value></data>
+  <data name="Ui_SaveJobWebhookHow" xml:space="preserve"><value>Làm cách nào để lấy địa chỉ này?</value></data>
+  <data name="Ui_SaveJobNotifications" xml:space="preserve"><value>Thông báo (tùy chọn)</value></data>
 </root>

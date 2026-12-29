@@ -881,8 +881,8 @@
   <data name="Forms_TileTitle" xml:space="preserve"><value>النماذج</value></data>
   <data name="Forms_TileDesc" xml:space="preserve"><value>نسخ Microsoft Forms وتصدير ردودها</value></data>
   <data name="Forms_AutoTile" xml:space="preserve"><value>أداة النماذج</value></data>
-  <data name="Flows_Title" xml:space="preserve"><value>إعادة كتابة التدفقات للهدف</value></data>
-  <data name="Flows_Subtitle" xml:space="preserve"><value>حدّث حزم Power Automate المصدّرة (.zip) لتشير إلى الهدف: المواقع والقوائم والأعمدة والنماذج المنسوخة ونطاقات البريد الإلكتروني. لا يتم تغيير حزمك الأصلية أبدًا.</value></data>
+  <data name="Flows_Title" xml:space="preserve"><value>نسخ التدفقات إلى الهدف</value></data>
+  <data name="Flows_Subtitle" xml:space="preserve"><value>انسخ تدفقات Power Automate بحيث تشير إلى الهدف: المواقع والقوائم والأعمدة والنماذج المنسوخة ونطاقات البريد الإلكتروني. لا يتم تغيير التدفقات والحزم الأصلية مطلقًا.</value></data>
   <data name="Flows_Step1" xml:space="preserve"><value>1. اختر حزم التدفقات المصدّرة</value></data>
   <data name="Flows_Step1Hint" xml:space="preserve"><value>أضف حزم التدفقات (.zip) التي صدّرتها من Power Automate.</value></data>
   <data name="Flows_AddZips" xml:space="preserve"><value>إضافة ملفات…</value></data>
@@ -1517,10 +1517,9 @@
   <data name="Flows_Live_ModeLive" xml:space="preserve"><value>النسخ من بيئة Power Automate</value></data>
   <data name="Flows_Live_ModeZip" xml:space="preserve"><value>استخدام الحزم المصدّرة (.zip)</value></data>
   <data name="Flows_Live_Intro" xml:space="preserve"><value>اختر تدفقات في بيئة المصدر وتنشئها الأداة في بيئة الهدف، مع توجيهها مسبقًا إلى مواقع الهدف وقوائمه ونماذجه. تُنشأ التدفقات متوقفة، فلا يعمل شيء إلى أن تراجعه.</value></data>
-  <data name="Flows_Live_LoadEnvs" xml:space="preserve"><value>تسجيل الدخول وتحميل البيئات</value></data>
+  <data name="Flows_Live_LoadEnvs" xml:space="preserve"><value>تحميل البيئات</value></data>
   <data name="Flows_Live_FromEnv" xml:space="preserve"><value>النسخ من (بيئة المصدر)</value></data>
-  <data name="Flows_Live_SignInTarget" xml:space="preserve"><value>تسجيل الدخول إلى مستأجر الهدف</value></data>
-  <data name="Flows_Live_TargetNeedsSignIn" xml:space="preserve"><value>الهدف مستأجر مختلف: سجّل الدخول إليه بحساب يمكنه إنشاء التدفقات هناك، ثم اختر البيئة.</value></data>
+  <data name="Flows_Live_SignInTarget" xml:space="preserve"><value>تبديل الحساب</value></data>
   <data name="Flows_Live_ToEnv" xml:space="preserve"><value>النسخ إلى (بيئة الهدف)</value></data>
   <data name="Flows_Live_SelectAll" xml:space="preserve"><value>تحديد الكل</value></data>
   <data name="Flows_Live_SelectNone" xml:space="preserve"><value>إلغاء التحديد</value></data>
@@ -1606,8 +1605,6 @@
   <data name="Flows_Live_What5" xml:space="preserve"><value>راجع القائمة أدناه، ثم اختر مكان حفظ التقرير، ثم انسخ التدفقات.</value></data>
   <data name="Flows_Live_Why5" xml:space="preserve"><value>تطبّق الأداة التعيين الخاص بك على نسخة من كل تدفق وتنشئها في بيئة الهدف متوقفةً، فلا يعمل شيء إلى أن تراجعها. لا تتغير التدفقات الأصلية. يُحفظ في مجلد التقرير تقرير بكل ما تغيّر أو استُبعد أو لا يزال يحتاج إلى مراجعتك. بعد ذلك، افتح كل تدفق جديد في Power Automate، وأصلح أي اتصال يشير إليه، ثم شغّله.</value></data>
   <data name="Flows_Live_ReadyToCopy" xml:space="preserve"><value>هل أنت جاهز للنسخ؟</value></data>
-  <data name="Flows_Live_TargetEnvPlaceholderMulti" xml:space="preserve"><value>سجّل الدخول إلى مستأجر الهدف لعرض بيئاته</value></data>
-  <data name="Flows_Live_TargetEnvPlaceholderSingle" xml:space="preserve"><value>حمّل البيئات أولاً</value></data>
   <data name="Flows_Live_NoTargetEnvs" xml:space="preserve"><value>لم يتم العثور على بيئات Power Automate للحساب الهدف. يحتاج إلى ترخيص Power Automate أو إلى صلاحية الوصول إلى بيئة هناك. حاول تسجيل الدخول مرة أخرى بحساب آخر.</value></data>
   <data name="Ui_StructSelectAll" xml:space="preserve"><value>تحديد الكل</value></data>
   <data name="Ui_StructSelectNone" xml:space="preserve"><value>مسح الكل</value></data>
@@ -1924,8 +1921,7 @@ SharePointSmartCopy.exe --list-jobs                          يعرض المها
   <data name="Ui_SaveJobName" xml:space="preserve"><value>اسم المهمة</value></data>
   <data name="Ui_SaveJobNeedName" xml:space="preserve"><value>أدخل اسمًا للمهمة.</value></data>
   <data name="Ui_SaveJobReplace" xml:space="preserve"><value>توجد مهمة باسم &quot;{0}&quot; بالفعل. هل تريد استبدالها؟</value></data>
-  <data name="Ui_SaveJobNotify" xml:space="preserve"><value>أخبرني عند انتهاء التشغيل دون مراقبة (اختياري)</value></data>
-  <data name="Ui_SaveJobNotifyHelp" xml:space="preserve"><value>عنوان incoming-webhook في Microsoft Teams أو Slack لا يحتاج إلى أي تسجيل. يُرسل البريد الإلكتروني من الحساب الذي سجّلت الدخول به باستخدام Microsoft Graph ويحتاج إلى إذن Mail.Send المفوَّض الاختياري.</value></data>
+  <data name="Ui_SaveJobNotifyHelp" xml:space="preserve"><value>البريد الإلكتروني اختياري. يُرسل من حسابك ويحتاج إلى إذن Microsoft Graph المفوَّض Mail.Send؛ كل ما عدا ذلك يعمل بدونه.</value></data>
   <data name="Ui_SaveJobWebhook" xml:space="preserve"><value>عنوان webhook في Teams أو Slack</value></data>
   <data name="Ui_SaveJobEmail" xml:space="preserve"><value>عنوان البريد الإلكتروني</value></data>
   <data name="Ui_SaveJobOnlyProblems" xml:space="preserve"><value>أخبرني فقط عند فشل شيء أو تعذّر التشغيل</value></data>
@@ -2421,4 +2417,13 @@ Target: العنوان الكامل للموقع الموجود الذي يُن�
   <data name="Settings_TabLogs" xml:space="preserve"><value>السجلات والتدقيق</value></data>
   <data name="Settings_KeepHeader" xml:space="preserve"><value>ما يُحتفظ به على هذا الكمبيوتر</value></data>
   <data name="Ui_JobNotifications" xml:space="preserve"><value>الإشعارات...</value></data>
+  <data name="Flows_Live_SignInTo" xml:space="preserve"><value>تسجيل الدخول إلى {0}</value></data>
+  <data name="Flows_Live_NotSignedIn" xml:space="preserve"><value>لم يتم تسجيل الدخول</value></data>
+  <data name="Flows_Live_BrowserHint" xml:space="preserve"><value>يفتح المتصفح. اختر حسابًا يمكنه إنشاء التدفقات هناك.</value></data>
+  <data name="Flows_Live_Header" xml:space="preserve"><value>اختر التدفقات المطلوب نسخها</value></data>
+  <data name="Flows_Live_What" xml:space="preserve"><value>اختر بيئتي المصدر والهدف، ثم حدد التدفقات التي تريدها.</value></data>
+  <data name="Flows_Live_Why" xml:space="preserve"><value>تقرأ الأداة كل تدفق محدد من بيئة المصدر لمعرفة المواقع والقوائم والأعمدة والنماذج التي يستخدمها. لا يتم إنشاء أي شيء في الهدف قبل خطوة الكتابة.</value></data>
+  <data name="Ui_SaveJobWebhookHelp" xml:space="preserve"><value>عنوان webhook وارد في Microsoft Teams أو Slack ينشر النتيجة في قناة. لا يحتاج إلى إذن ولا إلى تسجيل أي شيء.</value></data>
+  <data name="Ui_SaveJobWebhookHow" xml:space="preserve"><value>كيف أحصل على هذا العنوان؟</value></data>
+  <data name="Ui_SaveJobNotifications" xml:space="preserve"><value>الإشعارات (اختيارية)</value></data>
 </root>

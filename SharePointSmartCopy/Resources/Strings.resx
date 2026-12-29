@@ -192,8 +192,7 @@ Exit codes: 0 done, nothing failed; 1 done, some items failed or were canceled; 
   <data name="Ui_SaveJobName" xml:space="preserve"><value>Job name</value></data>
   <data name="Ui_SaveJobNeedName" xml:space="preserve"><value>Give the job a name.</value></data>
   <data name="Ui_SaveJobReplace" xml:space="preserve"><value>A job named "{0}" already exists. Replace it?</value></data>
-  <data name="Ui_SaveJobNotify" xml:space="preserve"><value>Tell me when an unattended run ends (optional)</value></data>
-  <data name="Ui_SaveJobNotifyHelp" xml:space="preserve"><value>A Microsoft Teams or Slack incoming-webhook address needs nothing to be registered. An email is sent from the signed-in account with Microsoft Graph and needs the optional delegated permission Mail.Send.</value></data>
+  <data name="Ui_SaveJobNotifyHelp" xml:space="preserve"><value>Email is optional. It is sent from your account and needs the Microsoft Graph delegated permission Mail.Send; everything else works without it.</value></data>
   <data name="Ui_SaveJobWebhook" xml:space="preserve"><value>Teams or Slack webhook address</value></data>
   <data name="Ui_SaveJobEmail" xml:space="preserve"><value>Email address</value></data>
   <data name="Ui_SaveJobOnlyProblems" xml:space="preserve"><value>Only tell me when something failed or could not run</value></data>
@@ -1382,8 +1381,8 @@ Save template writes a file with this layout to start from. Export CSV, next to 
   <data name="Forms_TileDesc" xml:space="preserve"><value>Copy Microsoft Forms and export their responses</value></data>
   <data name="Forms_AutoTile" xml:space="preserve"><value>Forms tool</value></data>
   <data name="Forms_PermissionMissingTip" xml:space="preserve"><value>The Forms tool needs the delegated "Microsoft Forms" permission, and this app registration does not have it. In the Azure portal open the registration, go to API permissions, add Microsoft Forms under "APIs my organization uses" > Delegated: Forms.Read and Responses.Read.All on the source registration, Forms.ReadWrite on the target registration (Forms.ReadWrite and Responses.Read.All if one registration serves both), grant admin consent, then restart the app. See "Add API permissions" in the README.</value></data>
-  <data name="Flows_Title" xml:space="preserve"><value>Rewrite Flows for the Target</value></data>
-  <data name="Flows_Subtitle" xml:space="preserve"><value>Update exported Power Automate packages (.zip) so they point at the target: sites, lists, columns, copied forms, and email domains. Your original packages are never changed.</value></data>
+  <data name="Flows_Title" xml:space="preserve"><value>Copy Flows to the Target</value></data>
+  <data name="Flows_Subtitle" xml:space="preserve"><value>Copy Power Automate flows so they point at the target: sites, lists, columns, copied forms, and email domains. Your original flows and packages are never changed.</value></data>
   <data name="Flows_Step1" xml:space="preserve"><value>1. Choose exported flow packages</value></data>
   <data name="Flows_Step1Hint" xml:space="preserve"><value>Add the flow packages (.zip) you exported from Power Automate.</value></data>
   <data name="Flows_AddZips" xml:space="preserve"><value>Add files…</value></data>
@@ -2018,10 +2017,9 @@ Copying again creates a second copy of each. Continue?</value></data>
   <data name="Flows_Live_ModeLive" xml:space="preserve"><value>Copy from a Power Automate environment</value></data>
   <data name="Flows_Live_ModeZip" xml:space="preserve"><value>Use exported packages (.zip)</value></data>
   <data name="Flows_Live_Intro" xml:space="preserve"><value>Pick flows in the source environment and the tool creates them in the target environment, already pointing at the target&apos;s sites, lists and forms. Flows are created turned off, so nothing runs until you have reviewed it.</value></data>
-  <data name="Flows_Live_LoadEnvs" xml:space="preserve"><value>Sign in and load environments</value></data>
+  <data name="Flows_Live_LoadEnvs" xml:space="preserve"><value>Load environments</value></data>
   <data name="Flows_Live_FromEnv" xml:space="preserve"><value>Copy from (source environment)</value></data>
-  <data name="Flows_Live_SignInTarget" xml:space="preserve"><value>Sign in to target tenant</value></data>
-  <data name="Flows_Live_TargetNeedsSignIn" xml:space="preserve"><value>The target is a different tenant: sign in to it with an account that can create flows there, then choose the environment.</value></data>
+  <data name="Flows_Live_SignInTarget" xml:space="preserve"><value>Switch account</value></data>
   <data name="Flows_Live_ToEnv" xml:space="preserve"><value>Copy to (target environment)</value></data>
   <data name="Flows_Live_SelectAll" xml:space="preserve"><value>Select all</value></data>
   <data name="Flows_Live_SelectNone" xml:space="preserve"><value>Select none</value></data>
@@ -2114,8 +2112,6 @@ Copying again creates a second copy of each. Continue?</value></data>
   <data name="Flows_Live_What5" xml:space="preserve"><value>Check the list below, choose where to save the report, then copy the flows.</value></data>
   <data name="Flows_Live_Why5" xml:space="preserve"><value>The tool applies your mapping to a copy of each flow and creates it in the target environment, turned off, so nothing runs until you have reviewed it. Your original flows are not changed. A report of everything that was changed, left out or still needs your review is saved in the report folder. Afterward, open each new flow in Power Automate, fix any connection it flags, and turn it on.</value></data>
   <data name="Flows_Live_ReadyToCopy" xml:space="preserve"><value>Ready to copy?</value></data>
-  <data name="Flows_Live_TargetEnvPlaceholderMulti" xml:space="preserve"><value>Sign in to the target tenant to list its environments</value></data>
-  <data name="Flows_Live_TargetEnvPlaceholderSingle" xml:space="preserve"><value>Load the environments first</value></data>
   <data name="Flows_Live_NoTargetEnvs" xml:space="preserve"><value>No Power Automate environments were found for the target account. It needs a Power Automate license or access to an environment there. Try signing in again with another account.</value></data>
   <data name="Teams_AutoTile" xml:space="preserve"><value>Teams tool</value></data>
   <data name="Teams_TileTitle" xml:space="preserve"><value>Teams</value></data>
@@ -2413,4 +2409,13 @@ Copying again creates a second copy of each. Continue?</value></data>
   <data name="Settings_TabLogs" xml:space="preserve"><value>Logs and audit</value></data>
   <data name="Settings_KeepHeader" xml:space="preserve"><value>Kept on this PC</value></data>
   <data name="Ui_JobNotifications" xml:space="preserve"><value>Notifications...</value></data>
+  <data name="Flows_Live_SignInTo" xml:space="preserve"><value>Sign in to {0}</value></data>
+  <data name="Flows_Live_NotSignedIn" xml:space="preserve"><value>Not signed in</value></data>
+  <data name="Flows_Live_BrowserHint" xml:space="preserve"><value>Opens your browser. Pick an account that can create flows there.</value></data>
+  <data name="Flows_Live_Header" xml:space="preserve"><value>Choose the flows to copy</value></data>
+  <data name="Flows_Live_What" xml:space="preserve"><value>Pick the source and target environments, then tick the flows you want.</value></data>
+  <data name="Flows_Live_Why" xml:space="preserve"><value>The tool reads each ticked flow from the source environment to find the sites, lists, columns and forms it uses. Nothing is created in the target until the Write step.</value></data>
+  <data name="Ui_SaveJobWebhookHelp" xml:space="preserve"><value>A Microsoft Teams or Slack incoming-webhook address posts the result into a channel. It needs no permission and nothing to be registered.</value></data>
+  <data name="Ui_SaveJobWebhookHow" xml:space="preserve"><value>How do I get this address?</value></data>
+  <data name="Ui_SaveJobNotifications" xml:space="preserve"><value>Notifications (optional)</value></data>
 </root>

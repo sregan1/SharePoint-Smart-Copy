@@ -881,8 +881,8 @@
   <data name="Forms_TileTitle" xml:space="preserve"><value>フォーム</value></data>
   <data name="Forms_TileDesc" xml:space="preserve"><value>Microsoft Forms をコピーし、その回答をエクスポートします</value></data>
   <data name="Forms_AutoTile" xml:space="preserve"><value>フォーム ツール</value></data>
-  <data name="Flows_Title" xml:space="preserve"><value>コピー先向けにフローを書き換え</value></data>
-  <data name="Flows_Subtitle" xml:space="preserve"><value>エクスポートした Power Automate パッケージ (.zip) を、サイト、リスト、列、コピーしたフォーム、メール ドメインがコピー先を指すように更新します。元のパッケージは変更されません。</value></data>
+  <data name="Flows_Title" xml:space="preserve"><value>フローを移行先にコピー</value></data>
+  <data name="Flows_Subtitle" xml:space="preserve"><value>Power Automate のフローを、移行先のサイト、リスト、列、コピーしたフォーム、メール ドメインを参照するようにコピーします。元のフローとパッケージは変更されません。</value></data>
   <data name="Flows_Step1" xml:space="preserve"><value>1. エクスポートしたフロー パッケージを選択</value></data>
   <data name="Flows_Step1Hint" xml:space="preserve"><value>Power Automate からエクスポートしたフロー パッケージ (.zip) を追加します。</value></data>
   <data name="Flows_AddZips" xml:space="preserve"><value>ファイルを追加…</value></data>
@@ -1517,10 +1517,9 @@
   <data name="Flows_Live_ModeLive" xml:space="preserve"><value>Power Automate 環境からコピー</value></data>
   <data name="Flows_Live_ModeZip" xml:space="preserve"><value>エクスポートしたパッケージ (.zip) を使用</value></data>
   <data name="Flows_Live_Intro" xml:space="preserve"><value>コピー元の環境でフローを選択すると、ツールがコピー先の環境にフローを作成し、コピー先のサイト、リスト、フォームをすでに参照する状態にします。フローはオフの状態で作成されるため、確認するまで何も実行されません。</value></data>
-  <data name="Flows_Live_LoadEnvs" xml:space="preserve"><value>サインインして環境を読み込む</value></data>
+  <data name="Flows_Live_LoadEnvs" xml:space="preserve"><value>環境を読み込む</value></data>
   <data name="Flows_Live_FromEnv" xml:space="preserve"><value>コピー元 (コピー元の環境)</value></data>
-  <data name="Flows_Live_SignInTarget" xml:space="preserve"><value>コピー先のテナントにサインイン</value></data>
-  <data name="Flows_Live_TargetNeedsSignIn" xml:space="preserve"><value>コピー先は別のテナントです: そこでフローを作成できるアカウントでサインインしてから、環境を選択してください。</value></data>
+  <data name="Flows_Live_SignInTarget" xml:space="preserve"><value>アカウントの切り替え</value></data>
   <data name="Flows_Live_ToEnv" xml:space="preserve"><value>コピー先 (コピー先の環境)</value></data>
   <data name="Flows_Live_SelectAll" xml:space="preserve"><value>すべて選択</value></data>
   <data name="Flows_Live_SelectNone" xml:space="preserve"><value>選択解除</value></data>
@@ -1606,8 +1605,6 @@
   <data name="Flows_Live_What5" xml:space="preserve"><value>下の一覧を確認し、レポートの保存先を選択して、フローをコピーしてください。</value></data>
   <data name="Flows_Live_Why5" xml:space="preserve"><value>このツールは、各フローのコピーにマッピングを適用し、オフの状態でコピー先の環境に作成するため、確認するまで何も実行されません。元のフローは変更されません。変更された内容、除外された内容、まだ確認が必要な内容のレポートがレポート フォルダーに保存されます。その後、新しい各フローを Power Automate で開き、フラグが付いた接続を修正して、オンにしてください。</value></data>
   <data name="Flows_Live_ReadyToCopy" xml:space="preserve"><value>コピーの準備はできましたか?</value></data>
-  <data name="Flows_Live_TargetEnvPlaceholderMulti" xml:space="preserve"><value>コピー先のテナントにサインインして環境を一覧表示</value></data>
-  <data name="Flows_Live_TargetEnvPlaceholderSingle" xml:space="preserve"><value>先に環境を読み込んでください</value></data>
   <data name="Flows_Live_NoTargetEnvs" xml:space="preserve"><value>コピー先のアカウントに対する Power Automate 環境が見つかりませんでした。Power Automate のライセンス、またはそこでの環境へのアクセスが必要です。別のアカウントで再度サインインしてください。</value></data>
   <data name="Ui_StructSelectAll" xml:space="preserve"><value>すべて選択</value></data>
   <data name="Ui_StructSelectNone" xml:space="preserve"><value>すべて解除</value></data>
@@ -1924,8 +1921,7 @@ SharePointSmartCopy.exe --list-jobs                          保存済みジョ�
   <data name="Ui_SaveJobName" xml:space="preserve"><value>ジョブ名</value></data>
   <data name="Ui_SaveJobNeedName" xml:space="preserve"><value>ジョブに名前を付けてください。</value></data>
   <data name="Ui_SaveJobReplace" xml:space="preserve"><value>「{0}」という名前のジョブは既に存在します。置き換えますか?</value></data>
-  <data name="Ui_SaveJobNotify" xml:space="preserve"><value>無人実行の終了時に通知する (オプション)</value></data>
-  <data name="Ui_SaveJobNotifyHelp" xml:space="preserve"><value>Microsoft Teams または Slack の受信 Webhook アドレスは、登録なしで使用できます。メールはサインイン中のアカウントから Microsoft Graph で送信され、オプションの委任されたアクセス許可 Mail.Send が必要です。</value></data>
+  <data name="Ui_SaveJobNotifyHelp" xml:space="preserve"><value>メールは省略できます。ご自身のアカウントから送信され、Microsoft Graph の委任されたアクセス許可 Mail.Send が必要です。その他の機能はこれがなくても動作します。</value></data>
   <data name="Ui_SaveJobWebhook" xml:space="preserve"><value>Teams または Slack の Webhook アドレス</value></data>
   <data name="Ui_SaveJobEmail" xml:space="preserve"><value>メール アドレス</value></data>
   <data name="Ui_SaveJobOnlyProblems" xml:space="preserve"><value>失敗または実行できなかった場合のみ通知する</value></data>
@@ -2421,4 +2417,13 @@ Target: コピー先となる既存サイトの完全なアドレス。空のま
   <data name="Settings_TabLogs" xml:space="preserve"><value>ログと監査</value></data>
   <data name="Settings_KeepHeader" xml:space="preserve"><value>この PC に保存するもの</value></data>
   <data name="Ui_JobNotifications" xml:space="preserve"><value>通知...</value></data>
+  <data name="Flows_Live_SignInTo" xml:space="preserve"><value>{0} にサインイン</value></data>
+  <data name="Flows_Live_NotSignedIn" xml:space="preserve"><value>サインインしていません</value></data>
+  <data name="Flows_Live_BrowserHint" xml:space="preserve"><value>ブラウザーが開きます。そこでフローを作成できるアカウントを選んでください。</value></data>
+  <data name="Flows_Live_Header" xml:space="preserve"><value>コピーするフローの選択</value></data>
+  <data name="Flows_Live_What" xml:space="preserve"><value>移行元と移行先の環境を選び、コピーするフローにチェックを付けます。</value></data>
+  <data name="Flows_Live_Why" xml:space="preserve"><value>ツールはチェックした各フローを移行元の環境から読み取り、使用しているサイト、リスト、列、フォームを調べます。書き込みの手順まで、移行先には何も作成されません。</value></data>
+  <data name="Ui_SaveJobWebhookHelp" xml:space="preserve"><value>Microsoft Teams または Slack の受信 Webhook アドレスを使うと、結果がチャネルに投稿されます。アクセス許可も登録も不要です。</value></data>
+  <data name="Ui_SaveJobWebhookHow" xml:space="preserve"><value>このアドレスの取得方法</value></data>
+  <data name="Ui_SaveJobNotifications" xml:space="preserve"><value>通知 (省略可能)</value></data>
 </root>

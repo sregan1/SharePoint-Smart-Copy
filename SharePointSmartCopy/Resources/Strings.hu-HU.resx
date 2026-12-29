@@ -881,8 +881,8 @@
   <data name="Forms_TileTitle" xml:space="preserve"><value>Űrlapok</value></data>
   <data name="Forms_TileDesc" xml:space="preserve"><value>Microsoft Forms-űrlapok másolása és válaszaik exportálása</value></data>
   <data name="Forms_AutoTile" xml:space="preserve"><value>Űrlapok eszköz</value></data>
-  <data name="Flows_Title" xml:space="preserve"><value>Folyamatok átírása a célhoz</value></data>
-  <data name="Flows_Subtitle" xml:space="preserve"><value>Exportált Power Automate-csomagok (.zip) frissítése, hogy a célra mutassanak: webhelyek, listák, oszlopok, átmásolt űrlapok és e-mail-tartományok. Az eredeti csomagok sosem változnak.</value></data>
+  <data name="Flows_Title" xml:space="preserve"><value>Folyamatok másolása a célba</value></data>
+  <data name="Flows_Subtitle" xml:space="preserve"><value>Másolja a Power Automate-folyamatokat úgy, hogy a célra mutassanak: webhelyek, listák, oszlopok, átmásolt űrlapok és e-mail-tartományok. Az eredeti folyamatok és csomagok soha nem módosulnak.</value></data>
   <data name="Flows_Step1" xml:space="preserve"><value>1. Exportált folyamatcsomagok kiválasztása</value></data>
   <data name="Flows_Step1Hint" xml:space="preserve"><value>Adja hozzá a Power Automate-ből exportált folyamatcsomagokat (.zip).</value></data>
   <data name="Flows_AddZips" xml:space="preserve"><value>Fájlok hozzáadása…</value></data>
@@ -1517,10 +1517,9 @@ Az ismételt másolás mindegyikből második másolatot hoz létre. Folytatja?<
   <data name="Flows_Live_ModeLive" xml:space="preserve"><value>Másolás Power Automate-környezetből</value></data>
   <data name="Flows_Live_ModeZip" xml:space="preserve"><value>Exportált csomagok használata (.zip)</value></data>
   <data name="Flows_Live_Intro" xml:space="preserve"><value>Válassza ki a folyamatokat a forráskörnyezetben, és az eszköz létrehozza őket a célkörnyezetben, már a cél webhelyeire, listáira és űrlapjaira mutatva. A folyamatok kikapcsolt állapotban jönnek létre, így semmi nem fut, amíg át nem nézi őket.</value></data>
-  <data name="Flows_Live_LoadEnvs" xml:space="preserve"><value>Bejelentkezés és környezetek betöltése</value></data>
+  <data name="Flows_Live_LoadEnvs" xml:space="preserve"><value>Környezetek betöltése</value></data>
   <data name="Flows_Live_FromEnv" xml:space="preserve"><value>Másolás innen (forráskörnyezet)</value></data>
-  <data name="Flows_Live_SignInTarget" xml:space="preserve"><value>Bejelentkezés a célbérlőbe</value></data>
-  <data name="Flows_Live_TargetNeedsSignIn" xml:space="preserve"><value>A cél egy másik bérlő: jelentkezzen be olyan fiókkal, amely ott létrehozhat folyamatokat, majd válassza ki a környezetet.</value></data>
+  <data name="Flows_Live_SignInTarget" xml:space="preserve"><value>Fiókváltás</value></data>
   <data name="Flows_Live_ToEnv" xml:space="preserve"><value>Másolás ide (célkörnyezet)</value></data>
   <data name="Flows_Live_SelectAll" xml:space="preserve"><value>Összes kijelölése</value></data>
   <data name="Flows_Live_SelectNone" xml:space="preserve"><value>Kijelölés megszüntetése</value></data>
@@ -1606,8 +1605,6 @@ Az ismételt másolás mindegyikből második másolatot hoz létre. Folytatja?<
   <data name="Flows_Live_What5" xml:space="preserve"><value>Tekintse át az alábbi listát, válassza ki a jelentés mentési helyét, majd másolja a folyamatokat.</value></data>
   <data name="Flows_Live_Why5" xml:space="preserve"><value>Az eszköz alkalmazza a leképezést minden folyamat egy másolatára, és kikapcsolt állapotban hozza létre a célkörnyezetben, így semmi nem fut, amíg át nem nézte. Az eredeti folyamatok nem változnak. A jelentés mindenről, ami megváltozott, kimaradt vagy még áttekintést igényel, a jelentésmappába mentődik. Ezután nyissa meg az új folyamatokat a Power Automate-ben, javítsa a jelzett kapcsolatokat, és kapcsolja be őket.</value></data>
   <data name="Flows_Live_ReadyToCopy" xml:space="preserve"><value>Készen áll a másolásra?</value></data>
-  <data name="Flows_Live_TargetEnvPlaceholderMulti" xml:space="preserve"><value>Jelentkezzen be a célbérlőbe a környezetei listázásához</value></data>
-  <data name="Flows_Live_TargetEnvPlaceholderSingle" xml:space="preserve"><value>Először töltse be a környezeteket</value></data>
   <data name="Flows_Live_NoTargetEnvs" xml:space="preserve"><value>A célfiókhoz nem található Power Automate-környezet. Power Automate-licenc vagy hozzáférés szükséges ott egy környezethez. Próbáljon meg újra bejelentkezni másik fiókkal.</value></data>
   <data name="Ui_StructSelectAll" xml:space="preserve"><value>Összes kijelölése</value></data>
   <data name="Ui_StructSelectNone" xml:space="preserve"><value>Kijelölés törlése</value></data>
@@ -1924,8 +1921,7 @@ Kilépési kódok: 0 kész, nem volt hiba; 1 kész, egyes elemek sikertelenek vo
   <data name="Ui_SaveJobName" xml:space="preserve"><value>Feladat neve</value></data>
   <data name="Ui_SaveJobNeedName" xml:space="preserve"><value>Adjon nevet a feladatnak.</value></data>
   <data name="Ui_SaveJobReplace" xml:space="preserve"><value>Már létezik &quot;{0}&quot; nevű feladat. Lecseréli?</value></data>
-  <data name="Ui_SaveJobNotify" xml:space="preserve"><value>Értesítés a felügyelet nélküli futtatás végén (nem kötelező)</value></data>
-  <data name="Ui_SaveJobNotifyHelp" xml:space="preserve"><value>A Microsoft Teams vagy Slack bejövő webhook címéhez nincs szükség regisztrációra. Az e-mailt a bejelentkezett fiók küldi a Microsoft Graph segítségével, és a nem kötelező delegált Mail.Send engedélyt igényli.</value></data>
+  <data name="Ui_SaveJobNotifyHelp" xml:space="preserve"><value>Az e-mail nem kötelező. Az Ön fiókjából küldjük, és a Microsoft Graph Mail.Send delegált engedélyét igényli; minden más enélkül is működik.</value></data>
   <data name="Ui_SaveJobWebhook" xml:space="preserve"><value>Teams vagy Slack webhook címe</value></data>
   <data name="Ui_SaveJobEmail" xml:space="preserve"><value>E-mail-cím</value></data>
   <data name="Ui_SaveJobOnlyProblems" xml:space="preserve"><value>Csak hiba vagy nem futtatható állapot esetén értesítsen</value></data>
@@ -2421,4 +2417,13 @@ A Sablon mentése egy ilyen elrendezésű fájlt ír, amelyből kiindulhat. A CS
   <data name="Settings_TabLogs" xml:space="preserve"><value>Naplók és naplózás</value></data>
   <data name="Settings_KeepHeader" xml:space="preserve"><value>Ezen a gépen megőrizve</value></data>
   <data name="Ui_JobNotifications" xml:space="preserve"><value>Értesítések...</value></data>
+  <data name="Flows_Live_SignInTo" xml:space="preserve"><value>Bejelentkezés ide: {0}</value></data>
+  <data name="Flows_Live_NotSignedIn" xml:space="preserve"><value>Nincs bejelentkezve</value></data>
+  <data name="Flows_Live_BrowserHint" xml:space="preserve"><value>Megnyitja a böngészőt. Olyan fiókot válasszon, amely ott folyamatokat hozhat létre.</value></data>
+  <data name="Flows_Live_Header" xml:space="preserve"><value>Válassza ki a másolandó folyamatokat</value></data>
+  <data name="Flows_Live_What" xml:space="preserve"><value>Válassza ki a forrás- és célkörnyezetet, majd jelölje be a kívánt folyamatokat.</value></data>
+  <data name="Flows_Live_Why" xml:space="preserve"><value>Az eszköz minden bejelölt folyamatot beolvas a forráskörnyezetből, hogy megtalálja a használt webhelyeket, listákat, oszlopokat és űrlapokat. A célban az írási lépésig semmi sem jön létre.</value></data>
+  <data name="Ui_SaveJobWebhookHelp" xml:space="preserve"><value>A Microsoft Teams vagy Slack bejövő webhookcíme egy csatornára teszi közzé az eredményt. Nem igényel engedélyt vagy regisztrációt.</value></data>
+  <data name="Ui_SaveJobWebhookHow" xml:space="preserve"><value>Hogyan szerzem meg ezt a címet?</value></data>
+  <data name="Ui_SaveJobNotifications" xml:space="preserve"><value>Értesítések (nem kötelező)</value></data>
 </root>

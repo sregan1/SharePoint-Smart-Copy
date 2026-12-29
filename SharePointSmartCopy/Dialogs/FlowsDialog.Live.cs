@@ -25,6 +25,20 @@ public partial class FlowsDialog
     private Func<bool, string, CancellationToken, Task<string>>? _dataverseToken;
     private string? _solutionsLoadedFor;
 
+    // Two tenants: signs in to the target only if that has not happened yet (no window when there is a sign-in to reuse).
+    public Func<CancellationToken, Task<string?>>? SignInTargetIfNeeded { get; init; }
+
+    // The environments of a side that is already signed in load when the window opens. Off for hosts with no real sign-in.
+    public bool AutoLoadEnvironments { get; init; }
+
+    public void SetRegistrationNames(string source, string target)
+    {
+        _vm.SourceConn.Name = source;
+        _vm.TargetConn.Name = target;
+        _vm.SourceConn.SignInText = _vm.IsMultiTenant ? Loc.T("Flows_Live_SignInTo", source) : Loc.T("Flows_ConnSignInSingle");
+        _vm.TargetConn.SignInText = Loc.T("Flows_Live_SignInTo", target);
+    }
+
     private void InitLive(Func<bool, CancellationToken, Task<string>> flowToken, Func<bool, CancellationToken, Task<string>> powerAppsToken)
     {
         _srcPa = new PowerAutomateService(ct => flowToken(true, ct), ct => powerAppsToken(true, ct));
@@ -84,9 +98,7 @@ public partial class FlowsDialog
             {
                 var src = await _srcPa.ListEnvironmentsAsync(ct);
                 // One tenant: the target list is the same account's environments. Two tenants: the target is a different
-                // sign-in, so its environments load only once it is connected ("Sign in to target"). Asking the target
-                // registration for a token before that would reuse the browser's source session and be rejected
-                // (the source account does not exist in the target tenant).
+                // sign-in, so its environments load once it is connected (the button on the target card).
                 var dst = !_vm.IsMultiTenant ? src
                         : _vm.TargetConn.State == "Connected" ? await _dstPa.ListEnvironmentsAsync(ct)
                         : new List<FlowEnvironment>();
@@ -105,18 +117,28 @@ public partial class FlowsDialog
         });
     }
 
-    // Two tenants: signs in to the target tenant (the same sign-in as the Sites step, which also pins the chosen account), then
-    // lists the target account's environments.
-    private async void LiveSignInTarget_Click(object sender, RoutedEventArgs e)
+    // Two tenants: the target card's sign-in button. Reuses a remembered sign-in; otherwise opens the browser.
+    private async void LiveSignInTarget_Click(object sender, RoutedEventArgs e) => await ConnectSideAsync(isSource: false, SignInTargetIfNeeded);
+    private async void LiveLoadTarget_Click(object sender, RoutedEventArgs e) => await ReloadEnvironmentsAsync(isSource: false);
+
+    // After a sign-in the account may be another one, in another tenant: the lists from before are not its lists.
+    private async Task ReloadEnvironmentsAsync(bool isSource)
     {
-        await ConnectSideAsync(isSource: false);
-        if (_vm.TargetConn.State != "Connected") return;
+        if (!_vm.IsLiveSource) return;
+        // The source sign-in (and the one shared sign-in) also changes the flow list: start over from the environments.
+        if (isSource || !_vm.IsMultiTenant)
+        {
+            _liveFetched.Clear();
+            LoadEnvironments_Click(this, new RoutedEventArgs());
+            return;
+        }
         await RunAsync(Loc.T("Flows_Live_LoadingEnvs"), async ct =>
         {
             try
             {
+                _vm.TargetEnvironments.Clear();   // also when listing fails: the previous account's environments must not stay
                 var dst = await _dstPa.ListEnvironmentsAsync(ct);
-                _vm.TargetEnvironments.Clear(); foreach (var env in dst) _vm.TargetEnvironments.Add(env);
+                foreach (var env in dst) _vm.TargetEnvironments.Add(env);
                 _vm.TargetEnv = dst.FirstOrDefault(x => x.IsDefault) ?? dst.FirstOrDefault();
                 if (dst.Count == 0) _vm.LiveStatusText = Loc.T("Flows_Live_NoTargetEnvs");
                 Log(Loc.T("Flows_Live_LogEnvs", _vm.SourceEnvironments.Count, dst.Count));

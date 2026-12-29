@@ -881,8 +881,8 @@
   <data name="Forms_TileTitle" xml:space="preserve"><value>Форми</value></data>
   <data name="Forms_TileDesc" xml:space="preserve"><value>Копіюйте форми Microsoft Forms і експортуйте їхні відповіді</value></data>
   <data name="Forms_AutoTile" xml:space="preserve"><value>Засіб «Форми»</value></data>
-  <data name="Flows_Title" xml:space="preserve"><value>Перезапис потоків для призначення</value></data>
-  <data name="Flows_Subtitle" xml:space="preserve"><value>Оновіть експортовані пакети Power Automate (.zip), щоб вони вказували на призначення: сайти, списки, стовпці, скопійовані форми та домени електронної пошти. Ваші оригінальні пакети ніколи не змінюються.</value></data>
+  <data name="Flows_Title" xml:space="preserve"><value>Копіювання потоків до цілі</value></data>
+  <data name="Flows_Subtitle" xml:space="preserve"><value>Скопіюйте потоки Power Automate так, щоб вони вказували на ціль: сайти, списки, стовпці, скопійовані форми та поштові домени. Вихідні потоки й пакети ніколи не змінюються.</value></data>
   <data name="Flows_Step1" xml:space="preserve"><value>1. Виберіть експортовані пакети потоків</value></data>
   <data name="Flows_Step1Hint" xml:space="preserve"><value>Додайте пакети потоків (.zip), які ви експортували з Power Automate.</value></data>
   <data name="Flows_AddZips" xml:space="preserve"><value>Додати файли…</value></data>
@@ -1517,10 +1517,9 @@
   <data name="Flows_Live_ModeLive" xml:space="preserve"><value>Копіювати із середовища Power Automate</value></data>
   <data name="Flows_Live_ModeZip" xml:space="preserve"><value>Використовувати експортовані пакети (.zip)</value></data>
   <data name="Flows_Live_Intro" xml:space="preserve"><value>Виберіть потоки у вихідному середовищі, і програма створить їх у цільовому середовищі, одразу вказуючи на сайти, списки та форми призначення. Потоки створюються вимкненими, тому нічого не запускається, доки ви їх не перевірите.</value></data>
-  <data name="Flows_Live_LoadEnvs" xml:space="preserve"><value>Увійти та завантажити середовища</value></data>
+  <data name="Flows_Live_LoadEnvs" xml:space="preserve"><value>Завантажити середовища</value></data>
   <data name="Flows_Live_FromEnv" xml:space="preserve"><value>Копіювати з (вихідне середовище)</value></data>
-  <data name="Flows_Live_SignInTarget" xml:space="preserve"><value>Увійти в цільовий тенант</value></data>
-  <data name="Flows_Live_TargetNeedsSignIn" xml:space="preserve"><value>Призначення в іншому тенанті: увійдіть у нього з обліковим записом, який може створювати там потоки, потім виберіть середовище.</value></data>
+  <data name="Flows_Live_SignInTarget" xml:space="preserve"><value>Змінити обліковий запис</value></data>
   <data name="Flows_Live_ToEnv" xml:space="preserve"><value>Копіювати в (цільове середовище)</value></data>
   <data name="Flows_Live_SelectAll" xml:space="preserve"><value>Вибрати все</value></data>
   <data name="Flows_Live_SelectNone" xml:space="preserve"><value>Зняти вибір</value></data>
@@ -1606,8 +1605,6 @@
   <data name="Flows_Live_What5" xml:space="preserve"><value>Перегляньте список нижче, виберіть, де зберегти звіт, а потім скопіюйте потоки.</value></data>
   <data name="Flows_Live_Why5" xml:space="preserve"><value>Інструмент застосовує ваше зіставлення до копії кожного потоку й створює його в цільовому середовищі вимкненим, тому нічого не запускається, доки ви його не перевірите. Початкові потоки не змінюються. Звіт про все, що було змінено, пропущено або ще потребує перевірки, зберігається в папці звіту. Після цього відкрийте кожен новий потік у Power Automate, виправте позначене підключення та увімкніть потік.</value></data>
   <data name="Flows_Live_ReadyToCopy" xml:space="preserve"><value>Готові копіювати?</value></data>
-  <data name="Flows_Live_TargetEnvPlaceholderMulti" xml:space="preserve"><value>Увійдіть у цільовий тенант, щоб переглянути його середовища</value></data>
-  <data name="Flows_Live_TargetEnvPlaceholderSingle" xml:space="preserve"><value>Спочатку завантажте середовища</value></data>
   <data name="Flows_Live_NoTargetEnvs" xml:space="preserve"><value>Для цільового облікового запису не знайдено середовищ Power Automate. Потрібна ліцензія Power Automate або доступ до середовища там. Спробуйте ввійти знову з іншим обліковим записом.</value></data>
   <data name="Ui_StructSelectAll" xml:space="preserve"><value>Вибрати все</value></data>
   <data name="Ui_StructSelectNone" xml:space="preserve"><value>Зняти все</value></data>
@@ -1924,8 +1921,7 @@ SharePointSmartCopy.exe --list-jobs                          показує зб
   <data name="Ui_SaveJobName" xml:space="preserve"><value>Назва завдання</value></data>
   <data name="Ui_SaveJobNeedName" xml:space="preserve"><value>Вкажіть назву завдання.</value></data>
   <data name="Ui_SaveJobReplace" xml:space="preserve"><value>Завдання з назвою «{0}» уже існує. Замінити його?</value></data>
-  <data name="Ui_SaveJobNotify" xml:space="preserve"><value>Повідомляти про завершення запуску без нагляду (необов’язково)</value></data>
-  <data name="Ui_SaveJobNotifyHelp" xml:space="preserve"><value>Для вхідного webhook Microsoft Teams або Slack нічого реєструвати не потрібно. Електронний лист надсилається з облікового запису, у який виконано вхід, через Microsoft Graph і потребує необов’язкового делегованого дозволу Mail.Send.</value></data>
+  <data name="Ui_SaveJobNotifyHelp" xml:space="preserve"><value>Електронна пошта необов’язкова. Лист надсилається з вашого облікового запису та потребує делегованого дозволу Microsoft Graph Mail.Send; усе інше працює без нього.</value></data>
   <data name="Ui_SaveJobWebhook" xml:space="preserve"><value>Адреса webhook Teams або Slack</value></data>
   <data name="Ui_SaveJobEmail" xml:space="preserve"><value>Адреса електронної пошти</value></data>
   <data name="Ui_SaveJobOnlyProblems" xml:space="preserve"><value>Повідомляти лише про помилки або про те, що завдання не вдалося запустити</value></data>
@@ -2421,4 +2417,13 @@ Target: повна адреса наявного сайту, до якого й�
   <data name="Settings_TabLogs" xml:space="preserve"><value>Журнали й аудит</value></data>
   <data name="Settings_KeepHeader" xml:space="preserve"><value>Зберігається на цьому ПК</value></data>
   <data name="Ui_JobNotifications" xml:space="preserve"><value>Сповіщення...</value></data>
+  <data name="Flows_Live_SignInTo" xml:space="preserve"><value>Увійти в {0}</value></data>
+  <data name="Flows_Live_NotSignedIn" xml:space="preserve"><value>Вхід не виконано</value></data>
+  <data name="Flows_Live_BrowserHint" xml:space="preserve"><value>Відкриється браузер. Виберіть обліковий запис, який може створювати там потоки.</value></data>
+  <data name="Flows_Live_Header" xml:space="preserve"><value>Виберіть потоки для копіювання</value></data>
+  <data name="Flows_Live_What" xml:space="preserve"><value>Виберіть вихідне та цільове середовища, а потім позначте потрібні потоки.</value></data>
+  <data name="Flows_Live_Why" xml:space="preserve"><value>Інструмент читає кожен позначений потік із вихідного середовища, щоб знайти сайти, списки, стовпці та форми, які він використовує. До кроку запису в цільовому середовищі нічого не створюється.</value></data>
+  <data name="Ui_SaveJobWebhookHelp" xml:space="preserve"><value>Адреса вхідного вебгука Microsoft Teams або Slack публікує результат у каналі. Дозволи та реєстрація не потрібні.</value></data>
+  <data name="Ui_SaveJobWebhookHow" xml:space="preserve"><value>Як отримати цю адресу?</value></data>
+  <data name="Ui_SaveJobNotifications" xml:space="preserve"><value>Сповіщення (необов’язково)</value></data>
 </root>

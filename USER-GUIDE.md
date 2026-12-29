@@ -2,7 +2,7 @@
 
 *Copy files and folders between SharePoint Online sites*
 
-**Version 4.3.1  ·  December 2026**
+**Version 4.4.0  ·  December 2026**
 
 ---
 
@@ -32,6 +32,7 @@ Two copy engines are available. **Migration API** mode uses SharePoint's server-
 - **Migration API mode** — exact version numbers, exact dates, exact editors (requires Site Collection Admin on target)
 - **Enhanced REST mode** — correct dates and editors per version; no admin rights required
 - **Saved jobs and unattended copies** — save a copy as a job, run it from the command line (`SharePointSmartCopy.exe --run-job "name"`) or on a Windows schedule, and get a Teams, Slack or email message when it finishes
+- **Keep two sites in sync, even across tenants** — a scheduled, one-way sync of new and changed files (see [Keeping Two Sites in Sync](#keeping-two-sites-in-sync))
 - **Copy only what changed since the last run** — repeat runs read only the changes, for staged cutovers and nightly syncs, and the report lists what was deleted, renamed or moved at the source
 - **For administrators** — an audit log of every run, Windows Event Log entries for unattended runs, certificate expiry warnings, and policies for Group Policy or Intune (see *For administrators* in Section 6)
 - **Several sites in one run, with site creation** — map each source site to a target, create a missing target from the source, copy site groups with their members, custom permission levels, site administrators, the logo and the hub, and choose which libraries, lists and folders of each site to copy
@@ -204,6 +205,12 @@ Without the first two nothing connects to SharePoint. Without the third, Migrati
 
 **Optional: add only what you want.** Each item says what you want to do, which permissions to add *on top of the required ones*, and what happens if you leave them out. Permissions are **Delegated** (the app acts as the signed-in user) unless marked **Application**.
 
+**If you want a finished unattended job to send you an email**
+
+- Add: Microsoft Graph, Delegated: `Mail.Send`
+- Without it: the email is not sent and the run says so.  Everything else works, and a Teams or Slack webhook needs no permission.
+- Not available when the app signs in with a certificate (the mail is sent from a signed-in person).
+
 **If you want to copy managed-metadata (term set) columns to a different tenant**
 
 - Add on the **target** registration: Microsoft Graph, Delegated: `TermStore.ReadWrite.All`
@@ -304,6 +311,27 @@ Settings has three tabs: **App Registrations**, **General** (theme, language, re
 ## 5. Step-by-Step Guide
 
 SharePoint Smart Copy guides you through a six-step wizard. The step indicator at the top of the window shows your current position. You can navigate back to any previous step at any time — including from the final report screen — using the **← Back** button at the bottom of the window, except while a copy is actively in progress.
+
+### Keeping Two Sites in Sync
+
+A one-way sync from a source to a target, in the same tenant or across two tenants, run by the Windows Task Scheduler.
+
+1. Connect both sites.  For two tenants, choose **Multi-tenant** on the first screen and set up the user mapping (see *Copying Between Two Tenants*).
+2. Select the libraries, folders or files under the **Files** scope.
+3. On the Options step, open **Advanced options** and turn on **Copy only what changed since the last run**.
+4. Click **Save as job...**, name the job and, if you like, say who to tell when it ends.
+5. Open **Saved jobs** (top bar), select the job and click **Schedule...**: once, every day or every week.
+
+The first run copies everything.  Later runs copy what is new or edited since the last run.
+
+**For runs with nobody at the keyboard**, use one of these:
+
+- **Remember sign-in for scheduled jobs** (Settings, **General** tab), then click **Connect** once for each site.  You need to be signed in to Windows when the job runs.
+- **Certificate sign-in** on both app registrations.
+
+The PC has to be on.  A run missed because it was off starts when it is back on.
+
+**What is not synced:** changes made at the target stay there and do not go back to the source.  Files deleted at the source, and folders renamed or moved there, are not deleted, renamed or moved at the target; the report lists them so you can clean up.
 
 ### Step 1 — Connect to Source
 
@@ -576,7 +604,9 @@ Each copy keeps all questions (with their original IDs), choice branching, quiz 
 
 **Flows** — six steps. The same layout runs through all of them: **SOURCE** (grey) is where your flows come from and **TARGET** (blue) is where they go, each with its tenant address. Every step opens with one line saying what happens, and a **What happens here** link for the longer reason. A small **What the tool is doing** strip at the bottom shows the latest action; click it to see the whole log (it opens by itself when something fails).
 
-1. **Packages** — a choice at the top: **Copy live between environments** or **Use exported packages (.zip)**. *Live*: click **Sign in and load environments**, pick the **From** and **To** environments, tick the flows to copy (**Select all** / **Select none**; solution-aware flows are listed too), and press Next; the tool reads the flows and takes them through the same steps as packages. In Multi-tenant mode only the source loads first; **Sign in to target tenant** then signs in to the target and loads its environments. *Zip*: export your flows in Power Automate (**Export → Package (.zip)**) and add the files, or drag them onto the window. Each package is listed with the flows found in it and how many sites and lists they use; **✕** removes one. Add the **original** exports from the source, not packages this tool wrote earlier (the tool recognizes those and warns). Solution exports (.zip files with a `Workflows` folder) are read too. **Have a saved mapping? Load it…** fills the following steps from a mapping you saved earlier. **What these flows use** (closed by default) lists the services the flows use and what the tool does about each.
+1. **Packages** — a choice at the top: **Copy live between environments** or **Use exported packages (.zip)**. *Live*: a **Source** and a **Target** card show the app registration, the account and the environment. A side that is signed in lists its environments by itself; pick the **From** and **To** environments, tick the flows to copy (**Select all** / **Select none**; solution-aware flows are listed too), and press Next; the tool reads the flows and takes them through the same steps as packages. In Multi-tenant mode, **Sign in to** *registration* on the Target card signs in to the target, and **Switch account** changes a side's account. *Zip*: export your flows in Power Automate (**Export → Package (.zip)**) and add the files, or drag them onto the window. Each package is listed with the flows found in it and how many sites and lists they use; **✕** removes one. Add the **original** exports from the source, not packages this tool wrote earlier (the tool recognizes those and warns). Solution exports (.zip files with a `Workflows` folder) are read too. **Have a saved mapping? Load it…** fills the following steps from a mapping you saved earlier. **What these flows use** (closed by default) lists the services the flows use and what the tool does about each.
+
+   ![Copying live: a Source and a Target card, each with its account and environment](SharePointSmartCopy/Docs/screenshots/18_flows_live.png)
 
    ![The Flows Packages step](SharePointSmartCopy/Docs/screenshots/18_flows_packages.png)
 
@@ -732,6 +762,30 @@ A scheduled job runs while you are signed in to Windows and needs a sign-in that
 - **Certificate sign-in** (Settings, on the app registration): enter the thumbprint of a certificate in this PC's Windows certificate store (Personal) whose public key is uploaded to the app registration. The app then signs in as the app, not as a person, so no one needs to be signed in at all.  When every sign-in of a job uses a certificate, **Schedule...** also offers **Run even when I am not signed in to Windows**.  Windows needs your Windows password for that, and keeps it; this app does not save it. The registration needs **Application** permissions with admin consent: Microsoft Graph `Sites.FullControl.All` and SharePoint `Sites.FullControl.All`, and the tenant ID must be a real tenant (not "common"). Forms, Flows, the Teams import, the followed-sites list and email notifications need a person and are not available in this mode. Created By and Modified By on copied items attribute to the app unless they are mapped.
 
 ### For administrators
+
+#### Getting a Teams or Slack webhook address
+
+A webhook address is a private web address that posts whatever is sent to it into one channel.  Teams or Slack creates it; nothing is registered for the app.
+
+**Microsoft Teams** (uses the Workflows app):
+
+1. Next to the channel's name, open **…** and choose **Workflows**.
+2. Pick the template for posting to a channel when a webhook request is received (for example **Send webhook alerts to a channel**).
+3. Confirm the team and channel, then create the workflow.
+4. Copy the web address it shows and paste it into the job.
+
+If you do not see Workflows or the template, your organization may have restricted it; ask your administrator.  The older channel *connectors* have been retired.
+
+**Slack:**
+
+1. Go to [api.slack.com/apps](https://api.slack.com/apps), choose **Create New App** > **From scratch**, and pick your workspace.
+2. Open **Incoming Webhooks** and turn it on.
+3. Click **Add New Webhook to Workspace** and choose the channel.
+4. Copy the address (it starts with `https://hooks.slack.com/`) and paste it into the job.
+
+In the **Save as job** window, the email address and the webhook address are under **Notifications (optional)**.
+
+Anyone who has the address can post to that channel, so treat it like a password.  To change it on an existing job, use **Saved jobs** > **Notifications...**.
 
 **Audit log.**  Every run adds one line to a CSV file: who ran it (Windows and Microsoft accounts), on which PC, when, from where to where, the options, the counts and the result.  This includes the Teams, Forms and Flows tools (not the rewriting of exported flow files) and saved jobs that could not run.  There are no file names in it.  The app never deletes it.  **History → Export audit log** saves all of it in one file.  To collect the logs of several PCs, choose an **Audit log folder** in Settings (**Logs and audit** tab), such as a network share: each PC and user writes its own file there, in addition to the local one.  If the folder cannot be reached, the run goes on and its report says so.
 

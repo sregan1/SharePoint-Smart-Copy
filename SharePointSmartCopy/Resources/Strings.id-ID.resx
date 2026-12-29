@@ -881,8 +881,8 @@
   <data name="Forms_TileTitle" xml:space="preserve"><value>Formulir</value></data>
   <data name="Forms_TileDesc" xml:space="preserve"><value>Salin Microsoft Forms dan ekspor responsnya</value></data>
   <data name="Forms_AutoTile" xml:space="preserve"><value>Alat Formulir</value></data>
-  <data name="Flows_Title" xml:space="preserve"><value>Tulis Ulang Alur untuk Target</value></data>
-  <data name="Flows_Subtitle" xml:space="preserve"><value>Perbarui paket Power Automate yang diekspor (.zip) agar mengarah ke target: situs, daftar, kolom, formulir yang disalin, dan domain email. Paket asli Anda tidak pernah diubah.</value></data>
+  <data name="Flows_Title" xml:space="preserve"><value>Salin Alur ke Target</value></data>
+  <data name="Flows_Subtitle" xml:space="preserve"><value>Salin alur Power Automate agar mengarah ke target: situs, daftar, kolom, formulir yang disalin, dan domain email. Alur dan paket asli Anda tidak pernah diubah.</value></data>
   <data name="Flows_Step1" xml:space="preserve"><value>1. Pilih paket alur yang diekspor</value></data>
   <data name="Flows_Step1Hint" xml:space="preserve"><value>Tambahkan paket alur (.zip) yang Anda ekspor dari Power Automate.</value></data>
   <data name="Flows_AddZips" xml:space="preserve"><value>Tambah file…</value></data>
@@ -1517,10 +1517,9 @@ Menyalin lagi akan membuat salinan kedua dari masing-masing. Lanjutkan?</value><
   <data name="Flows_Live_ModeLive" xml:space="preserve"><value>Salin dari lingkungan Power Automate</value></data>
   <data name="Flows_Live_ModeZip" xml:space="preserve"><value>Gunakan paket yang diekspor (.zip)</value></data>
   <data name="Flows_Live_Intro" xml:space="preserve"><value>Pilih alur di lingkungan sumber dan alat ini membuatnya di lingkungan target, yang sudah mengarah ke situs, daftar, dan formulir target. Alur dibuat dalam keadaan nonaktif, sehingga tidak ada yang berjalan sampai Anda meninjaunya.</value></data>
-  <data name="Flows_Live_LoadEnvs" xml:space="preserve"><value>Masuk dan muat lingkungan</value></data>
+  <data name="Flows_Live_LoadEnvs" xml:space="preserve"><value>Muat lingkungan</value></data>
   <data name="Flows_Live_FromEnv" xml:space="preserve"><value>Salin dari (lingkungan sumber)</value></data>
-  <data name="Flows_Live_SignInTarget" xml:space="preserve"><value>Masuk ke tenant target</value></data>
-  <data name="Flows_Live_TargetNeedsSignIn" xml:space="preserve"><value>Target adalah tenant yang berbeda: masuk ke sana dengan akun yang dapat membuat alur di sana, lalu pilih lingkungan.</value></data>
+  <data name="Flows_Live_SignInTarget" xml:space="preserve"><value>Ganti akun</value></data>
   <data name="Flows_Live_ToEnv" xml:space="preserve"><value>Salin ke (lingkungan target)</value></data>
   <data name="Flows_Live_SelectAll" xml:space="preserve"><value>Pilih semua</value></data>
   <data name="Flows_Live_SelectNone" xml:space="preserve"><value>Batalkan pilihan</value></data>
@@ -1606,8 +1605,6 @@ Menyalin lagi akan membuat salinan kedua dari masing-masing. Lanjutkan?</value><
   <data name="Flows_Live_What5" xml:space="preserve"><value>Periksa daftar di bawah, pilih tempat menyimpan laporan, lalu salin alur.</value></data>
   <data name="Flows_Live_Why5" xml:space="preserve"><value>Alat ini menerapkan pemetaan Anda pada salinan setiap alur dan membuatnya di lingkungan target dalam keadaan nonaktif, sehingga tidak ada yang berjalan sampai Anda meninjaunya. Alur asli Anda tidak diubah. Laporan tentang semua yang diubah, dilewati, atau masih perlu Anda tinjau disimpan di folder laporan. Setelah itu, buka setiap alur baru di Power Automate, perbaiki koneksi yang ditandai, lalu aktifkan.</value></data>
   <data name="Flows_Live_ReadyToCopy" xml:space="preserve"><value>Siap menyalin?</value></data>
-  <data name="Flows_Live_TargetEnvPlaceholderMulti" xml:space="preserve"><value>Masuk ke tenant target untuk menampilkan lingkungannya</value></data>
-  <data name="Flows_Live_TargetEnvPlaceholderSingle" xml:space="preserve"><value>Muat lingkungan terlebih dahulu</value></data>
   <data name="Flows_Live_NoTargetEnvs" xml:space="preserve"><value>Tidak ada lingkungan Power Automate yang ditemukan untuk akun target. Akun tersebut memerlukan lisensi Power Automate atau akses ke sebuah lingkungan di sana. Coba masuk lagi dengan akun lain.</value></data>
   <data name="Ui_StructSelectAll" xml:space="preserve"><value>Pilih semua</value></data>
   <data name="Ui_StructSelectNone" xml:space="preserve"><value>Hapus semua</value></data>
@@ -1924,8 +1921,7 @@ Kode keluar: 0 selesai, tidak ada yang gagal; 1 selesai, beberapa item gagal ata
   <data name="Ui_SaveJobName" xml:space="preserve"><value>Nama tugas</value></data>
   <data name="Ui_SaveJobNeedName" xml:space="preserve"><value>Beri nama tugas.</value></data>
   <data name="Ui_SaveJobReplace" xml:space="preserve"><value>Tugas bernama &quot;{0}&quot; sudah ada. Ganti?</value></data>
-  <data name="Ui_SaveJobNotify" xml:space="preserve"><value>Beri tahu saya saat proses tanpa pengawasan berakhir (opsional)</value></data>
-  <data name="Ui_SaveJobNotifyHelp" xml:space="preserve"><value>Alamat webhook masuk Microsoft Teams atau Slack tidak memerlukan pendaftaran apa pun. Email dikirim dari akun yang masuk dengan Microsoft Graph dan memerlukan izin delegasi opsional Mail.Send.</value></data>
+  <data name="Ui_SaveJobNotifyHelp" xml:space="preserve"><value>Email bersifat opsional. Email dikirim dari akun Anda dan memerlukan izin terdelegasi Mail.Send Microsoft Graph; semua yang lain berfungsi tanpanya.</value></data>
   <data name="Ui_SaveJobWebhook" xml:space="preserve"><value>Alamat webhook Teams atau Slack</value></data>
   <data name="Ui_SaveJobEmail" xml:space="preserve"><value>Alamat email</value></data>
   <data name="Ui_SaveJobOnlyProblems" xml:space="preserve"><value>Beri tahu saya hanya saat ada yang gagal atau tidak dapat dijalankan</value></data>
@@ -2421,4 +2417,13 @@ Simpan templat menulis file dengan tata letak ini sebagai awal. Ekspor CSV, di s
   <data name="Settings_TabLogs" xml:space="preserve"><value>Log dan audit</value></data>
   <data name="Settings_KeepHeader" xml:space="preserve"><value>Disimpan di PC ini</value></data>
   <data name="Ui_JobNotifications" xml:space="preserve"><value>Notifikasi...</value></data>
+  <data name="Flows_Live_SignInTo" xml:space="preserve"><value>Masuk ke {0}</value></data>
+  <data name="Flows_Live_NotSignedIn" xml:space="preserve"><value>Belum masuk</value></data>
+  <data name="Flows_Live_BrowserHint" xml:space="preserve"><value>Membuka browser Anda. Pilih akun yang dapat membuat alur di sana.</value></data>
+  <data name="Flows_Live_Header" xml:space="preserve"><value>Pilih alur yang akan disalin</value></data>
+  <data name="Flows_Live_What" xml:space="preserve"><value>Pilih lingkungan sumber dan target, lalu centang alur yang Anda inginkan.</value></data>
+  <data name="Flows_Live_Why" xml:space="preserve"><value>Alat membaca setiap alur yang dicentang dari lingkungan sumber untuk menemukan situs, daftar, kolom, dan formulir yang digunakan. Tidak ada yang dibuat di target sebelum langkah Tulis.</value></data>
+  <data name="Ui_SaveJobWebhookHelp" xml:space="preserve"><value>Alamat webhook masuk Microsoft Teams atau Slack memposting hasil ke sebuah saluran. Tidak perlu izin atau pendaftaran apa pun.</value></data>
+  <data name="Ui_SaveJobWebhookHow" xml:space="preserve"><value>Bagaimana cara mendapatkan alamat ini?</value></data>
+  <data name="Ui_SaveJobNotifications" xml:space="preserve"><value>Notifikasi (opsional)</value></data>
 </root>

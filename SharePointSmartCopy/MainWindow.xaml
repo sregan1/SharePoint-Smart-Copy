@@ -489,22 +489,25 @@
             <ItemsControl ItemsSource="{StaticResource WizardSteps}" HorizontalAlignment="Center">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
-                        <StackPanel Orientation="Horizontal"/>
+                        <UniformGrid Rows="1"/>
                     </ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate DataType="{x:Type models:StepInfo}">
-                        <StackPanel Orientation="Horizontal">
-                            <Border Height="2" Width="40" Background="{DynamicResource BorderLightBrush}"
-                                    VerticalAlignment="Top" Margin="4,13,4,0"
+                        <!-- Equal cells (see the panel above) with half a line on each side of the circle, so every line is the same length. -->
+                        <Grid MinWidth="108">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="36"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <Border Height="2" Background="{DynamicResource BorderLightBrush}" VerticalAlignment="Top" Margin="0,13,0,0"
                                     Visibility="{Binding Index, Converter={StaticResource IntToVis}}"/>
-                            <StackPanel>
+                            <Border Grid.Column="2" Height="2" Background="{DynamicResource BorderLightBrush}" VerticalAlignment="Top" Margin="0,13,0,0"
+                                    Visibility="{Binding IsFinal, Converter={StaticResource InvBoolToVis}}"/>
+                            <StackPanel Grid.ColumnSpan="3" Margin="6,0">
                                 <Border Style="{StaticResource StepBubble}">
                                     <TextBlock Style="{StaticResource StepBubbleText}"/>
                                 </Border>
                                 <TextBlock Text="{Binding Label}" Style="{StaticResource StepText}"/>
                             </StackPanel>
-                        </StackPanel>
+                        </Grid>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>

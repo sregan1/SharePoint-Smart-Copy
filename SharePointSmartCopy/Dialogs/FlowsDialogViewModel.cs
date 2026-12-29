@@ -55,9 +55,11 @@ public partial class FlowsDialogViewModel : ObservableObject
         LiveFlows.CollectionChanged += (_, _) => RaiseLiveSelectionChanged();
         TargetConn.PropertyChanged += (_, e) =>
         {
-            if (e.PropertyName == nameof(SideConnection.State)) { OnPropertyChanged(nameof(ShowSignInTargetFirst)); OnPropertyChanged(nameof(ShowChangeTarget)); OnPropertyChanged(nameof(CanNext)); }
+            if (e.PropertyName == nameof(SideConnection.State)) { OnPropertyChanged(nameof(ShowSignInTargetFirst)); OnPropertyChanged(nameof(ShowChangeTarget)); OnPropertyChanged(nameof(ShowLoadTarget)); OnPropertyChanged(nameof(CanNext)); }
         };
-        SourceConn.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(SideConnection.State)) OnPropertyChanged(nameof(ShowSignInSingle)); };
+        SourceConn.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(SideConnection.State)) RaiseSourceCard(); };
+        SourceEnvironments.CollectionChanged += (_, _) => OnPropertyChanged(nameof(ShowLoadSource));
+        TargetEnvironments.CollectionChanged += (_, _) => OnPropertyChanged(nameof(ShowLoadTarget));
         MatchSummary.PropertyChanged += (_, _) => OnPropertyChanged(nameof(HasMatchSummary));
     }
 
@@ -143,10 +145,22 @@ public partial class FlowsDialogViewModel : ObservableObject
     // ── Sites step ──
     // Which side is signing in right now ("source", "target" or ""), so that side's button shows Cancel instead.
     [ObservableProperty, NotifyPropertyChangedFor(nameof(ShowSignInSource), nameof(ShowCancelSource), nameof(ShowSignInTarget),
-        nameof(ShowCancelTarget), nameof(IsConnecting), nameof(ShowSignInTargetFirst), nameof(ShowChangeTarget), nameof(ShowSignInSingle))] private string _connectingSide = string.Empty;
+        nameof(ShowCancelTarget), nameof(IsConnecting), nameof(ShowSignInTargetFirst), nameof(ShowChangeTarget), nameof(ShowSignInSingle), nameof(ShowSignInSourceCard), nameof(ShowSwitchSource), nameof(ShowLoadSource), nameof(ShowLoadTarget))] private string _connectingSide = string.Empty;
     // Single tenant, nobody signed in yet: one "Sign in…" button (there is only one sign-in, shared by source and target).
     public bool ShowSignInSingle => IsSingleTenant && ConnectingSide != "source" && SourceConn.State != "Connected";
     public bool IsConnecting => ConnectingSide.Length > 0;
+    // Live copy's cards. "Load environments" is only the retry, for a signed-in side whose list is still empty.
+    public bool ShowSignInSourceCard => ConnectingSide != "source" && SourceConn.State != "Connected";
+    public bool ShowSwitchSource => ConnectingSide != "source" && SourceConn.State == "Connected";
+    public bool ShowLoadSource => ShowSwitchSource && SourceEnvironments.Count == 0;
+    public bool ShowLoadTarget => ShowChangeTarget && TargetEnvironments.Count == 0;
+    private void RaiseSourceCard()
+    {
+        OnPropertyChanged(nameof(ShowSignInSingle));
+        OnPropertyChanged(nameof(ShowSignInSourceCard));
+        OnPropertyChanged(nameof(ShowSwitchSource));
+        OnPropertyChanged(nameof(ShowLoadSource));
+    }
     public bool ShowSignInSource => IsMultiTenant && ConnectingSide != "source";
     public bool ShowCancelSource => ConnectingSide == "source";
     public bool ShowSignInTarget => IsMultiTenant && ConnectingSide != "target";

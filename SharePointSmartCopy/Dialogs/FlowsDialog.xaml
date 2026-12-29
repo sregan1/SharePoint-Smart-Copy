@@ -158,22 +158,25 @@
             <ItemsControl ItemsSource="{StaticResource FlowsSteps}" HorizontalAlignment="Center">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
-                        <StackPanel Orientation="Horizontal"/>
+                        <UniformGrid Rows="1"/>
                     </ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate DataType="{x:Type models:StepInfo}">
-                        <StackPanel Orientation="Horizontal">
-                            <Border Height="2" Width="44" Background="{DynamicResource BorderLightBrush}"
-                                    VerticalAlignment="Top" Margin="4,13,4,0"
+                        <!-- Equal cells (see the panel above) with half a line on each side of the circle, so every line is the same length. -->
+                        <Grid MinWidth="108">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="36"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <Border Height="2" Background="{DynamicResource BorderLightBrush}" VerticalAlignment="Top" Margin="0,13,0,0"
                                     Visibility="{Binding Index, Converter={StaticResource IntToVis}}"/>
-                            <StackPanel>
+                            <Border Grid.Column="2" Height="2" Background="{DynamicResource BorderLightBrush}" VerticalAlignment="Top" Margin="0,13,0,0"
+                                    Visibility="{Binding IsFinal, Converter={StaticResource InvBoolToVis}}"/>
+                            <StackPanel Grid.ColumnSpan="3" Margin="6,0">
                                 <Border Style="{StaticResource StepBubble}">
                                     <TextBlock Style="{StaticResource StepBubbleText}"/>
                                 </Border>
                                 <TextBlock Text="{Binding Label}" Style="{StaticResource StepText}"/>
                             </StackPanel>
-                        </StackPanel>
+                        </Grid>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
@@ -186,7 +189,10 @@
             <ScrollViewer Visibility="{Binding CurrentStep, Converter={StaticResource EqToVis}, ConverterParameter=0}"
                           VerticalScrollBarVisibility="Auto" AllowDrop="True" DragOver="Packages_DragOver" Drop="Packages_Drop">
                 <StackPanel Margin="0,0,12,0">
-                    <local:FlowStepIntro Title="{loc:Loc Flows_PackagesHeader}" What="{loc:Loc Flows_What1}" Why="{loc:Loc Flows_Why1}"/>
+                    <local:FlowStepIntro Title="{loc:Loc Flows_PackagesHeader}" What="{loc:Loc Flows_What1}" Why="{loc:Loc Flows_Why1}"
+                                         Visibility="{Binding IsZipSource, Converter={StaticResource BoolToVis}}"/>
+                    <local:FlowStepIntro Title="{loc:Loc Flows_Live_Header}" What="{loc:Loc Flows_Live_What}" Why="{loc:Loc Flows_Live_Why}"
+                                         Visibility="{Binding IsLiveSource, Converter={StaticResource BoolToVis}}"/>
 
                     <!-- Where the flows come from -->
                     <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
@@ -216,68 +222,107 @@
                         <Border Style="{StaticResource InfoBanner}" Padding="12,8">
                             <TextBlock TextWrapping="Wrap" FontSize="12" Text="{loc:Loc Flows_Live_Intro}"/>
                         </Border>
-                        <Button Style="{StaticResource PrimaryBtn}" Content="{loc:Loc Flows_Live_LoadEnvs}" Click="LoadEnvironments_Click"
-                                HorizontalAlignment="Left" Margin="0,12,0,0" IsEnabled="{Binding IsBusy, Converter={StaticResource InvBool}}"/>
-                        <Grid Margin="0,12,0,0" Visibility="{Binding HasLiveEnvironments, Converter={StaticResource BoolToVis}}">
+                        <Grid Margin="0,12,0,0">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="24"/>
+                                <ColumnDefinition Width="16"/>
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
-                            <StackPanel>
-                                <TextBlock Text="{loc:Loc Flows_Live_FromEnv}" Style="{StaticResource FieldLabel}"/>
-                                <ComboBox ItemsSource="{Binding SourceEnvironments}" DisplayMemberPath="DisplayName" SelectedItem="{Binding SourceEnv, Mode=TwoWay}"
-                                          IsEnabled="{Binding IsBusy, Converter={StaticResource InvBool}}" AutomationProperties.Name="{loc:Loc Flows_Live_FromEnv}"/>
-                            </StackPanel>
-                            <StackPanel Grid.Column="2">
-                                <TextBlock Text="{loc:Loc Flows_Live_ToEnv}" Style="{StaticResource FieldLabel}"/>
-                                <!-- An empty list says why, right inside the box, instead of showing nothing -->
-                                <Grid>
-                                    <ComboBox ItemsSource="{Binding TargetEnvironments}" DisplayMemberPath="DisplayName" SelectedItem="{Binding TargetEnv, Mode=TwoWay}"
-                                              IsEnabled="{Binding IsBusy, Converter={StaticResource InvBool}}" AutomationProperties.Name="{loc:Loc Flows_Live_ToEnv}"/>
-                                    <TextBlock Text="{loc:Loc Flows_Live_TargetEnvPlaceholderMulti}" IsHitTestVisible="False" VerticalAlignment="Center" Margin="10,0,34,0"
-                                               TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextPlaceholderBrush}">
+                            <Border Grid.Column="0" BorderThickness="1" CornerRadius="6" Padding="14,12"
+                                    Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderLightBrush}">
+                                <StackPanel>
+                                    <TextBlock Text="{loc:Loc Flows_PaneSource}" Style="{StaticResource SourceLabel}"/>
+                                    <TextBlock Text="{Binding SourceConn.Name}" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                    <TextBlock FontSize="12" TextWrapping="Wrap" Margin="0,2,0,0" Foreground="{DynamicResource TextSecondaryBrush}">
                                         <TextBlock.Style>
                                             <Style TargetType="TextBlock">
-                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                <Setter Property="Text" Value="{loc:Loc Flows_Live_NotSignedIn}"/>
                                                 <Style.Triggers>
-                                                    <MultiDataTrigger>
-                                                        <MultiDataTrigger.Conditions>
-                                                            <Condition Binding="{Binding TargetEnvironments.Count}" Value="0"/>
-                                                            <Condition Binding="{Binding IsMultiTenant}" Value="True"/>
-                                                        </MultiDataTrigger.Conditions>
-                                                        <Setter Property="Visibility" Value="Visible"/>
-                                                    </MultiDataTrigger>
+                                                    <DataTrigger Binding="{Binding SourceConn.State}" Value="Connected">
+                                                        <Setter Property="Text" Value="{Binding SourceConn.Account}"/>
+                                                    </DataTrigger>
                                                 </Style.Triggers>
                                             </Style>
                                         </TextBlock.Style>
                                     </TextBlock>
-                                    <TextBlock Text="{loc:Loc Flows_Live_TargetEnvPlaceholderSingle}" IsHitTestVisible="False" VerticalAlignment="Center" Margin="10,0,34,0"
-                                               TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextPlaceholderBrush}">
-                                        <TextBlock.Style>
-                                            <Style TargetType="TextBlock">
-                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                    <TextBlock Text="{Binding SourceConn.Note}" FontSize="12" TextWrapping="Wrap" Margin="0,6,0,0"
+                                               Visibility="{Binding SourceConn.HasNote, Converter={StaticResource BoolToVis}}"/>
+                                    <Button Style="{StaticResource PrimaryBtn}" Content="{Binding SourceConn.SignInText}" Click="ConnectSource_Click" HorizontalAlignment="Left" Margin="0,8,0,0"
+                                            Visibility="{Binding ShowSignInSourceCard, Converter={StaticResource BoolToVis}}"
+                                            IsEnabled="{Binding IsBusy, Converter={StaticResource InvBool}}"/>
+                                    <Button Style="{StaticResource SecondaryBtn}" Content="{loc:Loc Flows_Live_SignInTarget}" Click="ConnectSource_Click" HorizontalAlignment="Left" Margin="0,8,0,0"
+                                            Visibility="{Binding ShowSwitchSource, Converter={StaticResource BoolToVis}}"
+                                            IsEnabled="{Binding IsBusy, Converter={StaticResource InvBool}}"/>
+                                    <Button Style="{StaticResource SecondaryBtn}" Content="{loc:Loc Flows_CancelSignIn}" Click="CancelRun_Click" HorizontalAlignment="Left" Margin="0,8,0,0"
+                                            Visibility="{Binding ShowCancelSource, Converter={StaticResource BoolToVis}}"/>
+                                    <Button Style="{StaticResource SecondaryBtn}" Content="{loc:Loc Flows_Live_LoadEnvs}" Click="LoadEnvironments_Click" HorizontalAlignment="Left" Margin="0,8,0,0"
+                                            Visibility="{Binding ShowLoadSource, Converter={StaticResource BoolToVis}}"
+                                            IsEnabled="{Binding IsBusy, Converter={StaticResource InvBool}}"/>
+                                    <StackPanel Margin="0,12,0,0">
+                                        <StackPanel.Style>
+                                            <Style TargetType="StackPanel">
                                                 <Style.Triggers>
-                                                    <MultiDataTrigger>
-                                                        <MultiDataTrigger.Conditions>
-                                                            <Condition Binding="{Binding TargetEnvironments.Count}" Value="0"/>
-                                                            <Condition Binding="{Binding IsMultiTenant}" Value="False"/>
-                                                        </MultiDataTrigger.Conditions>
-                                                        <Setter Property="Visibility" Value="Visible"/>
-                                                    </MultiDataTrigger>
+                                                    <DataTrigger Binding="{Binding SourceEnvironments.Count}" Value="0">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                    </DataTrigger>
                                                 </Style.Triggers>
                                             </Style>
-                                        </TextBlock.Style>
-                                    </TextBlock>
-                                </Grid>
-                                <!-- Two tenants: the target is a separate sign-in -->
-                                <StackPanel Visibility="{Binding IsMultiTenant, Converter={StaticResource BoolToVis}}" Margin="0,6,0,0">
-                                    <Button Style="{StaticResource SecondaryBtn}" Content="{loc:Loc Flows_Live_SignInTarget}" Click="LiveSignInTarget_Click"
-                                            HorizontalAlignment="Left" IsEnabled="{Binding IsBusy, Converter={StaticResource InvBool}}"/>
-                                    <TextBlock Text="{loc:Loc Flows_Live_TargetNeedsSignIn}" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0"
-                                               Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                        </StackPanel.Style>
+                                        <TextBlock Text="{loc:Loc Flows_Live_FromEnv}" Style="{StaticResource FieldLabel}"/>
+                                        <ComboBox ItemsSource="{Binding SourceEnvironments}" DisplayMemberPath="DisplayName" SelectedItem="{Binding SourceEnv, Mode=TwoWay}"
+                                                  IsEnabled="{Binding IsBusy, Converter={StaticResource InvBool}}" AutomationProperties.Name="{loc:Loc Flows_Live_FromEnv}"/>
+                                    </StackPanel>
                                 </StackPanel>
-                            </StackPanel>
+                            </Border>
+                            <Border Grid.Column="2" BorderThickness="1" CornerRadius="6" Padding="14,12"
+                                    Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderLightBrush}">
+                                <StackPanel>
+                                    <TextBlock Text="{loc:Loc Flows_PaneTarget}" Style="{StaticResource TargetLabel}"/>
+                                    <TextBlock Text="{Binding TargetConn.Name}" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                    <TextBlock FontSize="12" TextWrapping="Wrap" Margin="0,2,0,0" Foreground="{DynamicResource TextSecondaryBrush}">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Text" Value="{loc:Loc Flows_Live_NotSignedIn}"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding TargetConn.State}" Value="Connected">
+                                                        <Setter Property="Text" Value="{Binding TargetConn.Account}"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                    <TextBlock Text="{Binding TargetConn.Note}" FontSize="12" TextWrapping="Wrap" Margin="0,6,0,0"
+                                               Visibility="{Binding TargetConn.HasNote, Converter={StaticResource BoolToVis}}"/>
+                                    <Button Style="{StaticResource PrimaryBtn}" Content="{Binding TargetConn.SignInText}" Click="LiveSignInTarget_Click" HorizontalAlignment="Left" Margin="0,8,0,0"
+                                            Visibility="{Binding ShowSignInTargetFirst, Converter={StaticResource BoolToVis}}"
+                                            IsEnabled="{Binding IsBusy, Converter={StaticResource InvBool}}"/>
+                                    <TextBlock Text="{loc:Loc Flows_Live_BrowserHint}" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0"
+                                               Foreground="{DynamicResource TextSecondaryBrush}"
+                                               Visibility="{Binding ShowSignInTargetFirst, Converter={StaticResource BoolToVis}}"/>
+                                    <Button Style="{StaticResource SecondaryBtn}" Content="{loc:Loc Flows_Live_SignInTarget}" Click="ConnectTarget_Click" HorizontalAlignment="Left" Margin="0,8,0,0"
+                                            Visibility="{Binding ShowChangeTarget, Converter={StaticResource BoolToVis}}"
+                                            IsEnabled="{Binding IsBusy, Converter={StaticResource InvBool}}"/>
+                                    <Button Style="{StaticResource SecondaryBtn}" Content="{loc:Loc Flows_CancelSignIn}" Click="CancelRun_Click" HorizontalAlignment="Left" Margin="0,8,0,0"
+                                            Visibility="{Binding ShowCancelTarget, Converter={StaticResource BoolToVis}}"/>
+                                    <Button Style="{StaticResource SecondaryBtn}" Content="{loc:Loc Flows_Live_LoadEnvs}" Click="LiveLoadTarget_Click" HorizontalAlignment="Left" Margin="0,8,0,0"
+                                            Visibility="{Binding ShowLoadTarget, Converter={StaticResource BoolToVis}}"
+                                            IsEnabled="{Binding IsBusy, Converter={StaticResource InvBool}}"/>
+                                    <StackPanel Margin="0,12,0,0">
+                                        <StackPanel.Style>
+                                            <Style TargetType="StackPanel">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding TargetEnvironments.Count}" Value="0">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </StackPanel.Style>
+                                        <TextBlock Text="{loc:Loc Flows_Live_ToEnv}" Style="{StaticResource FieldLabel}"/>
+                                        <ComboBox ItemsSource="{Binding TargetEnvironments}" DisplayMemberPath="DisplayName" SelectedItem="{Binding TargetEnv, Mode=TwoWay}"
+                                                  IsEnabled="{Binding IsBusy, Converter={StaticResource InvBool}}" AutomationProperties.Name="{loc:Loc Flows_Live_ToEnv}"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
                         </Grid>
                         <TextBlock FontSize="12" Margin="0,8,0,0" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}"
                                    Text="{Binding LiveStatusText}"/>

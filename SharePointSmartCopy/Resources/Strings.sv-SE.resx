@@ -881,8 +881,8 @@
   <data name="Forms_TileTitle" xml:space="preserve"><value>Formulär</value></data>
   <data name="Forms_TileDesc" xml:space="preserve"><value>Kopiera Microsoft Forms och exportera deras svar</value></data>
   <data name="Forms_AutoTile" xml:space="preserve"><value>Formulärverktyg</value></data>
-  <data name="Flows_Title" xml:space="preserve"><value>Skriv om flöden för målet</value></data>
-  <data name="Flows_Subtitle" xml:space="preserve"><value>Uppdatera exporterade Power Automate-paket (.zip) så att de pekar på målet: webbplatser, listor, kolumner, kopierade formulär och e-postdomäner. Dina ursprungliga paket ändras aldrig.</value></data>
+  <data name="Flows_Title" xml:space="preserve"><value>Kopiera flöden till målet</value></data>
+  <data name="Flows_Subtitle" xml:space="preserve"><value>Kopiera Power Automate-flöden så att de pekar på målet: webbplatser, listor, kolumner, kopierade formulär och e-postdomäner. Dina ursprungliga flöden och paket ändras aldrig.</value></data>
   <data name="Flows_Step1" xml:space="preserve"><value>1. Välj exporterade flödespaket</value></data>
   <data name="Flows_Step1Hint" xml:space="preserve"><value>Lägg till de flödespaket (.zip) som du exporterade från Power Automate.</value></data>
   <data name="Flows_AddZips" xml:space="preserve"><value>Lägg till filer…</value></data>
@@ -1517,10 +1517,9 @@ Om du kopierar igen skapas en andra kopia av varje. Fortsätta?</value></data>
   <data name="Flows_Live_ModeLive" xml:space="preserve"><value>Kopiera från en Power Automate-miljö</value></data>
   <data name="Flows_Live_ModeZip" xml:space="preserve"><value>Använd exporterade paket (.zip)</value></data>
   <data name="Flows_Live_Intro" xml:space="preserve"><value>Välj flöden i källmiljön så skapar verktyget dem i målmiljön, redan riktade mot målets webbplatser, listor och formulär. Flöden skapas avstängda, så ingenting körs förrän du har granskat det.</value></data>
-  <data name="Flows_Live_LoadEnvs" xml:space="preserve"><value>Logga in och läs in miljöer</value></data>
+  <data name="Flows_Live_LoadEnvs" xml:space="preserve"><value>Läs in miljöer</value></data>
   <data name="Flows_Live_FromEnv" xml:space="preserve"><value>Kopiera från (källmiljö)</value></data>
-  <data name="Flows_Live_SignInTarget" xml:space="preserve"><value>Logga in på målklientorganisationen</value></data>
-  <data name="Flows_Live_TargetNeedsSignIn" xml:space="preserve"><value>Målet är en annan klientorganisation: logga in på den med ett konto som kan skapa flöden där och välj sedan miljö.</value></data>
+  <data name="Flows_Live_SignInTarget" xml:space="preserve"><value>Byt konto</value></data>
   <data name="Flows_Live_ToEnv" xml:space="preserve"><value>Kopiera till (målmiljö)</value></data>
   <data name="Flows_Live_SelectAll" xml:space="preserve"><value>Markera alla</value></data>
   <data name="Flows_Live_SelectNone" xml:space="preserve"><value>Avmarkera alla</value></data>
@@ -1606,8 +1605,6 @@ Om du kopierar igen skapas en andra kopia av varje. Fortsätta?</value></data>
   <data name="Flows_Live_What5" xml:space="preserve"><value>Kontrollera listan nedan, välj var rapporten ska sparas och kopiera sedan flödena.</value></data>
   <data name="Flows_Live_Why5" xml:space="preserve"><value>Verktyget tillämpar din mappning på en kopia av varje flöde och skapar det i målmiljön, avstängt, så ingenting körs förrän du har granskat det. Dina ursprungliga flöden ändras inte. En rapport över allt som ändrades, utelämnades eller fortfarande behöver granskas sparas i rapportmappen. Öppna sedan varje nytt flöde i Power Automate, åtgärda eventuell markerad anslutning och slå på det.</value></data>
   <data name="Flows_Live_ReadyToCopy" xml:space="preserve"><value>Redo att kopiera?</value></data>
-  <data name="Flows_Live_TargetEnvPlaceholderMulti" xml:space="preserve"><value>Logga in på målklientorganisationen för att visa dess miljöer</value></data>
-  <data name="Flows_Live_TargetEnvPlaceholderSingle" xml:space="preserve"><value>Läs in miljöerna först</value></data>
   <data name="Flows_Live_NoTargetEnvs" xml:space="preserve"><value>Inga Power Automate-miljöer hittades för målkontot. Det behöver en Power Automate-licens eller åtkomst till en miljö där. Försök logga in igen med ett annat konto.</value></data>
   <data name="Ui_StructSelectAll" xml:space="preserve"><value>Markera alla</value></data>
   <data name="Ui_StructSelectNone" xml:space="preserve"><value>Avmarkera alla</value></data>
@@ -1924,8 +1921,7 @@ Avslutskoder: 0 klart, inget misslyckades; 1 klart, vissa objekt misslyckades el
   <data name="Ui_SaveJobName" xml:space="preserve"><value>Jobbnamn</value></data>
   <data name="Ui_SaveJobNeedName" xml:space="preserve"><value>Ge jobbet ett namn.</value></data>
   <data name="Ui_SaveJobReplace" xml:space="preserve"><value>Ett jobb med namnet &quot;{0}&quot; finns redan. Vill du ersätta det?</value></data>
-  <data name="Ui_SaveJobNotify" xml:space="preserve"><value>Meddela mig när en obevakad körning slutar (valfritt)</value></data>
-  <data name="Ui_SaveJobNotifyHelp" xml:space="preserve"><value>En inkommande webhook-adress för Microsoft Teams eller Slack kräver ingen registrering. E-post skickas från det inloggade kontot med Microsoft Graph och kräver den valfria delegerade behörigheten Mail.Send.</value></data>
+  <data name="Ui_SaveJobNotifyHelp" xml:space="preserve"><value>E-post är valfritt. Den skickas från ditt konto och kräver den delegerade Microsoft Graph-behörigheten Mail.Send; allt annat fungerar utan den.</value></data>
   <data name="Ui_SaveJobWebhook" xml:space="preserve"><value>Webhook-adress för Teams eller Slack</value></data>
   <data name="Ui_SaveJobEmail" xml:space="preserve"><value>E-postadress</value></data>
   <data name="Ui_SaveJobOnlyProblems" xml:space="preserve"><value>Meddela mig bara när något misslyckades eller inte kunde köras</value></data>
@@ -2421,4 +2417,13 @@ Spara mall skriver en fil med den här layouten att utgå från. Exportera CSV, 
   <data name="Settings_TabLogs" xml:space="preserve"><value>Loggar och granskning</value></data>
   <data name="Settings_KeepHeader" xml:space="preserve"><value>Sparas på den här datorn</value></data>
   <data name="Ui_JobNotifications" xml:space="preserve"><value>Aviseringar...</value></data>
+  <data name="Flows_Live_SignInTo" xml:space="preserve"><value>Logga in på {0}</value></data>
+  <data name="Flows_Live_NotSignedIn" xml:space="preserve"><value>Inte inloggad</value></data>
+  <data name="Flows_Live_BrowserHint" xml:space="preserve"><value>Öppnar webbläsaren. Välj ett konto som kan skapa flöden där.</value></data>
+  <data name="Flows_Live_Header" xml:space="preserve"><value>Välj flöden att kopiera</value></data>
+  <data name="Flows_Live_What" xml:space="preserve"><value>Välj käll- och målmiljö och markera sedan de flöden du vill ha.</value></data>
+  <data name="Flows_Live_Why" xml:space="preserve"><value>Verktyget läser varje markerat flöde från källmiljön för att hitta de webbplatser, listor, kolumner och formulär det använder. Inget skapas i målet före skrivsteget.</value></data>
+  <data name="Ui_SaveJobWebhookHelp" xml:space="preserve"><value>En inkommande webhook-adress för Microsoft Teams eller Slack publicerar resultatet i en kanal. Den kräver varken behörighet eller registrering.</value></data>
+  <data name="Ui_SaveJobWebhookHow" xml:space="preserve"><value>Hur får jag den här adressen?</value></data>
+  <data name="Ui_SaveJobNotifications" xml:space="preserve"><value>Aviseringar (valfritt)</value></data>
 </root>

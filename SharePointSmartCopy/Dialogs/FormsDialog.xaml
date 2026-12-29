@@ -15,6 +15,7 @@
         <conv:InvertBoolConverter x:Key="InvBool"/>
         <conv:IntToVisibilityConverter x:Key="IntToVis"/>
         <conv:EqualToVisibilityConverter x:Key="EqToVis"/>
+        <conv:BoolToVisibilityConverter x:Key="InvBoolToVis" Invert="True"/>
         <conv:MultiEqualToBoolConverter x:Key="MultiEqual"/>
         <conv:MultiGreaterThanToBoolConverter x:Key="MultiGreater"/>
 
@@ -167,22 +168,25 @@
             <ItemsControl ItemsSource="{StaticResource FormsSteps}" HorizontalAlignment="Center">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
-                        <StackPanel Orientation="Horizontal"/>
+                        <UniformGrid Rows="1"/>
                     </ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate DataType="{x:Type models:StepInfo}">
-                        <StackPanel Orientation="Horizontal" AutomationProperties.Name="{Binding Label}">
-                            <Border Height="2" Width="40" Background="{DynamicResource BorderLightBrush}"
-                                    VerticalAlignment="Top" Margin="4,13,4,0"
+                        <!-- Equal cells (see the panel above) with half a line on each side of the circle, so every line is the same length. -->
+                        <Grid MinWidth="108" AutomationProperties.Name="{Binding Label}">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="36"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <Border Height="2" Background="{DynamicResource BorderLightBrush}" VerticalAlignment="Top" Margin="0,13,0,0"
                                     Visibility="{Binding Index, Converter={StaticResource IntToVis}}"/>
-                            <StackPanel>
+                            <Border Grid.Column="2" Height="2" Background="{DynamicResource BorderLightBrush}" VerticalAlignment="Top" Margin="0,13,0,0"
+                                    Visibility="{Binding IsFinal, Converter={StaticResource InvBoolToVis}}"/>
+                            <StackPanel Grid.ColumnSpan="3" Margin="6,0">
                                 <Border Style="{StaticResource StepBubble}">
                                     <TextBlock Style="{StaticResource StepBubbleText}"/>
                                 </Border>
                                 <TextBlock Text="{Binding Label}" Style="{StaticResource StepText}"/>
                             </StackPanel>
-                        </StackPanel>
+                        </Grid>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>

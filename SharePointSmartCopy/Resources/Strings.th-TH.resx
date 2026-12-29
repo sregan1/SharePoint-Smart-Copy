@@ -881,8 +881,8 @@
   <data name="Forms_TileTitle" xml:space="preserve"><value>ฟอร์ม</value></data>
   <data name="Forms_TileDesc" xml:space="preserve"><value>คัดลอก Microsoft Forms และส่งออกการตอบกลับ</value></data>
   <data name="Forms_AutoTile" xml:space="preserve"><value>เครื่องมือฟอร์ม</value></data>
-  <data name="Flows_Title" xml:space="preserve"><value>เขียนโฟลว์ใหม่สำหรับปลายทาง</value></data>
-  <data name="Flows_Subtitle" xml:space="preserve"><value>อัปเดตแพ็กเกจ Power Automate (.zip) ที่ส่งออกให้ชี้ไปยังปลายทาง: ไซต์ รายการ คอลัมน์ ฟอร์มที่คัดลอก และโดเมนอีเมล แพ็กเกจต้นฉบับของคุณจะไม่ถูกเปลี่ยนแปลง</value></data>
+  <data name="Flows_Title" xml:space="preserve"><value>คัดลอกโฟลว์ไปยังปลายทาง</value></data>
+  <data name="Flows_Subtitle" xml:space="preserve"><value>คัดลอกโฟลว์ Power Automate ให้ชี้ไปยังปลายทาง: ไซต์ รายการ คอลัมน์ แบบฟอร์มที่คัดลอก และโดเมนอีเมล โฟลว์และแพ็กเกจต้นฉบับจะไม่ถูกเปลี่ยนแปลง</value></data>
   <data name="Flows_Step1" xml:space="preserve"><value>1. เลือกแพ็กเกจโฟลว์ที่ส่งออก</value></data>
   <data name="Flows_Step1Hint" xml:space="preserve"><value>เพิ่มแพ็กเกจโฟลว์ (.zip) ที่คุณส่งออกจาก Power Automate</value></data>
   <data name="Flows_AddZips" xml:space="preserve"><value>เพิ่มไฟล์…</value></data>
@@ -1517,10 +1517,9 @@
   <data name="Flows_Live_ModeLive" xml:space="preserve"><value>คัดลอกจากสภาพแวดล้อม Power Automate</value></data>
   <data name="Flows_Live_ModeZip" xml:space="preserve"><value>ใช้แพ็กเกจที่ส่งออก (.zip)</value></data>
   <data name="Flows_Live_Intro" xml:space="preserve"><value>เลือกโฟลว์ในสภาพแวดล้อมต้นทาง แล้วเครื่องมือจะสร้างโฟลว์เหล่านั้นในสภาพแวดล้อมปลายทาง โดยชี้ไปยังไซต์ รายการ และฟอร์มของปลายทางอยู่แล้ว โฟลว์จะถูกสร้างแบบปิดอยู่ จึงไม่มีอะไรทำงานจนกว่าคุณจะตรวจสอบ</value></data>
-  <data name="Flows_Live_LoadEnvs" xml:space="preserve"><value>ลงชื่อเข้าใช้และโหลดสภาพแวดล้อม</value></data>
+  <data name="Flows_Live_LoadEnvs" xml:space="preserve"><value>โหลดสภาพแวดล้อม</value></data>
   <data name="Flows_Live_FromEnv" xml:space="preserve"><value>คัดลอกจาก (สภาพแวดล้อมต้นทาง)</value></data>
-  <data name="Flows_Live_SignInTarget" xml:space="preserve"><value>ลงชื่อเข้าใช้ผู้เช่าปลายทาง</value></data>
-  <data name="Flows_Live_TargetNeedsSignIn" xml:space="preserve"><value>ปลายทางเป็นผู้เช่าอื่น: ลงชื่อเข้าใช้ด้วยบัญชีที่สร้างโฟลว์ที่นั่นได้ แล้วเลือกสภาพแวดล้อม</value></data>
+  <data name="Flows_Live_SignInTarget" xml:space="preserve"><value>สลับบัญชี</value></data>
   <data name="Flows_Live_ToEnv" xml:space="preserve"><value>คัดลอกไปยัง (สภาพแวดล้อมปลายทาง)</value></data>
   <data name="Flows_Live_SelectAll" xml:space="preserve"><value>เลือกทั้งหมด</value></data>
   <data name="Flows_Live_SelectNone" xml:space="preserve"><value>ไม่เลือกเลย</value></data>
@@ -1606,8 +1605,6 @@
   <data name="Flows_Live_What5" xml:space="preserve"><value>ตรวจสอบรายการด้านล่าง เลือกตำแหน่งที่จะบันทึกรายงาน แล้วคัดลอกโฟลว์</value></data>
   <data name="Flows_Live_Why5" xml:space="preserve"><value>เครื่องมือจะนำการแมปของคุณไปใช้กับสำเนาของแต่ละโฟลว์ และสร้างในสภาพแวดล้อมปลายทางแบบปิดอยู่ จึงไม่มีอะไรทำงานจนกว่าคุณจะตรวจสอบ โฟลว์ต้นฉบับของคุณจะไม่ถูกเปลี่ยนแปลง รายงานของทุกสิ่งที่เปลี่ยนแปลง ละไว้ หรือยังต้องตรวจสอบ จะถูกบันทึกในโฟลเดอร์รายงาน หลังจากนั้น ให้เปิดแต่ละโฟลว์ใหม่ใน Power Automate แก้ไขการเชื่อมต่อที่ถูกทำเครื่องหมาย แล้วเปิดโฟลว์</value></data>
   <data name="Flows_Live_ReadyToCopy" xml:space="preserve"><value>พร้อมคัดลอกหรือยัง</value></data>
-  <data name="Flows_Live_TargetEnvPlaceholderMulti" xml:space="preserve"><value>ลงชื่อเข้าใช้ผู้เช่าปลายทางเพื่อแสดงรายการสภาพแวดล้อม</value></data>
-  <data name="Flows_Live_TargetEnvPlaceholderSingle" xml:space="preserve"><value>โหลดสภาพแวดล้อมก่อน</value></data>
   <data name="Flows_Live_NoTargetEnvs" xml:space="preserve"><value>ไม่พบสภาพแวดล้อม Power Automate สำหรับบัญชีปลายทาง ต้องมีใบอนุญาต Power Automate หรือสิทธิ์เข้าถึงสภาพแวดล้อมที่นั่น ลองลงชื่อเข้าใช้อีกครั้งด้วยบัญชีอื่น</value></data>
   <data name="Ui_StructSelectAll" xml:space="preserve"><value>เลือกทั้งหมด</value></data>
   <data name="Ui_StructSelectNone" xml:space="preserve"><value>ล้างทั้งหมด</value></data>
@@ -1924,8 +1921,7 @@ SharePointSmartCopy.exe --list-jobs                          แสดงรา�
   <data name="Ui_SaveJobName" xml:space="preserve"><value>ชื่องาน</value></data>
   <data name="Ui_SaveJobNeedName" xml:space="preserve"><value>ตั้งชื่อให้งาน</value></data>
   <data name="Ui_SaveJobReplace" xml:space="preserve"><value>มีงานชื่อ &quot;{0}&quot; อยู่แล้ว แทนที่หรือไม่</value></data>
-  <data name="Ui_SaveJobNotify" xml:space="preserve"><value>แจ้งฉันเมื่อการเรียกใช้แบบไม่มีผู้ดูแลสิ้นสุด (ไม่บังคับ)</value></data>
-  <data name="Ui_SaveJobNotifyHelp" xml:space="preserve"><value>ที่อยู่เว็บฮุกขาเข้าของ Microsoft Teams หรือ Slack ไม่ต้องลงทะเบียนอะไร อีเมลจะส่งจากบัญชีที่ลงชื่อเข้าใช้ด้วย Microsoft Graph และต้องใช้สิทธิ์ที่มอบหมายแบบไม่บังคับ Mail.Send</value></data>
+  <data name="Ui_SaveJobNotifyHelp" xml:space="preserve"><value>อีเมลเป็นตัวเลือก ส่งจากบัญชีของคุณและต้องใช้สิทธิ์แบบมอบหมาย Mail.Send ของ Microsoft Graph ส่วนอื่นทั้งหมดใช้งานได้โดยไม่ต้องมีสิทธิ์นี้</value></data>
   <data name="Ui_SaveJobWebhook" xml:space="preserve"><value>ที่อยู่เว็บฮุก Teams หรือ Slack</value></data>
   <data name="Ui_SaveJobEmail" xml:space="preserve"><value>ที่อยู่อีเมล</value></data>
   <data name="Ui_SaveJobOnlyProblems" xml:space="preserve"><value>แจ้งฉันเฉพาะเมื่อมีสิ่งที่ล้มเหลวหรือไม่สามารถเรียกใช้ได้</value></data>
@@ -2421,4 +2417,13 @@ Save template เขียนไฟล์ที่มีรูปแบบนี
   <data name="Settings_TabLogs" xml:space="preserve"><value>บันทึกและการตรวจสอบ</value></data>
   <data name="Settings_KeepHeader" xml:space="preserve"><value>เก็บไว้ในพีซีเครื่องนี้</value></data>
   <data name="Ui_JobNotifications" xml:space="preserve"><value>การแจ้งเตือน...</value></data>
+  <data name="Flows_Live_SignInTo" xml:space="preserve"><value>ลงชื่อเข้าใช้ {0}</value></data>
+  <data name="Flows_Live_NotSignedIn" xml:space="preserve"><value>ยังไม่ได้ลงชื่อเข้าใช้</value></data>
+  <data name="Flows_Live_BrowserHint" xml:space="preserve"><value>เปิดเบราว์เซอร์ของคุณ เลือกบัญชีที่สร้างโฟลว์ที่นั่นได้</value></data>
+  <data name="Flows_Live_Header" xml:space="preserve"><value>เลือกโฟลว์ที่จะคัดลอก</value></data>
+  <data name="Flows_Live_What" xml:space="preserve"><value>เลือกสภาพแวดล้อมต้นทางและปลายทาง จากนั้นทำเครื่องหมายโฟลว์ที่ต้องการ</value></data>
+  <data name="Flows_Live_Why" xml:space="preserve"><value>เครื่องมือจะอ่านโฟลว์ที่เลือกแต่ละรายการจากสภาพแวดล้อมต้นทางเพื่อค้นหาไซต์ รายการ คอลัมน์ และแบบฟอร์มที่ใช้ จะไม่มีการสร้างสิ่งใดในปลายทางจนกว่าจะถึงขั้นตอนการเขียน</value></data>
+  <data name="Ui_SaveJobWebhookHelp" xml:space="preserve"><value>ที่อยู่ webhook ขาเข้าของ Microsoft Teams หรือ Slack จะโพสต์ผลลัพธ์ลงในแชนเนล ไม่ต้องใช้สิทธิ์หรือลงทะเบียนใด ๆ</value></data>
+  <data name="Ui_SaveJobWebhookHow" xml:space="preserve"><value>จะรับที่อยู่นี้ได้อย่างไร</value></data>
+  <data name="Ui_SaveJobNotifications" xml:space="preserve"><value>การแจ้งเตือน (ไม่บังคับ)</value></data>
 </root>

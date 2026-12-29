@@ -881,8 +881,8 @@
   <data name="Forms_TileTitle" xml:space="preserve"><value>表单</value></data>
   <data name="Forms_TileDesc" xml:space="preserve"><value>复制 Microsoft Forms 并导出其响应</value></data>
   <data name="Forms_AutoTile" xml:space="preserve"><value>表单工具</value></data>
-  <data name="Flows_Title" xml:space="preserve"><value>为目标重写流</value></data>
-  <data name="Flows_Subtitle" xml:space="preserve"><value>更新导出的 Power Automate 包 (.zip),使其指向目标: 站点、列表、列、已复制的表单和电子邮件域。您的原始包不会被更改。</value></data>
+  <data name="Flows_Title" xml:space="preserve"><value>将流复制到目标</value></data>
+  <data name="Flows_Subtitle" xml:space="preserve"><value>复制 Power Automate 流，使其指向目标：网站、列表、列、已复制的表单和电子邮件域。原始流和包永远不会被更改。</value></data>
   <data name="Flows_Step1" xml:space="preserve"><value>1. 选择导出的流包</value></data>
   <data name="Flows_Step1Hint" xml:space="preserve"><value>添加您从 Power Automate 导出的流包 (.zip)。</value></data>
   <data name="Flows_AddZips" xml:space="preserve"><value>添加文件…</value></data>
@@ -1517,10 +1517,9 @@
   <data name="Flows_Live_ModeLive" xml:space="preserve"><value>从 Power Automate 环境复制</value></data>
   <data name="Flows_Live_ModeZip" xml:space="preserve"><value>使用导出的包(.zip)</value></data>
   <data name="Flows_Live_Intro" xml:space="preserve"><value>在源环境中选择流,工具会在目标环境中创建它们,并使其已指向目标的站点、列表和表单。流创建后处于关闭状态,因此在你检查之前不会运行任何内容。</value></data>
-  <data name="Flows_Live_LoadEnvs" xml:space="preserve"><value>登录并加载环境</value></data>
+  <data name="Flows_Live_LoadEnvs" xml:space="preserve"><value>加载环境</value></data>
   <data name="Flows_Live_FromEnv" xml:space="preserve"><value>复制自(源环境)</value></data>
-  <data name="Flows_Live_SignInTarget" xml:space="preserve"><value>登录目标租户</value></data>
-  <data name="Flows_Live_TargetNeedsSignIn" xml:space="preserve"><value>目标是另一个租户: 请使用可在该租户中创建流的帐户登录,然后选择环境。</value></data>
+  <data name="Flows_Live_SignInTarget" xml:space="preserve"><value>切换帐户</value></data>
   <data name="Flows_Live_ToEnv" xml:space="preserve"><value>复制到(目标环境)</value></data>
   <data name="Flows_Live_SelectAll" xml:space="preserve"><value>全选</value></data>
   <data name="Flows_Live_SelectNone" xml:space="preserve"><value>全部不选</value></data>
@@ -1606,8 +1605,6 @@
   <data name="Flows_Live_What5" xml:space="preserve"><value>检查下面的列表,选择报告的保存位置,然后复制流。</value></data>
   <data name="Flows_Live_Why5" xml:space="preserve"><value>该工具会将你的映射应用于每个流的副本,并以关闭状态在目标环境中创建它,因此在你检查之前不会运行任何内容。你的原始流不会被更改。所有已更改、已省略或仍需检查的内容的报告会保存在报告文件夹中。之后,在 Power Automate 中打开每个新流,修复其标记的任何连接,然后将其打开。</value></data>
   <data name="Flows_Live_ReadyToCopy" xml:space="preserve"><value>准备复制?</value></data>
-  <data name="Flows_Live_TargetEnvPlaceholderMulti" xml:space="preserve"><value>登录目标租户以列出其环境</value></data>
-  <data name="Flows_Live_TargetEnvPlaceholderSingle" xml:space="preserve"><value>请先加载环境</value></data>
   <data name="Flows_Live_NoTargetEnvs" xml:space="preserve"><value>未找到目标帐户的 Power Automate 环境。它需要 Power Automate 许可证或对该处环境的访问权限。请尝试使用其他帐户重新登录。</value></data>
   <data name="Ui_StructSelectAll" xml:space="preserve"><value>全选</value></data>
   <data name="Ui_StructSelectNone" xml:space="preserve"><value>全部清除</value></data>
@@ -1924,8 +1921,7 @@ SharePointSmartCopy.exe --list-jobs                          列出已保存的�
   <data name="Ui_SaveJobName" xml:space="preserve"><value>作业名称</value></data>
   <data name="Ui_SaveJobNeedName" xml:space="preserve"><value>请为作业命名。</value></data>
   <data name="Ui_SaveJobReplace" xml:space="preserve"><value>名为“{0}”的作业已存在。要替换它吗?</value></data>
-  <data name="Ui_SaveJobNotify" xml:space="preserve"><value>无人值守运行结束时通知我(可选)</value></data>
-  <data name="Ui_SaveJobNotifyHelp" xml:space="preserve"><value>Microsoft Teams 或 Slack 传入 Webhook 地址无需注册任何内容。电子邮件将由已登录的帐户通过 Microsoft Graph 发送,并需要可选的委托权限 Mail.Send。</value></data>
+  <data name="Ui_SaveJobNotifyHelp" xml:space="preserve"><value>电子邮件为可选项。邮件从你的帐户发送，需要 Microsoft Graph 委托权限 Mail.Send；其他功能无需该权限。</value></data>
   <data name="Ui_SaveJobWebhook" xml:space="preserve"><value>Teams 或 Slack Webhook 地址</value></data>
   <data name="Ui_SaveJobEmail" xml:space="preserve"><value>电子邮件地址</value></data>
   <data name="Ui_SaveJobOnlyProblems" xml:space="preserve"><value>仅在出现失败或无法运行时通知我</value></data>
@@ -2421,4 +2417,13 @@ Target:要复制到的现有站点的完整地址。留空则使用目标上的�
   <data name="Settings_TabLogs" xml:space="preserve"><value>日志和审核</value></data>
   <data name="Settings_KeepHeader" xml:space="preserve"><value>保留在此电脑上</value></data>
   <data name="Ui_JobNotifications" xml:space="preserve"><value>通知...</value></data>
+  <data name="Flows_Live_SignInTo" xml:space="preserve"><value>登录到 {0}</value></data>
+  <data name="Flows_Live_NotSignedIn" xml:space="preserve"><value>未登录</value></data>
+  <data name="Flows_Live_BrowserHint" xml:space="preserve"><value>将打开浏览器。请选择可在其中创建流的帐户。</value></data>
+  <data name="Flows_Live_Header" xml:space="preserve"><value>选择要复制的流</value></data>
+  <data name="Flows_Live_What" xml:space="preserve"><value>选择源环境和目标环境，然后勾选所需的流。</value></data>
+  <data name="Flows_Live_Why" xml:space="preserve"><value>该工具从源环境读取每个勾选的流，以查找其使用的网站、列表、列和表单。在写入步骤之前，不会在目标中创建任何内容。</value></data>
+  <data name="Ui_SaveJobWebhookHelp" xml:space="preserve"><value>Microsoft Teams 或 Slack 的传入 Webhook 地址会将结果发布到频道。无需任何权限或注册。</value></data>
+  <data name="Ui_SaveJobWebhookHow" xml:space="preserve"><value>如何获取此地址？</value></data>
+  <data name="Ui_SaveJobNotifications" xml:space="preserve"><value>通知（可选）</value></data>
 </root>

@@ -881,8 +881,8 @@
   <data name="Forms_TileTitle" xml:space="preserve"><value>表單</value></data>
   <data name="Forms_TileDesc" xml:space="preserve"><value>複製 Microsoft Forms 並匯出其回應</value></data>
   <data name="Forms_AutoTile" xml:space="preserve"><value>表單工具</value></data>
-  <data name="Flows_Title" xml:space="preserve"><value>為目標重寫流程</value></data>
-  <data name="Flows_Subtitle" xml:space="preserve"><value>更新匯出的 Power Automate 封裝 (.zip),使其指向目標: 網站、清單、欄、已複製的表單與電子郵件網域。您的原始封裝不會被變更。</value></data>
+  <data name="Flows_Title" xml:space="preserve"><value>將流程複製到目標</value></data>
+  <data name="Flows_Subtitle" xml:space="preserve"><value>複製 Power Automate 流程，使其指向目標：網站、清單、欄位、已複製的表單和電子郵件網域。原始流程和套件永遠不會變更。</value></data>
   <data name="Flows_Step1" xml:space="preserve"><value>1. 選擇匯出的流程封裝</value></data>
   <data name="Flows_Step1Hint" xml:space="preserve"><value>新增您從 Power Automate 匯出的流程封裝 (.zip)。</value></data>
   <data name="Flows_AddZips" xml:space="preserve"><value>新增檔案…</value></data>
@@ -1517,10 +1517,9 @@
   <data name="Flows_Live_ModeLive" xml:space="preserve"><value>從 Power Automate 環境複製</value></data>
   <data name="Flows_Live_ModeZip" xml:space="preserve"><value>使用匯出的套件(.zip)</value></data>
   <data name="Flows_Live_Intro" xml:space="preserve"><value>在來源環境中選擇流程,工具會在目標環境中建立它們,並使其已指向目標的網站、清單和表單。流程建立後處於關閉狀態,因此在您檢閱之前不會執行任何內容。</value></data>
-  <data name="Flows_Live_LoadEnvs" xml:space="preserve"><value>登入並載入環境</value></data>
+  <data name="Flows_Live_LoadEnvs" xml:space="preserve"><value>載入環境</value></data>
   <data name="Flows_Live_FromEnv" xml:space="preserve"><value>複製自(來源環境)</value></data>
-  <data name="Flows_Live_SignInTarget" xml:space="preserve"><value>登入目標租用戶</value></data>
-  <data name="Flows_Live_TargetNeedsSignIn" xml:space="preserve"><value>目標是另一個租用戶: 請使用可在該租用戶中建立流程的帳戶登入,然後選擇環境。</value></data>
+  <data name="Flows_Live_SignInTarget" xml:space="preserve"><value>切換帳戶</value></data>
   <data name="Flows_Live_ToEnv" xml:space="preserve"><value>複製到(目標環境)</value></data>
   <data name="Flows_Live_SelectAll" xml:space="preserve"><value>全選</value></data>
   <data name="Flows_Live_SelectNone" xml:space="preserve"><value>全部不選</value></data>
@@ -1606,8 +1605,6 @@
   <data name="Flows_Live_What5" xml:space="preserve"><value>檢查下方的清單,選擇報告的儲存位置,然後複製流程。</value></data>
   <data name="Flows_Live_Why5" xml:space="preserve"><value>此工具會將您的對應套用至每個流程的副本,並以關閉狀態在目標環境中建立,因此在您檢閱之前不會執行任何內容。您的原始流程不會變更。所有已變更、已省略或仍需檢閱的內容報告會儲存在報告資料夾中。之後,在 Power Automate 中開啟每個新流程,修正其標示的任何連線,然後將其開啟。</value></data>
   <data name="Flows_Live_ReadyToCopy" xml:space="preserve"><value>準備複製?</value></data>
-  <data name="Flows_Live_TargetEnvPlaceholderMulti" xml:space="preserve"><value>登入目標租用戶以列出其環境</value></data>
-  <data name="Flows_Live_TargetEnvPlaceholderSingle" xml:space="preserve"><value>請先載入環境</value></data>
   <data name="Flows_Live_NoTargetEnvs" xml:space="preserve"><value>找不到目標帳戶的 Power Automate 環境。它需要 Power Automate 授權或該處環境的存取權。請嘗試使用其他帳戶重新登入。</value></data>
   <data name="Ui_StructSelectAll" xml:space="preserve"><value>全選</value></data>
   <data name="Ui_StructSelectNone" xml:space="preserve"><value>全部清除</value></data>
@@ -1924,8 +1921,7 @@ SharePointSmartCopy.exe --list-jobs                          列出已儲存的�
   <data name="Ui_SaveJobName" xml:space="preserve"><value>作業名稱</value></data>
   <data name="Ui_SaveJobNeedName" xml:space="preserve"><value>請為作業命名。</value></data>
   <data name="Ui_SaveJobReplace" xml:space="preserve"><value>名為「{0}」的作業已存在。要取代它嗎?</value></data>
-  <data name="Ui_SaveJobNotify" xml:space="preserve"><value>無人值守的執行結束時通知我 (選用)</value></data>
-  <data name="Ui_SaveJobNotifyHelp" xml:space="preserve"><value>Microsoft Teams 或 Slack 傳入 Webhook 位址無需註冊任何項目。電子郵件由登入的帳戶透過 Microsoft Graph 傳送,需要選用的委派權限 Mail.Send。</value></data>
+  <data name="Ui_SaveJobNotifyHelp" xml:space="preserve"><value>電子郵件為選用。郵件從您的帳戶寄出，需要 Microsoft Graph 委派權限 Mail.Send；其他功能不需要此權限。</value></data>
   <data name="Ui_SaveJobWebhook" xml:space="preserve"><value>Teams 或 Slack Webhook 位址</value></data>
   <data name="Ui_SaveJobEmail" xml:space="preserve"><value>電子郵件地址</value></data>
   <data name="Ui_SaveJobOnlyProblems" xml:space="preserve"><value>僅在發生失敗或無法執行時通知我</value></data>
@@ -2421,4 +2417,13 @@ Target:要複製到的現有網站的完整位址。留空則使用目標上的�
   <data name="Settings_TabLogs" xml:space="preserve"><value>記錄與稽核</value></data>
   <data name="Settings_KeepHeader" xml:space="preserve"><value>保留在此電腦上</value></data>
   <data name="Ui_JobNotifications" xml:space="preserve"><value>通知...</value></data>
+  <data name="Flows_Live_SignInTo" xml:space="preserve"><value>登入 {0}</value></data>
+  <data name="Flows_Live_NotSignedIn" xml:space="preserve"><value>未登入</value></data>
+  <data name="Flows_Live_BrowserHint" xml:space="preserve"><value>將開啟瀏覽器。請選擇可在其中建立流程的帳戶。</value></data>
+  <data name="Flows_Live_Header" xml:space="preserve"><value>選擇要複製的流程</value></data>
+  <data name="Flows_Live_What" xml:space="preserve"><value>選擇來源和目標環境，然後勾選所需的流程。</value></data>
+  <data name="Flows_Live_Why" xml:space="preserve"><value>工具會從來源環境讀取每個勾選的流程，以找出其使用的網站、清單、欄位和表單。在寫入步驟之前，不會在目標中建立任何內容。</value></data>
+  <data name="Ui_SaveJobWebhookHelp" xml:space="preserve"><value>Microsoft Teams 或 Slack 的傳入 Webhook 位址會將結果張貼到頻道。不需要任何權限或註冊。</value></data>
+  <data name="Ui_SaveJobWebhookHow" xml:space="preserve"><value>如何取得此位址？</value></data>
+  <data name="Ui_SaveJobNotifications" xml:space="preserve"><value>通知（選用）</value></data>
 </root>

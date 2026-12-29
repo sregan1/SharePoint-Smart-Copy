@@ -32,7 +32,8 @@ public partial class SaveJobDialog : Window
         OnlyProblemsBox.IsChecked = job.NotifyOnlyOnProblems;
         DetailsBox.IsChecked = job.NotifyWithDetails;
         UpdateChoices();
-        Loaded += (_, _) => { if (notificationsOnly) WebhookBox.Focus(); else { NameBox.Focus(); NameBox.SelectAll(); } };
+        NotifyExpander.IsExpanded = notificationsOnly || WebhookBox.Text.Length > 0 || EmailBox.Text.Length > 0 || job.IsWebhookUnreadable;
+        Loaded += (_, _) => { if (notificationsOnly) EmailBox.Focus(); else { NameBox.Focus(); NameBox.SelectAll(); } };
     }
 
     // What to tell means nothing until there is somebody to tell.
@@ -54,6 +55,13 @@ public partial class SaveJobDialog : Window
         Job.NotifyOnlyOnProblems = OnlyProblemsBox.IsChecked == true;
         Job.NotifyWithDetails = DetailsBox.IsChecked == true;
         DialogResult = true;
+    }
+
+    private void WebhookHelp_Click(object sender, RoutedEventArgs e)
+    {
+        const string url = "https://github.com/sregan1/SharePoint-Smart-Copy/blob/main/USER-GUIDE.md#getting-a-teams-or-slack-webhook-address";
+        try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url) { UseShellExecute = true }); }
+        catch (System.ComponentModel.Win32Exception ex) { Say(ex.Message); }
     }
 
     private void Say(string text) { ProblemText.Text = text; ProblemText.Visibility = Visibility.Visible; }

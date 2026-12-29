@@ -4,6 +4,64 @@ All notable changes to SharePoint Smart Copy are documented here.
 
 ---
 
+## 4.4.0 — 2026-12-28
+
+### Before you upgrade: scheduled and command-line jobs
+
+A saved job that runs without a window no longer opens a browser window to sign in.  In 4.3.1 each such run with a personal sign-in asked for one; now the run ends with exit code 2 and says why.  Before these jobs run again:
+
+1. Turn on **Remember sign-in for scheduled jobs** in Settings.
+2. Click **Connect** once for each site the job uses, even if the setting was already on.
+
+Jobs that sign in with a certificate need no change.  Existing schedules and saved jobs keep working otherwise.  To give a schedule the new settings below, create it again; to have a job keep all its options, save it again.
+
+### Added
+
+- **Saved and scheduled library jobs** — Library scope can be saved as a job.  Libraries and lists are found again by ID.  One that is gone gets a failed row and the rest is copied; ones added at the source later are not included.
+- **Jobs keep all their settings** — options, app registrations, connection mode, user mapping and column mappings are saved with the job, so later changes in the window do not affect it.  **Saved jobs → Notifications...** changes who is told without opening the job.
+- **More in notifications** — the reason a run broke off, and optionally the first 10 failed items and the report as an email attachment (off by default, because file names then leave the PC).
+- **Audit log** — one line per run with who, when, from where to where, the options and the result, without file names.  **History → Export audit log** saves it; an audit log folder, such as a network share, can collect the lines of several PCs.
+- **Retention settings** — how many reports and activity logs are kept.
+- **Windows Event Log entries** for jobs that run without a window: start, finish, problems, crash and certificate expiry.
+- **Certificate expiry warnings** from 60 days ahead, on the first screen, in Settings and in job notifications.
+- **Policies for administrators** — Group Policy or Intune registry values limit app registrations and tenants, block Overwrite and permission copying, and set the audit log folder.
+- **Source changes in the report** — with **Copy only what changed**, items deleted, renamed or moved at the source get a skipped row with their old path at the target.  The target is not changed.
+- **Releases** include SHA256 checksums and a list of the packages in the app (SBOM).
+
+### Changed
+
+- **Scheduled jobs** have no time limit, run on battery, catch up a missed run, and skip a new start while the job is still running.  A job that signs in only with certificates can run while you are signed out of Windows.
+- **A run is no longer reported as clean when something was missed.**  A run that breaks off, unreadable libraries, lists, pages, permissions or site administrators, failed folder corrections, a permission failure on a copied file and unfinished folder metadata now show in the report, and a saved job exits with 1.
+- **List items are matched by the item they created**, not only by title, so repeated or changed titles update the right item.
+- **Interface** — an app icon, clearer status marks, Settings in three tabs, shorter paths without the site address, more room for the source tree, a simpler Start Copy summary, and many smaller layout and wording fixes.
+- **Flows window wording** — the window is now **Copy Flows to the Target**, and copying live has its own heading, instead of text that spoke only of exported packages.
+- **Wizard step lines are all the same length** — each step was only as wide as its label, so long labels stretched the lines beside them.
+- **Detailed Forms copy log is off by default**, because it holds the questions and choices of the copied forms.
+- **Packages updated**, including the Microsoft sign-in library (MSAL) and the Kiota HTTP library (GHSA-7j59-v9qr-6fq9).
+
+### Fixed
+
+- **Changing account now changes the tenant the other services see** — after signing in with a different account, the Flows tool could keep listing the previous account's Power Automate environments for up to an hour, because tokens already issued for the other services (SharePoint, Power Automate, Dataverse, Microsoft Forms) were reused.  They are now discarded on every sign-in.
+- **Flows live copy: environment lists follow the sign-in** — changing the source or target account reloads that side's environments, and an empty target list is grayed out instead of looking like a list that will not open.
+- **Flows live copy shows a card for each side** — the Flows tool opens before the wizard's Target step, so the target list was blank with nothing saying which tenant or account it meant.  Each card is headed by the app registration chosen on the first screen and shows the account and environment; a side already signed in loads by itself, and the browser opens only when you press **Sign in to** *registration*.
+- **Security: sign-in tokens could be sent to an outside server** when a site logo or an image in a Teams message pointed to one.  Tokens now go only to the site's own host or Microsoft Graph.
+- **"Skip" and "If newer" could permanently delete a target file** that was added during a Migration API run.
+- **Overwrite with versions in Enhanced REST mode** removed the target file before reading the source; if the copy then failed, the file was gone.  The old file is now kept until the copy is under way and put back if it fails.
+- **Numbers were saved wrong** on sites with a comma as the decimal sign (42.5 became 425), and percentages on every site (25% became 0.25%).
+- **Migration API mode could replace a guest's user entry** on the target with a sign-in name that does not exist.
+- **Site Pages:** pages in subfolders were left out of a site copy without a message; a copied page could get a file name made from its title instead of its own; a page that could not be read blanked the existing target page.
+- **Filters** were ignored for files ticked one by one (date and author) and for Site Pages (date, author and size).
+- **Copy only what changed** missed a folder moved into the selected folder, moved its bookmark past files that were never copied, and did not compare again after a filter was loosened.
+- **Permissions:** a missing group needed by several files could lose grants, and sharing-link groups were recreated as empty groups.
+- **"Remember sign-in for scheduled jobs" did not use the remembered sign-in.**
+- **Teams:** an interrupted import could leave a channel or chat locked, a rerun could skip unshared chat history or create a second team, and one channel whose files could not be opened stopped the whole team.
+- **Settings:** saving erased the certificate thumbprint, a certificate without its private key stopped the app from starting, and changing only the certificate had no effect.
+- **The link report could not be saved** from its dialog.
+- **One timeout or one unreadable library could stop a whole site copy**, and a canceled read of content types could affect later copies to that list.
+- **Deep verify** could use very large amounts of memory.
+
+---
+
 ## 4.3.1 — 2026-12-07
 
 ### Fixed
