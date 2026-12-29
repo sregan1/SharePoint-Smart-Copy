@@ -1,6 +1,6 @@
 # SharePoint Smart Copy — User Guide
 
-*Copy files and folders between SharePoint Online sites*
+*Migrate and sync SharePoint Online sites and files, and copy Teams, Forms and Power Automate flows*
 
 **Version 4.4.0  ·  December 2026**
 
@@ -21,7 +21,7 @@
 
 ## 1. Overview
 
-SharePoint Smart Copy is a Windows desktop application that copies files and folders between SharePoint Online site collections, preserving full version history and metadata. Whether you are migrating content to a new site, archiving documents, or reorganizing your SharePoint environment, a guided wizard handles version history, metadata preservation, and parallel transfers — no scripting or PowerShell required.
+SharePoint Smart Copy is a Windows desktop application that copies files and folders between SharePoint Online site collections, preserving full version history and metadata. Whether you are migrating content to a new site, archiving documents, or reorganizing your SharePoint environment, a guided wizard handles version history, metadata preservation, and parallel transfers — no scripting or PowerShell required.  Separate tools in the same app copy Teams, Microsoft Forms and Power Automate flows.
 
 Two copy engines are available. **Migration API** mode uses SharePoint's server-side import pipeline to achieve exact version fidelity — the same version numbers, dates, and editors appear on the target as on the source. **Enhanced REST** mode calls the Graph API directly for each version, preserving dates and editors but producing version numbers that are 2× the source count due to a SharePoint REST constraint. Both modes authenticate through your existing Microsoft 365 credentials.
 
