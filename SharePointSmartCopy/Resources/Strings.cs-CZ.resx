@@ -686,7 +686,6 @@
   <data name="Ui_SkippedCount" xml:space="preserve"><value>Přeskočeno ({0})</value></data>
   <data name="Res_UpToDate" xml:space="preserve"><value>Aktuální</value></data>
   <data name="Svc_Perm_UniqueUnknown" xml:space="preserve"><value>Nepodařilo se zjistit, zda má zdroj vlastní oprávnění (omezení propustnosti nebo chyba přístupu) – oprávnění pro tuto položku nebyla zkopírována. Spusťte kopírování znovu.</value></data>
-  <data name="Svc_Mig_TargetRemovedPrepFailed" xml:space="preserve"><value>Existující cílový soubor byl odstraněn kvůli přepsání, ale novou kopii se nepodařilo nahrát ({0}). Soubor v cíli aktuálně chybí – spusťte kopírování znovu a obnovte ho.</value></data>
   <data name="Svc_Mig_LibraryGroupFailed" xml:space="preserve"><value>Cílová knihovna selhala ({0}). Její soubory jsou označeny jako neúspěšné; ostatní knihovny pokračují.</value></data>
   <data name="Svc_Mig_SourceChangedRestart" xml:space="preserve"><value>{0}{1}: zdrojový soubor se během stahování změnil – stahování začíná znovu.</value></data>
   <data name="Svc_Sp_MigrationJobStalled" xml:space="preserve"><value>SharePoint nehlásil u tohoto importu žádný pokrok po dobu {0} min, a proto byl import opuštěn. Jeho soubory jsou označeny jako neúspěšné; spusťte kopírování znovu.</value></data>
@@ -1215,7 +1214,6 @@ Při opakovaném kopírování se z každého vytvoří druhá kopie. Pokračova
   <data name="Flows_Rep_TodoHeader" xml:space="preserve"><value>Co udělat po importu</value></data>
   <data name="Flows_Rep_TodoImport" xml:space="preserve"><value>Importujte každý upravený balíček v cílovém prostředí a znovu vytvořte připojení (nikdy se nekopírují).</value></data>
   <data name="Flows_Rep_TodoReview" xml:space="preserve"><value>{0}: {1}.</value></data>
-  <data name="Flows_Rep_TodoSolution" xml:space="preserve"><value>Balíčky řešení: přepsány byly jen definice pracovních postupů. Hodnoty proměnných prostředí a odkazy na připojení v řešení (customizations.xml) stále obsahují zdrojové hodnoty; po importu je nastavte.</value></data>
   <data name="Flows_Rep_TodoOwners" xml:space="preserve"><value>Vlastníci toků a uživatelé s oprávněním pouze ke spuštění nejsou součástí balíčku; po importu sdílejte toky se správnými lidmi.</value></data>
   <data name="Flows_Rep_NoChanges" xml:space="preserve"><value>Beze změn (nic v mapování neodpovídalo).</value></data>
   <data name="Flows_Rep_Replacements" xml:space="preserve"><value>Nahrazení: {0}</value></data>
@@ -1812,7 +1810,6 @@ Storno: zpět</value></data>
   <data name="Teams_SummaryMessages" xml:space="preserve"><value>Zprávy: {0} naimportováno, {1} již existuje, {2} se nezdařilo; {3} odesláno vaším jménem, protože autor nemá v cíli shodu.</value></data>
   <data name="Teams_Target" xml:space="preserve"><value>Kopie se vytvoří v účtu, kterým jste přihlášeni ({0}).</value></data>
   <data name="Teams_TargetOtherTenant" xml:space="preserve"><value>Kopie se vytvoří v cílovém tenantu jako {0}. Lidé se k cílovým účtům přiřazují podle e-mailu s využitím vašeho mapování identit.</value></data>
-  <data name="Teams_UnresolvedPeople" xml:space="preserve"><value>{0} lidí nemá v cíli shodu a byli vynecháni. Namapujte je v části Mapování identit a spusťte kopírování znovu:</value></data>
   <data name="Teams_Warn_Channel" xml:space="preserve"><value>Kanál {0} nebyl vytvořen: {1}</value></data>
   <data name="Teams_Warn_ChannelMembers" xml:space="preserve"><value>Členy kanálu {0} se nepodařilo přečíst: {1}</value></data>
   <data name="Teams_Warn_FilesFailed" xml:space="preserve"><value>{0}: nepodařilo se zkopírovat souborů: {1}. Spusťte kopírování znovu, abyste to zkusili znovu.</value></data>
@@ -1820,7 +1817,6 @@ Storno: zpět</value></data>
   <data name="Teams_Warn_MessagesFailed" xml:space="preserve"><value>{0}: nepodařilo se naimportovat zpráv: {1}. Spusťte kopírování znovu, abyste je zkusili znovu.</value></data>
   <data name="Teams_Warn_NoSourceFiles" xml:space="preserve"><value>{0}: složka zdrojových souborů není k dispozici, proto se soubory nezkopírovaly.</value></data>
   <data name="Teams_Warn_NoTargetFiles" xml:space="preserve"><value>{0}: nová složka souborů ještě není připravena, proto se soubory nezkopírovaly. Spusťte kopírování znovu, abyste to zkusili znovu.</value></data>
-  <data name="Teams_Warnings" xml:space="preserve"><value>Upozornění: {0}</value></data>
   <data name="Teams_WhatToCopy" xml:space="preserve"><value>Co kopírovat</value></data>
   <data name="Tool_CopyForAdmin" xml:space="preserve"><value>Zkopírovat tuto zprávu pro správce</value></data>
   <data name="Tool_CopyForAdminHint" xml:space="preserve"><value>Kliknutím pravým tlačítkem zkopírujete tuto zprávu a pošlete ji správci.</value></data>
@@ -1834,6 +1830,7 @@ Storno: zpět</value></data>
   <data name="Pre_NameTooLong" xml:space="preserve"><value>Nezkopírováno: název &apos;{0}&apos; má {1} znaků; SharePoint povoluje {2} na název souboru nebo složky. Zkraťte ho ve zdroji a zkopírujte znovu.</value></data>
   <data name="Pre_PathTooLong" xml:space="preserve"><value>Nezkopírováno: cesta v cíli by měla {0} znaků; SharePoint povoluje {1}. Zkraťte názvy složek nebo kopírujte do méně hluboké umístění.</value></data>
   <data name="VM_ColumnNotReadable" xml:space="preserve"><value>Sloupec &apos;{0}&apos; nebyl zkopírován: SharePoint oznámil, že ve zdrojovém seznamu neexistuje (jeho interní název se mohl změnit nebo byl sloupec odebrán). Ostatní sloupce a položky byly zkopírovány.</value></data>
+  <data name="VM_ListRootUnreadable" xml:space="preserve"><value>Adresu složky seznamu '{0}' se nepodařilo načíst, proto jeho položky nebyly zkopírovány (přišly by o své složky).</value></data>
   <data name="Pre_CancelledByUser" xml:space="preserve"><value>Kopírování bylo zrušeno při kontrole před kopírováním. Nic nebylo zkopírováno.</value></data>
   <data name="Pre_NotAttempted" xml:space="preserve"><value>Nezkopírováno: kopírování bylo zrušeno při kontrole před kopírováním.</value></data>
   <data name="Ui_PrecheckPassedLine" xml:space="preserve"><value>✓ Kontrola před kopírováním proběhla úspěšně: v cíli bylo zkontrolováno {0:N0} názvů a cest souborů a složek (mezery na začátku nebo na konci, názvy končící tečkou, názvy delší než 255 znaků a cesty delší než 400 znaků).</value></data>
@@ -1867,8 +1864,8 @@ Storno: zpět</value></data>
   <data name="Ui_FilterMax" xml:space="preserve"><value>Nejvýše (MB)</value></data>
   <data name="Ui_FilterAuthor" xml:space="preserve"><value>Vytvořil obsahuje</value></data>
   <data name="Flt_Summary" xml:space="preserve"><value>Pouze odpovídající soubory: {0}.</value></data>
-  <data name="Flt_BadDate" xml:space="preserve"><value>„{0}“ není datum, kterému tento počítač rozumí, proto se toto pravidlo nepoužije.</value></data>
-  <data name="Flt_BadSize" xml:space="preserve"><value>„{0}“ není počet megabajtů, proto se toto pravidlo nepoužije.</value></data>
+  <data name="Flt_BadDate" xml:space="preserve"><value>„{0}“ není datum, kterému tento počítač rozumí.</value></data>
+  <data name="Flt_BadSize" xml:space="preserve"><value>„{0}“ není počet megabajtů.</value></data>
   <data name="Flt_NotIncluded" xml:space="preserve"><value>Vynecháno: {0} není mezi typy ke kopírování.</value></data>
   <data name="Flt_NoExtension" xml:space="preserve"><value>bez přípony</value></data>
   <data name="Flt_Excluded" xml:space="preserve"><value>Vynecháno: soubory {0} se nekopírují.</value></data>
@@ -1974,7 +1971,7 @@ Kódy ukončení: 0 hotovo, nic selhalo; 1 hotovo, některé položky selhaly ne
   <data name="Ui_ResumeCopy" xml:space="preserve"><value>Pokračovat</value></data>
   <data name="Run_Paused" xml:space="preserve"><value>Pozastaveno. Žádný nový soubor se nezačne, dokud neklepnete na Pokračovat (soubor, který se právě odesílá, se dokončí).</value></data>
   <data name="Run_WaitingForWindow" xml:space="preserve"><value>Čeká se na časové okno kopírování ({0} až {1}). Samo pokračuje.</value></data>
-  <data name="Run_BadSpeed" xml:space="preserve"><value>„{0}“ není počet megabajtů za sekundu, proto se žádné omezení nepoužije.</value></data>
+  <data name="Run_BadSpeed" xml:space="preserve"><value>„{0}“ není počet megabajtů za sekundu.</value></data>
   <data name="Run_WindowNeedsBoth" xml:space="preserve"><value>Vyplňte oba časy okna (nebo žádný).</value></data>
   <data name="Run_BadTime" xml:space="preserve"><value>Časy okna musí vypadat jako 20:00 a 06:00.</value></data>
   <data name="Link_RowNote" xml:space="preserve"><value>Opravené odkazy: {0:N0} odkaz(ů) v tomto souboru nyní míří na kopii (viz sestava odkazů).</value></data>
@@ -2426,4 +2423,93 @@ Uložit šablonu zapíše soubor s tímto rozvržením, od kterého můžete za�
   <data name="Ui_SaveJobWebhookHelp" xml:space="preserve"><value>Adresa příchozího webhooku Microsoft Teams nebo Slack zveřejní výsledek v kanálu. Nepotřebuje žádné oprávnění ani registraci.</value></data>
   <data name="Ui_SaveJobWebhookHow" xml:space="preserve"><value>Jak tuto adresu získám?</value></data>
   <data name="Ui_SaveJobNotifications" xml:space="preserve"><value>Oznámení (volitelné)</value></data>
+  <data name="Ui_JobImport" xml:space="preserve"><value>Importovat...</value></data>
+  <data name="Dlg_FilterJson" xml:space="preserve"><value>Soubory JSON (*.json)|*.json|Všechny soubory (*.*)|*.*</value></data>
+  <data name="Ui_JobImportReplace" xml:space="preserve"><value>Tyto úlohy už existují:
+{0}
+
+Ano je nahradí.  Ne je ponechá a naimportuje ostatní.</value></data>
+  <data name="Ui_JobImportDone" xml:space="preserve"><value>Importované úlohy: {0}</value></data>
+  <data name="Ui_JobImportSkipped" xml:space="preserve"><value>Neimportováno:</value></data>
+  <data name="Job_ImportNotArray" xml:space="preserve"><value>Soubor musí obsahovat pole úloh ve formátu JSON.</value></data>
+  <data name="Job_ImportEntry" xml:space="preserve"><value>Položka {0}</value></data>
+  <data name="Job_ImportNoName" xml:space="preserve"><value>Chybí Name.</value></data>
+  <data name="Job_ImportBadUrl" xml:space="preserve"><value>SourceUrl a TargetUrl musí být úplná adresa https:// webu, ne stránky.</value></data>
+  <data name="Job_ImportNoPaths" xml:space="preserve"><value>Roots potřebuje alespoň jednu položku, každou se SourcePath a TargetPath.</value></data>
+  <data name="Job_ImportDuplicate" xml:space="preserve"><value>Jiná položka v souboru má stejný název.</value></data>
+  <data name="Job_ImportExists" xml:space="preserve"><value>Úloha s tímto názvem už existuje.</value></data>
+  <data name="Job_ImportNull" xml:space="preserve"><value>Některá hodnota je null.</value></data>
+  <data name="Job_PathNotFound" xml:space="preserve"><value>Nenalezeno: {0}</value></data>
+  <data name="Job_ImportBadNumber" xml:space="preserve"><value>{0} musí být číslo od {1} do {2}.</value></data>
+  <data name="Job_ImportTwoTenants" xml:space="preserve"><value>Oba weby jsou v různých tenantech. Na první obrazovce zvolte režim více tenantů a obě registrace aplikace a pak import zopakujte.</value></data>
+  <data name="Job_PathIsPage" xml:space="preserve"><value>Stránky webu nelze v rozsahu Soubory kopírovat: {0}</value></data>
+  <data name="VM_CopyIntoItself" xml:space="preserve"><value>„{0}“ nelze kopírovat do sebe sama. Zvolte jiný cíl.</value></data>
+  <data name="Teams_Review_AllChannels" xml:space="preserve"><value>Vše</value></data>
+  <data name="Teams_Result_TextFile" xml:space="preserve"><value>Text</value></data>
+  <data name="Teams_Res_ColStatus" xml:space="preserve"><value>Stav</value></data>
+  <data name="Teams_Res_Status_Ok" xml:space="preserve"><value>Hotovo</value></data>
+  <data name="Teams_Res_Status_Failed" xml:space="preserve"><value>Selhalo</value></data>
+  <data name="A11y_Results" xml:space="preserve"><value>Výsledky</value></data>
+  <data name="A11y_Flows" xml:space="preserve"><value>Toky</value></data>
+  <data name="A11y_Packages" xml:space="preserve"><value>Balíčky</value></data>
+  <data name="A11y_Sites" xml:space="preserve"><value>Weby</value></data>
+  <data name="A11y_Forms" xml:space="preserve"><value>Formuláře</value></data>
+  <data name="A11y_Teams" xml:space="preserve"><value>Teams</value></data>
+  <data name="A11y_Chats" xml:space="preserve"><value>Chaty</value></data>
+  <data name="A11y_Steps" xml:space="preserve"><value>Kroky</value></data>
+  <data name="Flows_Rep_TodoSolution" xml:space="preserve"><value>Balíčky řešení: adresy webů a seznamů v proměnných prostředí se přepíší stejným mapováním; ostatní hodnoty proměnných a odkazy na připojení (customizations.xml) stále obsahují zdrojové hodnoty. Po importu je zkontrolujte.</value></data>
+  <data name="Ui_JobImportTip" xml:space="preserve"><value>Vytvoří uložené úlohy ze souboru JSON, napsaného ručně nebo vytvořeného pomocí Exportovat.</value></data>
+  <data name="Job_ImportScope" xml:space="preserve"><value>Ručně lze napsat jen úlohu rozsahu Files. Úlohy Library a Site musí pocházet z Exportovat.</value></data>
+  <data name="Svc_Mig_TargetRemovedStopped" xml:space="preserve"><value>Existující soubor v cíli už byl odebrán. SharePoint může tento import ještě dokončit; pokud soubor chybí, spusťte kopírování znovu.</value></data>
+  <data name="VM_ApprovalSettingsTitle" xml:space="preserve"><value>Nastavení schvalování a rezervace</value></data>
+  <data name="Svc_Sp_NotEmptied" xml:space="preserve"><value>{0} (ve zdroji prázdné, ale cíl nepovoluje prázdnou hodnotu)</value></data>
+  <data name="Svc_ReplaceFailedRestored" xml:space="preserve"><value>Kopírování se nezdařilo, takže to, co bylo v cíli předtím, bylo vráceno: {0}</value></data>
+  <data name="Svc_ReplaceFailedInBin" xml:space="preserve"><value>Kopírování se nezdařilo a to, co bylo v cíli předtím, je v koši cílového webu; obnovte to odtud: {0}</value></data>
+  <data name="VM_SitePagesMissing" xml:space="preserve"><value>Nebyly zkopírovány žádné stránky: knihovna Stránky webu na {0} nebyla nalezena nebo ji nebylo možné přečíst.</value></data>
+  <data name="VM_SitePagesNone" xml:space="preserve"><value>{0} nemá knihovnu Stránky webu, takže nejsou žádné stránky ke kopírování.</value></data>
+  <data name="Flows_Rep_TodoChildFlows" xml:space="preserve"><value>Tyto kroky spouštějí jiný tok, který se s nimi nepřesouvá, takže stále odkazují na zdrojový tok. V každém kroku tok znovu vyberte: {0}</value></data>
+  <data name="Svc_Sp_ResetPermissionsFailed" xml:space="preserve"><value>Nepodařilo se obnovit dědění oprávnění ({0}): {1}</value></data>
+  <data name="Svc_Sp_RemoveRoleFailed" xml:space="preserve"><value>Nepodařilo se odebrat přístup ({0}): {1}</value></data>
+  <data name="Svc_Perm_TargetUnknown" xml:space="preserve"><value>Nepodařilo se zjistit, zda má cíl vlastní oprávnění, takže zůstala beze změny. Spusťte znovu a zkuste to ještě jednou.</value></data>
+  <data name="Svc_PermInheritsAgain" xml:space="preserve"><value>; opět dědí oprávnění jako ve zdroji</value></data>
+  <data name="Svc_PermRemoved" xml:space="preserve"><value>; odebráno {0}, která zdroj nemá</value></data>
+  <data name="Svc_PermKeptAccess" xml:space="preserve"><value>; nic nebylo odebráno, protože ne vše ze zdroje se podařilo přiřadit</value></data>
+  <data name="VM_MatchSource" xml:space="preserve"><value>Jako zdroj</value></data>
+  <data name="Ui_MatchPermissions" xml:space="preserve"><value>Sladit oprávnění se zdrojem</value></data>
+  <data name="Ui_MatchPermissionsHelp" xml:space="preserve"><value>Ve výchozím stavu vypnuto, protože odebírá přístup. Bez této volby kopie přístup jen přidává. S ní zkopírované knihovny, seznamy, složky, soubory a položky ztratí i přístup, který zdroj nedává, a co ve zdroji oprávnění dědí, začne je opět dědit. Pokud nelze přiřadit osobu, skupinu nebo roli, z dané položky se nic neodebere. Kopírující účet si přístup ponechá a oprávnění samotného webu se jen přidávají.</value></data>
+  <data name="VM_DatesInUtcTitle" xml:space="preserve"><value>Data</value></data>
+  <data name="VM_DatesInUtc" xml:space="preserve"><value>{0} dat bylo zapsáno bez časového pásma cílového webu, protože ho nebylo možné přečíst. Mohou se lišit o několik hodin. Opravíte je opětovným spuštěním kopírování.</value></data>
+  <data name="Teams_OptUpdate" xml:space="preserve"><value>Pokud už bylo zkopírováno, zkopírovat i to, co od té doby přibylo</value></data>
+  <data name="Teams_OptUpdateTip" xml:space="preserve"><value>U týmu se stejným názvem jako dřívější kopie nebo u dříve zkopírovaného chatu: nové a změněné soubory, nové zprávy a odpovědi a noví členové se do této kopie přidají. Změny zpráv a odstranění se nepřenášejí. Do kanálu nebo chatu nelze přispívat, dokud se do něj zprávy přidávají.</value></data>
+  <data name="Teams_FilterTeams" xml:space="preserve"><value>Filtrovat týmy</value></data>
+  <data name="Teams_FilterChats" xml:space="preserve"><value>Filtrovat chaty</value></data>
+  <data name="Teams_ChannelsLoading" xml:space="preserve"><value>Načítání kanálů...</value></data>
+  <data name="Teams_ChannelsUnreadable" xml:space="preserve"><value>Kanály nelze přečíst: {0}</value></data>
+  <data name="Teams_Result_SaveReport" xml:space="preserve"><value>Uložit sestavu...</value></data>
+  <data name="Teams_Res_Status_Warning" xml:space="preserve"><value>Upozornění</value></data>
+  <data name="Teams_Res_Status_Info" xml:space="preserve"><value>Informace</value></data>
+  <data name="Svc_Sp_AttachmentsNotCopied" xml:space="preserve"><value>Nezkopírované přílohy: {0}</value></data>
+  <data name="VM_AssessmentCanceled" xml:space="preserve"><value>Posouzení bylo zrušeno. Nic nebylo uloženo.</value></data>
+  <data name="VM_SharedTarget" xml:space="preserve"><value>{0} jdou do stejného cílového webu ({1}). Knihovny a seznamy se stejným názvem se tam sloučí.</value></data>
+  <data name="Job_CheckSourceGone" xml:space="preserve"><value>{0}: ve zdroji nenalezeno ({1})</value></data>
+  <data name="Job_CheckTargetGone" xml:space="preserve"><value>{0}: cílová složka nebyla nalezena ({1})</value></data>
+  <data name="Job_CliUsageSeveral" xml:space="preserve"><value>SharePointSmartCopy.exe --run-jobs "job 1" "job 2" ...   spustí několik uložených úloh po sobě a skončí nejhorším z jejich kódů</value></data>
+  <data name="Job_CliUsageCheck" xml:space="preserve"><value>SharePointSmartCopy.exe --check-job "job name"   vyhledá vše, co uložená úloha uvádí, bez kopírování</value></data>
+  <data name="Job_CheckOk" xml:space="preserve"><value>Zkontrolováno: vše bylo nalezeno.</value></data>
+  <data name="Ui_JobsStarted" xml:space="preserve"><value>Na pozadí spuštěno úloh: {0}, jedna po druhé. Výsledky budou v Historii.</value></data>
+  <data name="Ui_JobChecking" xml:space="preserve"><value>Kontroluje se „{0}“ ({1} z {2})...</value></data>
+  <data name="Ui_JobCheckNoAnswer" xml:space="preserve"><value>Kontrola skončila bez odpovědi.</value></data>
+  <data name="Ui_JobChecked" xml:space="preserve"><value>Zkontrolované úlohy: {0}. S problémy: {1}.</value></data>
+  <data name="Ui_JobExported" xml:space="preserve"><value>Exportované úlohy: {0} ({1})</value></data>
+  <data name="Ui_JobsDeleteConfirm" xml:space="preserve"><value>Odstranit tyto uložené úlohy ({0}) i jejich plány?
+
+{1}</value></data>
+  <data name="Ui_JobExport" xml:space="preserve"><value>Exportovat...</value></data>
+  <data name="Ui_JobExportTip" xml:space="preserve"><value>Uloží vybrané úlohy do souboru JSON, pro jiný počítač nebo jako zálohu. Adresy webhooků se vynechají.</value></data>
+  <data name="Ui_JobCheck" xml:space="preserve"><value>Zkontrolovat</value></data>
+  <data name="Ui_JobCheckTip" xml:space="preserve"><value>Přihlásí se a vyhledá weby, knihovny a složky vybraných úloh. Nic se nekopíruje.</value></data>
+  <data name="A11y_Columns" xml:space="preserve"><value>Sloupce</value></data>
+  <data name="A11y_People" xml:space="preserve"><value>Mapování osob</value></data>
+  <data name="A11y_Names" xml:space="preserve"><value>Názvy</value></data>
+  <data name="A11y_Selected" xml:space="preserve"><value>Vybrané položky</value></data>
 </root>

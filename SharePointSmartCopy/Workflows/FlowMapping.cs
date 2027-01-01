@@ -157,21 +157,4 @@ public sealed class FlowMapping
         }
         return notes;
     }
-
-    // Builds a template with every discovered value as a key and an empty target.
-    public static FlowMapping TemplateFrom(IEnumerable<FlowScan> scans)
-    {
-        var all = scans.SelectMany(s => s.Findings).ToList();
-        IEnumerable<string> Vals(params FindingKind[] kinds) =>
-            all.Where(f => kinds.Contains(f.Kind)).Select(f => f.Value).Distinct(StringComparer.Ordinal).OrderBy(v => v, StringComparer.OrdinalIgnoreCase);
-        var m = new FlowMapping();
-        foreach (var v in Vals(FindingKind.SiteUrl)) m.Sites[v] = "";
-        foreach (var v in Vals(FindingKind.ListId)) m.Lists[v] = "";
-        foreach (var v in Vals(FindingKind.FormId)) m.Forms[v] = "";
-        foreach (var v in Vals(FindingKind.ColumnName)) m.Columns[v] = "";
-        foreach (var v in Vals(FindingKind.Email, FindingKind.Mailbox)) m.Emails[v] = "";
-        foreach (var v in Vals(FindingKind.FilePath)) m.Text[v] = "";
-        foreach (var v in Vals(FindingKind.TenantId)) m.TenantIds[v] = "";
-        return m;
-    }
 }

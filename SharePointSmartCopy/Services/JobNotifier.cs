@@ -118,13 +118,15 @@ public static class JobNotifier
     private static async Task SendMailAsync(AuthService auth, string to, string title, string body, (string Name, byte[] Content)? attachment)
     {
         var token = await auth.GetGraphTokenAsync(["Mail.Send"]);
+        var people = to.Split([';', ',', '\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Distinct(StringComparer.OrdinalIgnoreCase)
+            .Select(address => new { emailAddress = new { address } }).ToArray();
         var message = new
         {
             message = new
             {
                 subject = title,
                 body = new { contentType = "Text", content = body },
-                toRecipients = new[] { new { emailAddress = new { address = to } } },
+                toRecipients = people,
                 attachments = attachment is not { } file ? [] : new[]
                 {
                     new Dictionary<string, string>

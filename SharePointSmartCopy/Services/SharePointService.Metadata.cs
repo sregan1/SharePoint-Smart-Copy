@@ -1883,20 +1883,44 @@ public partial class SharePointService
     // session, so one throttled call pinned that instant — typically the unchanged CreatedDateTime
     // reused across every version of a file — to a value off by the site's UTC offset. Now a failure
     // evicts the entry, is retried once, and only then falls back for that single call.
+    //
+    // Asking for every distinct second of a large library was a call per file.  A zone is never changed twice within two weeks, so when it is
+    // the same distance from UTC at both ends of a two-week block, that holds for every moment in between: only the block's ends are asked
+    // for.  A moment in a block where the clocks change is still asked for on its own.
     private async Task<string> FormatAsSiteLocalDateStringAsync(string siteUrl, DateTimeOffset utcInstant)
     {
-        var cacheKey = $"{siteUrl}|{utcInstant.UtcTicks}";
-        var lazy = _siteLocalDateStringCache.GetOrAdd(cacheKey,
-            _ => new Lazy<Task<string?>>(() => ConvertUtcToSiteLocalAsync(siteUrl, utcInstant)));
-        var converted = await lazy.Value;
-        if (converted != null) return converted;
+        static string Plain(DateTime d) => d.ToString("yyyy-MM-dd HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture);
+        var block = TimeSpan.FromDays(14).Ticks;
+        var start = new DateTimeOffset(utcInstant.UtcTicks / block * block, TimeSpan.Zero);
+        if (start.Year is >= 1901 and < 8000 &&
+            await SiteOffsetAsync(siteUrl, start) is { } before && await SiteOffsetAsync(siteUrl, start.AddTicks(block)) is { } after && before == after)
+            return Plain(utcInstant.UtcDateTime + before);
 
-        _siteLocalDateStringCache.TryRemove(cacheKey, out _);
+        if (await AskSiteLocalAsync(siteUrl, utcInstant) is { } converted) return converted;
         await Task.Delay(TimeSpan.FromSeconds(2));
-        converted = await ConvertUtcToSiteLocalAsync(siteUrl, utcInstant);
-        return converted
-            ?? utcInstant.UtcDateTime.ToString("yyyy-MM-dd HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture);
+        if (await AskSiteLocalAsync(siteUrl, utcInstant) is { } second) return second;
+        Interlocked.Increment(ref _datesInUtc);   // said once, at the end of the run
+        return Plain(utcInstant.UtcDateTime);
     }
+
+    // How many dates of this run were written without the site's time zone (it could not be asked), so they can be hours off.
+    private int _datesInUtc;
+    public int DatesInUtc => _datesInUtc;
+
+    private async Task<string?> AskSiteLocalAsync(string siteUrl, DateTimeOffset utcInstant)
+    {
+        var cacheKey  = $"{siteUrl}|{utcInstant.UtcTicks}";
+        var converted = await _siteLocalDateStringCache.GetOrAdd(cacheKey,
+            _ => new Lazy<Task<string?>>(() => ConvertUtcToSiteLocalAsync(siteUrl, utcInstant))).Value;
+        if (converted == null) _siteLocalDateStringCache.TryRemove(cacheKey, out _);
+        return converted;
+    }
+
+    // The site's distance from UTC at one moment; null when it could not be asked.
+    private async Task<TimeSpan?> SiteOffsetAsync(string siteUrl, DateTimeOffset at) =>
+        await AskSiteLocalAsync(siteUrl, at) is { } text &&
+        DateTime.TryParseExact(text, "yyyy-MM-dd HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var local)
+            ? local - at.UtcDateTime : null;
 
     // A UTC ISO timestamp string → the site-local form ValidateUpdateListItem expects. An unparseable
     // value is passed through unchanged (SharePoint then reports it as a per-field error).

@@ -600,6 +600,23 @@ public partial class SharePointService
         return current;
     }
 
+    internal async Task<(string Name, bool IsFolder)> GetItemNameAsync(string driveId, string itemId)
+    {
+        var item = await Graph.Drives[driveId].Items[itemId].GetAsync(cfg => cfg.QueryParameters.Select = ["id", "name", "file", "folder", "package"]);
+        return (item?.Name ?? string.Empty, item != null && IsFolderLike(item));
+    }
+
+    // Where an item is in its library ("A/B"), empty for the library itself.
+    internal async Task<string> GetItemPathAsync(string driveId, string itemId)
+    {
+        if (itemId is "" or "root") return string.Empty;
+        var item = await Graph.Drives[driveId].Items[itemId].GetAsync(cfg => cfg.QueryParameters.Select = ["id", "name", "root", "parentReference"]);
+        if (item == null || item.Root != null) return string.Empty;
+        var parent = item.ParentReference?.Path ?? string.Empty;   // "/drives/{id}/root:/A"
+        var colon = parent.IndexOf(':');
+        return $"{(colon >= 0 ? Uri.UnescapeDataString(parent[(colon + 1)..]) : string.Empty)}/{item.Name}".Trim('/');
+    }
+
     // True when the folder has no children at all (used to notice a library-root target that was emptied since the last delta run).
     internal async Task<bool> IsFolderEmptyAsync(string driveId, string itemId, CancellationToken ct = default)
     {

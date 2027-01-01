@@ -27,9 +27,9 @@ public partial class SharePointService
     // error) so the caller can tell "inherits" from "we could not find out". Reporting false there silently skipped
     // the permission copy under load. Cancellation is never swallowed.
     public async Task<bool?> TryGetHasUniqueRoleAssignmentsAsync(
-        string siteUrl, string apiPath, CancellationToken ct = default)
+        string siteUrl, string apiPath, CancellationToken ct = default, string? aliasQuery = null)
     {
-        var url = $"{siteUrl.TrimEnd('/')}/_api/{apiPath}?$select=HasUniqueRoleAssignments";
+        var url = $"{siteUrl.TrimEnd('/')}/_api/{apiPath}?$select=HasUniqueRoleAssignments" + (aliasQuery == null ? "" : "&" + aliasQuery);
         try
         {
             using var resp = await SendSharePointRequestAsync(token =>
@@ -58,10 +58,11 @@ public partial class SharePointService
     // silently reported "0 applied, no error" instead of skipping the item to retry later, and the
     // target was left with only inherited permissions with nothing in the log to explain why.
     public async Task<List<RoleAssignmentInfo>?> GetRoleAssignmentsAsync(
-        string siteUrl, string apiPath, CancellationToken ct = default)
+        string siteUrl, string apiPath, CancellationToken ct = default, string? aliasQuery = null)
     {
         var url = $"{siteUrl.TrimEnd('/')}/_api/{apiPath}/roleassignments" +
-                  "?$expand=Member,RoleDefinitionBindings&$select=Member/Id,Member/LoginName,Member/Title,Member/PrincipalType,RoleDefinitionBindings/Name,RoleDefinitionBindings/RoleTypeKind";
+                  "?$expand=Member,RoleDefinitionBindings&$select=Member/Id,Member/LoginName,Member/Title,Member/PrincipalType,RoleDefinitionBindings/Id,RoleDefinitionBindings/Name,RoleDefinitionBindings/RoleTypeKind" +
+                  (aliasQuery == null ? "" : "&" + aliasQuery);
         try
         {
             using var resp = await SendSharePointRequestAsync(token =>
@@ -86,6 +87,7 @@ public partial class SharePointService
                 var ptype      = member.TryGetProperty("PrincipalType", out var ptEl)   ? ptEl.GetInt32()          : 0;
                 var roleNames  = new List<string>();
                 var roleKinds  = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+                var roles      = new List<(int Id, int Kind)>();
                 if (el.TryGetProperty("RoleDefinitionBindings", out var rdbs))
                     foreach (var rdb in rdbs.EnumerateArray())
                         if (rdb.TryGetProperty("Name", out var nm))
@@ -94,12 +96,14 @@ public partial class SharePointService
                             roleNames.Add(roleName);
                             if (rdb.TryGetProperty("RoleTypeKind", out var rk) && rk.ValueKind == JsonValueKind.Number)
                                 roleKinds[roleName] = rk.GetInt32();
+                            if (rdb.TryGetProperty("Id", out var rid) && rid.ValueKind == JsonValueKind.Number)
+                                roles.Add((rid.GetInt32(), roleKinds.GetValueOrDefault(roleName)));
                         }
-                result.Add(new RoleAssignmentInfo(pid, ptype, loginName, title, roleNames, roleKinds));
+                result.Add(new RoleAssignmentInfo(pid, ptype, loginName, title, roleNames, roleKinds, roles));
             }
             return result;
         }
-        catch { return null; }
+        catch when (!ct.IsCancellationRequested) { return null; }
     }
 
     // aliasQuery: the value of an OData parameter alias used in apiPath (e.g. "@p='<path>'" for "GetFileByServerRelativePath(decodedurl=@p)"),
@@ -124,11 +128,42 @@ public partial class SharePointService
         }
     }
 
-    public async Task AddRoleAssignmentAsync(
-        string siteUrl, string apiPath, int principalId, int roleDefId, CancellationToken ct = default, string? aliasQuery = null)
+    // Gives the item the permissions of its parent again (its own are dropped).
+    public Task ResetPermissionInheritanceAsync(string siteUrl, string apiPath, CancellationToken ct = default, string? aliasQuery = null) =>
+        PostPermissionAsync(siteUrl, $"{apiPath}/resetroleinheritance()", "Svc_Sp_ResetPermissionsFailed", ct, aliasQuery);
+
+    public Task RemoveRoleAssignmentAsync(string siteUrl, string apiPath, int principalId, int roleDefId, CancellationToken ct = default, string? aliasQuery = null) =>
+        PostPermissionAsync(siteUrl, $"{apiPath}/roleassignments/removeroleassignment(principalid={principalId},roleDefId={roleDefId})", "Svc_Sp_RemoveRoleFailed", ct, aliasQuery);
+
+    public Task AddRoleAssignmentAsync(string siteUrl, string apiPath, int principalId, int roleDefId, CancellationToken ct = default, string? aliasQuery = null) =>
+        PostPermissionAsync(siteUrl, $"{apiPath}/roleassignments/addroleassignment(principalid={principalId},roleDefId={roleDefId})", "Svc_Sp_AddRoleAssignmentFailed", ct, aliasQuery);
+
+    // The signed-in account's ID on a site (its access is never taken away: the copy could not go on). Null when it could not be read.
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, int> _ownUserIds = new(StringComparer.OrdinalIgnoreCase);
+    public async Task<int?> GetOwnUserIdAsync(string siteUrl, CancellationToken ct = default)
     {
-        var url = $"{siteUrl.TrimEnd('/')}/_api/{apiPath}/roleassignments/addroleassignment(principalid={principalId},roleDefId={roleDefId})" +
-                  (aliasQuery == null ? "" : "?" + aliasQuery);
+        var site = siteUrl.TrimEnd('/');
+        if (_ownUserIds.TryGetValue(site, out var known)) return known;
+        try
+        {
+            using var resp = await SendSharePointRequestAsync(token =>
+            {
+                var r = new HttpRequestMessage(HttpMethod.Get, $"{site}/_api/web/currentuser?$select=Id");
+                r.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+                r.Headers.Accept.ParseAdd("application/json;odata=nometadata");
+                return r;
+            }, siteUrl, cancellationToken: ct);
+            if (!resp.IsSuccessStatusCode) return null;
+            using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync(ct));
+            if (!doc.RootElement.TryGetProperty("Id", out var id)) return null;
+            return _ownUserIds[site] = id.GetInt32();
+        }
+        catch when (!ct.IsCancellationRequested) { return null; }
+    }
+
+    private async Task PostPermissionAsync(string siteUrl, string call, string failure, CancellationToken ct, string? aliasQuery)
+    {
+        var url = $"{siteUrl.TrimEnd('/')}/_api/{call}" + (aliasQuery == null ? "" : "?" + aliasQuery);
         using var resp = await SendSharePointRequestAsync(token =>
         {
             var r = new HttpRequestMessage(HttpMethod.Post, url);
@@ -140,21 +175,18 @@ public partial class SharePointService
         if (!resp.IsSuccessStatusCode)
         {
             var errBody = await resp.Content.ReadAsStringAsync(ct);
-            throw new HttpRequestException(Loc.T("Svc_Sp_AddRoleAssignmentFailed", (int)resp.StatusCode, errBody));
+            throw new HttpRequestException(Loc.T(failure, (int)resp.StatusCode, errBody));
         }
     }
 
     public async Task<int?> EnsureUserAsync(
         string siteUrl, string loginName, CancellationToken ct = default)
     {
-        // Cache successes only — the set of distinct emails needing resolution across a library is
-        // typically tens, so this collapses thousands of redundant POSTs to one per account. A
-        // failure is NOT cached: it could be a transient throttle/error rather than "this account
-        // doesn't exist on this site", and caching it would permanently misreport every later folder
-        // sharing that author/editor as unresolvable (the same failure class as the lookup-value
-        // cache poisoning bug this app has hit before).
+        // One question per account instead of one per file. "SharePoint does not know this person" is remembered for a while too (someone
+        // who left is on thousands of files); any other failure is NOT, because a throttle or a network error says nothing about the person.
         var cacheKey = $"{siteUrl}|{loginName}";
         if (_ensureUserCache.TryGetValue(cacheKey, out var cachedId)) return cachedId;
+        if (_missingUsersUntil.TryGetValue(cacheKey, out var missingUntil) && missingUntil > DateTimeOffset.UtcNow) return null;
 
         var url  = $"{siteUrl.TrimEnd('/')}/_api/web/ensureuser";
         var body = JsonSerializer.Serialize(new { logonName = loginName });
@@ -168,8 +200,14 @@ public partial class SharePointService
                 r.Content = new StringContent(body, System.Text.Encoding.UTF8, "application/json");
                 return r;
             }, siteUrl, cancellationToken: ct);
-            if (!resp.IsSuccessStatusCode) return null;
             var respBody = await resp.Content.ReadAsStringAsync(ct);
+            if (!resp.IsSuccessStatusCode)
+            {
+                // -2146232832 (SPException) is the answer for a person who cannot be found, in every language
+                if ((int)resp.StatusCode is 400 or 404 or 500 && respBody.Contains("-2146232832", StringComparison.Ordinal))
+                    _missingUsersUntil[cacheKey] = DateTimeOffset.UtcNow + UnknownPersonMemory;
+                return null;
+            }
             using var doc = JsonDocument.Parse(respBody);
             int? id = doc.RootElement.TryGetProperty("Id", out var ip) ? ip.GetInt32() : null;
             if (id != null) _ensureUserCache[cacheKey] = id;
@@ -177,7 +215,7 @@ public partial class SharePointService
                 _ensuredLoginCache[cacheKey] = lp.GetString()!;
             return id;
         }
-        catch { return null; }
+        catch when (!ct.IsCancellationRequested) { return null; }
     }
 
     private readonly System.Collections.Concurrent.ConcurrentDictionary<string, string> _ensuredLoginCache = new();
@@ -237,6 +275,7 @@ public partial class SharePointService
     private readonly System.Collections.Concurrent.ConcurrentDictionary<string, DateTimeOffset> _missingUsersUntil
         = new(StringComparer.OrdinalIgnoreCase);
     private static readonly TimeSpan MissingUserMemory = TimeSpan.FromSeconds(30);
+    private static readonly TimeSpan UnknownPersonMemory = TimeSpan.FromMinutes(15);
 
     // Does this account (email or claims login) exist in the TARGET tenant? Resolving it also registers it
     // on the target site's user list, which the copy needs anyway before it can stamp or grant it.
@@ -249,7 +288,8 @@ public partial class SharePointService
             _missingUsersUntil.TryRemove(key, out _);
             return true;
         }
-        _missingUsersUntil[key] = DateTimeOffset.UtcNow + MissingUserMemory;
+        var soon = DateTimeOffset.UtcNow + MissingUserMemory;
+        _missingUsersUntil.AddOrUpdate(key, soon, (_, known) => known > soon ? known : soon);   // a clear answer is remembered longer
         return false;
     }
 

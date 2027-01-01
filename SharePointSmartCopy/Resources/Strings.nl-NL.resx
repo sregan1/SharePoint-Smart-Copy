@@ -686,7 +686,6 @@
   <data name="Ui_SkippedCount" xml:space="preserve"><value>Overgeslagen ({0})</value></data>
   <data name="Res_UpToDate" xml:space="preserve"><value>Up-to-date</value></data>
   <data name="Svc_Perm_UniqueUnknown" xml:space="preserve"><value>Kan niet bepalen of de bron eigen machtigingen heeft (beperking of toegangsfout) – machtigingen zijn niet gekopieerd voor dit item. Voer opnieuw uit om het nogmaals te proberen.</value></data>
-  <data name="Svc_Mig_TargetRemovedPrepFailed" xml:space="preserve"><value>Het bestaande doelbestand is verwijderd voor het overschrijven, maar de nieuwe kopie kon niet worden geüpload ({0}). Het bestand ontbreekt momenteel in het doel – voer de kopie opnieuw uit om het te herstellen.</value></data>
   <data name="Svc_Mig_LibraryGroupFailed" xml:space="preserve"><value>Een doelbibliotheek is mislukt ({0}). De bestanden zijn gemarkeerd als mislukt; de andere bibliotheken gaan door.</value></data>
   <data name="Svc_Mig_SourceChangedRestart" xml:space="preserve"><value>{0}{1}: het bronbestand is gewijzigd tijdens het downloaden – de download wordt opnieuw gestart.</value></data>
   <data name="Svc_Sp_MigrationJobStalled" xml:space="preserve"><value>SharePoint heeft {0} minuten lang geen voortgang gemeld voor deze import, dus is deze opgegeven. De bestanden zijn gemarkeerd als mislukt; voer de kopie opnieuw uit om ze opnieuw te proberen.</value></data>
@@ -1215,7 +1214,6 @@ Opnieuw kopiëren maakt van elk een tweede kopie. Doorgaan?</value></data>
   <data name="Flows_Rep_TodoHeader" xml:space="preserve"><value>Te doen na het importeren</value></data>
   <data name="Flows_Rep_TodoImport" xml:space="preserve"><value>Importeer elk aangepast pakket in de doelomgeving en maak de verbindingen opnieuw (ze worden nooit gekopieerd).</value></data>
   <data name="Flows_Rep_TodoReview" xml:space="preserve"><value>{0}: {1}.</value></data>
-  <data name="Flows_Rep_TodoSolution" xml:space="preserve"><value>Oplossingspakketten: alleen de werkstroomdefinities zijn herschreven. Waarden van omgevingsvariabelen en verbindingsverwijzingen in de oplossing (customizations.xml) bevatten nog bronwaarden; stel ze in na het importeren.</value></data>
   <data name="Flows_Rep_TodoOwners" xml:space="preserve"><value>Flow-eigenaren en gebruikers met alleen uitvoerrechten maken geen deel uit van het pakket; deel de flows na het importeren met de juiste personen.</value></data>
   <data name="Flows_Rep_NoChanges" xml:space="preserve"><value>Geen wijzigingen (niets in de toewijzing kwam overeen).</value></data>
   <data name="Flows_Rep_Replacements" xml:space="preserve"><value>{0} vervangingen</value></data>
@@ -1812,7 +1810,6 @@ Annuleren: terug</value></data>
   <data name="Teams_SummaryMessages" xml:space="preserve"><value>Berichten: {0} geïmporteerd, {1} al aanwezig, {2} mislukt; {3} geplaatst als u omdat de auteur geen overeenkomst heeft in het doel.</value></data>
   <data name="Teams_Target" xml:space="preserve"><value>De kopie wordt gemaakt in het account waarmee u bent aangemeld ({0}).</value></data>
   <data name="Teams_TargetOtherTenant" xml:space="preserve"><value>De kopie wordt gemaakt in de doeltenant, als {0}. Personen worden op basis van hun e-mailadres gekoppeld aan doelaccounts, met behulp van uw identiteitstoewijzing.</value></data>
-  <data name="Teams_UnresolvedPeople" xml:space="preserve"><value>{0} personen hebben geen overeenkomst in het doel en zijn weggelaten. Wijs ze toe onder Identiteitstoewijzing en voer het kopiëren opnieuw uit:</value></data>
   <data name="Teams_Warn_Channel" xml:space="preserve"><value>Kanaal {0} is niet gemaakt: {1}</value></data>
   <data name="Teams_Warn_ChannelMembers" xml:space="preserve"><value>De leden van {0} konden niet worden gelezen: {1}</value></data>
   <data name="Teams_Warn_FilesFailed" xml:space="preserve"><value>{0}: {1} bestanden konden niet worden gekopieerd. Voer het kopiëren opnieuw uit om het nogmaals te proberen.</value></data>
@@ -1820,7 +1817,6 @@ Annuleren: terug</value></data>
   <data name="Teams_Warn_MessagesFailed" xml:space="preserve"><value>{0}: {1} berichten konden niet worden geïmporteerd. Voer het kopiëren opnieuw uit om ze opnieuw te proberen.</value></data>
   <data name="Teams_Warn_NoSourceFiles" xml:space="preserve"><value>{0}: de bronmap met bestanden is niet beschikbaar, dus de bestanden zijn niet gekopieerd.</value></data>
   <data name="Teams_Warn_NoTargetFiles" xml:space="preserve"><value>{0}: de nieuwe map met bestanden is nog niet klaar, dus de bestanden zijn niet gekopieerd. Voer het kopiëren opnieuw uit om het nogmaals te proberen.</value></data>
-  <data name="Teams_Warnings" xml:space="preserve"><value>{0} waarschuwingen:</value></data>
   <data name="Teams_WhatToCopy" xml:space="preserve"><value>Wat te kopiëren</value></data>
   <data name="Tool_CopyForAdmin" xml:space="preserve"><value>Dit bericht kopiëren voor uw beheerder</value></data>
   <data name="Tool_CopyForAdminHint" xml:space="preserve"><value>Klik met de rechtermuisknop om dit bericht te kopiëren en naar uw beheerder te sturen.</value></data>
@@ -1834,6 +1830,7 @@ Annuleren: terug</value></data>
   <data name="Pre_NameTooLong" xml:space="preserve"><value>Niet gekopieerd: de naam &apos;{0}&apos; is {1} tekens lang; SharePoint staat {2} tekens per bestands- of mapnaam toe. Kort het in de bron in en kopieer opnieuw.</value></data>
   <data name="Pre_PathTooLong" xml:space="preserve"><value>Niet gekopieerd: het doelpad zou {0} tekens lang zijn; SharePoint staat {1} toe. Kort de mapnamen in of kopieer naar een minder diepe locatie.</value></data>
   <data name="VM_ColumnNotReadable" xml:space="preserve"><value>Kolom &apos;{0}&apos; is niet gekopieerd: SharePoint meldde dat deze niet bestaat in de bronlijst (de interne naam is mogelijk gewijzigd of de kolom is verwijderd). De andere kolommen en de items zijn gekopieerd.</value></data>
+  <data name="VM_ListRootUnreadable" xml:space="preserve"><value>Het mapadres van de lijst '{0}' kon niet worden gelezen, dus de items zijn niet gekopieerd (ze zouden hun mappen zijn kwijtgeraakt).</value></data>
   <data name="Pre_CancelledByUser" xml:space="preserve"><value>Kopiëren geannuleerd bij de controle vóór het kopiëren. Er is niets gekopieerd.</value></data>
   <data name="Pre_NotAttempted" xml:space="preserve"><value>Niet gekopieerd: het kopiëren is geannuleerd bij de controle vóór het kopiëren.</value></data>
   <data name="Ui_PrecheckPassedLine" xml:space="preserve"><value>✓ Controle vóór het kopiëren geslaagd: {0:N0} bestands- en mapnamen en paden zijn bij de bestemming gecontroleerd op spaties aan het begin of einde, namen die op een punt eindigen, namen van meer dan 255 tekens en paden van meer dan 400 tekens.</value></data>
@@ -1867,8 +1864,8 @@ Annuleren: terug</value></data>
   <data name="Ui_FilterMax" xml:space="preserve"><value>Hooguit (MB)</value></data>
   <data name="Ui_FilterAuthor" xml:space="preserve"><value>Gemaakt door bevat</value></data>
   <data name="Flt_Summary" xml:space="preserve"><value>Alleen bestanden die overeenkomen: {0}.</value></data>
-  <data name="Flt_BadDate" xml:space="preserve"><value>&quot;{0}&quot; is geen datum die deze computer begrijpt, dus die regel wordt niet toegepast.</value></data>
-  <data name="Flt_BadSize" xml:space="preserve"><value>&quot;{0}&quot; is geen aantal megabytes, dus die regel wordt niet toegepast.</value></data>
+  <data name="Flt_BadDate" xml:space="preserve"><value>&quot;{0}&quot; is geen datum die deze computer begrijpt.</value></data>
+  <data name="Flt_BadSize" xml:space="preserve"><value>&quot;{0}&quot; is geen aantal megabytes.</value></data>
   <data name="Flt_NotIncluded" xml:space="preserve"><value>Weggelaten: {0} is geen van de te kopiëren typen.</value></data>
   <data name="Flt_NoExtension" xml:space="preserve"><value>geen extensie</value></data>
   <data name="Flt_Excluded" xml:space="preserve"><value>Weggelaten: {0}-bestanden worden niet gekopieerd.</value></data>
@@ -1974,7 +1971,7 @@ Afsluitcodes: 0 klaar, niets mislukt; 1 klaar, sommige items mislukt of geannule
   <data name="Ui_ResumeCopy" xml:space="preserve"><value>Hervatten</value></data>
   <data name="Run_Paused" xml:space="preserve"><value>Onderbroken. Er wordt geen nieuw bestand gestart totdat u op Hervatten klikt (een bestand dat wordt verzonden, wordt afgemaakt).</value></data>
   <data name="Run_WaitingForWindow" xml:space="preserve"><value>Wachten op het kopieervenster ({0} tot {1}). De kopie gaat vanzelf verder.</value></data>
-  <data name="Run_BadSpeed" xml:space="preserve"><value>&quot;{0}&quot; is geen aantal megabytes per seconde, dus er wordt geen limiet toegepast.</value></data>
+  <data name="Run_BadSpeed" xml:space="preserve"><value>&quot;{0}&quot; is geen aantal megabytes per seconde.</value></data>
   <data name="Run_WindowNeedsBoth" xml:space="preserve"><value>Vul beide tijden van het venster in (of geen van beide).</value></data>
   <data name="Run_BadTime" xml:space="preserve"><value>De tijden van het venster moeten eruitzien als 20:00 en 06:00.</value></data>
   <data name="Link_RowNote" xml:space="preserve"><value>Koppelingen hersteld: {0:N0} koppeling(en) in dit bestand verwijzen nu naar de kopie (zie het koppelingsrapport).</value></data>
@@ -2426,4 +2423,93 @@ Sjabloon opslaan schrijft een bestand met deze indeling om mee te beginnen. CSV 
   <data name="Ui_SaveJobWebhookHelp" xml:space="preserve"><value>Een inkomend webhookadres van Microsoft Teams of Slack plaatst het resultaat in een kanaal. Er is geen machtiging of registratie nodig.</value></data>
   <data name="Ui_SaveJobWebhookHow" xml:space="preserve"><value>Hoe kom ik aan dit adres?</value></data>
   <data name="Ui_SaveJobNotifications" xml:space="preserve"><value>Meldingen (optioneel)</value></data>
+  <data name="Ui_JobImport" xml:space="preserve"><value>Importeren...</value></data>
+  <data name="Dlg_FilterJson" xml:space="preserve"><value>JSON-bestanden (*.json)|*.json|Alle bestanden (*.*)|*.*</value></data>
+  <data name="Ui_JobImportReplace" xml:space="preserve"><value>Deze taken bestaan al:
+{0}
+
+Ja vervangt ze.  Nee behoudt ze en importeert de rest.</value></data>
+  <data name="Ui_JobImportDone" xml:space="preserve"><value>Geïmporteerde taken: {0}</value></data>
+  <data name="Ui_JobImportSkipped" xml:space="preserve"><value>Niet geïmporteerd:</value></data>
+  <data name="Job_ImportNotArray" xml:space="preserve"><value>Het bestand moet een JSON-matrix met taken bevatten.</value></data>
+  <data name="Job_ImportEntry" xml:space="preserve"><value>Item {0}</value></data>
+  <data name="Job_ImportNoName" xml:space="preserve"><value>Name ontbreekt.</value></data>
+  <data name="Job_ImportBadUrl" xml:space="preserve"><value>SourceUrl en TargetUrl moeten het volledige https://-adres van een site zijn, niet van een pagina.</value></data>
+  <data name="Job_ImportNoPaths" xml:space="preserve"><value>Roots heeft minstens één item nodig, elk met SourcePath en TargetPath.</value></data>
+  <data name="Job_ImportDuplicate" xml:space="preserve"><value>Een ander item in het bestand heeft dezelfde naam.</value></data>
+  <data name="Job_ImportExists" xml:space="preserve"><value>Er bestaat al een taak met deze naam.</value></data>
+  <data name="Job_ImportNull" xml:space="preserve"><value>Een waarde is null.</value></data>
+  <data name="Job_PathNotFound" xml:space="preserve"><value>Niet gevonden: {0}</value></data>
+  <data name="Job_ImportBadNumber" xml:space="preserve"><value>{0} moet een getal van {1} tot en met {2} zijn.</value></data>
+  <data name="Job_ImportTwoTenants" xml:space="preserve"><value>De twee sites staan in verschillende tenants. Kies multitenant en beide app-registraties op het eerste scherm en importeer opnieuw.</value></data>
+  <data name="Job_PathIsPage" xml:space="preserve"><value>Sitepagina's kunnen niet worden gekopieerd in het bereik Bestanden: {0}</value></data>
+  <data name="VM_CopyIntoItself" xml:space="preserve"><value>"{0}" kan niet in zichzelf worden gekopieerd. Kies een andere bestemming.</value></data>
+  <data name="Teams_Review_AllChannels" xml:space="preserve"><value>Alle</value></data>
+  <data name="Teams_Result_TextFile" xml:space="preserve"><value>Tekst</value></data>
+  <data name="Teams_Res_ColStatus" xml:space="preserve"><value>Status</value></data>
+  <data name="Teams_Res_Status_Ok" xml:space="preserve"><value>Klaar</value></data>
+  <data name="Teams_Res_Status_Failed" xml:space="preserve"><value>Mislukt</value></data>
+  <data name="A11y_Results" xml:space="preserve"><value>Resultaten</value></data>
+  <data name="A11y_Flows" xml:space="preserve"><value>Flows</value></data>
+  <data name="A11y_Packages" xml:space="preserve"><value>Pakketten</value></data>
+  <data name="A11y_Sites" xml:space="preserve"><value>Sites</value></data>
+  <data name="A11y_Forms" xml:space="preserve"><value>Formulieren</value></data>
+  <data name="A11y_Teams" xml:space="preserve"><value>Teams</value></data>
+  <data name="A11y_Chats" xml:space="preserve"><value>Chats</value></data>
+  <data name="A11y_Steps" xml:space="preserve"><value>Stappen</value></data>
+  <data name="Flows_Rep_TodoSolution" xml:space="preserve"><value>Oplossingspakketten: site- en lijstadressen in omgevingsvariabelen worden met dezelfde toewijzing herschreven; andere variabelewaarden en de verbindingsverwijzingen (customizations.xml) bevatten nog bronwaarden. Controleer ze na het importeren.</value></data>
+  <data name="Ui_JobImportTip" xml:space="preserve"><value>Maakt opgeslagen taken van een JSON-bestand, met de hand geschreven of gemaakt met Exporteren.</value></data>
+  <data name="Job_ImportScope" xml:space="preserve"><value>Alleen een taak met het bereik Files kan met de hand worden geschreven. Library- en Site-taken moeten uit Exporteren komen.</value></data>
+  <data name="Svc_Mig_TargetRemovedStopped" xml:space="preserve"><value>Het bestaande bestand op het doel was al verwijderd. SharePoint voltooit deze import mogelijk nog; voer de kopie opnieuw uit als het bestand ontbreekt.</value></data>
+  <data name="VM_ApprovalSettingsTitle" xml:space="preserve"><value>Instellingen voor goedkeuring en uitchecken</value></data>
+  <data name="Svc_Sp_NotEmptied" xml:space="preserve"><value>{0} (leeg bij de bron, maar het doel staat geen lege waarde toe)</value></data>
+  <data name="Svc_ReplaceFailedRestored" xml:space="preserve"><value>Het kopiëren is mislukt; wat er eerst op het doel stond is teruggezet: {0}</value></data>
+  <data name="Svc_ReplaceFailedInBin" xml:space="preserve"><value>Het kopiëren is mislukt en wat er eerst op het doel stond ligt in de prullenbak van de doelsite; herstel het daar: {0}</value></data>
+  <data name="VM_SitePagesMissing" xml:space="preserve"><value>Er zijn geen pagina's gekopieerd: de bibliotheek Sitepagina's van {0} is niet gevonden of kon niet worden gelezen.</value></data>
+  <data name="VM_SitePagesNone" xml:space="preserve"><value>{0} heeft geen bibliotheek Sitepagina's, dus er zijn geen pagina's te kopiëren.</value></data>
+  <data name="Flows_Rep_TodoChildFlows" xml:space="preserve"><value>Deze stappen voeren een andere stroom uit die niet wordt meeverhuisd en verwijzen dus nog naar de bronstroom. Kies de stroom opnieuw in elke stap: {0}</value></data>
+  <data name="Svc_Sp_ResetPermissionsFailed" xml:space="preserve"><value>Kan de machtigingen niet weer laten overnemen ({0}): {1}</value></data>
+  <data name="Svc_Sp_RemoveRoleFailed" xml:space="preserve"><value>Kan de toegang niet verwijderen ({0}): {1}</value></data>
+  <data name="Svc_Perm_TargetUnknown" xml:space="preserve"><value>Kan niet lezen of het doel eigen machtigingen heeft; ze zijn ongewijzigd gelaten. Voer opnieuw uit om het nogmaals te proberen.</value></data>
+  <data name="Svc_PermInheritsAgain" xml:space="preserve"><value>; neemt de machtigingen weer over, zoals bij de bron</value></data>
+  <data name="Svc_PermRemoved" xml:space="preserve"><value>; {0} verwijderd die de bron niet heeft</value></data>
+  <data name="Svc_PermKeptAccess" xml:space="preserve"><value>; er is niets verwijderd, omdat niet alles bij de bron kon worden gekoppeld</value></data>
+  <data name="VM_MatchSource" xml:space="preserve"><value>Gelijk aan de bron</value></data>
+  <data name="Ui_MatchPermissions" xml:space="preserve"><value>Machtigingen gelijk maken aan de bron</value></data>
+  <data name="Ui_MatchPermissionsHelp" xml:space="preserve"><value>Standaard uit, omdat hiermee toegang wordt weggenomen. Zonder deze optie voegt een kopie alleen toegang toe. Met deze optie verliezen gekopieerde bibliotheken, lijsten, mappen, bestanden en items ook toegang die de bron niet geeft, en wat bij de bron zijn machtigingen overneemt, neemt ze weer over. Als een persoon, groep of rol niet kan worden gekoppeld, wordt van dat item niets verwijderd. Het account dat kopieert behoudt zijn toegang, en machtigingen van de site zelf worden alleen toegevoegd.</value></data>
+  <data name="VM_DatesInUtcTitle" xml:space="preserve"><value>Datums</value></data>
+  <data name="VM_DatesInUtc" xml:space="preserve"><value>{0} datums zijn geschreven zonder de tijdzone van de doelsite, omdat die niet kon worden gelezen. Ze kunnen enkele uren afwijken. Voer de kopie opnieuw uit om ze te corrigeren.</value></data>
+  <data name="Teams_OptUpdate" xml:space="preserve"><value>Als dit al eens is gekopieerd, ook kopiëren wat er sindsdien is bijgekomen</value></data>
+  <data name="Teams_OptUpdateTip" xml:space="preserve"><value>Voor een team met dezelfde naam als een eerdere kopie, of een eerder gekopieerde chat: nieuwe en gewijzigde bestanden, nieuwe berichten en antwoorden en nieuwe leden worden aan die kopie toegevoegd. Wijzigingen in berichten en verwijderingen worden niet overgenomen. In een kanaal of chat kan niet worden gepost terwijl er berichten worden toegevoegd.</value></data>
+  <data name="Teams_FilterTeams" xml:space="preserve"><value>Teams filteren</value></data>
+  <data name="Teams_FilterChats" xml:space="preserve"><value>Chats filteren</value></data>
+  <data name="Teams_ChannelsLoading" xml:space="preserve"><value>De kanalen worden gelezen...</value></data>
+  <data name="Teams_ChannelsUnreadable" xml:space="preserve"><value>De kanalen konden niet worden gelezen: {0}</value></data>
+  <data name="Teams_Result_SaveReport" xml:space="preserve"><value>Rapport opslaan...</value></data>
+  <data name="Teams_Res_Status_Warning" xml:space="preserve"><value>Waarschuwing</value></data>
+  <data name="Teams_Res_Status_Info" xml:space="preserve"><value>Informatie</value></data>
+  <data name="Svc_Sp_AttachmentsNotCopied" xml:space="preserve"><value>Niet gekopieerde bijlagen: {0}</value></data>
+  <data name="VM_AssessmentCanceled" xml:space="preserve"><value>De beoordeling is geannuleerd. Er is niets opgeslagen.</value></data>
+  <data name="VM_SharedTarget" xml:space="preserve"><value>{0} gaan naar dezelfde doelsite ({1}). Bibliotheken en lijsten met dezelfde naam worden daar samengevoegd.</value></data>
+  <data name="Job_CheckSourceGone" xml:space="preserve"><value>{0}: niet gevonden bij de bron ({1})</value></data>
+  <data name="Job_CheckTargetGone" xml:space="preserve"><value>{0}: de doelmap is niet gevonden ({1})</value></data>
+  <data name="Job_CliUsageSeveral" xml:space="preserve"><value>SharePointSmartCopy.exe --run-jobs "job 1" "job 2" ...   voert meerdere opgeslagen taken na elkaar uit en eindigt met de slechtste van hun codes</value></data>
+  <data name="Job_CliUsageCheck" xml:space="preserve"><value>SharePointSmartCopy.exe --check-job "job name"   zoekt alles op wat een opgeslagen taak noemt, zonder te kopiëren</value></data>
+  <data name="Job_CheckOk" xml:space="preserve"><value>Gecontroleerd: alles is gevonden.</value></data>
+  <data name="Ui_JobsStarted" xml:space="preserve"><value>{0} taken op de achtergrond gestart, een voor een. De resultaten staan straks in Geschiedenis.</value></data>
+  <data name="Ui_JobChecking" xml:space="preserve"><value>"{0}" controleren ({1} van {2})...</value></data>
+  <data name="Ui_JobCheckNoAnswer" xml:space="preserve"><value>De controle eindigde zonder antwoord.</value></data>
+  <data name="Ui_JobChecked" xml:space="preserve"><value>Gecontroleerde taken: {0}. Met problemen: {1}.</value></data>
+  <data name="Ui_JobExported" xml:space="preserve"><value>Geëxporteerde taken: {0} ({1})</value></data>
+  <data name="Ui_JobsDeleteConfirm" xml:space="preserve"><value>Deze {0} opgeslagen taken (en hun planningen) verwijderen?
+
+{1}</value></data>
+  <data name="Ui_JobExport" xml:space="preserve"><value>Exporteren...</value></data>
+  <data name="Ui_JobExportTip" xml:space="preserve"><value>Slaat de geselecteerde taken op in een JSON-bestand, voor een andere pc of als back-up. Webhookadressen worden weggelaten.</value></data>
+  <data name="Ui_JobCheck" xml:space="preserve"><value>Controleren</value></data>
+  <data name="Ui_JobCheckTip" xml:space="preserve"><value>Meldt aan en zoekt de sites, bibliotheken en mappen van de geselecteerde taken op. Er wordt niets gekopieerd.</value></data>
+  <data name="A11y_Columns" xml:space="preserve"><value>Kolommen</value></data>
+  <data name="A11y_People" xml:space="preserve"><value>Toewijzing van personen</value></data>
+  <data name="A11y_Names" xml:space="preserve"><value>Namen</value></data>
+  <data name="A11y_Selected" xml:space="preserve"><value>Geselecteerde items</value></data>
 </root>

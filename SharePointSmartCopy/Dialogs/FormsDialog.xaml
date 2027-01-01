@@ -254,7 +254,7 @@
                 </StackPanel>
                 </StackPanel>
 
-                <DataGrid Grid.Row="2" x:Name="FormsGrid" AutoGenerateColumns="False" CanUserAddRows="False"
+                <DataGrid AutomationProperties.Name="{loc:Loc A11y_Forms}" Grid.Row="2" x:Name="FormsGrid" AutoGenerateColumns="False" CanUserAddRows="False"
                           CanUserDeleteRows="False" HeadersVisibility="Column" GridLinesVisibility="Horizontal"
                           SelectionMode="Single" Background="{DynamicResource SurfaceBrush}"
                           BorderBrush="{DynamicResource BorderLightBrush}" MinHeight="160" Margin="0,4,0,0">
@@ -470,7 +470,7 @@
                                Text="{loc:Loc Forms_NextRewriteFlows}"/>
                 </StackPanel>
 
-                <DataGrid Grid.Row="3" x:Name="ResultsGrid" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True"
+                <DataGrid AutomationProperties.Name="{loc:Loc A11y_Results}" Grid.Row="3" x:Name="ResultsGrid" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True"
                           HeadersVisibility="Column" GridLinesVisibility="Horizontal" SelectionMode="Single"
                           Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderLightBrush}" MinHeight="120">
                     <DataGrid.Columns>

@@ -32,7 +32,7 @@
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
                             CornerRadius="4" Padding="{TemplateBinding Padding}">
-                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
@@ -295,6 +295,7 @@
                 <ControlTemplate TargetType="Expander">
                     <StackPanel>
                         <ToggleButton x:Name="HeaderBtn" Cursor="Hand"
+                                      AutomationProperties.Name="{Binding Path=(AutomationProperties.Name), RelativeSource={RelativeSource TemplatedParent}}"
                                       IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
                             <ToggleButton.Template>
                                 <ControlTemplate TargetType="ToggleButton">
@@ -395,7 +396,7 @@
                     <Border x:Name="Bd" Background="{DynamicResource SurfaceBrush}"
                             BorderBrush="{DynamicResource BorderInputBrush}"
                             BorderThickness="1" CornerRadius="12" Padding="12,4">
-                        <ContentPresenter VerticalAlignment="Center"/>
+                        <ContentPresenter VerticalAlignment="Center" RecognizesAccessKey="True"/>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
@@ -978,7 +979,7 @@
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE946;" FontFamily="{StaticResource GlyphFont}" FontSize="12" VerticalAlignment="Center"
                                        Foreground="{TemplateBinding Foreground}" Margin="0,0,6,0"/>
-                            <ContentPresenter VerticalAlignment="Center" TextElement.Foreground="{TemplateBinding Foreground}"
+                            <ContentPresenter VerticalAlignment="Center" RecognizesAccessKey="True" TextElement.Foreground="{TemplateBinding Foreground}"
                                               TextElement.FontSize="{TemplateBinding FontSize}"/>
                             <TextBlock x:Name="Chevron" Text="&#xE70D;" FontFamily="{StaticResource GlyphFont}" FontSize="10"
                                        VerticalAlignment="Center" Foreground="{TemplateBinding Foreground}" Margin="6,0,0,0"/>

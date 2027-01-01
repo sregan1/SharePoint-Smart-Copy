@@ -46,7 +46,8 @@ public partial class SaveJobDialog : Window
         if (name.Length == 0) { Say(Loc.T("Ui_SaveJobNeedName")); return; }
         var webhook = WebhookBox.Text.Trim();
         if (webhook.Length > 0 && !(Uri.TryCreate(webhook, UriKind.Absolute, out var u) && u.Scheme == Uri.UriSchemeHttps)) { Say(Loc.T("Ui_SaveJobBadWebhook")); return; }
-        if (!_notificationsOnly && SavedJobStore.Find(name) != null
+        var replaced = _notificationsOnly ? null : SavedJobStore.Find(name);
+        if (replaced != null
             && MessageBox.Show(this, Loc.T("Ui_SaveJobReplace", name), Title, MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes)
             return;
         Job.Name = name;
@@ -54,6 +55,7 @@ public partial class SaveJobDialog : Window
         Job.NotifyEmail = EmailBox.Text.Trim();
         Job.NotifyOnlyOnProblems = OnlyProblemsBox.IsChecked == true;
         Job.NotifyWithDetails = DetailsBox.IsChecked == true;
+        if (replaced != null) Job.KeepNotificationsOf(replaced);
         DialogResult = true;
     }
 

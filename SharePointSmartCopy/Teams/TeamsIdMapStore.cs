@@ -31,6 +31,10 @@ public static class TeamsIdMapStore
         // source channel (or chat) id -> true once its migration was completed (people can post in it again). Started but not completed
         // means the thread is still in import mode and locked, which is what a copy that stopped part-way leaves behind.
         public ConcurrentDictionary<string, bool> MessagesCompleted { get; set; } = new(StringComparer.Ordinal);
+        // source channel (or chat) id -> everything posted up to this moment was imported, so an update only has to look at what came later
+        public ConcurrentDictionary<string, DateTimeOffset> MessagesUntil { get; set; } = new(StringComparer.Ordinal);
+        // source channel id -> true once the members of a private or shared channel were all added
+        public ConcurrentDictionary<string, bool> ChannelMembersDone { get; set; } = new(StringComparer.Ordinal);
         // source message id -> imported message id, so the replies of an already imported message can still be added
         public ConcurrentDictionary<string, string> Messages { get; set; } = new(StringComparer.Ordinal);
 

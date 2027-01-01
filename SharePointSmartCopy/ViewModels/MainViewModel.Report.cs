@@ -240,9 +240,10 @@ public partial class MainViewModel : ObservableObject
                 if (!IsDemoMode)
                 {
                     Settings.PreferredCopyMode    = CopyMode;
-                    Settings.OverwriteMode        = OverwriteMode;
+                    var mode = _modeBeforeRetry ?? OverwriteMode;
+                    Settings.OverwriteMode        = mode;
                     // Keep the legacy bool in sync for older builds reading the same file.
-                    Settings.OverwriteFiles       = OverwriteMode == Models.OverwriteMode.Overwrite;
+                    Settings.OverwriteFiles       = mode == Models.OverwriteMode.Overwrite;
                     Settings.CopyVersions         = CopyVersions;
                     Settings.CopyAllVersions      = CopyAllVersions;
                     Settings.MaxVersions          = MaxVersions;
@@ -256,6 +257,7 @@ public partial class MainViewModel : ObservableObject
                     Settings.AutoFixNames         = AutoFixNames;
                     Settings.FixLinks             = FixLinks;
                     Settings.CopySiteGroupMembers = CopySiteGroupMembers;
+                    Settings.MatchSourcePermissions = MatchSourcePermissions;
                     Settings.CopySiteAppearance = CopySiteAppearance;
                     Settings.IncrementalChanges   = IncrementalChanges;
                     Settings.CopyNavigation       = CopyNavigation;
@@ -291,7 +293,7 @@ public partial class MainViewModel : ObservableObject
         2 => TargetConnected && SitePairsReady() &&
              (NeedsTargetFolder ? SelectedTargetFolder != null : true) &&
              (!IsItemSelectionActive || (ItemDestinationNodes.Count > 0 && ItemDestinationNodes.All(n => n.HasValidDestination))),
-        3 => IsLibraryOrSiteScope || CopyJobs.Count > 0,
+        3 => (IsLibraryOrSiteScope || CopyJobs.Count > 0) && (IsCopyComplete || CopyOptionsProblem.Length == 0),
         4 => IsCopyComplete && !IsUpdatingMetadata,
         _ => false
     };
@@ -314,13 +316,23 @@ public partial class MainViewModel : ObservableObject
         lock (_folderIssues) { if (_folderIssues.Count < 500) _folderIssues.Add(text); }
     }
     private void ClearFolderIssues() { lock (_folderIssues) _folderIssues.Clear(); }
-    // Saves the report again when the metadata pass produced problems after the first save.
-    private void ResaveReportIfFolderIssues()
+    // Called when what goes on after the copy (metadata pass, held-back settings) is done: saves the report again if that added anything, and
+    // writes the audit line, which waited for the final numbers.
+    private void FinishReport(bool changed)
     {
         bool any; lock (_folderIssues) any = _folderIssues.Count > 0;
-        if (!any) return;
-        OnPropertyChanged(nameof(ReportVerdictText));
-        if (IsCopyComplete) SaveReport();
+        if (any) OnPropertyChanged(nameof(ReportVerdictText));
+        if (any || changed) SaveReport();
+        else WriteAuditIfWaiting();
+    }
+
+    // The audit line of a run whose metadata pass is (or was, when the window closes) still going on.
+    private SavedReport? _auditWaiting;
+    public void WriteAuditIfWaiting()
+    {
+        var report = _auditWaiting;
+        _auditWaiting = null;
+        if (report != null) WriteAudit(report);
     }
 
     private RunJournal? _journal;
@@ -362,11 +374,11 @@ public partial class MainViewModel : ObservableObject
     // dies mid-run, the next launch turns what was journaled into an "Interrupted" History entry.
     private void BeginRunJournal()
     {
-        EndRunJournal(complete: false);
+        EndRunJournal();
         _journaledResults.Clear();
         _journal = RunJournal.Start(new SavedReport
         {
-            Id          = _copyStartTime.ToString("yyyyMMdd_HHmmss"),
+            Id          = _runId,
             Timestamp   = _copyStartTime,
             SourceUrl   = SourceUrl,
             TargetUrl   = TargetUrl,
@@ -401,14 +413,13 @@ public partial class MainViewModel : ObservableObject
         if (finished.Count > 0) _journal.Append(finished);
     }
 
-    // complete=true: the run's normal report was saved, so the journal is no longer needed.
-    private void EndRunJournal(bool complete)
+    // Lets go of a journal whose run never saved its report; the file stays for the next start to recover.
+    private void EndRunJournal()
     {
         _journalTimer?.Stop();
         var journal = _journal;
         _journal = null;
-        if (journal == null) return;
-        if (complete) journal.Complete(); else journal.Dispose();
+        journal?.Dispose();
     }
 
     // ── The verdict banner at the top of the report ───────────────────────────
@@ -458,11 +469,16 @@ public partial class MainViewModel : ObservableObject
     // then skipped as up to date, so only what failed (or is missing) is copied again, into the same target.
     public bool ShowRetryFailed => IsCopyComplete && !IsUpdatingMetadata && !IsDemoMode && (FailedCount > 0 || RunError != null);
 
+    // What was chosen before a retry switched to If newer: that is what is remembered for the next start, until another choice is made.
+    private OverwriteMode? _modeBeforeRetry;
+
     [RelayCommand]
     private void RetryFailed()
     {
         if (!ShowRetryFailed) return;
-        OverwriteMode  = Models.OverwriteMode.IfNewer;
+        var chosen = _modeBeforeRetry ?? OverwriteMode;
+        OverwriteMode    = Models.OverwriteMode.IfNewer;
+        _modeBeforeRetry = chosen;
         IsCopyComplete = false;
         CurrentStep    = 3;
         OnPropertyChanged(nameof(ShowRetryFailed));
@@ -549,7 +565,7 @@ public partial class MainViewModel : ObservableObject
             SourceAccount = SignedInUser, TargetAccount = IsMultiTenant ? TargetSignedInUser : SignedInUser,
             Source  = many ? string.Join(" ", report.Sites.Select(s => s.SourceUrl)) : report.SourceUrl,
             Target  = many ? string.Join(" ", report.Sites.Select(s => s.TargetUrl)) : report.TargetUrl,
-            Options = $"Mode={report.CopyMode}; Existing={OverwriteMode}; Versions={CopyVersions}; Permissions={CopyPermissions}; OnlyChanges={IncrementalChanges && IsFilesScope}",
+            Options = $"Mode={report.CopyMode}; Existing={OverwriteMode}; Versions={CopyVersions}; Permissions={(CopyPermissions && MatchSourcePermissions ? "MatchSource" : CopyPermissions)}; OnlyChanges={IncrementalChanges && IsFilesScope}",
             Copied  = report.SuccessCount, Failed = report.FailedCount, Skipped = report.SkippedCount, Canceled = report.CancelledCount, Problem = report.RunError,
         });
         if (problem == null) return;
@@ -563,7 +579,7 @@ public partial class MainViewModel : ObservableObject
         {
             var report = new SavedReport
             {
-                Id           = _copyStartTime.ToString("yyyyMMdd_HHmmss"),
+                Id           = _runId,
                 Timestamp    = _copyStartTime,
                 Duration     = DateTimeOffset.Now - _copyStartTime,
                 // Real addresses (the first site's, for a multi-site run): the report file name and Verify use them. What the History
@@ -590,14 +606,19 @@ public partial class MainViewModel : ObservableObject
                 UnresolvedUsers = [.. SpService.Unresolved.Snapshot()],
                 ThrottleSummary = _lastThrottleSummary,
             };
-            WriteAudit(report);
+            if (IsUpdatingMetadata) _auditWaiting = report; else { _auditWaiting = null; WriteAudit(report); }
             // The run error first, so History shows it on the run's own line.
             report.Notes = RunError == null ? FolderIssuesSnapshot() : [Loc.T("VM_VerdictRunError", RunError), .. FolderIssuesSnapshot()];
-            // The full report supersedes the journal — but only once it is really on disk.
-            if (report.HasLinkReport) ReportHistoryService.SaveLinkReport(report.Id, LinkFixing.CsvLines());
+            var links = report.HasLinkReport ? LinkFixing.CsvLines().ToList() : null;
             _lastLinkReportRunId = report.Id;
             RefreshLinkReportState();
-            if (ReportHistoryService.Save(report)) EndRunJournal(complete: true);
+            // Written in the background: a report with 100,000 rows used to freeze the window for seconds.  The full report supersedes the
+            // journal, but only once it is really on disk.
+            FlushRunJournal();
+            _journalTimer?.Stop();
+            var journal = _journal;
+            _journal = null;
+            ReportHistoryService.SaveInBackground(report, links, saved => { if (saved) journal?.Complete(); else journal?.Dispose(); });
         }
         catch { /* non-critical */ }
     }

@@ -28,6 +28,7 @@ public partial class MainViewModel
     private void FilterChanged()
     {
         OnPropertyChanged(nameof(FilterProblem));
+        NextCommand.NotifyCanExecuteChanged();
         OnPropertyChanged(nameof(FilterSummary));
         OnPropertyChanged(nameof(StartCopySummary));
     }
@@ -42,18 +43,20 @@ public partial class MainViewModel
     private static long? ParseMegabytes(string text) =>
         double.TryParse(text, NumberStyles.Float, CultureInfo.CurrentCulture, out var mb) && mb >= 0 ? (long)(mb * 1024 * 1024) : null;
 
-    // A value was typed but cannot be read: said under the card instead of silently ignoring the rule.
-    public string FilterProblem
+    // A value was typed but cannot be read: said under the card, and no copy starts until it is corrected (see CopyOptionsProblem).
+    public string FilterProblem => FilterProblemOf(FilterModifiedAfterText, FilterModifiedBeforeText, FilterMinSizeMb, FilterMaxSizeMb);
+
+    internal static string FilterProblemOf(string after, string before, string minSize, string maxSize)
     {
-        get
-        {
-            if (!string.IsNullOrWhiteSpace(FilterModifiedAfterText) && ParseDate(FilterModifiedAfterText, false) == null) return Loc.T("Flt_BadDate", FilterModifiedAfterText);
-            if (!string.IsNullOrWhiteSpace(FilterModifiedBeforeText) && ParseDate(FilterModifiedBeforeText, true) == null) return Loc.T("Flt_BadDate", FilterModifiedBeforeText);
-            if (!string.IsNullOrWhiteSpace(FilterMinSizeMb) && ParseMegabytes(FilterMinSizeMb) == null) return Loc.T("Flt_BadSize", FilterMinSizeMb);
-            if (!string.IsNullOrWhiteSpace(FilterMaxSizeMb) && ParseMegabytes(FilterMaxSizeMb) == null) return Loc.T("Flt_BadSize", FilterMaxSizeMb);
-            return string.Empty;
-        }
+        if (!string.IsNullOrWhiteSpace(after) && ParseDate(after, false) == null) return Loc.T("Flt_BadDate", after);
+        if (!string.IsNullOrWhiteSpace(before) && ParseDate(before, true) == null) return Loc.T("Flt_BadDate", before);
+        if (!string.IsNullOrWhiteSpace(minSize) && ParseMegabytes(minSize) == null) return Loc.T("Flt_BadSize", minSize);
+        if (!string.IsNullOrWhiteSpace(maxSize) && ParseMegabytes(maxSize) == null) return Loc.T("Flt_BadSize", maxSize);
+        return string.Empty;
     }
+
+    // Why a copy may not start with the options as typed (empty = it may): copying without the rule would copy more than was asked for.
+    public string CopyOptionsProblem => ShowFileCopyOptions && FilterProblem is { Length: > 0 } filter ? filter : RunControlsProblem;
 
     // The rules as typed (null when none is set, so a run without a filter behaves exactly as before).
     public CopyFilter? BuildCopyFilter()

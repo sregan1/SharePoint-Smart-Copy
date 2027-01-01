@@ -70,8 +70,12 @@ public class PermissionCopyService(SharePointService spService)
         // silently leaving the item with inherited permissions.
         if (hasUniquePermissions is null)
             return new PermissionCopyResult(itemDisplayName, 0, [], Loc.T("Svc_Perm_UniqueUnknown"));
+        bool isRootWeb = string.Equals(targetApiPath, "web", StringComparison.OrdinalIgnoreCase);
+        bool match     = MatchSource && !isRootWeb;
         if (hasUniquePermissions == false)
-            return new PermissionCopyResult(itemDisplayName, 0, []);
+            return match
+                ? await InheritAgainAsync(targetSiteUrl, targetApiPath, itemDisplayName, targetAliasQuery, ct)
+                : new PermissionCopyResult(itemDisplayName, 0, []);
 
         // Guard BEFORE breaking inheritance: with an empty role-definition cache (failed/skipped
         // InitializeAsync) every role would fail "no such role on target" AFTER inheritance was
@@ -102,8 +106,6 @@ public class PermissionCopyService(SharePointService spService)
 
         if (assignments.Count == 0)
             return new PermissionCopyResult(itemDisplayName, 0, [], SharingLinksLeft: sharingLinks);
-
-        bool isRootWeb = string.Equals(targetApiPath, "web", StringComparison.OrdinalIgnoreCase);
 
         // Work out everything that can be granted BEFORE touching the target: breaking inheritance first and then finding that no
         // principal or role can be resolved (cross-tenant users without a mapping, a role that is named differently on the target)
@@ -179,7 +181,52 @@ public class PermissionCopyService(SharePointService spService)
         if (!isRootWeb && applied == 0 && failed.Count > 0)
             error = Loc.T("Svc_Perm_NoneApplied", string.Join("; ", failed.Take(3)));
 
-        return new PermissionCopyResult(itemDisplayName, applied, skipped, error, failed, sharingLinks);
+        var removed = 0;
+        var keptAccess = false;
+        if (match)
+        {
+            // Access is only taken away when everything the source gives is in place: with someone or some role left out, what looks like
+            // extra access could be the only access that person has.
+            if (skipped.Count > 0 || failed.Count > 0) keptAccess = true;
+            else (removed, keptAccess) = await RemoveExtraAccessAsync(targetSiteUrl, targetApiPath, targetAliasQuery,
+                     plan.Select(p => (p.PrincipalId, p.RoleDefId)).ToHashSet(), failed, ct);
+        }
+        return new PermissionCopyResult(itemDisplayName, applied, skipped, error, failed, sharingLinks) { Removed = removed, KeptAccess = keptAccess };
+    }
+
+    // "Make permissions match the source" (off by default). Off, the copy only adds access. On, access the source does not give is also taken
+    // away from the libraries, lists, folders, files and items it copies, and one that inherits on the source inherits again. Never the site itself.
+    public bool MatchSource { get; set; }
+
+    private async Task<PermissionCopyResult> InheritAgainAsync(string siteUrl, string apiPath, string name, string? aliasQuery, CancellationToken ct)
+    {
+        var own = await spService.TryGetHasUniqueRoleAssignmentsAsync(siteUrl, apiPath, ct, aliasQuery);
+        if (own == false) return new PermissionCopyResult(name, 0, []);
+        if (own == null) return new PermissionCopyResult(name, 0, [], Loc.T("Svc_Perm_TargetUnknown"));
+        try { await spService.ResetPermissionInheritanceAsync(siteUrl, apiPath, ct, aliasQuery); }
+        catch (Exception ex) when (!ct.IsCancellationRequested) { return new PermissionCopyResult(name, 0, [], ex.Message); }
+        return new PermissionCopyResult(name, 0, []) { InheritsAgain = true };
+    }
+
+    private async Task<(int Removed, bool Kept)> RemoveExtraAccessAsync(string siteUrl, string apiPath, string? aliasQuery,
+        HashSet<(int Principal, int Role)> wanted, List<string> failed, CancellationToken ct)
+    {
+        var present = await spService.GetRoleAssignmentsAsync(siteUrl, apiPath, ct, aliasQuery);
+        var self    = await spService.GetOwnUserIdAsync(siteUrl, ct);
+        if (present == null || self == null) return (0, true);
+        var removed = 0;
+        foreach (var holder in present)
+        {
+            // The copying account keeps its access (the run would stop without it), and sharing links are not part of the copy either way.
+            if (holder.PrincipalId == self || (holder.PrincipalType == 8 && SitePermissionSetupService.IsSharingLinkGroup(holder.Title))) continue;
+            foreach (var (role, kind) in holder.Roles ?? [])
+            {
+                if (kind == 1 || wanted.Contains((holder.PrincipalId, role))) continue;   // 1 = Limited Access, which SharePoint manages itself
+                try { await spService.RemoveRoleAssignmentAsync(siteUrl, apiPath, holder.PrincipalId, role, ct, aliasQuery); removed++; }
+                catch (Exception ex) when (!ct.IsCancellationRequested) { failed.Add($"{holder.Title}: {ex.Message}"); }
+            }
+        }
+        return (removed, false);
     }
 
     // The target role for one of the source's roles: by name first (also right for custom roles), then, for a built-in role, by its
@@ -285,14 +332,22 @@ public record PermissionCopyResult(
     List<string>? FailedRoles = null,
     int SharingLinksLeft = 0)
 {
+    // Set only with "Make permissions match the source".
+    public int Removed { get; init; }
+    public bool KeptAccess { get; init; }      // extra access may be left, because not everything could be matched
+    public bool InheritsAgain { get; init; }
+
     // True when there is anything worth showing in the copy log.
-    public bool HasActivity => Applied > 0 || SkippedPrincipals.Count > 0
+    public bool HasActivity => Applied > 0 || Removed > 0 || InheritsAgain || SkippedPrincipals.Count > 0
                             || Error != null || (FailedRoles?.Count ?? 0) > 0 || SharingLinksLeft > 0;
 
     // Everything that was left out, as the tail of a result line ("; skipped 2 unresolvable: ...; 1 failed: ...").
     public string LeftOutText()
     {
         var text = string.Empty;
+        if (InheritsAgain) text += Loc.T("Svc_PermInheritsAgain");
+        if (Removed > 0) text += Loc.T("Svc_PermRemoved", Removed);
+        if (KeptAccess) text += Loc.T("Svc_PermKeptAccess");
         if (SkippedPrincipals.Count > 0) text += Loc.T("Svc_PermSkipped", SkippedPrincipals.Count, string.Join(", ", SkippedPrincipals));
         if (FailedRoles is { Count: > 0 }) text += Loc.T("Svc_PermFailed", FailedRoles.Count, string.Join(", ", FailedRoles.Take(3)));
         if (SharingLinksLeft > 0) text += Loc.T("Svc_PermSharingLinks", SharingLinksLeft);

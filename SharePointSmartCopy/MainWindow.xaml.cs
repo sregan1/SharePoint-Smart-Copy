@@ -292,6 +292,8 @@ public partial class MainWindow : Window
     protected override void OnClosed(EventArgs e)
     {
         base.OnClosed(e);
+        VM.WriteAuditIfWaiting();
+        Services.ReportHistoryService.Pending.Wait(TimeSpan.FromSeconds(60));   // it never needs this thread
         // Force-kill the process — MSAL/Graph SDK create threads that outlive WPF's
         // Dispatcher shutdown, causing the process to linger in Task Manager.
         Environment.Exit(0);
@@ -303,6 +305,7 @@ public partial class MainWindow : Window
     // Names the wizard's current setup and keeps it as a saved job (run again from here, or unattended with --run-job, or scheduled).
     private void SaveJob_Click(object sender, RoutedEventArgs e)
     {
+        if (VM.CopyOptionsProblem is { Length: > 0 } problem) { ShowToast(problem); return; }   // it could never run
         var suggested = $"{SitePair.ShortUrl(VM.SourceUrl)} to {SitePair.ShortUrl(VM.TargetUrl)}";
         var dlg = new Dialogs.SaveJobDialog(VM.BuildSavedJob(suggested)) { Owner = this };
         if (dlg.ShowDialog() != true) return;
@@ -316,7 +319,7 @@ public partial class MainWindow : Window
 
     private async void SavedJobsButton_Click(object sender, RoutedEventArgs e)
     {
-        var dlg = new Dialogs.SavedJobsDialog { Owner = this };
+        var dlg = new Dialogs.SavedJobsDialog(VM.BuildSavedJobSettings) { Owner = this };
         dlg.ShowDialog();
         if (dlg.OpenJob is not { } job) return;
         // async void: nothing may escape here or it would crash the app.

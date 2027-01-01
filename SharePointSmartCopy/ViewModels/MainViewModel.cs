@@ -83,6 +83,7 @@ public partial class MainViewModel : ObservableObject
         AutoFixNames        = Settings.AutoFixNames;
         FixLinks            = Settings.FixLinks;
         CopySiteGroupMembers = Settings.CopySiteGroupMembers;
+        MatchSourcePermissions = Settings.MatchSourcePermissions;
         CopySiteAppearance = Settings.CopySiteAppearance;
         IncrementalChanges  = Settings.IncrementalChanges;
         CopyNavigation      = Settings.CopyNavigation;

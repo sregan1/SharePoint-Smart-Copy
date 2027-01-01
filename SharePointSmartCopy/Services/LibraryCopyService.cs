@@ -266,13 +266,22 @@ public class LibraryCopyService(SharePointService spService)
     // Versioning of a new list or library: on/off, minor versions, and how many major versions are kept.
     private async Task ApplyVersioningAsync(string baseUrl, string targetSiteUrl, string listId, LibraryDefinition definition)
     {
-        if (!definition.EnableVersioning) return;
-        var versionBody = JsonSerializer.Serialize(new
+        if (!definition.EnableVersioning)
         {
-            EnableVersioning    = true,
-            EnableMinorVersions = definition.EnableMinorVersions,
-            MajorVersionLimit   = definition.MajorVersionLimit > 0 ? definition.MajorVersionLimit : 500,
-        });
+            // SharePoint turns versioning on for every new library. Off again like the source; where the tenant does not allow that, it stays on.
+            if (definition.SourceDriveId.Length > 0)
+                try { await SpRestAsync(HttpMethod.Post, $"{baseUrl}/_api/web/lists('{listId}')", targetSiteUrl, JsonSerializer.Serialize(new { EnableVersioning = false }), merge: true); }
+                catch (Exception ex) when (ex is not OperationCanceledException) { }
+            return;
+        }
+        var settings = new Dictionary<string, object>
+        {
+            ["EnableVersioning"]    = true,
+            ["EnableMinorVersions"] = definition.EnableMinorVersions,
+            ["MajorVersionLimit"]   = definition.MajorVersionLimit > 0 ? definition.MajorVersionLimit : 500,
+        };
+        if (definition.EnableMinorVersions && definition.MinorVersionLimit > 0) settings["MajorWithMinorVersionsLimit"] = definition.MinorVersionLimit;
+        var versionBody = JsonSerializer.Serialize(settings);
         using var versionResp = await spService.SendSharePointRequestAsync(token =>
         {
             var r = new HttpRequestMessage(HttpMethod.Post, $"{baseUrl}/_api/web/lists('{listId}')");
@@ -1696,6 +1705,9 @@ public class LibraryCopyService(SharePointService spService)
 
     public void ResetTermStoreRun()
     {
+        // whatever an earlier run in this session held back and never applied is not this run's business
+        _pendingSettings.Clear();
+        spService.ClearPendingModeration();
         _copiedTermSets.Clear();
         TermStoreNotes.Clear();
         TermsFailed = 0;
@@ -1922,7 +1934,7 @@ public class LibraryCopyService(SharePointService spService)
     private async Task<LibraryDefinition> ReadListMetadataAsync(string siteUrl, string listId)
     {
         var url = $"{siteUrl.TrimEnd('/')}/_api/web/lists('{listId}')" +
-                  "?$select=Title,Description,EnableVersioning,EnableMinorVersions,MajorVersionLimit,RootFolder/Name&$expand=RootFolder";
+                  "?$select=Title,Description,EnableVersioning,EnableMinorVersions,MajorVersionLimit,MajorWithMinorVersionsLimit,RootFolder/Name&$expand=RootFolder";
 
         using var response = await spService.SendSharePointRequestAsync(token =>
         {
@@ -1948,6 +1960,7 @@ public class LibraryCopyService(SharePointService spService)
             EnableVersioning    = root.TryGetProperty("EnableVersioning",    out var ev)  && ev.GetBoolean(),
             EnableMinorVersions = root.TryGetProperty("EnableMinorVersions", out var emv) && emv.GetBoolean(),
             MajorVersionLimit   = root.TryGetProperty("MajorVersionLimit",   out var mvl) && mvl.TryGetInt32(out var mvlv) ? mvlv : 0,
+            MinorVersionLimit   = root.TryGetProperty("MajorWithMinorVersionsLimit", out var mnl) && mnl.ValueKind == JsonValueKind.Number ? mnl.GetInt32() : 0,
         };
     }
 }

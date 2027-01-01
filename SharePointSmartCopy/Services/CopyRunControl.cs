@@ -69,14 +69,20 @@ public static class CopyRunControl
     }
 
     // Copies a download to its destination in chunks, so a pause takes effect mid-file and the speed limit applies to every read.
+    // A download that sends nothing for StallLimit is given up as a cancellation that is not the caller's, which the download loops retry from
+    // where it stopped: the client's own timeout ends once the headers are in, so a dead connection used to hold its file forever.
+    private static readonly TimeSpan StallLimit = TimeSpan.FromMinutes(2);
     public static async Task CopyThrottledAsync(Stream source, Stream destination, CancellationToken ct)
     {
         var buffer = new byte[64 * 1024];
         int read;
+        using var stall = CancellationTokenSource.CreateLinkedTokenSource(ct);
         while (true)
         {
             if (_paused || (_from != null && OutsideWindow(TimeOnly.FromDateTime(DateTime.Now)))) await WaitWhilePausedAsync(ct);
-            read = await source.ReadAsync(buffer.AsMemory(0, buffer.Length), ct);
+            stall.CancelAfter(StallLimit);
+            read = await source.ReadAsync(buffer.AsMemory(0, buffer.Length), stall.Token);
+            stall.CancelAfter(Timeout.InfiniteTimeSpan);
             if (read <= 0) break;
             await destination.WriteAsync(buffer.AsMemory(0, read), ct);
             await PaceAsync(read, ct);

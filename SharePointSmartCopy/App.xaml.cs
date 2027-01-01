@@ -17,7 +17,7 @@ public partial class App : Application
         settings.ApplyRetention();
         if (Localization.Loc.IsRtl)
             EventManager.RegisterClassHandler(typeof(Window), FrameworkElement.LoadedEvent,
-                new EventHandler((s, _) => ((Window)s!).FlowDirection = Localization.Loc.FlowDirection));
+                new RoutedEventHandler((s, _) => ((Window)s).FlowDirection = Localization.Loc.FlowDirection));
         Services.ThemeManager.Apply(settings.Theme);
         Services.TextCopySupport.Register();
         Services.DiagnosticsLog.Initialize();
@@ -37,6 +37,7 @@ public partial class App : Application
         // --run-job / --list-jobs: no window; the job runs and the process exits with a code (see HeadlessRunner).
         if (HeadlessRunner.IsCommandLine(e.Args)) { HeadlessRunner.Start(e.Args); return; }
 
+        Services.Accessibility.Enable();
         InitDemoMode(e);
         if (_demoStarted) return;
 

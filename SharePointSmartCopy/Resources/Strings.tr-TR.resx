@@ -686,7 +686,6 @@
   <data name="Ui_SkippedCount" xml:space="preserve"><value>Atlandı ({0})</value></data>
   <data name="Res_UpToDate" xml:space="preserve"><value>Güncel</value></data>
   <data name="Svc_Perm_UniqueUnknown" xml:space="preserve"><value>Kaynağın kendine ait izinleri olup olmadığı okunamadı (kısıtlama veya erişim hatası) — bu öğe için izinler kopyalanmadı. Yeniden denemek için tekrar çalıştırın.</value></data>
-  <data name="Svc_Mig_TargetRemovedPrepFailed" xml:space="preserve"><value>Mevcut hedef dosya üzerine yazmak için kaldırıldı, ancak yeni kopya yüklenemedi ({0}). Dosya şu anda hedefte yok — geri yüklemek için kopyalamayı yeniden çalıştırın.</value></data>
   <data name="Svc_Mig_LibraryGroupFailed" xml:space="preserve"><value>Bir hedef kitaplık başarısız oldu ({0}). Dosyaları Başarısız olarak işaretlendi; diğer kitaplıklar devam ediyor.</value></data>
   <data name="Svc_Mig_SourceChangedRestart" xml:space="preserve"><value>{0}{1}: kaynak dosya indirilirken değişti — indirme baştan başlatılıyor.</value></data>
   <data name="Svc_Sp_MigrationJobStalled" xml:space="preserve"><value>SharePoint bu içe aktarma için {0} dakikadır ilerleme bildirmedi, bu nedenle vazgeçildi. Dosyaları Başarısız olarak işaretlendi; yeniden denemek için kopyalamayı tekrar çalıştırın.</value></data>
@@ -1215,7 +1214,6 @@ Yeniden kopyalamak her birinin ikinci bir kopyasını oluşturur. Devam edilsin 
   <data name="Flows_Rep_TodoHeader" xml:space="preserve"><value>İçe aktarmadan sonra yapılacaklar</value></data>
   <data name="Flows_Rep_TodoImport" xml:space="preserve"><value>Yamalanan her paketi hedef ortamda içe aktarın ve bağlantıları yeniden oluşturun (hiçbir zaman kopyalanmazlar).</value></data>
   <data name="Flows_Rep_TodoReview" xml:space="preserve"><value>{0}: {1}.</value></data>
-  <data name="Flows_Rep_TodoSolution" xml:space="preserve"><value>Çözüm paketleri: yalnızca iş akışı tanımları yeniden yazıldı. Çözümdeki ortam değişkeni değerleri ve bağlantı başvuruları (customizations.xml) hâlâ kaynak değerlerini içeriyor; içe aktarmadan sonra bunları ayarlayın.</value></data>
   <data name="Flows_Rep_TodoOwners" xml:space="preserve"><value>Akış sahipleri ve yalnızca çalıştırabilen kullanıcılar paketin parçası değildir; içe aktarmadan sonra akışları doğru kişilerle paylaşın.</value></data>
   <data name="Flows_Rep_NoChanges" xml:space="preserve"><value>Değişiklik yok (eşlemede hiçbir şey eşleşmedi).</value></data>
   <data name="Flows_Rep_Replacements" xml:space="preserve"><value>{0} değiştirme</value></data>
@@ -1812,7 +1810,6 @@ Hayır: önce kullanıcı eşlemesini aç
   <data name="Teams_SummaryMessages" xml:space="preserve"><value>İletiler: {0} içe aktarıldı, {1} zaten vardı, {2} başarısız oldu; yazarın hedefte eşleşmesi olmadığı için {3} tanesi sizin adınıza gönderildi.</value></data>
   <data name="Teams_Target" xml:space="preserve"><value>Kopya, oturum açtığınız hesapta ({0}) oluşturulacak.</value></data>
   <data name="Teams_TargetOtherTenant" xml:space="preserve"><value>Kopya hedef kiracıda {0} olarak oluşturulacak. Kişiler, kimlik eşlemeniz kullanılarak e-postalarıyla hedef hesaplarla eşleştirilir.</value></data>
-  <data name="Teams_UnresolvedPeople" xml:space="preserve"><value>{0} kişinin hedefte eşleşmesi yok ve dışarıda bırakıldı. Bunları Kimlik eşleme altında eşleyin ve kopyalamayı yeniden çalıştırın:</value></data>
   <data name="Teams_Warn_Channel" xml:space="preserve"><value>{0} kanalı oluşturulmadı: {1}</value></data>
   <data name="Teams_Warn_ChannelMembers" xml:space="preserve"><value>{0} üyeleri okunamadı: {1}</value></data>
   <data name="Teams_Warn_FilesFailed" xml:space="preserve"><value>{0}: {1} dosya kopyalanamadı. Yeniden denemek için kopyalamayı yeniden çalıştırın.</value></data>
@@ -1820,7 +1817,6 @@ Hayır: önce kullanıcı eşlemesini aç
   <data name="Teams_Warn_MessagesFailed" xml:space="preserve"><value>{0}: {1} ileti içe aktarılamadı. Yeniden denemek için kopyalamayı yeniden çalıştırın.</value></data>
   <data name="Teams_Warn_NoSourceFiles" xml:space="preserve"><value>{0}: kaynak dosyalar klasörü kullanılamıyor, bu yüzden dosyaları kopyalanmadı.</value></data>
   <data name="Teams_Warn_NoTargetFiles" xml:space="preserve"><value>{0}: yeni dosyalar klasörü henüz hazır değil, bu yüzden dosyaları kopyalanmadı. Yeniden denemek için kopyalamayı yeniden çalıştırın.</value></data>
-  <data name="Teams_Warnings" xml:space="preserve"><value>{0} uyarı:</value></data>
   <data name="Teams_WhatToCopy" xml:space="preserve"><value>Neler kopyalanacak</value></data>
   <data name="Tool_CopyForAdmin" xml:space="preserve"><value>Bu iletiyi yöneticiniz için kopyalayın</value></data>
   <data name="Tool_CopyForAdminHint" xml:space="preserve"><value>Bu iletiyi kopyalayıp yöneticinize göndermek için sağ tıklayın.</value></data>
@@ -1834,6 +1830,7 @@ Hayır: önce kullanıcı eşlemesini aç
   <data name="Pre_NameTooLong" xml:space="preserve"><value>Kopyalanmadı: &apos;{0}&apos; adı {1} karakter uzunluğunda; SharePoint dosya veya klasör adı başına {2} karaktere izin verir. Kaynakta kısaltın ve tekrar kopyalayın.</value></data>
   <data name="Pre_PathTooLong" xml:space="preserve"><value>Kopyalanmadı: hedef yol {0} karakter uzunluğunda olurdu; SharePoint {1} karaktere izin verir. Klasör adlarını kısaltın veya daha az derin bir konuma kopyalayın.</value></data>
   <data name="VM_ColumnNotReadable" xml:space="preserve"><value>&apos;{0}&apos; sütunu kopyalanmadı: SharePoint, bunun kaynak listede bulunmadığını bildirdi (iç adı değişmiş veya sütun kaldırılmış olabilir). Diğer sütunlar ve öğeler kopyalandı.</value></data>
+  <data name="VM_ListRootUnreadable" xml:space="preserve"><value>'{0}' listesinin klasör adresi okunamadığından öğeleri kopyalanmadı (klasörlerini kaybedeceklerdi).</value></data>
   <data name="Pre_CancelledByUser" xml:space="preserve"><value>Kopyalama, kopyalama öncesi denetimde iptal edildi. Hiçbir şey kopyalanmadı.</value></data>
   <data name="Pre_NotAttempted" xml:space="preserve"><value>Kopyalanmadı: kopyalama, kopyalama öncesi denetimde iptal edildi.</value></data>
   <data name="Ui_PrecheckPassedLine" xml:space="preserve"><value>✓ Kopyalama öncesi denetim başarılı: hedefte {0:N0} dosya ve klasör adı ile yolu; başta veya sonda boşluk, nokta ile biten adlar, 255 karakteri aşan adlar ve 400 karakteri aşan yollar açısından denetlendi.</value></data>
@@ -1867,8 +1864,8 @@ Hayır: önce kullanıcı eşlemesini aç
   <data name="Ui_FilterMax" xml:space="preserve"><value>En fazla (MB)</value></data>
   <data name="Ui_FilterAuthor" xml:space="preserve"><value>Oluşturan şunu içerir</value></data>
   <data name="Flt_Summary" xml:space="preserve"><value>Yalnızca eşleşen dosyalar: {0}.</value></data>
-  <data name="Flt_BadDate" xml:space="preserve"><value>&quot;{0}&quot; bu bilgisayarın anlayabildiği bir tarih değil, bu nedenle bu kural uygulanmadı.</value></data>
-  <data name="Flt_BadSize" xml:space="preserve"><value>&quot;{0}&quot; bir megabayt sayısı değil, bu nedenle bu kural uygulanmadı.</value></data>
+  <data name="Flt_BadDate" xml:space="preserve"><value>&quot;{0}&quot; bu bilgisayarın anlayabildiği bir tarih değil.</value></data>
+  <data name="Flt_BadSize" xml:space="preserve"><value>&quot;{0}&quot; bir megabayt sayısı değil.</value></data>
   <data name="Flt_NotIncluded" xml:space="preserve"><value>Hariç tutuldu: {0}, kopyalanacak türlerden biri değil.</value></data>
   <data name="Flt_NoExtension" xml:space="preserve"><value>uzantı yok</value></data>
   <data name="Flt_Excluded" xml:space="preserve"><value>Hariç tutuldu: {0} dosyaları kopyalanmaz.</value></data>
@@ -1974,7 +1971,7 @@ SharePointSmartCopy.exe --list-jobs                          kayıtlı işleri l
   <data name="Ui_ResumeCopy" xml:space="preserve"><value>Devam et</value></data>
   <data name="Run_Paused" xml:space="preserve"><value>Duraklatıldı. Devam&apos;a tıklayana kadar yeni dosya başlatılmaz (gönderilmekte olan dosya tamamlanır).</value></data>
   <data name="Run_WaitingForWindow" xml:space="preserve"><value>Kopyalama aralığı bekleniyor ({0} - {1}). Kendiliğinden devam eder.</value></data>
-  <data name="Run_BadSpeed" xml:space="preserve"><value>&quot;{0}&quot; saniyede megabayt sayısı değil, bu nedenle sınır uygulanmadı.</value></data>
+  <data name="Run_BadSpeed" xml:space="preserve"><value>&quot;{0}&quot; saniyede megabayt sayısı değil.</value></data>
   <data name="Run_WindowNeedsBoth" xml:space="preserve"><value>Aralığın her iki saatini de doldurun (veya hiçbirini).</value></data>
   <data name="Run_BadTime" xml:space="preserve"><value>Aralık saatleri 20:00 ve 06:00 gibi görünmelidir.</value></data>
   <data name="Link_RowNote" xml:space="preserve"><value>Bağlantılar düzeltildi: bu dosyadaki {0:N0} bağlantı artık kopyayı gösteriyor (bağlantı raporuna bakın).</value></data>
@@ -2426,4 +2423,93 @@ Diğer ayrıntılar:
   <data name="Ui_SaveJobWebhookHelp" xml:space="preserve"><value>Bir Microsoft Teams veya Slack gelen web kancası adresi sonucu bir kanala gönderir. İzin veya kayıt gerektirmez.</value></data>
   <data name="Ui_SaveJobWebhookHow" xml:space="preserve"><value>Bu adresi nasıl alırım?</value></data>
   <data name="Ui_SaveJobNotifications" xml:space="preserve"><value>Bildirimler (isteğe bağlı)</value></data>
+  <data name="Ui_JobImport" xml:space="preserve"><value>İçeri aktar...</value></data>
+  <data name="Dlg_FilterJson" xml:space="preserve"><value>JSON dosyaları (*.json)|*.json|Tüm dosyalar (*.*)|*.*</value></data>
+  <data name="Ui_JobImportReplace" xml:space="preserve"><value>Bu işler zaten var:
+{0}
+
+Evet bunları değiştirir.  Hayır bunları korur ve kalanını içeri aktarır.</value></data>
+  <data name="Ui_JobImportDone" xml:space="preserve"><value>İçeri aktarılan işler: {0}</value></data>
+  <data name="Ui_JobImportSkipped" xml:space="preserve"><value>İçeri aktarılmayanlar:</value></data>
+  <data name="Job_ImportNotArray" xml:space="preserve"><value>Dosya bir JSON iş dizisi içermelidir.</value></data>
+  <data name="Job_ImportEntry" xml:space="preserve"><value>Girdi {0}</value></data>
+  <data name="Job_ImportNoName" xml:space="preserve"><value>Name yok.</value></data>
+  <data name="Job_ImportBadUrl" xml:space="preserve"><value>SourceUrl ve TargetUrl bir sayfanın değil, bir sitenin tam https:// adresi olmalıdır.</value></data>
+  <data name="Job_ImportNoPaths" xml:space="preserve"><value>Roots, her biri SourcePath ve TargetPath içeren en az bir öğe gerektirir.</value></data>
+  <data name="Job_ImportDuplicate" xml:space="preserve"><value>Dosyadaki başka bir girdi aynı ada sahip.</value></data>
+  <data name="Job_ImportExists" xml:space="preserve"><value>Bu ada sahip bir iş zaten var.</value></data>
+  <data name="Job_ImportNull" xml:space="preserve"><value>Bir değer null.</value></data>
+  <data name="Job_PathNotFound" xml:space="preserve"><value>Bulunamadı: {0}</value></data>
+  <data name="Job_ImportBadNumber" xml:space="preserve"><value>{0}, {1} ile {2} arasında bir sayı olmalıdır.</value></data>
+  <data name="Job_ImportTwoTenants" xml:space="preserve"><value>İki site farklı kiracılarda. İlk ekranda çok kiracılı modu ve her iki uygulama kaydını seçip yeniden içe aktarın.</value></data>
+  <data name="Job_PathIsPage" xml:space="preserve"><value>Site sayfaları Dosyalar kapsamında kopyalanamaz: {0}</value></data>
+  <data name="VM_CopyIntoItself" xml:space="preserve"><value>"{0}" kendi içine kopyalanamaz. Başka bir hedef seçin.</value></data>
+  <data name="Teams_Review_AllChannels" xml:space="preserve"><value>Tümü</value></data>
+  <data name="Teams_Result_TextFile" xml:space="preserve"><value>Metin</value></data>
+  <data name="Teams_Res_ColStatus" xml:space="preserve"><value>Durum</value></data>
+  <data name="Teams_Res_Status_Ok" xml:space="preserve"><value>Tamamlandı</value></data>
+  <data name="Teams_Res_Status_Failed" xml:space="preserve"><value>Başarısız</value></data>
+  <data name="A11y_Results" xml:space="preserve"><value>Sonuçlar</value></data>
+  <data name="A11y_Flows" xml:space="preserve"><value>Akışlar</value></data>
+  <data name="A11y_Packages" xml:space="preserve"><value>Paketler</value></data>
+  <data name="A11y_Sites" xml:space="preserve"><value>Siteler</value></data>
+  <data name="A11y_Forms" xml:space="preserve"><value>Formlar</value></data>
+  <data name="A11y_Teams" xml:space="preserve"><value>Teams</value></data>
+  <data name="A11y_Chats" xml:space="preserve"><value>Sohbetler</value></data>
+  <data name="A11y_Steps" xml:space="preserve"><value>Adımlar</value></data>
+  <data name="Flows_Rep_TodoSolution" xml:space="preserve"><value>Çözüm paketleri: ortam değişkenlerindeki site ve liste adresleri aynı eşlemeyle yeniden yazılır; diğer değişken değerleri ve bağlantı başvuruları (customizations.xml) hâlâ kaynak değerleri içerir. İçeri aktardıktan sonra bunları denetleyin.</value></data>
+  <data name="Ui_JobImportTip" xml:space="preserve"><value>Elle yazılmış veya Dışarı aktar ile oluşturulmuş bir JSON dosyasından kayıtlı işler oluşturur.</value></data>
+  <data name="Job_ImportScope" xml:space="preserve"><value>Yalnızca Files kapsamındaki bir iş elle yazılabilir. Library ve Site işleri Dışarı aktar ile oluşturulmuş olmalıdır.</value></data>
+  <data name="Svc_Mig_TargetRemovedStopped" xml:space="preserve"><value>Hedefteki mevcut dosya zaten kaldırılmıştı. SharePoint bu içeri aktarmayı yine de tamamlayabilir; dosya eksikse kopyalamayı yeniden çalıştırın.</value></data>
+  <data name="VM_ApprovalSettingsTitle" xml:space="preserve"><value>Onay ve kullanıma alma ayarları</value></data>
+  <data name="Svc_Sp_NotEmptied" xml:space="preserve"><value>{0} (kaynakta boş, ancak hedef boş değere izin vermiyor)</value></data>
+  <data name="Svc_ReplaceFailedRestored" xml:space="preserve"><value>Kopyalama başarısız oldu, bu nedenle hedefte daha önce bulunan geri konuldu: {0}</value></data>
+  <data name="Svc_ReplaceFailedInBin" xml:space="preserve"><value>Kopyalama başarısız oldu ve hedefte daha önce bulunan, hedef sitenin geri dönüşüm kutusunda; oradan geri yükleyin: {0}</value></data>
+  <data name="VM_SitePagesMissing" xml:space="preserve"><value>Hiçbir sayfa kopyalanmadı: {0} sitesinin Site Sayfaları kitaplığı bulunamadı veya okunamadı.</value></data>
+  <data name="VM_SitePagesNone" xml:space="preserve"><value>{0} sitesinde Site Sayfaları kitaplığı yok, bu nedenle kopyalanacak sayfa yok.</value></data>
+  <data name="Flows_Rep_TodoChildFlows" xml:space="preserve"><value>Bu adımlar, kendileriyle birlikte taşınmayan başka bir akışı çalıştırıyor, bu nedenle hâlâ kaynak akışı gösteriyorlar. Her adımda akışı yeniden seçin: {0}</value></data>
+  <data name="Svc_Sp_ResetPermissionsFailed" xml:space="preserve"><value>İzinlerin yeniden devralınması sağlanamadı ({0}): {1}</value></data>
+  <data name="Svc_Sp_RemoveRoleFailed" xml:space="preserve"><value>Erişim kaldırılamadı ({0}): {1}</value></data>
+  <data name="Svc_Perm_TargetUnknown" xml:space="preserve"><value>Hedefin kendi izinleri olup olmadığı okunamadı, bu nedenle izinler olduğu gibi bırakıldı. Yeniden denemek için tekrar çalıştırın.</value></data>
+  <data name="Svc_PermInheritsAgain" xml:space="preserve"><value>; kaynakta olduğu gibi izinlerini yeniden devralıyor</value></data>
+  <data name="Svc_PermRemoved" xml:space="preserve"><value>; kaynakta olmayan {0} kaldırıldı</value></data>
+  <data name="Svc_PermKeptAccess" xml:space="preserve"><value>; kaynaktaki her şey eşleştirilemediği için hiçbir şey kaldırılmadı</value></data>
+  <data name="VM_MatchSource" xml:space="preserve"><value>Kaynakla aynı</value></data>
+  <data name="Ui_MatchPermissions" xml:space="preserve"><value>İzinleri kaynakla aynı yap</value></data>
+  <data name="Ui_MatchPermissionsHelp" xml:space="preserve"><value>Erişimi kaldırdığı için varsayılan olarak kapalıdır. Bu seçenek olmadan bir kopya yalnızca erişim ekler. Bu seçenekle, kopyalanan kitaplıklar, listeler, klasörler, dosyalar ve öğeler kaynağın vermediği erişimi de kaybeder ve kaynakta izinlerini devralan öğe yeniden devralır. Bir kişi, grup veya rol eşleştirilemezse o öğeden hiçbir şey kaldırılmaz. Kopyalayan hesap erişimini korur ve sitenin kendi izinleri yalnızca eklenir.</value></data>
+  <data name="VM_DatesInUtcTitle" xml:space="preserve"><value>Tarihler</value></data>
+  <data name="VM_DatesInUtc" xml:space="preserve"><value>Hedef sitenin saat dilimi okunamadığı için {0} tarih bu saat dilimi olmadan yazıldı. Birkaç saat fark olabilir. Düzeltmek için kopyalamayı yeniden çalıştırın.</value></data>
+  <data name="Teams_OptUpdate" xml:space="preserve"><value>Daha önce kopyalandıysa, o zamandan beri eklenenleri de kopyala</value></data>
+  <data name="Teams_OptUpdateTip" xml:space="preserve"><value>Önceki bir kopyayla aynı ada sahip bir ekip veya daha önce kopyalanmış bir sohbet için: yeni ve değişen dosyalar, yeni iletiler ve yanıtlar ile yeni üyeler o kopyaya eklenir. İletilerdeki değişiklikler ve silmeler aktarılmaz. İletiler eklenirken kanal veya sohbet gönderilere kapalıdır.</value></data>
+  <data name="Teams_FilterTeams" xml:space="preserve"><value>Ekipleri filtrele</value></data>
+  <data name="Teams_FilterChats" xml:space="preserve"><value>Sohbetleri filtrele</value></data>
+  <data name="Teams_ChannelsLoading" xml:space="preserve"><value>Kanallar okunuyor...</value></data>
+  <data name="Teams_ChannelsUnreadable" xml:space="preserve"><value>Kanallar okunamadı: {0}</value></data>
+  <data name="Teams_Result_SaveReport" xml:space="preserve"><value>Raporu kaydet...</value></data>
+  <data name="Teams_Res_Status_Warning" xml:space="preserve"><value>Uyarı</value></data>
+  <data name="Teams_Res_Status_Info" xml:space="preserve"><value>Bilgi</value></data>
+  <data name="Svc_Sp_AttachmentsNotCopied" xml:space="preserve"><value>Kopyalanmayan ekler: {0}</value></data>
+  <data name="VM_AssessmentCanceled" xml:space="preserve"><value>Değerlendirme iptal edildi. Hiçbir şey kaydedilmedi.</value></data>
+  <data name="VM_SharedTarget" xml:space="preserve"><value>{0} aynı hedef siteye gidiyor ({1}). Aynı ada sahip kitaplıklar ve listeler orada birleştirilir.</value></data>
+  <data name="Job_CheckSourceGone" xml:space="preserve"><value>{0}: kaynakta bulunamadı ({1})</value></data>
+  <data name="Job_CheckTargetGone" xml:space="preserve"><value>{0}: hedef klasörü bulunamadı ({1})</value></data>
+  <data name="Job_CliUsageSeveral" xml:space="preserve"><value>SharePointSmartCopy.exe --run-jobs "job 1" "job 2" ...   birden çok kayıtlı işi art arda çalıştırır ve kodlarının en kötüsüyle çıkar</value></data>
+  <data name="Job_CliUsageCheck" xml:space="preserve"><value>SharePointSmartCopy.exe --check-job "job name"   kayıtlı bir işin belirttiği her şeyi kopyalamadan arar</value></data>
+  <data name="Job_CheckOk" xml:space="preserve"><value>Denetlendi: her şey bulundu.</value></data>
+  <data name="Ui_JobsStarted" xml:space="preserve"><value>{0} iş arka planda art arda başlatıldı. Sonuçlar Geçmiş'te olacak.</value></data>
+  <data name="Ui_JobChecking" xml:space="preserve"><value>"{0}" denetleniyor ({1}/{2})...</value></data>
+  <data name="Ui_JobCheckNoAnswer" xml:space="preserve"><value>Denetim yanıt vermeden sona erdi.</value></data>
+  <data name="Ui_JobChecked" xml:space="preserve"><value>Denetlenen işler: {0}. Sorunlu: {1}.</value></data>
+  <data name="Ui_JobExported" xml:space="preserve"><value>Dışarı aktarılan işler: {0} ({1})</value></data>
+  <data name="Ui_JobsDeleteConfirm" xml:space="preserve"><value>Bu {0} kayıtlı iş (ve zamanlamaları) silinsin mi?
+
+{1}</value></data>
+  <data name="Ui_JobExport" xml:space="preserve"><value>Dışarı aktar...</value></data>
+  <data name="Ui_JobExportTip" xml:space="preserve"><value>Seçili işleri başka bir bilgisayar için veya yedek olarak bir JSON dosyasına kaydeder. Web kancası adresleri dahil edilmez.</value></data>
+  <data name="Ui_JobCheck" xml:space="preserve"><value>Denetle</value></data>
+  <data name="Ui_JobCheckTip" xml:space="preserve"><value>Oturum açar ve seçili işlerin sitelerini, kitaplıklarını ve klasörlerini arar. Hiçbir şey kopyalanmaz.</value></data>
+  <data name="A11y_Columns" xml:space="preserve"><value>Sütunlar</value></data>
+  <data name="A11y_People" xml:space="preserve"><value>Kişi eşleme</value></data>
+  <data name="A11y_Names" xml:space="preserve"><value>Adlar</value></data>
+  <data name="A11y_Selected" xml:space="preserve"><value>Seçili öğeler</value></data>
 </root>

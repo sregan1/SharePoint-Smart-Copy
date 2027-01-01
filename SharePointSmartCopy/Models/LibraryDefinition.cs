@@ -14,5 +14,6 @@ public class LibraryDefinition
     public bool   EnableVersioning     { get; set; }
     public bool   EnableMinorVersions  { get; set; }
     public int    MajorVersionLimit    { get; set; }
+    public int    MinorVersionLimit    { get; set; }   // how many major versions keep their drafts; 0 = no limit
     public List<ColumnDefinition> Columns { get; set; } = [];
 }

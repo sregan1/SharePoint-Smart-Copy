@@ -24,6 +24,7 @@ public static partial class FlowReport
         var todo = new List<string> { Loc.T("Flows_Rep_TodoImport") };
         foreach (var r in resources.Where(r => r.Handling == ResourceHandling.ReviewManually))
             todo.Add(Loc.T("Flows_Rep_TodoReview", r.Service, r.Detail));
+        if (ChildFlowText(scans) is { } childFlows) todo.Add(childFlows);
         if (scans.Any(s => s.IsSolution)) todo.Add(Loc.T("Flows_Rep_TodoSolution"));
         if (scans.SelectMany(s => s.Findings).Any(f => f.Kind == FindingKind.UserId)) todo.Add(Loc.T("Flows_Rep_TodoOwners"));
         todo.AddRange(extraFollowUps);
@@ -32,6 +33,14 @@ public static partial class FlowReport
         foreach (var t in todo.Distinct()) sb.Append("- ").Append(t).Append('\n');
         sb.Append('\n');
         return sb.ToString();
+    }
+
+    // The steps that run a flow which is not moved with them ("Flow: step, ..."); null when there are none. Their IDs name the source's flow.
+    public static string? ChildFlowText(IEnumerable<FlowScan> scans)
+    {
+        var steps = scans.SelectMany(s => s.Findings.Where(f => f.Kind == FindingKind.ChildFlow)
+            .Select(f => $"{s.FlowName}: {f.Location[(f.Location.LastIndexOf('/') + 1)..].Replace('_', ' ')}")).Distinct().ToList();
+        return steps.Count == 0 ? null : Loc.T("Flows_Rep_TodoChildFlows", string.Join("; ", steps));
     }
 
     private static string HandlingLabel(ResourceHandling h) => h switch

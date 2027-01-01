@@ -310,7 +310,7 @@ public partial class TeamsDialog : Window
     private void Back_Click(object sender, RoutedEventArgs e)
     {
         if (_step is not (1 or 2 or 3 or 4)) return;
-        if (_step == 4) _peopleCts?.Cancel();
+        if (_step == 4) { _peopleCts?.Cancel(); _checkingPeople = false; }
         _step--;
         RefreshWizard();
     }
@@ -355,9 +355,21 @@ public partial class TeamsDialog : Window
     private void SetAllTeams(bool on)
     {
         if (_teamsRoot == null) return;
+        // Select all takes the teams the filter shows; Clear takes every team, so nothing hidden stays ticked.
         foreach (var item in _teamsRoot.Items.OfType<TreeViewItem>())
-            if (item.Header is CheckBox box) box.IsChecked = on;
+            if (item.Header is CheckBox box && (!on || item.Visibility == Visibility.Visible)) box.IsChecked = on;
     }
+
+    // The boxes above the lists: only the teams (or chats) whose name contains the text are shown. What is ticked stays ticked.
+    private void TeamFilter_TextChanged(object sender, TextChangedEventArgs e) => FilterItems(_teamsRoot?.Items.OfType<TreeViewItem>(), TeamFilterBox.Text);
+    private void ChatFilter_TextChanged(object sender, TextChangedEventArgs e) => FilterItems(ChatsRootItems(), ChatFilterBox.Text);
+    private static void FilterItems(IEnumerable<TreeViewItem>? items, string text)
+    {
+        foreach (var item in items ?? [])
+            item.Visibility = MatchesFilter((item.Header as CheckBox)?.Content ?? item.Header, text) ? Visibility.Visible : Visibility.Collapsed;
+    }
+    private static bool MatchesFilter(object? label, string text)
+        => text.Trim().Length == 0 || (label?.ToString() ?? string.Empty).Contains(text.Trim(), StringComparison.CurrentCultureIgnoreCase);
     private void SelectAll_Click(object sender, RoutedEventArgs e) => SetAllTeams(true);
     private void ClearSelection_Click(object sender, RoutedEventArgs e) => SetAllTeams(false);
     private void ChatSelectAll_Click(object sender, RoutedEventArgs e) => SetAllChats(true);
@@ -365,7 +377,7 @@ public partial class TeamsDialog : Window
     private void SetAllChats(bool on)
     {
         foreach (var item in ChatsRootItems())
-            if (item.Header is CheckBox box) box.IsChecked = on;
+            if (item.Header is CheckBox box && (!on || item.Visibility == Visibility.Visible)) box.IsChecked = on;
         if (!on) _checkedChats.Clear();
     }
     private IEnumerable<TreeViewItem> ChatsRootItems() => ChatTree.Items.OfType<TreeViewItem>().SelectMany(r => r.Items.OfType<TreeViewItem>());
@@ -508,7 +520,7 @@ public partial class TeamsDialog : Window
             {
                 var total = _channelTotals.GetValueOrDefault(plan.Team.Id);
                 var picked = _channelsByTeam.TryGetValue(plan.Team.Id, out var chosen) ? chosen.Count : total;
-                plan.ChannelsText = total == 0 ? string.Empty : Loc.T("Teams_Review_ChannelsOf", picked.ToString(), total.ToString());
+                plan.ChannelsText = total == 0 ? Loc.T("Teams_Review_AllChannels") : Loc.T("Teams_Review_ChannelsOf", picked.ToString(), total.ToString());
             }
             ReviewNames.ItemsSource = _plans;
             var parts = new List<string>();
@@ -516,6 +528,7 @@ public partial class TeamsDialog : Window
             if (OptMembers.IsChecked == true) parts.Add(Loc.T("Teams_OptMembers"));
             if (OptFiles.IsChecked == true) parts.Add(Loc.T("Teams_OptFiles"));
             if (OptMessages.IsChecked == true) parts.Add(Loc.T("Teams_OptMessages"));
+            if (OptUpdate.IsChecked == true) parts.Add(Loc.T("Teams_OptUpdate"));
             sb.AppendLine(_plans.Count == 1 ? Loc.T("Teams_Review_Team", _plans[0].SourceName, _plans[0].NewName) : Loc.T("Teams_Review_Teams", _plans.Count.ToString()));
             sb.AppendLine(Loc.T("Teams_Review_NamesHint"));
             sb.AppendLine();
@@ -553,7 +566,8 @@ public partial class TeamsDialog : Window
     private async Task CheckPeopleAsync()
     {
         _peopleCts?.Cancel();
-        if (!TeamMode || !IsCrossTenant || OptMembers.IsChecked != true)
+        var teamPeople = TeamMode && OptMembers.IsChecked == true;
+        if (!IsCrossTenant || (!teamPeople && !HasChats))
         {
             PeopleCard.Visibility = Visibility.Collapsed;
             // A check canceled by going Back never cleared this (its finally leaves the flag to the check that replaced it), and no
@@ -571,13 +585,16 @@ public partial class TeamsDialog : Window
         RefreshWizard();
         try
         {
-            var (src, tgt, import) = BuildClients(OptMessages.IsChecked == true, chats: false);
+            var (src, tgt, import) = BuildClients(OptMessages.IsChecked == true, chats: HasChats);
             // every team of the batch, a few at a time, with one shared lookup cache (a person in ten teams is looked up once)
             var service = NewService(src, tgt, import, copy: _copy, people: new TeamsPeopleCache());
-            var perTeam = new List<TeamsCopyService.MemberPlan>[_plans.Count];
-            await Parallel.ForEachAsync(Enumerable.Range(0, _plans.Count), new ParallelOptions { MaxDegreeOfParallelism = 3, CancellationToken = ct },
-                async (i, t) => perTeam[i] = await service.PlanMembersAsync(_plans[i].Team, t));
-            var plan = perTeam.SelectMany(p => p).GroupBy(p => p.Member.UserId, StringComparer.OrdinalIgnoreCase).Select(g => g.First()).ToList();
+            var reads = new List<Func<CancellationToken, Task<List<TeamsCopyService.MemberPlan>>>>();
+            if (teamPeople) reads.AddRange(_plans.Select(p => (Func<CancellationToken, Task<List<TeamsCopyService.MemberPlan>>>)(t => service.PlanMembersAsync(p.Team, t))));
+            reads.AddRange(_checkedChats.Select(c => (Func<CancellationToken, Task<List<TeamsCopyService.MemberPlan>>>)(t => service.PlanChatMembersAsync(c, t))));
+            var found = new List<TeamsCopyService.MemberPlan>[reads.Count];
+            await Parallel.ForEachAsync(Enumerable.Range(0, reads.Count), new ParallelOptions { MaxDegreeOfParallelism = 3, CancellationToken = ct },
+                async (i, t) => found[i] = await reads[i](t));
+            var plan = found.SelectMany(p => p).GroupBy(p => p.Member.UserId, StringComparer.OrdinalIgnoreCase).Select(g => g.First()).ToList();
             _unresolved = plan.Where(p => !p.Resolved).ToList();
             if (_unresolved.Count == 0)
             {
@@ -749,6 +766,27 @@ public partial class TeamsDialog : Window
         ResultRows.ItemsSource = rows;
     }
 
+    // The rows of the Results page as a CSV file, or the whole report as text.
+    private void SaveReport_Click(object sender, RoutedEventArgs e)
+    {
+        var dlg = new Microsoft.Win32.SaveFileDialog
+        {
+            Filter = "CSV (*.csv)|*.csv|" + Loc.T("Teams_Result_TextFile") + " (*.txt)|*.txt",
+            FileName = $"TeamsCopyReport_{DateTime.Now:yyyy-MM-dd_HHmm}",
+        };
+        if (dlg.ShowDialog(this) != true) return;
+        var text = new StringBuilder();
+        if (dlg.FileName.EndsWith(".txt", StringComparison.OrdinalIgnoreCase)) text.AppendLine(ResultHeadline.Text).AppendLine().Append(_report);
+        else
+        {
+            text.AppendLine(string.Join(",", new[] { Loc.T("Teams_Res_ColStatus"), Loc.T("Teams_Res_ColPart"), Loc.T("Teams_Res_ColDetails") }.Select(CsvReportExport.Field)));
+            foreach (var row in (ResultRows.ItemsSource as IEnumerable<TeamsResultRow>) ?? [])
+                text.AppendLine(string.Join(",", new[] { Loc.T("Teams_Res_Status_" + (row.Glyph switch { "✓" => "Ok", "✗" => "Failed", "⚠" => "Warning", _ => "Info" })), row.Area, row.Message }.Select(CsvReportExport.Field)));
+        }
+        try { System.IO.File.WriteAllText(dlg.FileName, text.ToString(), new UTF8Encoding(encoderShouldEmitUTF8Identifier: true)); }
+        catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException) { MessageBox.Show(this, ex.Message, Title, MessageBoxButton.OK, MessageBoxImage.Warning); }
+    }
+
     private void OpenTeam_Click(object sender, RoutedEventArgs e)
     {
         if (_resultUrl == null) return;
@@ -846,7 +884,7 @@ public partial class TeamsDialog : Window
     private async Task CopyTeamsAsync(CancellationToken ct)
     {
         var options = new TeamsCopyService.Options(string.Empty, OptSettings.IsChecked == true, OptMembers.IsChecked == true,
-            OptFiles.IsChecked == true, OptMessages.IsChecked == true, RemoveCopyingUser: OptRemoveMe.IsChecked == true);
+            OptFiles.IsChecked == true, OptMessages.IsChecked == true, RemoveCopyingUser: OptRemoveMe.IsChecked == true, Update: OptUpdate.IsChecked == true);
         // The copy asks for the write permissions as well; the first time that shows one consent screen.
         var (src, tgt, import) = BuildClients(options.CopyMessages, chats: false);
         var people = new TeamsPeopleCache();
@@ -932,6 +970,7 @@ public partial class TeamsDialog : Window
         var (src, tgt, import) = BuildClients(messages: true, chats: true);
         var people = new TeamsPeopleCache();
         var runs = _checkedChats.Select(c => new ChatRun { Chat = c }).ToList();
+        var update = OptUpdate.IsChecked == true;
         _chatRuns = runs;
         var batch = _runs.Count + runs.Count > 1;
         if (_runs.Count == 0) { _progressDone = 0; _progressTotal = runs.Count; _ = Dispatcher.BeginInvoke(() => _wizard.SetProgress(0, _progressTotal)); }
@@ -942,7 +981,7 @@ public partial class TeamsDialog : Window
             Log(Loc.T("Teams_Batch_StartingChat", (runs.IndexOf(run) + 1).ToString(), runs.Count.ToString(), run.Label));
             try
             {
-                var o = await NewService(src, tgt, import, null, people).CopyChatAsync(run.Chat, new InlineProgress<string>(m => Log(tag + m)), ct);
+                var o = await NewService(src, tgt, import, null, people).CopyChatAsync(run.Chat, new InlineProgress<string>(m => Log(tag + m)), ct, update);
                 run.Outcome = o;
                 if (!string.IsNullOrEmpty(o.TargetChatId))
                     run.Url = "https://teams.microsoft.com/l/chat/" + Uri.EscapeDataString(o.TargetChatId) + "/0" + (string.IsNullOrEmpty(_target.TenantId) ? "" : "?tenantId=" + _target.TenantId);
@@ -964,20 +1003,6 @@ public partial class TeamsDialog : Window
             catch (TeamsApiClient.TeamsAccessException ex) { run.Error = ex.Message; lock (_report) _report.AppendLine(tag + ex.Message); break; }
             catch (Exception ex) { run.Error = Loc.T("Teams_CopyError", ex.Message); lock (_report) _report.AppendLine(tag + run.Error); }
             finally { AdvanceProgress(); }
-        }
-    }
-
-    private void ReportDetails(IReadOnlyCollection<string> unresolved, IReadOnlyCollection<string> warnings)
-    {
-        if (unresolved.Count > 0)
-        {
-            Report(Loc.T("Teams_UnresolvedPeople", unresolved.Count.ToString()));
-            foreach (var p in unresolved) Report("  - " + p);
-        }
-        if (warnings.Count > 0)
-        {
-            Report(Loc.T("Teams_Warnings", warnings.Count.ToString()));
-            foreach (var w in warnings) Report("  - " + w);
         }
     }
 
@@ -1028,57 +1053,18 @@ public partial class TeamsDialog : Window
             var teams = _admin ? await _api.ListAllTeamsAsync(ct) : await _api.ListJoinedTeamsAsync(ct);
             var ordered = teams.OrderBy(t => t.DisplayName, StringComparer.CurrentCultureIgnoreCase).ToList();
 
-            // Every team's channels, General channel, and each channel's members and Files folder are read at the same time (a few
-            // requests in flight at once) instead of one after another; the tree is built afterward in order.
-            var gate = new SemaphoreSlim(8);
-            var done = 0;
-            async Task<T> Limited<T>(Func<Task<T>> call)
-            {
-                await gate.WaitAsync(ct);
-                try { return await call(); }
-                finally { gate.Release(); }
-            }
-            var loaded = await Task.WhenAll(ordered.Select(async team =>
-            {
-                var channels = await Limited(() => _api.ListChannelsAsync(team.Id, ct));
-                var primary = Limited(() => _api.GetPrimaryChannelIdAsync(team.Id, ct));
-                var details = await Task.WhenAll(channels.Select(async ch => (
-                    Members: ch.Kind == TeamsApiClient.ChannelKind.Standard
-                        ? string.Empty
-                        // Standard channels share the team's member list, so only private and shared ones are counted.
-                        : Loc.T("Teams_Members", (await Limited(() => SafeMembersAsync(team.Id, ch.Id, ct))).ToString()),
-                    Files: await Limited(() => _api.GetFilesFolderAsync(team.Id, ch.Id, ct)) is null
-                        ? Loc.T("Teams_FilesNo") : Loc.T("Teams_FilesYes"))));
-                var n = Interlocked.Increment(ref done);
-                Dispatcher.Invoke(() => SetStatus(Loc.T("Teams_LoadingTeam", $"{team.DisplayName} ({n}/{ordered.Count})")));
-                return (team, channels, primaryId: await primary, details);
-            }));
-
-            foreach (var (team, channels, primaryId, details) in loaded)
+            // Only the names of the teams: a team's channels are read when it is opened in the list. Reading every channel of every team up
+            // front took minutes in a large tenant, and one team that could not be read stopped the whole list.
+            foreach (var team in ordered)
             {
                 var tick = new CheckBox { Content = team.DisplayName, Tag = team, IsChecked = _checkedTeams.Any(t => t.Id == team.Id) };
                 tick.Checked += TeamCheck_Changed;
                 tick.Unchecked += TeamCheck_Changed;
                 var teamItem = new TreeViewItem { Header = tick, Tag = team };
+                teamItem.Items.Add(new TreeViewItem { Header = Loc.T("Teams_ChannelsLoading") });
+                teamItem.Expanded += async (_, e) => { if (ReferenceEquals(e.OriginalSource, teamItem)) await LoadChannelsAsync(teamItem, team, ct); };
+                teamItem.Visibility = MatchesFilter(team.DisplayName, TeamFilterBox.Text) ? Visibility.Visible : Visibility.Collapsed;
                 teamsRoot.Items.Add(teamItem);
-                _channelTotals[team.Id] = channels.Count;
-                _channelsByTeam[team.Id] = channels.Select(c => c.Id).ToHashSet();
-                for (var ci = 0; ci < channels.Count; ci++)
-                {
-                    var ch = channels[ci];
-                    var (members, files) = details[ci];
-                    var parts = new[] { KindText(ch.Kind), members, files }.Where(s => s.Length > 0);
-                    // Each channel has a tick box (all ticked); General is always copied, so its box is fixed
-                    var isGeneral = ch.Id == primaryId;
-                    var channelTick = new CheckBox
-                    {
-                        Content = $"{ch.DisplayName}  —  {string.Join(" · ", parts)}" + (isGeneral ? "  " + Loc.T("Teams_AlwaysCopied") : ""),
-                        Tag = (team.Id, ch.Id), IsChecked = true, IsEnabled = !isGeneral,
-                    };
-                    channelTick.Checked += ChannelCheck_Changed;
-                    channelTick.Unchecked += ChannelCheck_Changed;
-                    teamItem.Items.Add(new TreeViewItem { Header = channelTick });
-                }
             }
             if (teams.Count == 0) teamsRoot.Items.Add(new TreeViewItem { Header = Loc.T("Teams_NoTeams") });
 
@@ -1123,6 +1109,70 @@ public partial class TeamsDialog : Window
         }
     }
 
+    private readonly HashSet<string> _channelsLoading = [];
+
+    // The channels of a team, read the first time it is opened in the list. A team whose channels were never opened is copied whole. When they
+    // cannot be read the reason stands in their place, and opening the team again tries again.
+    private async Task LoadChannelsAsync(TreeViewItem teamItem, TeamsApiClient.TeamInfo team, CancellationToken ct)
+    {
+        if (_channelTotals.ContainsKey(team.Id) || !_channelsLoading.Add(team.Id)) return;
+        var api = _api;
+        teamItem.Items.Clear();
+        teamItem.Items.Add(new TreeViewItem { Header = Loc.T("Teams_ChannelsLoading") });
+        try
+        {
+            using var gate = new SemaphoreSlim(8);
+            async Task<T> Limited<T>(Func<Task<T>> call)
+            {
+                await gate.WaitAsync(ct);
+                try { return await call(); }
+                finally { gate.Release(); }
+            }
+            var primary  = Limited(() => api.GetPrimaryChannelIdAsync(team.Id, ct));
+            var channels = await Limited(() => api.ListChannelsAsync(team.Id, ct));
+            var details  = await Task.WhenAll(channels.Select(async ch => (
+                // Standard channels share the team's member list, so only private and shared ones are counted.
+                Members: ch.Kind == TeamsApiClient.ChannelKind.Standard ? string.Empty
+                    : Loc.T("Teams_Members", (await Limited(() => SafeMembersAsync(team.Id, ch.Id, ct))).ToString()),
+                Files: await Limited(() => FilesTextAsync(team.Id, ch.Id)))));
+            var primaryId = await primary;
+            ct.ThrowIfCancellationRequested();
+
+            teamItem.Items.Clear();
+            _channelTotals[team.Id] = channels.Count;
+            _channelsByTeam[team.Id] = channels.Select(c => c.Id).ToHashSet();
+            for (var i = 0; i < channels.Count; i++)
+            {
+                var ch = channels[i];
+                var parts = new[] { KindText(ch.Kind), details[i].Members, details[i].Files }.Where(s => s.Length > 0);
+                // Each channel has a tick box (all ticked); General is always copied, so its box is fixed
+                var isGeneral = ch.Id == primaryId;
+                var channelTick = new CheckBox
+                {
+                    Content = $"{ch.DisplayName}  —  {string.Join(" · ", parts)}" + (isGeneral ? "  " + Loc.T("Teams_AlwaysCopied") : ""),
+                    Tag = (team.Id, ch.Id), IsChecked = true, IsEnabled = !isGeneral,
+                };
+                channelTick.Checked += ChannelCheck_Changed;
+                channelTick.Unchecked += ChannelCheck_Changed;
+                teamItem.Items.Add(new TreeViewItem { Header = channelTick });
+            }
+        }
+        catch (Exception) when (ct.IsCancellationRequested) { /* the list is being loaded again */ }
+        catch (Exception ex)
+        {
+            teamItem.Items.Clear();
+            teamItem.Items.Add(new TreeViewItem { Header = Loc.T("Teams_ChannelsUnreadable", ex.Message) });
+        }
+        finally { _channelsLoading.Remove(team.Id); }
+
+        async Task<string> FilesTextAsync(string teamId, string channelId)
+        {
+            // only a remark next to the channel: a folder that may not be read says nothing instead of hiding the channels
+            try { return Loc.T(await api.GetFilesFolderAsync(teamId, channelId, ct) is null ? "Teams_FilesNo" : "Teams_FilesYes"); }
+            catch (Exception) when (!ct.IsCancellationRequested) { return string.Empty; }
+        }
+    }
+
     private string? _lastOffText;
 
     // Why the people filter is off, in the words of the actual situation, naming the registration that was checked.
@@ -1143,7 +1193,7 @@ public partial class TeamsDialog : Window
         var chatTick = new CheckBox { Content = chatText, Tag = chat, IsChecked = _checkedChats.Any(t => t.Id == chat.Id) };
         chatTick.Checked += ChatCheck_Changed;
         chatTick.Unchecked += ChatCheck_Changed;
-        root.Items.Add(new TreeViewItem { Header = chatTick });
+        root.Items.Add(new TreeViewItem { Header = chatTick, Visibility = MatchesFilter(chatText, ChatFilterBox.Text) ? Visibility.Visible : Visibility.Collapsed });
     }
 
     // ── Administrator view: choosing people whose chats are listed ───────────

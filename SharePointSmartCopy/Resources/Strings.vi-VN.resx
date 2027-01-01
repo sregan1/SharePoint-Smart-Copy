@@ -686,7 +686,6 @@
   <data name="Ui_SkippedCount" xml:space="preserve"><value>Đã bỏ qua ({0})</value></data>
   <data name="Res_UpToDate" xml:space="preserve"><value>Đã cập nhật</value></data>
   <data name="Svc_Perm_UniqueUnknown" xml:space="preserve"><value>Không thể đọc xem nguồn có quyền riêng hay không (bị giới hạn tốc độ hoặc lỗi truy cập) — quyền chưa được sao chép cho mục này. Chạy lại để thử lại.</value></data>
-  <data name="Svc_Mig_TargetRemovedPrepFailed" xml:space="preserve"><value>Tệp đích hiện có đã bị xóa để ghi đè, nhưng không thể tải bản sao mới lên ({0}). Hiện tệp đang bị thiếu ở đích — hãy chạy lại thao tác sao chép để khôi phục.</value></data>
   <data name="Svc_Mig_LibraryGroupFailed" xml:space="preserve"><value>Một thư viện đích đã thất bại ({0}). Các tệp của thư viện này được đánh dấu Thất bại; các thư viện khác vẫn tiếp tục.</value></data>
   <data name="Svc_Mig_SourceChangedRestart" xml:space="preserve"><value>{0}{1}: tệp nguồn đã thay đổi trong khi đang tải xuống — bắt đầu tải xuống lại.</value></data>
   <data name="Svc_Sp_MigrationJobStalled" xml:space="preserve"><value>SharePoint không báo cáo tiến độ nào cho lần nhập này trong {0} phút, nên đã bị bỏ. Các tệp của lần nhập được đánh dấu Thất bại; hãy chạy lại thao tác sao chép để thử lại.</value></data>
@@ -1215,7 +1214,6 @@ Sao chép lại sẽ tạo bản sao thứ hai cho mỗi biểu mẫu. Tiếp t�
   <data name="Flows_Rep_TodoHeader" xml:space="preserve"><value>Việc cần làm sau khi nhập</value></data>
   <data name="Flows_Rep_TodoImport" xml:space="preserve"><value>Nhập từng gói đã vá vào môi trường đích và tạo lại các kết nối (chúng không bao giờ được sao chép).</value></data>
   <data name="Flows_Rep_TodoReview" xml:space="preserve"><value>{0}: {1}.</value></data>
-  <data name="Flows_Rep_TodoSolution" xml:space="preserve"><value>Gói giải pháp: chỉ các định nghĩa quy trình làm việc được ghi lại. Giá trị biến môi trường và tham chiếu kết nối trong giải pháp (customizations.xml) vẫn giữ giá trị của nguồn; hãy đặt chúng sau khi nhập.</value></data>
   <data name="Flows_Rep_TodoOwners" xml:space="preserve"><value>Chủ sở hữu luồng và người dùng chỉ chạy không nằm trong gói; hãy chia sẻ các luồng với đúng người sau khi nhập.</value></data>
   <data name="Flows_Rep_NoChanges" xml:space="preserve"><value>Không có thay đổi (không có gì trong ánh xạ khớp).</value></data>
   <data name="Flows_Rep_Replacements" xml:space="preserve"><value>{0} lần thay thế</value></data>
@@ -1812,7 +1810,6 @@ Hủy: quay lại</value></data>
   <data name="Teams_SummaryMessages" xml:space="preserve"><value>Tin nhắn: đã nhập {0}, đã có sẵn {1}, thất bại {2}; {3} được đăng dưới tên bạn vì không có tác giả khớp ở đích.</value></data>
   <data name="Teams_Target" xml:space="preserve"><value>Bản sao sẽ được tạo trong tài khoản bạn đã đăng nhập ({0}).</value></data>
   <data name="Teams_TargetOtherTenant" xml:space="preserve"><value>Bản sao sẽ được tạo trong tenant đích, với tư cách {0}. Người được khớp với tài khoản ở đích theo email, dựa trên ánh xạ danh tính của bạn.</value></data>
-  <data name="Teams_UnresolvedPeople" xml:space="preserve"><value>{0} người không có tài khoản khớp ở đích và bị bỏ qua. Hãy ánh xạ họ trong Ánh xạ danh tính và chạy lại việc sao chép:</value></data>
   <data name="Teams_Warn_Channel" xml:space="preserve"><value>Chưa tạo kênh {0}: {1}</value></data>
   <data name="Teams_Warn_ChannelMembers" xml:space="preserve"><value>Không đọc được thành viên của {0}: {1}</value></data>
   <data name="Teams_Warn_FilesFailed" xml:space="preserve"><value>{0}: {1} tệp không sao chép được. Chạy lại việc sao chép để thử lại.</value></data>
@@ -1820,7 +1817,6 @@ Hủy: quay lại</value></data>
   <data name="Teams_Warn_MessagesFailed" xml:space="preserve"><value>{0}: {1} tin nhắn không nhập được. Chạy lại việc sao chép để thử lại.</value></data>
   <data name="Teams_Warn_NoSourceFiles" xml:space="preserve"><value>{0}: thư mục tệp nguồn không khả dụng nên tệp của nó chưa được sao chép.</value></data>
   <data name="Teams_Warn_NoTargetFiles" xml:space="preserve"><value>{0}: thư mục tệp mới chưa sẵn sàng nên tệp của nó chưa được sao chép. Chạy lại việc sao chép để thử lại.</value></data>
-  <data name="Teams_Warnings" xml:space="preserve"><value>{0} cảnh báo:</value></data>
   <data name="Teams_WhatToCopy" xml:space="preserve"><value>Nội dung cần sao chép</value></data>
   <data name="Tool_CopyForAdmin" xml:space="preserve"><value>Sao chép thông báo này cho quản trị viên của bạn</value></data>
   <data name="Tool_CopyForAdminHint" xml:space="preserve"><value>Bấm chuột phải để sao chép thông báo này và gửi cho quản trị viên của bạn.</value></data>
@@ -1834,6 +1830,7 @@ Hủy: quay lại</value></data>
   <data name="Pre_NameTooLong" xml:space="preserve"><value>Không được sao chép: tên &apos;{0}&apos; dài {1} ký tự; SharePoint cho phép {2} ký tự cho mỗi tên tệp hoặc thư mục. Hãy rút ngắn ở nguồn rồi sao chép lại.</value></data>
   <data name="Pre_PathTooLong" xml:space="preserve"><value>Không được sao chép: đường dẫn đích sẽ dài {0} ký tự; SharePoint cho phép {1}. Hãy rút ngắn tên thư mục hoặc sao chép đến vị trí nông hơn.</value></data>
   <data name="VM_ColumnNotReadable" xml:space="preserve"><value>Cột &apos;{0}&apos; không được sao chép: SharePoint báo rằng cột này không tồn tại trong danh sách nguồn (tên nội bộ có thể đã thay đổi hoặc cột đã bị xóa). Các cột khác và các mục đã được sao chép.</value></data>
+  <data name="VM_ListRootUnreadable" xml:space="preserve"><value>Không đọc được địa chỉ thư mục của danh sách '{0}' nên các mục không được sao chép (chúng sẽ mất thư mục).</value></data>
   <data name="Pre_CancelledByUser" xml:space="preserve"><value>Đã hủy sao chép ở bước kiểm tra trước khi sao chép. Chưa sao chép gì.</value></data>
   <data name="Pre_NotAttempted" xml:space="preserve"><value>Không được sao chép: việc sao chép đã bị hủy ở bước kiểm tra trước khi sao chép.</value></data>
   <data name="Ui_PrecheckPassedLine" xml:space="preserve"><value>✓ Đạt kiểm tra trước khi sao chép: đã kiểm tra {0:N0} tên và đường dẫn tệp và thư mục tại đích về dấu cách ở đầu hoặc cuối, tên kết thúc bằng dấu chấm, tên dài hơn 255 ký tự và đường dẫn dài hơn 400 ký tự.</value></data>
@@ -1867,8 +1864,8 @@ Hủy: quay lại</value></data>
   <data name="Ui_FilterMax" xml:space="preserve"><value>Tối đa (MB)</value></data>
   <data name="Ui_FilterAuthor" xml:space="preserve"><value>Người tạo chứa</value></data>
   <data name="Flt_Summary" xml:space="preserve"><value>Chỉ các tệp khớp: {0}.</value></data>
-  <data name="Flt_BadDate" xml:space="preserve"><value>&quot;{0}&quot; không phải là ngày mà máy tính này hiểu được, nên quy tắc đó không được áp dụng.</value></data>
-  <data name="Flt_BadSize" xml:space="preserve"><value>&quot;{0}&quot; không phải là số megabyte, nên quy tắc đó không được áp dụng.</value></data>
+  <data name="Flt_BadDate" xml:space="preserve"><value>&quot;{0}&quot; không phải là ngày mà máy tính này hiểu được.</value></data>
+  <data name="Flt_BadSize" xml:space="preserve"><value>&quot;{0}&quot; không phải là số megabyte.</value></data>
   <data name="Flt_NotIncluded" xml:space="preserve"><value>Đã loại trừ: {0} không thuộc các loại cần sao chép.</value></data>
   <data name="Flt_NoExtension" xml:space="preserve"><value>không có phần mở rộng</value></data>
   <data name="Flt_Excluded" xml:space="preserve"><value>Đã loại trừ: các tệp {0} không được sao chép.</value></data>
@@ -1974,7 +1971,7 @@ Mã thoát: 0 hoàn tất, không có lỗi; 1 hoàn tất, một số mục l�
   <data name="Ui_ResumeCopy" xml:space="preserve"><value>Tiếp tục</value></data>
   <data name="Run_Paused" xml:space="preserve"><value>Đã tạm dừng. Không có tệp mới nào được bắt đầu cho đến khi bạn nhấp Tiếp tục (tệp đang được gửi sẽ hoàn tất).</value></data>
   <data name="Run_WaitingForWindow" xml:space="preserve"><value>Đang chờ khung giờ sao chép ({0} đến {1}). Nó sẽ tự tiếp tục.</value></data>
-  <data name="Run_BadSpeed" xml:space="preserve"><value>&quot;{0}&quot; không phải là số megabyte mỗi giây, nên không áp dụng giới hạn.</value></data>
+  <data name="Run_BadSpeed" xml:space="preserve"><value>&quot;{0}&quot; không phải là số megabyte mỗi giây.</value></data>
   <data name="Run_WindowNeedsBoth" xml:space="preserve"><value>Hãy điền cả hai mốc giờ của khung giờ (hoặc không điền mốc nào).</value></data>
   <data name="Run_BadTime" xml:space="preserve"><value>Các mốc giờ của khung giờ phải có dạng 20:00 và 06:00.</value></data>
   <data name="Link_RowNote" xml:space="preserve"><value>Đã sửa liên kết: {0:N0} liên kết trong tệp này nay trỏ đến bản sao (xem báo cáo liên kết).</value></data>
@@ -2426,4 +2423,93 @@ Lưu mẫu ghi một tệp có bố cục này để bạn bắt đầu. Xuất 
   <data name="Ui_SaveJobWebhookHelp" xml:space="preserve"><value>Địa chỉ webhook đến của Microsoft Teams hoặc Slack đăng kết quả vào một kênh. Không cần quyền hay đăng ký gì.</value></data>
   <data name="Ui_SaveJobWebhookHow" xml:space="preserve"><value>Làm cách nào để lấy địa chỉ này?</value></data>
   <data name="Ui_SaveJobNotifications" xml:space="preserve"><value>Thông báo (tùy chọn)</value></data>
+  <data name="Ui_JobImport" xml:space="preserve"><value>Nhập...</value></data>
+  <data name="Dlg_FilterJson" xml:space="preserve"><value>Tệp JSON (*.json)|*.json|Tất cả tệp (*.*)|*.*</value></data>
+  <data name="Ui_JobImportReplace" xml:space="preserve"><value>Các tác vụ này đã tồn tại:
+{0}
+
+Có sẽ thay thế chúng.  Không sẽ giữ lại và nhập phần còn lại.</value></data>
+  <data name="Ui_JobImportDone" xml:space="preserve"><value>Tác vụ đã nhập: {0}</value></data>
+  <data name="Ui_JobImportSkipped" xml:space="preserve"><value>Không được nhập:</value></data>
+  <data name="Job_ImportNotArray" xml:space="preserve"><value>Tệp phải chứa một mảng JSON gồm các tác vụ.</value></data>
+  <data name="Job_ImportEntry" xml:space="preserve"><value>Mục {0}</value></data>
+  <data name="Job_ImportNoName" xml:space="preserve"><value>Không có Name.</value></data>
+  <data name="Job_ImportBadUrl" xml:space="preserve"><value>SourceUrl và TargetUrl phải là địa chỉ https:// đầy đủ của một site, không phải của một trang.</value></data>
+  <data name="Job_ImportNoPaths" xml:space="preserve"><value>Roots cần ít nhất một mục, mỗi mục có SourcePath và TargetPath.</value></data>
+  <data name="Job_ImportDuplicate" xml:space="preserve"><value>Một mục khác trong tệp có cùng tên.</value></data>
+  <data name="Job_ImportExists" xml:space="preserve"><value>Đã có tác vụ với tên này.</value></data>
+  <data name="Job_ImportNull" xml:space="preserve"><value>Có giá trị null.</value></data>
+  <data name="Job_PathNotFound" xml:space="preserve"><value>Không tìm thấy: {0}</value></data>
+  <data name="Job_ImportBadNumber" xml:space="preserve"><value>{0} phải là số từ {1} đến {2}.</value></data>
+  <data name="Job_ImportTwoTenants" xml:space="preserve"><value>Hai site thuộc hai đối tượng thuê khác nhau. Chọn nhiều đối tượng thuê và cả hai đăng ký ứng dụng ở màn hình đầu tiên, rồi nhập lại.</value></data>
+  <data name="Job_PathIsPage" xml:space="preserve"><value>Không thể sao chép trang của site trong phạm vi Tệp: {0}</value></data>
+  <data name="VM_CopyIntoItself" xml:space="preserve"><value>Không thể sao chép "{0}" vào chính nó. Hãy chọn đích khác.</value></data>
+  <data name="Teams_Review_AllChannels" xml:space="preserve"><value>Tất cả</value></data>
+  <data name="Teams_Result_TextFile" xml:space="preserve"><value>Văn bản</value></data>
+  <data name="Teams_Res_ColStatus" xml:space="preserve"><value>Trạng thái</value></data>
+  <data name="Teams_Res_Status_Ok" xml:space="preserve"><value>Xong</value></data>
+  <data name="Teams_Res_Status_Failed" xml:space="preserve"><value>Thất bại</value></data>
+  <data name="A11y_Results" xml:space="preserve"><value>Kết quả</value></data>
+  <data name="A11y_Flows" xml:space="preserve"><value>Luồng</value></data>
+  <data name="A11y_Packages" xml:space="preserve"><value>Gói</value></data>
+  <data name="A11y_Sites" xml:space="preserve"><value>Trang web</value></data>
+  <data name="A11y_Forms" xml:space="preserve"><value>Biểu mẫu</value></data>
+  <data name="A11y_Teams" xml:space="preserve"><value>Teams</value></data>
+  <data name="A11y_Chats" xml:space="preserve"><value>Cuộc trò chuyện</value></data>
+  <data name="A11y_Steps" xml:space="preserve"><value>Bước</value></data>
+  <data name="Flows_Rep_TodoSolution" xml:space="preserve"><value>Gói giải pháp: địa chỉ site và danh sách trong biến môi trường được viết lại với cùng ánh xạ; các giá trị biến khác và tham chiếu kết nối (customizations.xml) vẫn giữ giá trị nguồn. Hãy kiểm tra sau khi nhập.</value></data>
+  <data name="Ui_JobImportTip" xml:space="preserve"><value>Tạo các tác vụ đã lưu từ tệp JSON, viết tay hoặc tạo bằng Xuất.</value></data>
+  <data name="Job_ImportScope" xml:space="preserve"><value>Chỉ tác vụ có phạm vi Files mới có thể viết tay. Tác vụ Library và Site phải đến từ Xuất.</value></data>
+  <data name="Svc_Mig_TargetRemovedStopped" xml:space="preserve"><value>Tệp hiện có ở đích đã bị xóa. SharePoint vẫn có thể hoàn tất lần nhập này; hãy chạy lại việc sao chép nếu thiếu tệp.</value></data>
+  <data name="VM_ApprovalSettingsTitle" xml:space="preserve"><value>Cài đặt phê duyệt và check-out</value></data>
+  <data name="Svc_Sp_NotEmptied" xml:space="preserve"><value>{0} (trống ở nguồn, nhưng đích không cho phép giá trị trống)</value></data>
+  <data name="Svc_ReplaceFailedRestored" xml:space="preserve"><value>Sao chép không thành công nên mục có ở đích trước đó đã được đặt lại: {0}</value></data>
+  <data name="Svc_ReplaceFailedInBin" xml:space="preserve"><value>Sao chép không thành công và mục có ở đích trước đó đang nằm trong thùng rác của site đích; hãy khôi phục từ đó: {0}</value></data>
+  <data name="VM_SitePagesMissing" xml:space="preserve"><value>Không có trang nào được sao chép: không tìm thấy hoặc không đọc được thư viện Trang của site {0}.</value></data>
+  <data name="VM_SitePagesNone" xml:space="preserve"><value>{0} không có thư viện Trang của site nên không có trang nào để sao chép.</value></data>
+  <data name="Flows_Rep_TodoChildFlows" xml:space="preserve"><value>Các bước này chạy một luồng khác không được chuyển cùng, nên vẫn trỏ đến luồng nguồn. Hãy chọn lại luồng trong từng bước: {0}</value></data>
+  <data name="Svc_Sp_ResetPermissionsFailed" xml:space="preserve"><value>Không thể đặt lại kế thừa quyền ({0}): {1}</value></data>
+  <data name="Svc_Sp_RemoveRoleFailed" xml:space="preserve"><value>Không thể xóa quyền truy cập ({0}): {1}</value></data>
+  <data name="Svc_Perm_TargetUnknown" xml:space="preserve"><value>Không đọc được đích có quyền riêng hay không nên các quyền được giữ nguyên. Hãy chạy lại để thử lại.</value></data>
+  <data name="Svc_PermInheritsAgain" xml:space="preserve"><value>; kế thừa lại quyền như ở nguồn</value></data>
+  <data name="Svc_PermRemoved" xml:space="preserve"><value>; đã xóa {0} mà nguồn không có</value></data>
+  <data name="Svc_PermKeptAccess" xml:space="preserve"><value>; không xóa gì vì không khớp được mọi thứ ở nguồn</value></data>
+  <data name="VM_MatchSource" xml:space="preserve"><value>Giống nguồn</value></data>
+  <data name="Ui_MatchPermissions" xml:space="preserve"><value>Làm cho quyền giống với nguồn</value></data>
+  <data name="Ui_MatchPermissionsHelp" xml:space="preserve"><value>Mặc định tắt vì tùy chọn này thu hồi quyền truy cập. Không có nó, việc sao chép chỉ thêm quyền truy cập. Có nó, các thư viện, danh sách, thư mục, tệp và mục được sao chép cũng mất quyền truy cập mà nguồn không cấp, và mục kế thừa quyền ở nguồn sẽ kế thừa lại. Nếu không khớp được một người, nhóm hoặc vai trò thì không xóa gì khỏi mục đó. Tài khoản sao chép giữ quyền truy cập của mình, và quyền của chính site chỉ được thêm.</value></data>
+  <data name="VM_DatesInUtcTitle" xml:space="preserve"><value>Ngày</value></data>
+  <data name="VM_DatesInUtc" xml:space="preserve"><value>{0} ngày được ghi mà không có múi giờ của site đích vì không đọc được. Chúng có thể lệch vài giờ. Hãy chạy lại việc sao chép để sửa.</value></data>
+  <data name="Teams_OptUpdate" xml:space="preserve"><value>Nếu đã sao chép trước đây, sao chép cả những gì được thêm từ đó</value></data>
+  <data name="Teams_OptUpdateTip" xml:space="preserve"><value>Với nhóm cùng tên với bản sao trước, hoặc cuộc trò chuyện đã sao chép trước đây: tệp mới và đã thay đổi, tin nhắn và trả lời mới, và thành viên mới được thêm vào bản sao đó. Thay đổi trong tin nhắn và việc xóa không được chuyển. Kênh hoặc cuộc trò chuyện bị đóng đăng bài trong khi tin nhắn được thêm vào.</value></data>
+  <data name="Teams_FilterTeams" xml:space="preserve"><value>Lọc nhóm</value></data>
+  <data name="Teams_FilterChats" xml:space="preserve"><value>Lọc cuộc trò chuyện</value></data>
+  <data name="Teams_ChannelsLoading" xml:space="preserve"><value>Đang đọc các kênh...</value></data>
+  <data name="Teams_ChannelsUnreadable" xml:space="preserve"><value>Không đọc được các kênh: {0}</value></data>
+  <data name="Teams_Result_SaveReport" xml:space="preserve"><value>Lưu báo cáo...</value></data>
+  <data name="Teams_Res_Status_Warning" xml:space="preserve"><value>Cảnh báo</value></data>
+  <data name="Teams_Res_Status_Info" xml:space="preserve"><value>Thông tin</value></data>
+  <data name="Svc_Sp_AttachmentsNotCopied" xml:space="preserve"><value>Tệp đính kèm không được sao chép: {0}</value></data>
+  <data name="VM_AssessmentCanceled" xml:space="preserve"><value>Việc đánh giá đã bị hủy. Không có gì được lưu.</value></data>
+  <data name="VM_SharedTarget" xml:space="preserve"><value>{0} vào cùng một site đích ({1}). Các thư viện và danh sách cùng tên được gộp lại ở đó.</value></data>
+  <data name="Job_CheckSourceGone" xml:space="preserve"><value>{0}: không tìm thấy ở nguồn ({1})</value></data>
+  <data name="Job_CheckTargetGone" xml:space="preserve"><value>{0}: không tìm thấy thư mục đích ({1})</value></data>
+  <data name="Job_CliUsageSeveral" xml:space="preserve"><value>SharePointSmartCopy.exe --run-jobs "job 1" "job 2" ...   chạy nhiều tác vụ đã lưu, lần lượt từng tác vụ, và kết thúc với mã xấu nhất</value></data>
+  <data name="Job_CliUsageCheck" xml:space="preserve"><value>SharePointSmartCopy.exe --check-job "job name"   tra cứu mọi thứ mà tác vụ đã lưu nêu, không sao chép</value></data>
+  <data name="Job_CheckOk" xml:space="preserve"><value>Đã kiểm tra: tìm thấy mọi thứ.</value></data>
+  <data name="Ui_JobsStarted" xml:space="preserve"><value>Đã khởi động {0} tác vụ ở chế độ nền, lần lượt từng tác vụ. Kết quả sẽ nằm trong Lịch sử.</value></data>
+  <data name="Ui_JobChecking" xml:space="preserve"><value>Đang kiểm tra "{0}" ({1}/{2})...</value></data>
+  <data name="Ui_JobCheckNoAnswer" xml:space="preserve"><value>Việc kiểm tra kết thúc mà không có câu trả lời.</value></data>
+  <data name="Ui_JobChecked" xml:space="preserve"><value>Tác vụ đã kiểm tra: {0}. Có vấn đề: {1}.</value></data>
+  <data name="Ui_JobExported" xml:space="preserve"><value>Tác vụ đã xuất: {0} ({1})</value></data>
+  <data name="Ui_JobsDeleteConfirm" xml:space="preserve"><value>Xóa {0} tác vụ đã lưu này (và lịch của chúng)?
+
+{1}</value></data>
+  <data name="Ui_JobExport" xml:space="preserve"><value>Xuất...</value></data>
+  <data name="Ui_JobExportTip" xml:space="preserve"><value>Lưu các tác vụ đã chọn vào tệp JSON, cho PC khác hoặc làm bản sao lưu. Địa chỉ webhook được bỏ qua.</value></data>
+  <data name="Ui_JobCheck" xml:space="preserve"><value>Kiểm tra</value></data>
+  <data name="Ui_JobCheckTip" xml:space="preserve"><value>Đăng nhập và tra cứu site, thư viện và thư mục của các tác vụ đã chọn. Không sao chép gì.</value></data>
+  <data name="A11y_Columns" xml:space="preserve"><value>Cột</value></data>
+  <data name="A11y_People" xml:space="preserve"><value>Ánh xạ người</value></data>
+  <data name="A11y_Names" xml:space="preserve"><value>Tên</value></data>
+  <data name="A11y_Selected" xml:space="preserve"><value>Các mục đã chọn</value></data>
 </root>

@@ -599,9 +599,14 @@ public partial class FlowsDialog : Window
 
         _sites.Clear();
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var f in _scans.SelectMany(s => s.Findings).Where(f => f.Kind == FindingKind.SiteUrl && !f.Value.StartsWith('@')))
+        var flowSites = _scans.SelectMany(s => s.Findings).Where(f => f.Kind == FindingKind.SiteUrl && !f.Value.StartsWith('@'))
+            .Select(f => FlowMappingResolver.NormalizeSite(f.Value)).ToList();
+        // A flow can also take its site from an environment variable: that address needs a row too, unless one above already covers it.
+        var variableSites = _scans.SelectMany(s => s.Findings).Where(FlowScanner.IsSettingUrl).Select(f => f.Value)
+            .Where(v => !flowSites.Any(s => FlowMappingResolver.NormalizeSite(v).Equals(s, StringComparison.OrdinalIgnoreCase) || v.StartsWith(s + "/", StringComparison.OrdinalIgnoreCase)))
+            .Select(FlowScanner.SiteCollectionOf);
+        foreach (var norm in flowSites.Concat(variableSites).ToList())
         {
-            var norm = FlowMappingResolver.NormalizeSite(f.Value);
             if (!seen.Add(norm)) continue;
             // The site the user connected as source maps to the connected target by default.
             var target = _connectedTarget.Length > 0 && string.Equals(norm, _connectedSource, StringComparison.OrdinalIgnoreCase)
@@ -1821,6 +1826,7 @@ public partial class FlowsDialog : Window
             // Also to review: services the tool doesn't rewrite, values still pointing at the source, packages that failed.
             foreach (var r in FlowResources.Summarize(_scans).Where(r => r.Handling == ResourceHandling.ReviewManually))
                 review.Add(new ReviewItem { Text = Loc.T("Flows_Rep_TodoReview", r.Service, r.Detail) });
+            if (FlowReport.ChildFlowText(_scans) is { } childFlows) review.Add(new ReviewItem { Text = childFlows });
             if (leftoverValues > 0) review.Add(new ReviewItem { Text = Loc.T("Flows_Review_StillSource", leftoverValues) });
             // With only one list in the flows every "body/<Column>" belongs to it, so the warning would be noise.
             if (globalColumnRenames > 0 && _cards.Count > 1)

@@ -121,7 +121,7 @@
                 <TextBlock Grid.Row="0" Text="{loc:Loc Ui_Source}" Style="{StaticResource SectionHeader}"/>
 
                 <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,6,0,0">
-                    <TextBox x:Name="SourceUrlBox" Width="260"
+                    <TextBox AutomationProperties.Name="{loc:Loc Ui_SourceSiteUrl}" x:Name="SourceUrlBox" Width="260"
                              Text="{Binding SourceUrl, UpdateSourceTrigger=PropertyChanged}"
                              Tag="https://contoso.sharepoint.com/sites/source"
                              Style="{StaticResource WatermarkTextBox}"/>
@@ -136,7 +136,7 @@
 
                 <Border x:Name="SourceSingleBorder" Grid.Row="4" BorderBrush="{DynamicResource BorderLightBrush}" BorderThickness="1"
                         Background="{DynamicResource SurfaceBrush}" MinHeight="200">
-                    <TreeView x:Name="SourceTreeView"
+                    <TreeView AutomationProperties.Name="{loc:Loc Ui_Source}" x:Name="SourceTreeView"
                               ItemsSource="{Binding SourceLibraries}"
                               ItemTemplate="{StaticResource CompareNodeTemplate}"
                               SelectedItemChanged="SourceTree_SelectedItemChanged"
@@ -154,7 +154,7 @@
                 </Border>
                 <Border x:Name="SourceManyBorder" Grid.Row="4" BorderBrush="{DynamicResource BorderLightBrush}" BorderThickness="1"
                         Background="{DynamicResource SurfaceBrush}" MinHeight="200" Visibility="Collapsed">
-                    <TreeView x:Name="SourceItemsTree"
+                    <TreeView AutomationProperties.Name="{loc:Loc Ui_Source}" x:Name="SourceItemsTree"
                               ItemsSource="{Binding SourceItemLibraries}"
                               ItemTemplate="{StaticResource CompareItemNodeTemplate}"
                               VirtualizingPanel.IsVirtualizing="False"
@@ -194,7 +194,7 @@
                 <TextBlock Grid.Row="0" Text="{loc:Loc Ui_Target}" Style="{StaticResource SectionHeader}"/>
 
                 <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,6,0,0">
-                    <TextBox x:Name="TargetUrlBox" Width="260"
+                    <TextBox AutomationProperties.Name="{loc:Loc Ui_TargetSiteUrl}" x:Name="TargetUrlBox" Width="260"
                              Text="{Binding TargetUrl, UpdateSourceTrigger=PropertyChanged}"
                              Tag="https://contoso.sharepoint.com/sites/target"
                              Style="{StaticResource WatermarkTextBox}"/>
@@ -209,7 +209,7 @@
 
                 <Border Grid.Row="4" BorderBrush="{DynamicResource BorderLightBrush}" BorderThickness="1"
                         Background="{DynamicResource SurfaceBrush}" MinHeight="200">
-                    <TreeView x:Name="TargetTreeView"
+                    <TreeView AutomationProperties.Name="{loc:Loc Ui_Target}" x:Name="TargetTreeView"
                               ItemsSource="{Binding TargetLibraries}"
                               ItemTemplate="{StaticResource CompareNodeTemplate}"
                               SelectedItemChanged="TargetTree_SelectedItemChanged"

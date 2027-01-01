@@ -11,6 +11,7 @@ public enum FindingKind
     SiteUrl, ListId, FormId, FormQuestionId, ColumnName, ColumnExpression, QueryFilter,
     EmbeddedUrl, Email, Mailbox, FilePath, TenantId, UserId, ConnectionRef,
     OtherResource,   // an identifier for a service the tool doesn't rewrite (Teams, Planner, Excel, ...): review manually
+    ChildFlow,       // a "Run a child flow" step: the ID of a flow that is not part of what is being moved
 }
 
 // One tenant-bound value found in a flow. Value is the raw string; Detail is a decoded/explanatory note.
@@ -82,6 +83,10 @@ public static partial class FlowScanner
     {
         using var zip = ZipFile.OpenRead(zipPath);
         var pkg = Path.GetFileNameWithoutExtension(zipPath);
+        // A solution's flows keep their IDs on import, so a step that runs a flow of the same solution still finds it.
+        var ownFlows = zip.Entries.Where(e => IsSolutionFlowEntry(e.FullName))
+            .Select(e => FileGuid().Match(Path.GetFileNameWithoutExtension(e.FullName))).Where(m => m.Success)
+            .Select(m => m.Value).ToHashSet(StringComparer.OrdinalIgnoreCase);
         foreach (var entry in zip.Entries.Where(e => IsFlowEntry(e.FullName)))
         {
             using var reader = new StreamReader(entry.Open(), Encoding.UTF8);
@@ -97,22 +102,57 @@ public static partial class FlowScanner
                 continue;
             }
             if (flow is null) continue;
-            yield return ScanFlow(pkg, flow, IsSolutionFlowEntry(entry.FullName), NameFromEntry(entry.FullName));
+            var scan = ScanFlow(pkg, flow, IsSolutionFlowEntry(entry.FullName), NameFromEntry(entry.FullName));
+            scan.Findings.RemoveAll(f => f.Kind == FindingKind.ChildFlow && ownFlows.Contains(f.Value));
+            yield return scan;
         }
 
         // The SharePoint addresses held by the solution's environment variables, reported like a flow of their own.
         FlowScan? env = null;
+        FlowScan Env() => env ??= new FlowScan { PackageName = pkg, FlowName = EnvironmentVariablesName, IsSolution = true, Trigger = "(none)" };
+        // One variable per folder: its definition (XML) says what it holds, and its value can sit there or in a JSON file beside it.
+        var variables = new Dictionary<string, StringBuilder>(StringComparer.OrdinalIgnoreCase);
         foreach (var entry in zip.Entries.Where(e => IsEnvironmentVariableEntry(e.FullName)))
         {
             using var reader = new StreamReader(entry.Open(), Encoding.UTF8);
-            foreach (Match m in SpUrl().Matches(reader.ReadToEnd()))
+            var text = reader.ReadToEnd();
+            var folder = Path.GetDirectoryName(entry.FullName) ?? string.Empty;
+            if (!variables.TryGetValue(folder, out var all)) variables[folder] = all = new StringBuilder();
+            all.Append(text).Append('\n');
+            foreach (Match m in SpUrl().Matches(text))
             {
-                env ??= new FlowScan { PackageName = pkg, FlowName = EnvironmentVariablesName, IsSolution = true, Trigger = "(none)" };
-                env.Findings.Add(new(FindingKind.EmbeddedUrl, m.Value.TrimEnd('\\', '.', ',', ')'), entry.FullName, "SharePoint URL in a solution environment variable"));
+                Env().Findings.Add(new(FindingKind.EmbeddedUrl, m.Value.TrimEnd('\\', '.', ',', ')'), entry.FullName, "SharePoint URL in a solution environment variable"));
             }
+        }
+        // A variable made for a SharePoint site or list says so ("dataset" / "table"): its value is the site or list the flows use.
+        var siteVariables = variables.Where(v => ParameterKeyOf(v.Value.ToString()) == "dataset")
+            .Select(v => (Name: Path.GetFileName(v.Key), Url: SpUrl().Match(v.Value.ToString())))
+            .Where(v => v.Url.Success).Select(v => (v.Name, Url: v.Url.Value.TrimEnd('\\', '/'))).ToList();
+        foreach (var (name, url) in siteVariables)
+            Env().Findings.Add(new(FindingKind.SiteUrl, url, name, "site of an environment variable"));
+        foreach (var (folder, all) in variables)
+        {
+            var text = all.ToString();
+            if (ParameterKeyOf(text) != "table") continue;
+            var parent = ParentDefinition().Match(text) is { Success: true } p ? p.Value : string.Empty;
+            var owner = siteVariables.Where(v => v.Name.Length > 0 && parent.Contains(v.Name, StringComparison.OrdinalIgnoreCase)).ToList();
+            var site = owner.Count == 1 ? owner[0].Url : siteVariables.Count == 1 ? siteVariables[0].Url : null;
+            if (site is null) continue;   // without its site the list cannot be looked up
+            foreach (var id in VariableValue().Matches(text).Select(m => m.Groups[1].Value).Distinct(StringComparer.OrdinalIgnoreCase))
+                Env().Findings.Add(new(FindingKind.ListId, id, Path.GetFileName(folder), "list of an environment variable", site, id));
         }
         if (env != null) yield return env;
     }
+
+    private static string ParameterKeyOf(string definition) => ParameterKey().Match(definition).Groups[1].Value.ToLowerInvariant();
+
+    // A site address that is a setting of the flow (an environment variable, or the copy of its value a flow keeps) rather than a link in
+    // some text: the flow works on that site, so it needs a target like the sites its steps name.
+    public static bool IsSettingUrl(Finding f) => f.Kind == FindingKind.EmbeddedUrl &&
+        (IsEnvironmentVariableEntry(f.Location) || f.Location.StartsWith("definition/parameters/", StringComparison.Ordinal));
+
+    // https://contoso.sharepoint.com/sites/HR/Lists/... -> https://contoso.sharepoint.com/sites/HR
+    public static string SiteCollectionOf(string url) => SiteCollection().Match(url) is { Success: true } m ? m.Value.TrimEnd('/') : url.TrimEnd('/');
 
     public static FlowScan ScanFlow(string packageName, JsonObject flow, bool isSolution = false, string? fallbackName = null)
     {
@@ -174,6 +214,8 @@ public static partial class FlowScanner
                     var api = host["apiId"]?.GetValue<string>()?.Split('/').Last();
                     if (!string.IsNullOrEmpty(api)) scan.Connectors[api] = scan.Connectors.GetValueOrDefault(api) + 1;
                     if (inp["parameters"] is JsonObject prm) ScanOperation(scan, host, prm, path);
+                    if (host["workflowReferenceName"] is JsonValue child && child.TryGetValue<string>(out var childId) && childId.Length > 0)
+                        scan.Findings.Add(new(FindingKind.ChildFlow, childId, path, "runs another flow (choose it again after the move)"));
                 }
                 foreach (var (k, v) in o)
                     if (v is not null) Walk(scan, v, $"{path}/{k}");
@@ -284,6 +326,11 @@ public static partial class FlowScanner
     };
 
     [GeneratedRegex(@"https?://[\w.-]+\.sharepoint\.(?:com|us|cn|de)/[^\s""'<>\\)]*", RegexOptions.IgnoreCase)] private static partial Regex SpUrl();
+    [GeneratedRegex(@"[0-9A-Fa-f]{8}-(?:[0-9A-Fa-f]{4}-){3}[0-9A-Fa-f]{12}$")] private static partial Regex FileGuid();
+    [GeneratedRegex(@"<parameterkey>\s*([^<\s]+)\s*</parameterkey>", RegexOptions.IgnoreCase)] private static partial Regex ParameterKey();
+    [GeneratedRegex(@"<parentdefinitionid>.*?</parentdefinitionid>", RegexOptions.IgnoreCase | RegexOptions.Singleline)] private static partial Regex ParentDefinition();
+    [GeneratedRegex(@"(?:<defaultvalue>|""value""\s*:\s*"")\s*\{?([0-9A-Fa-f]{8}-(?:[0-9A-Fa-f]{4}-){3}[0-9A-Fa-f]{12})", RegexOptions.IgnoreCase)] private static partial Regex VariableValue();
+    [GeneratedRegex(@"^https?://[^/]+(?:/(?:sites|teams|personal)/[^/?#]+)?", RegexOptions.IgnoreCase)] private static partial Regex SiteCollection();
     [GeneratedRegex(@"body/(r[0-9a-f]{32})")] private static partial Regex Question();
     [GeneratedRegex(@"^r[0-9a-f]{32}$")] private static partial Regex QuestionName();
     // 'body/<Column>' reads, and the reads of an item inside a loop or of the trigger's item (items('Apply_to_each')?['Col'],

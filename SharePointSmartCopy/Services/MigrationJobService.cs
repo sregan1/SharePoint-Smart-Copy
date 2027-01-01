@@ -1189,7 +1189,7 @@ public class MigrationJobService(SharePointService spService)
                             failReason ??= ex.Message;
                         }
 
-                        if (ok) { Interlocked.Increment(ref clearedCount); return; }
+                        if (ok) { prepared.RemovedTargets.Add(result); Interlocked.Increment(ref clearedCount); return; }
                         int nowBlocked;
                         lock (blockedLock)
                         {
@@ -1231,6 +1231,8 @@ public class MigrationJobService(SharePointService spService)
                     }
 
                     var retried = await PrepTasks(prepared.FileTasks, prepared.BatchLabel, isRetryPass: true);
+                    // The targets removed by the first attempt and just above are still gone if this one fails too.
+                    foreach (var removed in prepared.RemovedTargets) retried.RemovedTargets.Add(removed);
                     await SubmitAndPollBatchAsync(retried, webId, targetSiteUrl, activityLog, cancellationToken);
                 }
 
@@ -1284,7 +1286,22 @@ public class MigrationJobService(SharePointService spService)
                     {
                         var conflicts = await SubmitAndPollBatchAsync(prepared, webId, targetSiteUrl, activityLog, cancellationToken);
                         if (conflicts.Count > 0)
-                            await RetryBatchAfterConflictAsync(prepared, conflicts);
+                        {
+                            try { await RetryBatchAfterConflictAsync(prepared, conflicts); }
+                            catch (Exception ex)
+                            {
+                                // Stopped or failed between the removal and the second import: these rows must say their old file is gone.
+                                var stopped = ex is OperationCanceledException && cancellationToken.IsCancellationRequested;
+                                foreach (var (_, result) in prepared.FileTasks.Where(t => t.result.Status == CopyStatus.Copying))
+                                {
+                                    result.Status       = stopped ? CopyStatus.Cancelled : CopyStatus.Failed;
+                                    result.ErrorMessage = stopped ? Loc.T("Svc_Cancelled") : ex.Message;
+                                }
+                                prepared.HandedOver = false;
+                                AnnotateRemovedTargets(prepared);
+                                throw;
+                            }
+                        }
                     }
                 }, cancellationToken)).ToArray();
 
@@ -1413,9 +1430,16 @@ public class MigrationJobService(SharePointService spService)
         // ("Missing file info for list item with id <guid>") can be attributed to the exact file
         // and marked Failed — instead of blanket-marking the whole batch Success.
         IReadOnlyDictionary<string, CopyResult> ListItemMap,
+        // The last steps before the import: delete the targets being replaced, then build and upload the manifest. They run right before
+        // the import and not while the batch waits in the queue: a run stopped in between used to lose the targets of every waiting batch.
+        Func<Task>? FinishAsync = null)
+    {
         // Files whose existing target was permanently deleted for this batch (Overwrite / If newer). If the import then fails,
         // those rows must say the previous target is gone (see AnnotateRemovedTargets).
-        IReadOnlyCollection<CopyResult>? RemovedTargets = null);
+        public System.Collections.Concurrent.ConcurrentBag<CopyResult> RemovedTargets { get; init; } = new();
+        // True once SharePoint has accepted the import: a run stopped after that may still be finished by SharePoint.
+        public bool HandedOver { get; set; }
+    }
 
     // Merges Graph's folder listing with the SP REST view of the same folder. SPMI's duplicate
     // check runs against SharePoint's internal file table, which can hold rows Graph doesn't
@@ -1475,9 +1499,7 @@ public class MigrationJobService(SharePointService spService)
         IReadOnlyDictionary<string, FileMetadata>? folderMetadata = null)
     {
         var pfx = string.IsNullOrEmpty(batchLabel) ? "" : $"[{batchLabel}] ";
-        // Files whose existing target was permanently deleted for an overwrite. If preparation fails after that
-        // point (manifest build/upload), these are the files that now exist on neither side, and the failure
-        // message must say so instead of a bare network error.
+        // Files whose existing target was permanently deleted for an overwrite (see FinishAsync below).
         var removedTargets = new System.Collections.Concurrent.ConcurrentBag<CopyResult>();
         try
         {
@@ -2246,25 +2268,49 @@ public class MigrationJobService(SharePointService spService)
                     activityLog?.Report(Loc.T("Svc_Mig_FolderDatesUnread", selfReferentialFailed.Count, string.Join(" | ", selfReferentialFailed.Take(3))));
             }
 
+            var logins = effectiveFolderMetadata.Values;
+            await builder.ResolveLoginsAsync(logins, email => PackageLoginAsync(targetSiteUrl, email, cancellationToken));
+
+            // Runs in the import worker, right before the import (see PreparedBatch.FinishAsync).
+            async Task FinishAsync()
+            {
+            cancellationToken.ThrowIfCancellationRequested();
             // Deferred overwrite deletes. Every source download, encryption and blob upload for this
             // batch has succeeded by now, and every step that can still throw before the import
             // (target folder GUID resolution above) has passed — so this is the latest point at which
             // the delete can still drop a file from the manifest if it fails. Only files that are
             // still on track to import lose their target; a file that already Failed (download,
             // size limit, packaging, upload) or was Cancelled keeps its existing target untouched.
-            // Bounded parallelism: each delete is several REST round-trips, and up to 250 per batch ran one after another,
-            // which dominated the prep time of an Overwrite re-run. Four at a time stays well inside SharePoint's throttling.
-            await Parallel.ForEachAsync(deferredDeletes.ToList(),
-                new ParallelOptions { MaxDegreeOfParallelism = 4, CancellationToken = cancellationToken },
-                async (item, token) =>
+            // Bounded parallelism: each delete is several REST round-trips, and up to 250 per batch ran one after another.
+            // A delete that has begun is never interrupted: its outcome must be known.
+            var stopToken = cancellationToken;
+            try
+            {
+                await Parallel.ForEachAsync(deferredDeletes.ToList(),
+                    new ParallelOptions { MaxDegreeOfParallelism = 6, CancellationToken = cancellationToken },
+                    async (item, _) =>
+                    {
+                        var (result, url) = item;
+                        if (result.Status != CopyStatus.Copying) return;
+                        if (await spService.PermanentlyDeleteFileAsync(targetSiteUrl, url, ct: CancellationToken.None)) { removedTargets.Add(result); return; }
+                        result.Status       = CopyStatus.Failed;
+                        result.ErrorMessage = Loc.T("Svc_Mig_CouldNotRemoveThe2");
+                        if (entryByResult.TryGetValue(result, out var failedEntry)) failedEntry.Failed = true;
+                    });
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested && !removedTargets.IsEmpty)
+            {
+                // Stopped halfway through the deletes. The files whose target is already gone still go to SharePoint, so nothing is lost;
+                // the others keep their target and are left out.
+                var gone = removedTargets.ToHashSet();
+                foreach (var (_, result) in fileTasks.Where(t => t.result.Status == CopyStatus.Copying && !gone.Contains(t.result)))
                 {
-                    var (result, url) = item;
-                    if (result.Status != CopyStatus.Copying) return;
-                    if (await spService.PermanentlyDeleteFileAsync(targetSiteUrl, url, ct: token)) { removedTargets.Add(result); return; }
-                    result.Status       = CopyStatus.Failed;
-                    result.ErrorMessage = Loc.T("Svc_Mig_CouldNotRemoveThe2");
-                    if (entryByResult.TryGetValue(result, out var failedEntry)) failedEntry.Failed = true;
-                });
+                    result.Status       = CopyStatus.Cancelled;
+                    result.ErrorMessage = Loc.T("Svc_Cancelled");
+                    if (entryByResult.TryGetValue(result, out var leftOut)) leftOut.Failed = true;
+                }
+            }
+            if (!removedTargets.IsEmpty) stopToken = CancellationToken.None;
 
             // IfNewer behaves like overwrite from SPMI's perspective: stale targets are deleted just
             // above, so surviving imports must be allowed to replace.
@@ -2276,7 +2322,6 @@ public class MigrationJobService(SharePointService spService)
 
             activityLog?.Report(Loc.T("Svc_Mig_BuildingAndUploadingSPMI", pfx));
             var metadataClient = new BlobContainerClient(new Uri(metadataUri), blobOptions);   // same tuned retries as the data container
-            await builder.ResolveLoginsAsync(effectiveFolderMetadata?.Values, email => PackageLoginAsync(targetSiteUrl, email, cancellationToken));
             var manifests = builder.BuildManifestXml(
                 siteId, webId, listId,
                 targetSiteUrl, webRelUrl, libraryTitle, libraryServerRelUrl,
@@ -2284,20 +2329,22 @@ public class MigrationJobService(SharePointService spService)
 
             foreach (var (blobName, data) in manifests)
             {
-                cancellationToken.ThrowIfCancellationRequested();
+                stopToken.ThrowIfCancellationRequested();
                 System.Diagnostics.Debug.WriteLine($"[Migration] uploading manifest blob: {blobName} ({data.Length} bytes)");
                 var ivB64m = Convert.ToBase64String(data[..16]);
                 var optsM  = new BlobUploadOptions { Metadata = new Dictionary<string, string> { ["IV"] = ivB64m } };
                 using var ms = new MemoryStream(data, 16, data.Length - 16);
                 var metaBlob = metadataClient.GetBlobClient(blobName);
-                await metaBlob.UploadAsync(ms, optsM, cancellationToken);
-                await metaBlob.CreateSnapshotAsync(cancellationToken: cancellationToken);
+                await metaBlob.UploadAsync(ms, optsM, stopToken);
+                await metaBlob.CreateSnapshotAsync(cancellationToken: stopToken);
+            }
             }
 
             if (currentOnlyMisses > 0)
                 activityLog?.Report(Loc.T("Svc_Mig_FileSCopiedCurrent", pfx, currentOnlyMisses));
             activityLog?.Report(Loc.T("Svc_Mig_PackagedFileReadyTo", pfx, copyingCount, (copyingCount == 1 ? "" : "s")));
-            return new PreparedBatch(batchLabel, fileTasks, copyingCount, dataUri, metadataUri, encryptionKey, listItemMap, removedTargets.ToArray());
+            return new PreparedBatch(batchLabel, fileTasks, copyingCount, dataUri, metadataUri, encryptionKey, listItemMap, FinishAsync)
+                { RemovedTargets = removedTargets };
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -2311,11 +2358,10 @@ public class MigrationJobService(SharePointService spService)
         }
         catch (Exception ex)
         {
-            var removed = removedTargets.ToHashSet();
             foreach (var (_, result) in fileTasks.Where(t => t.result.Status == CopyStatus.Copying))
             {
                 result.Status       = CopyStatus.Failed;
-                result.ErrorMessage = removed.Contains(result) ? Loc.T("Svc_Mig_TargetRemovedPrepFailed", ex.Message) : ex.Message;
+                result.ErrorMessage = ex.Message;
             }
         }
         // Prep failed (or was cancelled): return a sentinel with nothing to submit so the pipeline
@@ -2345,11 +2391,11 @@ public class MigrationJobService(SharePointService spService)
     // or is canceled the file is simply gone from the target, so the row says so instead of reading like an ordinary failure.
     private static void AnnotateRemovedTargets(PreparedBatch batch)
     {
-        if (batch.RemovedTargets is not { Count: > 0 }) return;
-        var note = Loc.T("Svc_Mig_TargetRemovedImportFailed");
+        if (batch.RemovedTargets.IsEmpty) return;
         foreach (var result in batch.RemovedTargets)
         {
             if (result.Status is not (CopyStatus.Failed or CopyStatus.Cancelled)) continue;
+            var note = Loc.T(batch.HandedOver && result.Status == CopyStatus.Cancelled ? "Svc_Mig_TargetRemovedStopped" : "Svc_Mig_TargetRemovedImportFailed");
             if ((result.ErrorMessage ?? string.Empty).Contains(note, StringComparison.Ordinal)) continue;
             result.ErrorMessage = string.IsNullOrEmpty(result.ErrorMessage) ? note : $"{result.ErrorMessage} {note}";
         }
@@ -2363,18 +2409,22 @@ public class MigrationJobService(SharePointService spService)
 
         var pfx       = string.IsNullOrEmpty(batch.BatchLabel) ? "" : $"[{batch.BatchLabel}] ";
         var fileTasks = batch.FileTasks;
-        // The rows actually being imported. A row that failed BEFORE submission (download, size limit,
-        // packaging, upload, delete conflict) is not in this import, so SharePoint's error count can't
-        // include it — it must not be counted when checking for unattributed import errors below.
-        var submitted = fileTasks.Where(t => t.result.Status == CopyStatus.Copying)
-                                 .Select(t => t.result).ToHashSet();
         try
         {
+            if (batch.FinishAsync != null) await batch.FinishAsync();
+            // The rows actually being imported. A row that failed BEFORE submission (download, size limit,
+            // packaging, upload, delete conflict) is not in this import, so SharePoint's error count can't
+            // include it — it must not be counted when checking for unattributed import errors below.
+            var submitted = fileTasks.Where(t => t.result.Status == CopyStatus.Copying)
+                                     .Select(t => t.result).ToHashSet();
+            if (submitted.Count == 0) return new List<(CopyJob job, CopyResult result)>();
             var metadataClient = new BlobContainerClient(new Uri(batch.MetadataUri));
 
             // Step 6: submit the migration job
             var jobId = await spService.CreateMigrationJobEncryptedAsync(
-                targetSiteUrl, webId, batch.DataUri, batch.MetadataUri, batch.EncryptionKey, cancellationToken);
+                targetSiteUrl, webId, batch.DataUri, batch.MetadataUri, batch.EncryptionKey,
+                batch.RemovedTargets.IsEmpty ? cancellationToken : CancellationToken.None);   // the old files are gone: their replacements must be handed over
+            batch.HandedOver = true;
             System.Diagnostics.Debug.WriteLine($"[Migration] submitted job: {jobId}");
             activityLog?.Report(Loc.T("Svc_Mig_SubmittedToSharePointWaiting", pfx));
 

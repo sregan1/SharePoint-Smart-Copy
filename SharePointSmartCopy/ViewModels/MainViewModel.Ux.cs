@@ -57,7 +57,7 @@ public partial class MainViewModel
                    : IsItemSelectionActive && ItemDestinationNodes.Any(n => n.DestinationList == null) ? Loc.T("Why_ChooseList")
                    : ItemDestinationNodes.Any(n => n.IsCreatingNewDestination && string.IsNullOrWhiteSpace(n.NewDestinationName)) ? Loc.T("Why_NameList")
                    : string.Empty,
-                3 => Loc.T("Why_NothingToCopy"),
+                3 => CopyOptionsProblem is { Length: > 0 } problem ? problem : Loc.T("Why_NothingToCopy"),
                 4 => IsRunInProgress ? Loc.T("Why_CopyRunning") : string.Empty,
                 _ => string.Empty,
             };

@@ -83,8 +83,8 @@ public sealed class RunJournal : IDisposable
         try { writer?.Dispose(); } catch { }
     }
 
-    // Called once at startup, before any run exists: every journal still on disk belongs to a run that
-    // never finished. Each becomes an "Interrupted" History entry. Returns how many were recovered.
+    // Called once at startup. A journal still on disk belongs to a run that never finished, or to one that is going on now in another
+    // process (a scheduled job, a second window): that one has its journal open and is left alone. Each of the others becomes an "Interrupted" History entry. Returns how many were recovered.
     public static int RecoverInterrupted()
     {
         int recovered = 0;
@@ -97,7 +97,7 @@ public sealed class RunJournal : IDisposable
                 {
                     if (TryRecover(file)) recovered++;
                 }
-                catch { /* an unreadable journal is left in place; never block startup */ }
+                catch { /* a journal in use (its run is still going on) or unreadable is left in place; never block startup */ }
             }
         }
         catch { }
@@ -108,8 +108,8 @@ public sealed class RunJournal : IDisposable
     {
         SavedReport? report = null;
         var items = new List<SavedReportItem>();
-        // FileShare.ReadWrite: if another app instance is still journaling this run, read what's there.
-        using (var stream = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+        // FileShare.Delete only: this fails while the run that writes the journal is alive, and keeps a second window from recovering it too.
+        using var stream = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.Delete);
         using (var reader = new StreamReader(stream, Encoding.UTF8))
         {
             string? line;

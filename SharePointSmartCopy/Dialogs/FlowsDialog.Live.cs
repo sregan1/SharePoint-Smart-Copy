@@ -405,6 +405,7 @@ public partial class FlowsDialog
 
             foreach (var r in FlowResources.Summarize(_scans).Where(r => r.Handling == ResourceHandling.ReviewManually))
                 review.Add(new ReviewItem { Text = Loc.T("Flows_Rep_TodoReview", r.Service, r.Detail) });
+            if (FlowReport.ChildFlowText(_scans) is { } childFlows) review.Add(new ReviewItem { Text = childFlows });
             var leftoverValues = allLeftovers.Select(l => l.Value).Distinct().Count();
             if (leftoverValues > 0) review.Add(new ReviewItem { Text = Loc.T("Flows_Review_StillSource", leftoverValues) });
             if (globalColumnRenames > 0 && _cards.Count > 1)

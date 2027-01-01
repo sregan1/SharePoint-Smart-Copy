@@ -121,7 +121,7 @@
                                                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
 
                                             <!-- Target column selector -->
-                                            <ComboBox Grid.Column="3" FontSize="12" VerticalAlignment="Center"
+                                            <ComboBox AutomationProperties.Name="{Binding Mapping.SourceColumn.DisplayName}" Grid.Column="3" FontSize="12" VerticalAlignment="Center"
                                                       ItemsSource="{Binding CompatibleOptions}"
                                                       DisplayMemberPath="DisplayLabel"
                                                       SelectedItem="{Binding SelectedTargetItem, Mode=TwoWay}"

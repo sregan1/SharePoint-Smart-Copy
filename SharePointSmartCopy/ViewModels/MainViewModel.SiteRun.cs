@@ -30,6 +30,7 @@ public partial class MainViewModel : ISiteRunHost
     bool ISiteRunHost.PreserveMetadata => PreserveMetadata;
     bool ISiteRunHost.AutoFixNames => AutoFixNames;
     bool ISiteRunHost.CopySiteGroupMembers => CopySiteGroupMembers;
+    bool ISiteRunHost.MatchSourcePermissions => MatchSourcePermissions;
     bool ISiteRunHost.CopySiteAppearance => CopySiteAppearance;
     CopyFilter? ISiteRunHost.Filter => BuildCopyFilter();
     bool ISiteRunHost.ReapplyFolderMetadataEveryRun => ReapplyFolderMetadataEveryRun;

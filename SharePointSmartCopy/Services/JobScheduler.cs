@@ -48,6 +48,7 @@ public static class JobScheduler
     public static Task<string?> DeleteAsync(string jobName) => Task.Run(() =>
     {
         try { Connect().GetFolder("\\" + TaskFolder).DeleteTask(SavedJobStore.FileSafe(jobName), 0); return (string?)null; }
+        catch (Exception ex) when (IsNotFound(ex)) { return null; }   // it has no schedule
         catch (Exception ex) when (IsSchedulerProblem(ex)) { return ex.Message.Trim(); }
     });
 

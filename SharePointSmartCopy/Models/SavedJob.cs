@@ -36,6 +36,7 @@ public class SavedJob
     public bool AutoFixNames { get; set; }
     public bool FixLinks { get; set; }
     public bool CopySiteGroupMembers { get; set; }
+    public bool MatchSourcePermissions { get; set; }
     public bool CopySiteAppearance { get; set; }
     public bool IncrementalChanges { get; set; }
     public bool KeepVersionLabels { get; set; }
@@ -97,6 +98,16 @@ public class SavedJob
         set { if (!string.IsNullOrEmpty(value)) _webhook = value; }
     }
     public string NotifyEmail { get; set; } = string.Empty;
+
+    // This job replaces an earlier one of the same name. When it names nobody to tell, the people the earlier one told are still told.
+    public void KeepNotificationsOf(SavedJob earlier)
+    {
+        if (NotifyWebhookUrl.Length > 0 || IsWebhookUnreadable || NotifyEmail.Length > 0) return;
+        (_webhook, _unreadableWebhook) = (earlier._webhook, earlier._unreadableWebhook);
+        (NotifyEmail, NotifyOnlyOnProblems, NotifyWithDetails) = (earlier.NotifyEmail, earlier.NotifyOnlyOnProblems, earlier.NotifyWithDetails);
+        CertificateNotices = new(earlier.CertificateNotices);
+    }
+
     public bool NotifyOnlyOnProblems { get; set; }
     // Name the items that failed in the message and attach the report to an email. Off unless asked for: file names then leave this PC.
     public bool NotifyWithDetails { get; set; }

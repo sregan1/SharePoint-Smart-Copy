@@ -8,7 +8,7 @@ namespace SharePointSmartCopy.Services;
 // Saved copy jobs: one JSON file per job in %APPDATA%\SharePointSmartCopy\jobs. Written through a temporary file so a crash never leaves half a job.
 public static class SavedJobStore
 {
-    private static readonly JsonSerializerOptions Json = new()
+    internal static readonly JsonSerializerOptions Json = new()
     {
         WriteIndented = true,
         DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,

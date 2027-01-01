@@ -4,6 +4,52 @@ All notable changes to SharePoint Smart Copy are documented here.
 
 ---
 
+## 4.5.0 — 2026-12-31
+
+### Added
+
+- **Import saved jobs** — **Saved jobs → Import...** creates several jobs from one JSON file that names source and target paths.  Only Files jobs can be written by hand; Library and Site jobs can be moved with Export.
+- **Export, check and run several saved jobs** — select more than one job to run them one after another, export them to a file or delete them.  **Check** signs in and looks up every site, library and folder of a job without copying.  On the command line: `--run-jobs` and `--check-job`.
+- **Make permissions match the source** — an option under **Copy permissions**, off by default because it takes access away.  A copy otherwise only adds access.
+- **List item attachments** are copied.
+- **Teams: add to an earlier copy** — an option brings files, messages, replies and members added since the first copy into that copy.
+- **Teams window** — filter boxes for teams and chats, **Save report...** on the Results step, and people without a match are shown on the Review step for chats too.
+- **Site assessment can be canceled**, and a warning shows when several sources go into the same target site.
+- **Keyboard and screen readers** — buttons and options have Alt+letter keys, and controls, lists and rows have names a screen reader can read.
+
+### Changed
+
+- **A filter, speed limit or time window that cannot be read now stops the copy.**  Before, it was ignored with a warning, so a mistyped date copied everything.  A saved job with such a value ends with exit code 2 and says why.
+- **A library or folder can no longer be copied into itself.**  A scheduled job set up that way nested one level deeper on every run.
+- **New libraries follow the source's versioning** — one without version history no longer gets it, where the tenant allows that, and the limit for minor versions is copied.
+- **Faster** — dates and people who have left are looked up once, list items and approval statuses are written several at a time, the Teams list opens without reading every channel first, copying a few folders of a large library reads only their columns, and saving a large report no longer freezes the window.
+
+### Fixed
+
+- **The app did not start in Arabic or Hebrew**, whether chosen in Settings or taken from Windows.  This affected every release from 3.6.0 to 4.4.0: the handler that lays windows out right to left had the wrong type.
+- **Folders in lists were flattened** — a copied list kept its folders but left them empty, with their items at the top level.  Items now go into their folders.  Items an earlier version copied to the top level stay there.
+- **Stopping a Migration API copy could permanently delete target files** — with **Overwrite** or **If newer**, the files of batches still waiting were removed before they were sent.  They now stay until their batch is on its way.
+- **Library and Site jobs could end before their last step** — content approval, required check-out, draft visibility and approval statuses are now applied before the job ends, and problems with them are in the saved report.
+- **Values emptied at the source** stayed at the target when an item was copied again, and in the version history of new items.
+- **Document Sets, OneNote notebooks and pages** are put back if the copy that was to replace them fails.
+- **A library whose files could not be read** showed as Success or Skipped; it now fails.  A Site Pages library that is missing or cannot be read gets a row.
+- **A download that stops sending data** is tried again after two minutes instead of waiting forever.
+- **Flows that take their site or list from an environment variable** can now be mapped, and steps that run a flow that is not moved with them are listed.
+- **Empty folders** that a filter had left out were created when permissions were copied in Migration API mode.
+- **Dates written without the target site's time zone** are now mentioned in the report.
+- **Fix invalid names** left the original name on repaired Document Sets and notebooks.
+- **Teams** — one team that could not be read stopped the whole list; a second run did not try again to add members of private and shared channels; and the account that copied could leave a team that had no other owner.
+- **Several addresses in a job's notification box** were treated as one, so the email was not sent.
+- **Settings saved by two windows at the same moment** showed an error.
+- **Keep version labels with two copies at once** — two copies writing to the same library on one PC could turn its minor versions on or off under each other, which could change version labels and publish drafts.
+- **False "Interrupted" entries** — opening the app while a job ran in the background marked that job as interrupted in History and in the audit log.
+- **Two runs starting in the same second** overwrote each other's report and shared an activity log.
+- **Deleting a saved job** right after opening the list could leave its Windows schedule behind.
+- **Replacing a saved job** with **Save as job** dropped who is notified.  To remove notifications, use **Saved jobs → Notifications...**.
+- **Exporting from History** while the CSV was open in Excel showed an unexpected error; it now says the file is in use.
+
+---
+
 ## 4.4.0 — 2026-12-28
 
 ### Before you upgrade: scheduled and command-line jobs

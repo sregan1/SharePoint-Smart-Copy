@@ -28,7 +28,7 @@ public partial class MainViewModel : ObservableObject
     // made for; empty before the first sign-in.
     private string _signedInTenant = string.Empty;
 
-    private static string TenantOf(string url)
+    internal static string TenantOf(string url)
     {
         if (!Uri.TryCreate(url?.Trim(), UriKind.Absolute, out var u)) return string.Empty;
         var label = u.Host.Split('.')[0];

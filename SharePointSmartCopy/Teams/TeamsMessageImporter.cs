@@ -59,7 +59,7 @@ public sealed class TeamsMessageImporter
     // Files (null when it is not one of the channel's files): the new message then links to the copied file instead of naming it.
     public async Task<Result> ImportChannelAsync(string sourceTeamId, string sourceChannelId, string targetTeamId, string targetChannelId,
         TeamsIdMapStore.TeamMap map, Action save, CancellationToken ct, Func<string, string?>? mapAttachmentUrl = null)
-        => await ImportAsync(sourceChannelId, map, save, ct, mapAttachmentUrl,
+        => await ImportAsync(sourceChannelId, map, Since(map, sourceChannelId), save, ct, mapAttachmentUrl,
             list: () => _source.ListChannelMessagesAsync(sourceTeamId, sourceChannelId, ct),
             replies: id => _source.ListRepliesAsync(sourceTeamId, sourceChannelId, id, ct),
             start: from => _import.StartChannelMigrationAsync(targetTeamId, targetChannelId, from, ct),
@@ -69,7 +69,7 @@ public sealed class TeamsMessageImporter
             listTarget: () => _import.ListChannelMessagesAsync(targetTeamId, targetChannelId, ct));
 
     public async Task<Result> ImportChatAsync(string sourceChatId, string targetChatId, TeamsIdMapStore.TeamMap map, Action save, CancellationToken ct)
-        => await ImportAsync(sourceChatId, map, save, ct, null,
+        => await ImportAsync(sourceChatId, map, Since(map, sourceChatId), save, ct, null,
             list: () => _source.ListChatMessagesAsync(sourceChatId, ct),
             replies: null,
             start: from => _import.StartChatMigrationAsync(targetChatId, from, ct),
@@ -78,35 +78,26 @@ public sealed class TeamsMessageImporter
             complete: () => _import.CompleteChatMigrationAsync(targetChatId, ct),
             listTarget: null);
 
-    private async Task<Result> ImportAsync(string sourceThreadId, TeamsIdMapStore.TeamMap map, Action save, CancellationToken ct,
+    // Up to when a thread was completely imported before; null for one that never was. A map of an earlier version has no such moment: the
+    // time the copy was made is used (a message posted between the two answers "already there").
+    private static DateTimeOffset? Since(TeamsIdMapStore.TeamMap map, string threadId)
+        => map.MessagesUntil.TryGetValue(threadId, out var until) ? until : map.IsThreadFinished(threadId) ? map.CopiedAt : null;
+
+    // since: the thread was imported before up to that moment, so only what was posted later is added (and nothing is started, or locked,
+    // when there is nothing new).
+    private async Task<Result> ImportAsync(string sourceThreadId, TeamsIdMapStore.TeamMap map, DateTimeOffset? since, Action save, CancellationToken ct,
         Func<string, string?>? mapAttachmentUrl,
         Func<Task<List<JsonNode>>> list, Func<string, Task<List<JsonNode>>>? replies, Func<DateTimeOffset?, Task> start,
         Func<JsonObject, CancellationToken, Task<string>> post, Func<string, JsonObject, CancellationToken, Task<string>>? postReply,
         Func<Task> complete, Func<Task<List<JsonNode>>>? listTarget)
     {
         var result = new Result();
+        // a few minutes early: this PC's clock may be ahead, and a message seen twice is only answered with "already there"
+        var readFrom = DateTimeOffset.UtcNow.AddMinutes(-5);
         var messages = (await list()).Where(IsImportable).ToList();
-        if (messages.Count == 0) { map.MessagesDone[sourceThreadId] = true; save(); return result; }
-
-        // The thread's start must be older than its first message (a message cannot predate its channel).
-        var earliest = messages.Select(x => Created(x)).Min();
-        var alreadyStarted = map.MessagesStarted.GetValueOrDefault(sourceThreadId);
-        try
-        {
-            await start(alreadyStarted ? null : earliest.AddSeconds(-1));
-            map.MessagesStarted[sourceThreadId] = true;
-            map.MessagesCompleted[sourceThreadId] = false;   // in import mode (locked) until complete() below succeeds
-            save();
-        }
-        catch (TeamsApiClient.TeamsHttpException ex) when (ex.Status == 400 && alreadyStarted)
-        {
-            // an earlier run was interrupted before it completed: the thread is still in migration mode, carry on
-        }
-        catch (TeamsApiClient.TeamsHttpException ex) when (ex.Status == 400)
-        {
-            _log.Report(Loc.T("Teams_Msg_StartNote", ex.Message));   // possibly already in migration mode: the posts below will say
-            map.MessagesStarted[sourceThreadId] = true;
-        }
+        if (messages.Count == 0) { map.MessagesDone[sourceThreadId] = true; map.MessagesUntil[sourceThreadId] = readFrom; save(); return result; }
+        Dictionary<string, DateTimeOffset>? earlierTimes = null;   // an update: the messages that are there already, and the time each got
+        bool IsNew(JsonNode x) => since is not { } s || Created(x) > s;
 
         // The replies of every message are read ahead, a few at a time, while the messages are being posted one after another
         // (one request per message made a long thread wait on each read in turn).
@@ -129,6 +120,47 @@ public sealed class TeamsMessageImporter
             }
         }
         var usedMs = new HashSet<long>();
+        if (since != null)
+        {
+            // An update. The times of what is already there are taken first, so a new message never moves one of them.
+            var anyNew = false;
+            var times = new Dictionary<string, DateTimeOffset>();
+            foreach (var m in messages)
+            {
+                if (IsNew(m)) anyNew = true; else times[Str(m, "id")] = Created(m, usedMs);
+                if (prefetched == null) continue;
+                List<JsonNode> known;
+                try { known = await prefetched[Str(m, "id")]; }
+                catch (TeamsApiClient.TeamsHttpException ex) when (ex.Status == 404) { known = []; }   // the message is gone
+                foreach (var r in known.Where(IsImportable))
+                    if (IsNew(r)) anyNew = true; else Created(r, usedMs);
+            }
+            // import mode left on by a run that stopped part-way still has to be ended below, new messages or not
+            var locked = map.MessagesStarted.GetValueOrDefault(sourceThreadId) && map.MessagesCompleted.TryGetValue(sourceThreadId, out var ended) && !ended;
+            if (!anyNew && !locked) { map.MessagesDone[sourceThreadId] = true; map.MessagesUntil[sourceThreadId] = readFrom; save(); return result; }
+            earlierTimes = times;
+        }
+
+        // The thread's start must be older than its first message (a message cannot predate its channel).
+        var earliest = messages.Select(x => Created(x)).Min();
+        var alreadyStarted = map.MessagesStarted.GetValueOrDefault(sourceThreadId);
+        try
+        {
+            await start(alreadyStarted ? null : earliest.AddSeconds(-1));
+            map.MessagesStarted[sourceThreadId] = true;
+            map.MessagesCompleted[sourceThreadId] = false;   // in import mode (locked) until complete() below succeeds
+            save();
+        }
+        catch (TeamsApiClient.TeamsHttpException ex) when (ex.Status == 400 && alreadyStarted)
+        {
+            // an earlier run was interrupted before it completed: the thread is still in migration mode, carry on
+        }
+        catch (TeamsApiClient.TeamsHttpException ex) when (ex.Status == 400)
+        {
+            _log.Report(Loc.T("Teams_Msg_StartNote", ex.Message));   // possibly already in migration mode: the posts below will say
+            map.MessagesStarted[sourceThreadId] = true;
+        }
+
         var sinceSave = 0;
         Dictionary<long, string>? targetByMs = null;   // loaded only when a parent is already there without a remembered id
         try
@@ -138,7 +170,17 @@ public sealed class TeamsMessageImporter
             ct.ThrowIfCancellationRequested();
             var id = Str(m, "id");
             string? targetId = map.Messages.GetValueOrDefault(Key(sourceThreadId, id));
-            if (targetId == null)
+            if (targetId == null && earlierTimes?.TryGetValue(id, out var earlierTime) == true)
+            {
+                // Imported by an earlier run: only looked up when it got new replies. Teams names a message after its time, so that is its id.
+                if (prefetched == null) continue;
+                List<JsonNode> later;
+                try { later = await prefetched[id]; }
+                catch (TeamsApiClient.TeamsHttpException ex) when (ex.Status == 404) { later = []; }
+                if (!later.Any(r => IsImportable(r) && IsNew(r))) continue;
+                targetId = earlierTime.ToUnixTimeMilliseconds().ToString(System.Globalization.CultureInfo.InvariantCulture);
+            }
+            else if (targetId == null)
             {
                 var ok = await TryPostAsync(m, usedMs, result, ct, b => post(b, ct), thread: sourceThreadId, mapAttachmentUrl);
                 targetId = ok.Id;
@@ -162,7 +204,7 @@ public sealed class TeamsMessageImporter
             }
             else
             {
-                Created(m, usedMs);   // keep the timestamps of the earlier run reserved so later ones stay unique and identical
+                if (since == null || IsNew(m)) Created(m, usedMs);   // keep the timestamps of the earlier run reserved so later ones stay unique and identical
                 result.Skipped++;
             }
 
@@ -175,6 +217,7 @@ public sealed class TeamsMessageImporter
                 {
                     ct.ThrowIfCancellationRequested();
                     var rid = Str(r, "id");
+                    if (!IsNew(r)) continue;   // there already, and its time is taken
                     if (map.Messages.ContainsKey(Key(sourceThreadId, rid))) { Created(r, usedMs); result.Skipped++; continue; }
                     var rr = await TryPostAsync(r, usedMs, result, ct, b => postReply(targetId, b, ct), thread: sourceThreadId, mapAttachmentUrl);
                     if (rr.Id != null) map.Messages[Key(sourceThreadId, rid)] = rr.Id;
@@ -190,7 +233,7 @@ public sealed class TeamsMessageImporter
         try { await complete(); map.MessagesCompleted[sourceThreadId] = true; }
         catch (Exception ex) when (ex is not OperationCanceledException) { result.Warnings.Add(Loc.T("Teams_Msg_CompleteFailed", ex.Message)); }
         // Done only when the thread was unlocked too: a rerun skips a thread that is done, and would leave it locked for good.
-        if (result.Failed == 0 && map.MessagesCompleted.GetValueOrDefault(sourceThreadId)) map.MessagesDone[sourceThreadId] = true;
+        if (result.Failed == 0 && map.MessagesCompleted.GetValueOrDefault(sourceThreadId)) { map.MessagesDone[sourceThreadId] = true; map.MessagesUntil[sourceThreadId] = readFrom; }
         else map.MessagesDone.TryRemove(sourceThreadId, out _);
         save();
         return result;

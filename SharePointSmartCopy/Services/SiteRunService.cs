@@ -28,6 +28,7 @@ public interface ISiteRunHost
     bool PreserveMetadata { get; }
     bool AutoFixNames { get; }
     bool CopySiteGroupMembers { get; }
+    bool MatchSourcePermissions { get; }
     bool CopySiteAppearance { get; }
     CopyFilter? Filter { get; }
     bool ReapplyFolderMetadataEveryRun { get; }
@@ -170,6 +171,23 @@ public sealed class SiteRunService(
             FileName = name, SourcePath = SourceUrl.TrimEnd('/'), TargetPath = targetPath,
             Status = CopyStatus.Failed, ErrorMessage = message, IsLibraryCreation = true,
         }));
+    // The permissions of a library or list itself. Not fatal: a problem is a row of its own.
+    private async Task CopyListPermissionsAsync(string? sourceListId, Func<Task<string>> targetListId, string title)
+    {
+        var target = $"{TargetUrl.TrimEnd('/')}/{title}";
+        try
+        {
+            var targetId = await targetListId();
+            var hasUnique = await SpService.TryGetHasUniqueRoleAssignmentsAsync(
+                SourceUrl.TrimEnd('/'), $"web/lists('{sourceListId}')", _copyCts.Token);
+            var perm = await _permissionCopyService.CopyObjectPermissionsAsync(
+                SourceUrl.TrimEnd('/'), TargetUrl.TrimEnd('/'),
+                $"web/lists('{sourceListId}')", $"web/lists('{targetId}')", hasUnique, title, _copyCts.Token);
+            if (perm.HasActivity) AddPermissionResult(perm, target);
+        }
+        catch (Exception ex) when (!_copyCts.IsCancellationRequested) { AddFailedPermissions(title, target, ex); }
+    }
+
     private void AddFailedPermissions(string name, string targetPath, Exception ex) =>
         AddPermissionResult(new PermissionCopyResult(name, 0, [], Loc.T("Svc_PermException", ex.Message)), targetPath);
     private void AddFailedColumns(string listTitle, Exception ex) =>
@@ -186,7 +204,7 @@ public sealed class SiteRunService(
             // A new instance per pair: the previous pair's folder-metadata pass is still running in the background, holding its own copy of
             // the target's role definitions and its user/group id caches. Re-initializing a shared instance would swap those underneath it,
             // so it could grant ids that belong to people on the other site.
-            if (_multiSite) { _permissionCopyService = new PermissionCopyService(SpService); _permissionCopyService.GroupCreated += PushActivity; }
+            if (_multiSite) { _permissionCopyService = new PermissionCopyService(SpService) { MatchSource = _host.MatchSourcePermissions }; _permissionCopyService.GroupCreated += PushActivity; }
             // Pre-warm permission cache once before any copy loops.
             // For Site scope, also copy the web-level permissions.
             if (CopyPermissions)
@@ -524,23 +542,7 @@ public sealed class SiteRunService(
                     AppendViewNotes(libResult, def.Title);
 
                     if (CopyPermissions)
-                    {
-                        try
-                        {
-                            var newListId = await SpService.GetListIdByServerRelativeUrlAsync(TargetUrl.TrimEnd('/'), newServerRelUrl);
-                            var srcHasUnique = await SpService.TryGetHasUniqueRoleAssignmentsAsync(
-                                SourceUrl.TrimEnd('/'), $"web/lists('{def.SourceListId}')", _copyCts.Token);
-                            var perm = await _permissionCopyService.CopyObjectPermissionsAsync(
-                                SourceUrl.TrimEnd('/'), TargetUrl.TrimEnd('/'),
-                                $"web/lists('{def.SourceListId}')",
-                                $"web/lists('{newListId}')",
-                                hasUniquePermissions: srcHasUnique,
-                                def.Title, _copyCts.Token);
-                            if (perm.HasActivity)
-                                AddPermissionResult(perm, $"{TargetUrl.TrimEnd('/')}/{def.Title}");
-                        }
-                        catch (Exception ex) when (!_copyCts.IsCancellationRequested) { AddFailedPermissions(def.Title, $"{TargetUrl.TrimEnd('/')}/{def.Title}", ex); }
-                    }
+                        await CopyListPermissionsAsync(def.SourceListId, () => SpService.GetListIdByServerRelativeUrlAsync(TargetUrl.TrimEnd('/'), newServerRelUrl), def.Title);
 
                     if (CopyLibraryContent)
                     {
@@ -550,6 +552,7 @@ public sealed class SiteRunService(
                         var newLibRoot = await SpService.GetLibraryRootItemIdAsync(newDriveId);
                         if (newLibRoot == null)
                         {
+                            libResult.Status       = CopyStatus.Failed;
                             libResult.ErrorMessage = Loc.T("VM_LibraryRootIdMissing");
                         }
                         else
@@ -661,13 +664,22 @@ public sealed class SiteRunService(
                         catch (Exception ex) when (!_copyCts.IsCancellationRequested) { AddFailedStructure(def.Title, ex); }
                     }
 
-                    if (CopyLibraryContent && !string.IsNullOrEmpty(alreadyEx.DriveId))
+                    if (CopyPermissions && _permissionCopyService.MatchSource && alreadyEx.ServerRelativeUrl is { Length: > 0 } existingUrl)
+                        await CopyListPermissionsAsync(def.SourceListId, () => SpService.GetListIdByServerRelativeUrlAsync(TargetUrl.TrimEnd('/'), existingUrl), def.Title);
+
+                    if (CopyLibraryContent && alreadyEx.DriveId is not { Length: > 0 })
+                    {
+                        libResult.Status        = CopyStatus.Failed;
+                        libResult.ErrorMessage += Loc.T("VM_FileCopySkippedRootId");
+                    }
+                    if (CopyLibraryContent && alreadyEx.DriveId is { Length: > 0 })
                     {
                         StatusMessage = Loc.T("VM_CopyingFilesIntoExisting", def.Title);
 
                         var newLibRoot = await SpService.GetLibraryRootItemIdAsync(alreadyEx.DriveId);
                         if (newLibRoot == null)
                         {
+                            libResult.Status        = CopyStatus.Failed;
                             libResult.ErrorMessage += Loc.T("VM_FileCopySkippedRootId");
                         }
                         else
@@ -838,22 +850,7 @@ public sealed class SiteRunService(
                     }
 
                     if (CopyPermissions)
-                    {
-                        try
-                        {
-                            var srcHasUnique = await SpService.TryGetHasUniqueRoleAssignmentsAsync(
-                                SourceUrl.TrimEnd('/'), $"web/lists('{def.SourceListId}')", _copyCts.Token);
-                            var perm = await _permissionCopyService.CopyObjectPermissionsAsync(
-                                SourceUrl.TrimEnd('/'), TargetUrl.TrimEnd('/'),
-                                $"web/lists('{def.SourceListId}')",
-                                $"web/lists('{targetListId}')",
-                                hasUniquePermissions: srcHasUnique,
-                                def.Title, _copyCts.Token);
-                            if (perm.HasActivity)
-                                AddPermissionResult(perm, $"{TargetUrl.TrimEnd('/')}/{def.Title}");
-                        }
-                        catch (Exception ex) when (!_copyCts.IsCancellationRequested) { AddFailedPermissions(def.Title, $"{TargetUrl.TrimEnd('/')}/{def.Title}", ex); }
-                    }
+                        await CopyListPermissionsAsync(def.SourceListId, () => Task.FromResult(targetListId), def.Title);
 
                     if (needsItemCopy)
                         await CopyListItemsAsync(targetListId, def, selectedItemIds, isPartialSelection, listResult, itemDestTitle);
@@ -889,6 +886,9 @@ public sealed class SiteRunService(
                         catch (Exception ex) when (!_copyCts.IsCancellationRequested) { AddFailedStructure(def.Title, ex); }
                     }
 
+                    if (CopyPermissions && _permissionCopyService.MatchSource && alreadyEx.ListId is { Length: > 0 } existingId)
+                        await CopyListPermissionsAsync(def.SourceListId, () => Task.FromResult(existingId), def.Title);
+
                     if (needsItemCopy && !string.IsNullOrEmpty(alreadyEx.ListId))
                         await CopyListItemsAsync(alreadyEx.ListId, def, selectedItemIds, isPartialSelection, listResult, itemDestTitle);
 
@@ -916,7 +916,12 @@ public sealed class SiteRunService(
                     var srcSitePages = await SpService.GetSitePagesLibraryAsync(SourceSiteId, SourceUrl.TrimEnd('/'));
                     var tgtSitePages = await SpService.GetSitePagesLibraryAsync(TargetSiteId, TargetUrl.TrimEnd('/'));
 
-                    if (srcSitePages != null && tgtSitePages != null)
+                    if (srcSitePages == null && await SpService.HasNoSitePagesAsync(SourceUrl.TrimEnd('/')))
+                        PushActivity(Loc.T("VM_SitePagesNone", SourceUrl.TrimEnd('/')));   // an old site without modern pages: nothing is missing
+                    else if (srcSitePages == null || tgtSitePages == null)
+                        AddFailedPart("SitePages", $"{TargetUrl.TrimEnd('/')}/SitePages",
+                            Loc.T("VM_SitePagesMissing", srcSitePages == null ? SourceUrl.TrimEnd('/') : TargetUrl.TrimEnd('/')));
+                    else
                     {
                         // Every folder of the library, not only its top level. A folder that cannot be read is a failed row; the others go on.
                         var pages   = new List<(SharePointNode Page, string Folder)>();
@@ -1169,22 +1174,7 @@ public sealed class SiteRunService(
                     AppendViewNotes(listResult, listTitle);
 
                     if (CopyPermissions)
-                    {
-                        try
-                        {
-                            var srcHasUnique = await SpService.TryGetHasUniqueRoleAssignmentsAsync(
-                                SourceUrl.TrimEnd('/'), $"web/lists('{srcListId}')", _copyCts.Token);
-                            var perm = await _permissionCopyService.CopyObjectPermissionsAsync(
-                                SourceUrl.TrimEnd('/'), TargetUrl.TrimEnd('/'),
-                                $"web/lists('{srcListId}')",
-                                $"web/lists('{targetListId}')",
-                                hasUniquePermissions: srcHasUnique,
-                                listTitle, _copyCts.Token);
-                            if (perm.HasActivity)
-                                AddPermissionResult(perm, $"{TargetUrl.TrimEnd('/')}/{listTitle}");
-                        }
-                        catch (Exception ex) when (!_copyCts.IsCancellationRequested) { AddFailedPermissions(listTitle, $"{TargetUrl.TrimEnd('/')}/{listTitle}", ex); }
-                    }
+                        await CopyListPermissionsAsync(srcListId, () => Task.FromResult(targetListId), listTitle);
 
                     if (CopyLibraryContent)
                         await CopyListItemsAsync(targetListId, definition, [], false, listResult);
@@ -1219,6 +1209,9 @@ public sealed class SiteRunService(
                         }
                         catch (Exception ex) when (!_copyCts.IsCancellationRequested) { AddFailedStructure(definition.Title, ex); }
                     }
+
+                    if (CopyPermissions && _permissionCopyService.MatchSource && alreadyEx.ListId is { Length: > 0 } existingId)
+                        await CopyListPermissionsAsync(srcListId, () => Task.FromResult(existingId), listTitle);
 
                     if (CopyLibraryContent && !string.IsNullOrEmpty(alreadyEx.ListId))
                         await CopyListItemsAsync(alreadyEx.ListId, definition, [], false, listResult);
@@ -1294,7 +1287,7 @@ public sealed class SiteRunService(
         var droppedColumns = new List<string>();
         var allItems = await SpService.GetListItemsAsync(
             SourceUrl.TrimEnd('/'), def.SourceListId ?? string.Empty, def.Columns,
-            ["HasUniqueRoleAssignments", "ContentTypeId"], _copyCts!.Token, droppedColumns);
+            ["HasUniqueRoleAssignments", "ContentTypeId", "Attachments", "FileDirRef", "FileLeafRef", "FSObjType"], _copyCts!.Token, droppedColumns);
         // A column SharePoint said does not exist was left out of the read so the list could still copy.
         // Its values are not copied, so say which column and why instead of letting it vanish silently.
         foreach (var column in droppedColumns)
@@ -1324,8 +1317,8 @@ public sealed class SiteRunService(
 
         // A source item (or one of its versions) with target column names: a direct internal-name match first, then the
         // display name, after the mapping dialog's skip / rename decisions.
-        var linkItemLabel = string.Empty;   // "Fix links": which item the values being mapped belong to (for the link report)
-        object FixFieldLinks(SpColumnDef col, object v)
+        // label ("Fix links"): which item the values being mapped belong to, for the link report
+        object FixFieldLinks(SpColumnDef col, object v, string linkItemLabel)
         {
             if (!LinkFixing.Enabled) return v;
             var where = Loc.T("Link_WhereColumn", col.DisplayName);
@@ -1335,7 +1328,19 @@ public sealed class SiteRunService(
             return v;
         }
 
-        Dictionary<string, object?> MapToTarget(Dictionary<string, object?> source)
+        // The target column a source column's values go to; null when it is skipped in the mapping dialog or has no counterpart.
+        string? TargetNameOf(SpColumnDef col)
+        {
+            if (mappingLookup.TryGetValue(col.InternalName, out var mapped))
+            {
+                if (mapped == null) return null; // explicitly skipped in the mapping dialog
+                if (targetByInternal.ContainsKey(mapped)) return mapped;
+            }
+            if (targetByInternal.ContainsKey(col.InternalName)) return col.InternalName;
+            return targetByDisplay.TryGetValue(col.DisplayName, out var tc) ? tc.InternalName : null;
+        }
+
+        Dictionary<string, object?> MapToTarget(Dictionary<string, object?> source, string label)
         {
             var result = new Dictionary<string, object?>();
             if (source.TryGetValue("Title", out var title) && title != null) result["Title"] = title.ToString();
@@ -1344,36 +1349,115 @@ public sealed class SiteRunService(
             {
                 if (!source.TryGetValue(col.InternalName, out var v) || v == null) continue;
 
-                string? targetKey = null;
-                if (mappingLookup.TryGetValue(col.InternalName, out var mapped))
-                {
-                    if (mapped == null) continue; // explicitly skipped in the mapping dialog
-                    if (targetByInternal.ContainsKey(mapped))
-                        targetKey = mapped;
-                }
-                if (targetKey == null)
-                {
-                    if (targetByInternal.ContainsKey(col.InternalName))
-                        targetKey = col.InternalName;
-                    else if (targetByDisplay.TryGetValue(col.DisplayName, out var tc))
-                        targetKey = tc.InternalName;
-                }
-                if (targetKey == null) continue;
-                result[targetKey] = FixFieldLinks(col, v);
+                if (TargetNameOf(col) is { } targetKey) result[targetKey] = FixFieldLinks(col, v, label);
             }
             return result;
         }
 
+        // ── Folders ──  Created first, parents before children, so each item can go into its own.  A folder's own values, dates and
+        // permissions are applied after the items, which would otherwise change them.
+        var sourceRoot = await SpService.GetListRootUrlAsync(SourceUrl.TrimEnd('/'), def.SourceListId ?? string.Empty, _copyCts.Token)
+            ?? throw new System.Net.Http.HttpRequestException(Loc.T("VM_ListRootUnreadable", def.Title));   // without it every folder would be lost
+        static string Text(Dictionary<string, object?> item, string name) => item.TryGetValue(name, out var v) ? v?.ToString() ?? "" : "";
+        static bool IsFolder(Dictionary<string, object?> item) => Text(item, "FSObjType") == "1";
+        string ParentOf(Dictionary<string, object?> item) =>
+            Text(item, "FileDirRef") is var dir && dir.StartsWith(sourceRoot + "/", StringComparison.OrdinalIgnoreCase)
+                ? dir[(sourceRoot.Length + 1)..] : "";
+        string PathOf(Dictionary<string, object?> folder) =>
+            ParentOf(folder) is { Length: > 0 } parent ? $"{parent}/{Text(folder, "FileLeafRef")}" : Text(folder, "FileLeafRef");
+
+        var folderIds      = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);   // path below the list -> target item ID
+        var createdFolders = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var folderErrors   = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        var targetRoot     = string.Empty;
+        var neededFolders  = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var item in items)
+        {
+            var parts = (IsFolder(item) ? PathOf(item) : ParentOf(item)).Split('/', StringSplitOptions.RemoveEmptyEntries);
+            for (var i = 1; i <= parts.Length; i++) neededFolders.Add(string.Join('/', parts.Take(i)));
+        }
+        if (neededFolders.Count > 0)
+        {
+            var target = TargetUrl.TrimEnd('/');
+            targetRoot = await SpService.GetListRootUrlAsync(target, targetListId, _copyCts.Token)
+                ?? throw new System.Net.Http.HttpRequestException(Loc.T("VM_ListRootUnreadable", targetListTitle));
+            folderIds  = await SpService.GetListFoldersAsync(target, targetListId, targetRoot, _copyCts.Token);
+            var sourceFolders = allItems.Where(IsFolder)
+                .GroupBy(PathOf, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
+            if (neededFolders.Any(p => !folderIds.ContainsKey(p)))
+                await SpService.EnableListFolderCreationAsync(target, targetListId, _copyCts.Token);
+            foreach (var path in neededFolders.OrderBy(p => p.Count(c => c == '/')).ThenBy(p => p, StringComparer.OrdinalIgnoreCase))
+            {
+                if (folderIds.ContainsKey(path)) continue;
+                _copyCts.Token.ThrowIfCancellationRequested();
+                var slash  = path.LastIndexOf('/');
+                var parent = slash < 0 ? "" : path[..slash];
+                if (folderErrors.TryGetValue(parent, out var parentError)) { folderErrors[path] = parentError; continue; }
+                var typeId = sourceFolders.TryGetValue(path, out var source) && contentTypeMap.TryGetValue(Text(source, "ContentTypeId"), out var type)
+                    ? type.TargetId : null;
+                try
+                {
+                    folderIds[path] = await SpService.CreateListFolderAsync(target, targetListId,
+                        parent.Length > 0 ? $"{targetRoot}/{parent}" : targetRoot, path[(slash + 1)..], typeId, _copyCts.Token);
+                    createdFolders.Add(path);
+                }
+                catch (OperationCanceledException) { throw; }
+                catch (Exception ex) { folderErrors[path] = ex.Message; listResult.Status = CopyStatus.Failed; }
+            }
+        }
+        var folderItemIds = folderIds.Values.ToHashSet();
+
+        // Several items at a time (each takes a handful of requests), but the next one starts only once this one's item exists at the target, so
+        // the new items get their IDs, and with them the list's usual order, in the order of the source.
+        var slots   = Math.Clamp(MaxParallelCopies, 1, 6);
+        using var gate = new SemaphoreSlim(slots);
+        var running = new List<Task>();
         try
         {
-        foreach (var item in items)
+            foreach (var item in items.Where(i => !IsFolder(i)))
+            {
+                await gate.WaitAsync(_copyCts.Token);
+                if (running.Count > 200) { await Task.WhenAll(running.Where(t => t.IsCompleted)); running.RemoveAll(t => t.IsCompletedSuccessfully); }
+                var placed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+                async Task RunAsync()
+                {
+                    try { await CopyItemAsync(item, placed); }
+                    finally { gate.Release(); }
+                }
+                var task = RunAsync();
+                running.Add(task);
+                await Task.WhenAny(placed.Task, task);
+            }
+            await Task.WhenAll(running);
+            // the deepest first: writing to a folder can touch the one above it
+            foreach (var folder in items.Where(IsFolder).OrderByDescending(f => PathOf(f).Count(c => c == '/')))
+                await CopyItemAsync(folder, new TaskCompletionSource());
+        }
+        finally
+        {
+            try { await Task.WhenAll(running); } catch (Exception) { /* thrown above already, or the run was canceled */ }
+            lock (itemMap) itemMap.Save();   // also when the run is canceled: what was copied is copied
+        }
+
+        // The next item of this title that is not a folder.
+        (string Id, DateTimeOffset? Modified)? NextItem(Queue<(string Id, DateTimeOffset? Modified)> queue)
+        {
+            while (queue.Count > 0)
+                if (queue.Dequeue() is var next && !folderItemIds.Contains(next.Id)) return next;
+            return null;
+        }
+
+        async Task CopyItemAsync(Dictionary<string, object?> item, TaskCompletionSource placed)
         {
             _copyCts.Token.ThrowIfCancellationRequested();
 
             var itemTitle = item.TryGetValue("Title", out var titleVal) ? titleVal?.ToString() : null;
             var itemId    = item.TryGetValue("Id",    out var iidVal)   ? iidVal?.ToString()   : "?";
-            var rowLabel  = itemTitle ?? Loc.T("VM_ItemLabel", itemId);
-            linkItemLabel = $"{(!string.IsNullOrEmpty(destinationTitle) ? destinationTitle : def.Title)}: {rowLabel}";
+            var isFolder  = IsFolder(item);
+            var folderPath = isFolder ? PathOf(item) : ParentOf(item);
+            var newFolder = isFolder && createdFolders.Contains(folderPath);   // made just now: to be filled in, whatever the overwrite choice
+            var rowLabel  = itemTitle ?? (isFolder ? Text(item, "FileLeafRef") : Loc.T("VM_ItemLabel", itemId));
+            var linkItemLabel = $"{(!string.IsNullOrEmpty(destinationTitle) ? destinationTitle : def.Title)}: {rowLabel}";
 
             var itemResult = new CopyResult
             {
@@ -1384,7 +1468,10 @@ public sealed class SiteRunService(
             };
             System.Windows.Application.Current.Dispatcher.Invoke(() => CopyResults.Add(itemResult));
 
-            var fields = MapToTarget(item);
+            var fields = MapToTarget(item, linkItemLabel);
+            // Columns that are blank at the source, so an old (or default) value does not stay on the copy.  One that could not be read is not blank.
+            var blankFields = def.Columns.Where(c => item.TryGetValue(c.InternalName, out var v) && v == null)
+                .Select(TargetNameOf).OfType<string>().Where(n => !fields.ContainsKey(n)).ToList();
             // On the target type of the same name, but only when that type carries every column being written (a column the
             // type lacks is not stored; column links cannot be added over REST).
             if (item.TryGetValue("ContentTypeId", out var srcCtId) && srcCtId?.ToString() is { Length: > 0 } srcCt &&
@@ -1400,30 +1487,69 @@ public sealed class SiteRunService(
 
             // The item this one was copied to before; one that was deleted at the target since is created again.
             // Otherwise by title: a blank/missing source title matches the target's blank-title items (stored under "").
-            (string Id, DateTimeOffset? Modified)? existing =
-                itemId != null && itemMap.TargetOf(itemId) is { } mappedTarget
+            (string Id, DateTimeOffset? Modified)? existing;
+            lock (itemMap) existing =
+                isFolder   // a folder is found by its path, never by its title
+                    ? folderIds.TryGetValue(folderPath, out var folderId)
+                        ? (folderId, existingById.TryGetValue(folderId, out var folderItem) ? folderItem.Modified : null) : null
+                : itemId != null && itemMap.TargetOf(itemId) is { } mappedTarget
                     ? existingById.TryGetValue(mappedTarget, out var mappedItem) ? (mappedItem.Id, mappedItem.Modified) : null
-                : existingByTitle.TryGetValue(itemTitle ?? string.Empty, out var matchQueue) && matchQueue.Count > 0
-                    ? matchQueue.Dequeue() : null;
+                : existingByTitle.TryGetValue(itemTitle ?? string.Empty, out var matchQueue) && NextItem(matchQueue) is { } byTitle
+                    ? byTitle : null;
             // An item already at the target (skipped or updated) is the copy of this one too, for lookups.
-            if (existing is { } alreadyThere && int.TryParse(alreadyThere.Id, out var alreadyNo) && int.TryParse(itemId, out var itemNo))
+            if (existing is { } alreadyThere) { Remember(alreadyThere.Id); placed.TrySetResult(); }
+            void Remember(string targetId)
             {
-                SpService.RecordCopiedItem(targetListId, itemNo, alreadyNo);
-                itemMap.Set(itemId!, alreadyThere.Id);
+                if (!int.TryParse(targetId, out var targetNo) || !int.TryParse(itemId, out var itemNo)) return;
+                SpService.RecordCopiedItem(targetListId, itemNo, targetNo);   // lookup values pointing at it are resolved through this
+                lock (itemMap) itemMap.Set(itemId!, targetId);
             }
+            string? attachmentProblem = null;
+            var steps = new SharePointService.ItemSteps(
+                Created: id => { Remember(id); placed.TrySetResult(); },
+                BeforeDates: async id =>
+                {
+                    if (itemId != null && item.TryGetValue("Attachments", out var has) && has is true)
+                        attachmentProblem = await SpService.CopyAttachmentsAsync(SourceUrl.TrimEnd('/'), def.SourceListId ?? string.Empty, itemId,
+                            TargetUrl.TrimEnd('/'), targetListId, id, existing != null && !newFolder, _copyCts.Token);
+                });
             var hasUniquePerms = item.TryGetValue("HasUniqueRoleAssignments", out var hurv) && hurv is true;
+            async Task CopyItemPermissionsAsync(string targetItemId, bool existed)
+            {
+                // An item that inherits on the source has nothing to copy; only one that was there before can have access of its own to take away.
+                if (itemId == null || (!hasUniquePerms && !(existed && hurv is false && _permissionCopyService.MatchSource))) return;
+                try
+                {
+                    var perm = await _permissionCopyService.CopyObjectPermissionsAsync(
+                        SourceUrl.TrimEnd('/'), TargetUrl.TrimEnd('/'),
+                        $"web/lists('{def.SourceListId}')/items({itemId})",
+                        $"web/lists('{targetListId}')/items({targetItemId})",
+                        hasUniquePerms, rowLabel, _copyCts.Token);
+                    if (perm.HasActivity) AddPermissionResult(perm, itemResult.TargetPath, itemResult);
+                }
+                catch (OperationCanceledException) { throw; }
+                catch (Exception permEx)
+                {
+                    // The item itself copied, so this stays non-fatal — but show it on the row.
+                    itemResult.PermissionStatus  = CopyStatus.Failed;
+                    itemResult.PermissionDetails = Loc.T("Svc_PermException", permEx.Message);
+                }
+            }
             try
             {
+                if (folderPath.Length > 0 && folderErrors.TryGetValue(folderPath, out var folderError))
+                    throw new InvalidOperationException(folderError);   // never put at the top level instead
+                var folderUrl = !isFolder && folderPath.Length > 0 ? $"{targetRoot}/{folderPath}" : null;
                 string? resolvedTargetItemId = existing?.Id;
                 if (existing != null)
                 {
-                    if (OverwriteMode is Models.OverwriteMode.Skip or Models.OverwriteMode.KeepBoth)
+                    if (!newFolder && OverwriteMode is Models.OverwriteMode.Skip or Models.OverwriteMode.KeepBoth)
                     {
                         itemResult.Status       = CopyStatus.Skipped;
                         itemResult.ErrorMessage = Loc.T("VM_AlreadyExists");
-                        continue;
+                        return;
                     }
-                    if (OverwriteMode == Models.OverwriteMode.IfNewer)
+                    if (!newFolder && OverwriteMode == Models.OverwriteMode.IfNewer)
                     {
                         var srcModified = item.TryGetValue("Modified", out var sm) && sm is string sms &&
                                           DateTimeOffset.TryParse(sms, out var smv) ? smv : (DateTimeOffset?)null;
@@ -1432,15 +1558,20 @@ public sealed class SiteRunService(
                         {
                             itemResult.Status       = CopyStatus.Skipped;
                             itemResult.ErrorMessage = CopyResult.UpToDate;
-                            continue;
+                            // the item is the same, its permissions may not be
+                            if (_permissionCopyService.MatchSource) await CopyItemPermissionsAsync(existing.Value.Id, existed: true);
+                            return;
                         }
                     }
+                    if (string.IsNullOrEmpty(itemTitle) && existingById.TryGetValue(existing.Value.Id, out var titled) && titled.Title.Length > 0) blankFields.Add("Title");
                     var updateFieldError = await SpService.UpdateListItemAsync(
                         TargetUrl.TrimEnd('/'), targetListId, existing.Value.Id,
                         fields, createdDate, modifiedDate,
-                        _copyCts.Token, createdByEmail, modifiedByEmail);
+                        _copyCts.Token, createdByEmail, modifiedByEmail, blankFields, steps);
                     itemResult.Status       = CopyStatus.Success;
-                    itemResult.ErrorMessage = updateFieldError != null ? Loc.T("VM_UpdatedFieldWarning", updateFieldError) : Loc.T("VM_Updated");
+                    itemResult.ErrorMessage = newFolder
+                        ? (updateFieldError != null ? Loc.T("VM_FieldWarning", updateFieldError) : null)
+                        : updateFieldError != null ? Loc.T("VM_UpdatedFieldWarning", updateFieldError) : Loc.T("VM_Updated");
                 }
                 else
                 {
@@ -1459,10 +1590,10 @@ public sealed class SiteRunService(
                                 if (srcVersions.Count > versionLimit)
                                     srcVersions = srcVersions.Skip(srcVersions.Count - versionLimit).ToList();
                                 itemResult.VersionsTotal = srcVersions.Count;
-                                var mappedVersions = srcVersions.Select(sv => sv with { Fields = MapToTarget(sv.Fields) }).ToList();
+                                var mappedVersions = srcVersions.Select(sv => sv with { Fields = MapToTarget(sv.Fields, linkItemLabel) }).ToList();
                                 var (historyId, historyIssues, historyCopied) = await SpService.CreateListItemWithHistoryAsync(
                                     TargetUrl.TrimEnd('/'), targetListId, mappedVersions, fields,
-                                    createdDate, modifiedDate, PreserveMetadata, _copyCts.Token, createdByEmail);
+                                    createdDate, modifiedDate, PreserveMetadata, _copyCts.Token, createdByEmail, blankFields, steps, folderUrl);
                                 if (historyId != null)
                                 {
                                     newItemId = historyId;
@@ -1480,7 +1611,7 @@ public sealed class SiteRunService(
                         (newItemId, createFieldError) = await SpService.CreateListItemAsync(
                             TargetUrl.TrimEnd('/'), targetListId,
                             fields, createdDate, modifiedDate,
-                            _copyCts.Token, createdByEmail, modifiedByEmail);
+                            _copyCts.Token, createdByEmail, modifiedByEmail, blankFields, steps, folderUrl);
                     resolvedTargetItemId    = newItemId;
                     itemResult.Status       = CopyStatus.Success;
                     itemResult.ErrorMessage = replayed
@@ -1490,38 +1621,14 @@ public sealed class SiteRunService(
                     if (string.IsNullOrEmpty(itemResult.ErrorMessage)) itemResult.ErrorMessage = null;
                 }
 
-                // Remember which target item this source item became: lookup values pointing at it are resolved through this.
-                if (resolvedTargetItemId != null && int.TryParse(resolvedTargetItemId, out var copiedTargetNo) && int.TryParse(itemId, out var copiedSourceNo))
+                if (attachmentProblem != null)
                 {
-                    SpService.RecordCopiedItem(targetListId, copiedSourceNo, copiedTargetNo);
-                    itemMap.Set(itemId!, resolvedTargetItemId);
+                    itemResult.Status       = CopyStatus.Failed;
+                    itemResult.ErrorMessage = string.Join(" ", new[] { itemResult.ErrorMessage, attachmentProblem }.Where(t => !string.IsNullOrEmpty(t)));
                 }
 
-                if (CopyPermissions && resolvedTargetItemId != null && hasUniquePerms)
-                {
-                    try
-                    {
-                        var srcItemId = item.TryGetValue("Id", out var srcId) ? srcId?.ToString() : null;
-                        if (srcItemId != null)
-                        {
-                            var perm = await _permissionCopyService.CopyObjectPermissionsAsync(
-                                SourceUrl.TrimEnd('/'), TargetUrl.TrimEnd('/'),
-                                $"web/lists('{def.SourceListId}')/items({srcItemId})",
-                                $"web/lists('{targetListId}')/items({resolvedTargetItemId})",
-                                hasUniquePermissions: true,
-                                rowLabel, _copyCts.Token);
-                            if (perm.HasActivity)
-                                AddPermissionResult(perm, itemResult.TargetPath, itemResult);
-                        }
-                    }
-                    catch (OperationCanceledException) { throw; }
-                    catch (Exception permEx)
-                    {
-                        // The item itself copied, so this stays non-fatal — but show it on the row.
-                        itemResult.PermissionStatus  = CopyStatus.Failed;
-                        itemResult.PermissionDetails = Loc.T("Svc_PermException", permEx.Message);
-                    }
-                }
+                if (CopyPermissions && resolvedTargetItemId != null)
+                    await CopyItemPermissionsAsync(resolvedTargetItemId, existing != null && !newFolder);
             }
             catch (OperationCanceledException) { throw; }
             catch (Exception itemEx)
@@ -1531,7 +1638,5 @@ public sealed class SiteRunService(
                 listResult.Status       = CopyStatus.Failed;
             }
         }
-        }
-        finally { itemMap.Save(); }   // also when the run is canceled: what was copied is copied
     }
 }

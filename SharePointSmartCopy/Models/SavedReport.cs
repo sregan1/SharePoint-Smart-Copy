@@ -56,6 +56,12 @@ public class SavedReportRoot
     public string TargetDriveId { get; set; } = string.Empty;
     public string TargetParentItemId { get; set; } = string.Empty;
     public string TargetSubFolderPath { get; set; } = string.Empty;
+
+    // Only in an imported job: "Library/folder" from the site, looked up when the job is opened or run. The ids above are then empty.
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? SourcePath { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? TargetPath { get; set; }
 }
 
 public class SavedReport
@@ -149,6 +155,7 @@ public class SavedReport
 // selects that run or exports/verifies it.
 public class SavedReportSummary
 {
+    public override string ToString() => $"{DisplayDate}: {SourceDisplay} → {TargetDisplay}. {Summary}";   // what a screen reader calls the row
     public string Id { get; set; } = string.Empty;
     public DateTimeOffset Timestamp { get; set; }
     public string SourceUrl { get; set; } = string.Empty;

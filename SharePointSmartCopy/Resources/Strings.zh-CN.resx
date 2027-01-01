@@ -686,7 +686,6 @@
   <data name="Ui_SkippedCount" xml:space="preserve"><value>已跳过 ({0})</value></data>
   <data name="Res_UpToDate" xml:space="preserve"><value>已是最新</value></data>
   <data name="Svc_Perm_UniqueUnknown" xml:space="preserve"><value>无法读取源是否具有独立权限(限流或访问错误)— 未复制此项目的权限。请重新运行以重试。</value></data>
-  <data name="Svc_Mig_TargetRemovedPrepFailed" xml:space="preserve"><value>为覆盖而删除了目标中的现有文件,但无法上传新副本({0})。该文件目前在目标中缺失 — 请重新运行复制以恢复。</value></data>
   <data name="Svc_Mig_LibraryGroupFailed" xml:space="preserve"><value>目标库失败({0})。其文件已标记为失败;其他库将继续。</value></data>
   <data name="Svc_Mig_SourceChangedRestart" xml:space="preserve"><value>{0}{1}: 源文件在下载过程中发生了更改 — 正在重新开始下载。</value></data>
   <data name="Svc_Sp_MigrationJobStalled" xml:space="preserve"><value>SharePoint 在 {0} 分钟内未报告此导入的任何进度,因此已放弃该导入。其文件已标记为失败;请重新运行复制以重试。</value></data>
@@ -1215,7 +1214,6 @@
   <data name="Flows_Rep_TodoHeader" xml:space="preserve"><value>导入后待办事项</value></data>
   <data name="Flows_Rep_TodoImport" xml:space="preserve"><value>在目标环境中导入每个已修补的包并重新创建连接(连接从不会被复制)。</value></data>
   <data name="Flows_Rep_TodoReview" xml:space="preserve"><value>{0}: {1}。</value></data>
-  <data name="Flows_Rep_TodoSolution" xml:space="preserve"><value>解决方案包: 仅重写了工作流定义。解决方案中的环境变量值和连接引用 (customizations.xml) 仍保留源的值;请在导入后设置它们。</value></data>
   <data name="Flows_Rep_TodoOwners" xml:space="preserve"><value>流所有者和仅运行用户不属于包的一部分;请在导入后将流共享给合适的人员。</value></data>
   <data name="Flows_Rep_NoChanges" xml:space="preserve"><value>无更改(映射中没有内容匹配)。</value></data>
   <data name="Flows_Rep_Replacements" xml:space="preserve"><value>{0} 处替换</value></data>
@@ -1812,7 +1810,6 @@
   <data name="Teams_SummaryMessages" xml:space="preserve"><value>消息:已导入 {0} 条,已存在 {1} 条,失败 {2} 条;因目标中无匹配的作者,{3} 条以您的身份发布。</value></data>
   <data name="Teams_Target" xml:space="preserve"><value>副本将在您登录所用的帐户({0})中创建。</value></data>
   <data name="Teams_TargetOtherTenant" xml:space="preserve"><value>副本将以 {0} 的身份在目标租户中创建。人员将通过电子邮件并使用您的标识映射与目标帐户匹配。</value></data>
-  <data name="Teams_UnresolvedPeople" xml:space="preserve"><value>有 {0} 位人员在目标中没有匹配项,已被排除。请在“标识映射”下映射他们,然后再次运行复制:</value></data>
   <data name="Teams_Warn_Channel" xml:space="preserve"><value>未创建频道 {0}:{1}</value></data>
   <data name="Teams_Warn_ChannelMembers" xml:space="preserve"><value>无法读取 {0} 的成员:{1}</value></data>
   <data name="Teams_Warn_FilesFailed" xml:space="preserve"><value>{0}:{1} 个文件复制失败。请再次运行复制以重试。</value></data>
@@ -1820,7 +1817,6 @@
   <data name="Teams_Warn_MessagesFailed" xml:space="preserve"><value>{0}:{1} 条消息导入失败。请再次运行复制以重试。</value></data>
   <data name="Teams_Warn_NoSourceFiles" xml:space="preserve"><value>{0}:源文件文件夹不可用,因此未复制其文件。</value></data>
   <data name="Teams_Warn_NoTargetFiles" xml:space="preserve"><value>{0}:新的文件文件夹尚未就绪,因此未复制其文件。请再次运行复制以重试。</value></data>
-  <data name="Teams_Warnings" xml:space="preserve"><value>{0} 条警告:</value></data>
   <data name="Teams_WhatToCopy" xml:space="preserve"><value>要复制的内容</value></data>
   <data name="Tool_CopyForAdmin" xml:space="preserve"><value>复制此消息以发送给管理员</value></data>
   <data name="Tool_CopyForAdminHint" xml:space="preserve"><value>右键单击以复制此消息并发送给管理员。</value></data>
@@ -1834,6 +1830,7 @@
   <data name="Pre_NameTooLong" xml:space="preserve"><value>未复制:名称 &apos;{0}&apos; 长 {1} 个字符;SharePoint 允许每个文件或文件夹名称最多 {2} 个字符。请在源位置缩短后再次复制。</value></data>
   <data name="Pre_PathTooLong" xml:space="preserve"><value>未复制:目标路径将长达 {0} 个字符;SharePoint 允许 {1} 个。请缩短文件夹名称,或复制到层级较浅的位置。</value></data>
   <data name="VM_ColumnNotReadable" xml:space="preserve"><value>列 &apos;{0}&apos; 未复制:SharePoint 报告源列表中不存在该列(其内部名称可能已更改,或该列已被删除)。其他列和项目已复制。</value></data>
+  <data name="VM_ListRootUnreadable" xml:space="preserve"><value>无法读取列表“{0}”的文件夹地址，因此未复制其项目（否则项目将丢失所在文件夹）。</value></data>
   <data name="Pre_CancelledByUser" xml:space="preserve"><value>已在复制前检查时取消复制。未复制任何内容。</value></data>
   <data name="Pre_NotAttempted" xml:space="preserve"><value>未复制:复制已在复制前检查时取消。</value></data>
   <data name="Ui_PrecheckPassedLine" xml:space="preserve"><value>✓ 复制前检查通过:已在目标位置检查 {0:N0} 个文件和文件夹名称及路径,检查内容包括开头或结尾的空格、以句点结尾的名称、超过 255 个字符的名称以及超过 400 个字符的路径。</value></data>
@@ -1867,8 +1864,8 @@
   <data name="Ui_FilterMax" xml:space="preserve"><value>至多(MB)</value></data>
   <data name="Ui_FilterAuthor" xml:space="preserve"><value>创建者包含</value></data>
   <data name="Flt_Summary" xml:space="preserve"><value>仅符合条件的文件:{0}。</value></data>
-  <data name="Flt_BadDate" xml:space="preserve"><value>“{0}”不是此计算机可识别的日期,因此该规则未应用。</value></data>
-  <data name="Flt_BadSize" xml:space="preserve"><value>“{0}”不是有效的 MB 数值,因此该规则未应用。</value></data>
+  <data name="Flt_BadDate" xml:space="preserve"><value>“{0}”不是此计算机可识别的日期。</value></data>
+  <data name="Flt_BadSize" xml:space="preserve"><value>“{0}”不是有效的 MB 数值。</value></data>
   <data name="Flt_NotIncluded" xml:space="preserve"><value>已排除:{0} 不属于要复制的类型。</value></data>
   <data name="Flt_NoExtension" xml:space="preserve"><value>无扩展名</value></data>
   <data name="Flt_Excluded" xml:space="preserve"><value>已排除:不复制 {0} 文件。</value></data>
@@ -1974,7 +1971,7 @@ SharePointSmartCopy.exe --list-jobs                          列出已保存的�
   <data name="Ui_ResumeCopy" xml:space="preserve"><value>继续</value></data>
   <data name="Run_Paused" xml:space="preserve"><value>已暂停。在您单击“继续”之前不会开始新的文件(正在发送的文件会完成)。</value></data>
   <data name="Run_WaitingForWindow" xml:space="preserve"><value>正在等待复制时间窗口({0} 至 {1})。将自动继续。</value></data>
-  <data name="Run_BadSpeed" xml:space="preserve"><value>“{0}”不是有效的每秒 MB 数,因此未应用限制。</value></data>
+  <data name="Run_BadSpeed" xml:space="preserve"><value>“{0}”不是有效的每秒 MB 数。</value></data>
   <data name="Run_WindowNeedsBoth" xml:space="preserve"><value>请填写时间窗口的两个时间(或都不填)。</value></data>
   <data name="Run_BadTime" xml:space="preserve"><value>窗口时间的格式必须类似 20:00 和 06:00。</value></data>
   <data name="Link_RowNote" xml:space="preserve"><value>已修复链接:此文件中有 {0:N0} 个链接现在指向副本(请参阅链接报告)。</value></data>
@@ -2426,4 +2423,93 @@ Target:要复制到的现有站点的完整地址。留空则使用目标上的�
   <data name="Ui_SaveJobWebhookHelp" xml:space="preserve"><value>Microsoft Teams 或 Slack 的传入 Webhook 地址会将结果发布到频道。无需任何权限或注册。</value></data>
   <data name="Ui_SaveJobWebhookHow" xml:space="preserve"><value>如何获取此地址？</value></data>
   <data name="Ui_SaveJobNotifications" xml:space="preserve"><value>通知（可选）</value></data>
+  <data name="Ui_JobImport" xml:space="preserve"><value>导入...</value></data>
+  <data name="Dlg_FilterJson" xml:space="preserve"><value>JSON 文件 (*.json)|*.json|所有文件 (*.*)|*.*</value></data>
+  <data name="Ui_JobImportReplace" xml:space="preserve"><value>以下作业已存在:
+{0}
+
+“是”将替换它们。“否”保留它们并导入其余作业。</value></data>
+  <data name="Ui_JobImportDone" xml:space="preserve"><value>已导入的作业: {0}</value></data>
+  <data name="Ui_JobImportSkipped" xml:space="preserve"><value>未导入:</value></data>
+  <data name="Job_ImportNotArray" xml:space="preserve"><value>文件必须包含作业的 JSON 数组。</value></data>
+  <data name="Job_ImportEntry" xml:space="preserve"><value>条目 {0}</value></data>
+  <data name="Job_ImportNoName" xml:space="preserve"><value>缺少 Name。</value></data>
+  <data name="Job_ImportBadUrl" xml:space="preserve"><value>SourceUrl 和 TargetUrl 必须是网站的完整 https:// 地址，而不是页面的地址。</value></data>
+  <data name="Job_ImportNoPaths" xml:space="preserve"><value>Roots 至少需要一项,且每项都有 SourcePath 和 TargetPath。</value></data>
+  <data name="Job_ImportDuplicate" xml:space="preserve"><value>文件中的另一个条目同名。</value></data>
+  <data name="Job_ImportExists" xml:space="preserve"><value>已存在同名作业。</value></data>
+  <data name="Job_ImportNull" xml:space="preserve"><value>某个值为 null。</value></data>
+  <data name="Job_PathNotFound" xml:space="preserve"><value>未找到: {0}</value></data>
+  <data name="Job_ImportBadNumber" xml:space="preserve"><value>{0} 必须是 {1} 到 {2} 之间的数字。</value></data>
+  <data name="Job_ImportTwoTenants" xml:space="preserve"><value>这两个网站位于不同的租户。请在第一个屏幕上选择多租户和两个应用注册，然后重新导入。</value></data>
+  <data name="Job_PathIsPage" xml:space="preserve"><value>无法在“文件”范围内复制网站页面: {0}</value></data>
+  <data name="VM_CopyIntoItself" xml:space="preserve"><value>无法将“{0}”复制到其自身中。请选择其他目标。</value></data>
+  <data name="Teams_Review_AllChannels" xml:space="preserve"><value>全部</value></data>
+  <data name="Teams_Result_TextFile" xml:space="preserve"><value>文本</value></data>
+  <data name="Teams_Res_ColStatus" xml:space="preserve"><value>状态</value></data>
+  <data name="Teams_Res_Status_Ok" xml:space="preserve"><value>完成</value></data>
+  <data name="Teams_Res_Status_Failed" xml:space="preserve"><value>失败</value></data>
+  <data name="A11y_Results" xml:space="preserve"><value>结果</value></data>
+  <data name="A11y_Flows" xml:space="preserve"><value>流</value></data>
+  <data name="A11y_Packages" xml:space="preserve"><value>包</value></data>
+  <data name="A11y_Sites" xml:space="preserve"><value>站点</value></data>
+  <data name="A11y_Forms" xml:space="preserve"><value>表单</value></data>
+  <data name="A11y_Teams" xml:space="preserve"><value>Teams</value></data>
+  <data name="A11y_Chats" xml:space="preserve"><value>聊天</value></data>
+  <data name="A11y_Steps" xml:space="preserve"><value>步骤</value></data>
+  <data name="Flows_Rep_TodoSolution" xml:space="preserve"><value>解决方案包：环境变量中的站点和列表地址会使用同一映射重写；其他变量值和连接引用 (customizations.xml) 仍为源值。请在导入后检查。</value></data>
+  <data name="Ui_JobImportTip" xml:space="preserve"><value>从 JSON 文件创建已保存的作业，该文件可手动编写或通过“导出”生成。</value></data>
+  <data name="Job_ImportScope" xml:space="preserve"><value>只有 Files 范围的作业可以手动编写。Library 和 Site 作业必须来自“导出”。</value></data>
+  <data name="Svc_Mig_TargetRemovedStopped" xml:space="preserve"><value>目标上的现有文件已被移除。SharePoint 可能仍会完成此次导入；如果缺少该文件，请重新运行复制。</value></data>
+  <data name="VM_ApprovalSettingsTitle" xml:space="preserve"><value>审批和签出设置</value></data>
+  <data name="Svc_Sp_NotEmptied" xml:space="preserve"><value>{0}（源中为空，但目标不允许空值）</value></data>
+  <data name="Svc_ReplaceFailedRestored" xml:space="preserve"><value>复制失败，因此已恢复目标上原有的内容：{0}</value></data>
+  <data name="Svc_ReplaceFailedInBin" xml:space="preserve"><value>复制失败，目标上原有的内容在目标站点的回收站中；请从那里还原：{0}</value></data>
+  <data name="VM_SitePagesMissing" xml:space="preserve"><value>未复制任何页面：找不到或无法读取 {0} 的“网站页面”库。</value></data>
+  <data name="VM_SitePagesNone" xml:space="preserve"><value>{0} 没有“网站页面”库，因此没有可复制的页面。</value></data>
+  <data name="Flows_Rep_TodoChildFlows" xml:space="preserve"><value>这些步骤运行另一个未随之迁移的流，因此仍指向源流。请在每个步骤中重新选择该流：{0}</value></data>
+  <data name="Svc_Sp_ResetPermissionsFailed" xml:space="preserve"><value>无法使其重新继承权限 ({0})：{1}</value></data>
+  <data name="Svc_Sp_RemoveRoleFailed" xml:space="preserve"><value>无法移除访问权限 ({0})：{1}</value></data>
+  <data name="Svc_Perm_TargetUnknown" xml:space="preserve"><value>无法读取目标是否具有自己的权限，因此保持不变。请重新运行以重试。</value></data>
+  <data name="Svc_PermInheritsAgain" xml:space="preserve"><value>；与源一样重新继承权限</value></data>
+  <data name="Svc_PermRemoved" xml:space="preserve"><value>；已移除源中没有的 {0} 项</value></data>
+  <data name="Svc_PermKeptAccess" xml:space="preserve"><value>；未移除任何内容，因为源中的内容未能全部匹配</value></data>
+  <data name="VM_MatchSource" xml:space="preserve"><value>与源一致</value></data>
+  <data name="Ui_MatchPermissions" xml:space="preserve"><value>使权限与源一致</value></data>
+  <data name="Ui_MatchPermissionsHelp" xml:space="preserve"><value>默认关闭，因为它会取消访问权限。不启用时，复制只会添加访问权限。启用后，所复制的库、列表、文件夹、文件和项目还会失去源未授予的访问权限，在源中继承权限的对象会重新继承权限。如果某个人员、组或角色无法匹配，则不会从该项目移除任何内容。执行复制的帐户保留其访问权限，站点本身的权限只会增加。</value></data>
+  <data name="VM_DatesInUtcTitle" xml:space="preserve"><value>日期</value></data>
+  <data name="VM_DatesInUtc" xml:space="preserve"><value>由于无法读取目标站点的时区，{0} 个日期在写入时未使用该时区。它们可能相差几个小时。请重新运行复制以更正。</value></data>
+  <data name="Teams_OptUpdate" xml:space="preserve"><value>如果以前复制过，则同时复制此后新增的内容</value></data>
+  <data name="Teams_OptUpdateTip" xml:space="preserve"><value>对于与早期副本同名的团队或以前复制过的聊天：新增和更改的文件、新消息和回复以及新成员会添加到该副本中。对消息的更改和删除不会带过来。添加消息期间，频道或聊天无法发帖。</value></data>
+  <data name="Teams_FilterTeams" xml:space="preserve"><value>筛选团队</value></data>
+  <data name="Teams_FilterChats" xml:space="preserve"><value>筛选聊天</value></data>
+  <data name="Teams_ChannelsLoading" xml:space="preserve"><value>正在读取频道...</value></data>
+  <data name="Teams_ChannelsUnreadable" xml:space="preserve"><value>无法读取频道：{0}</value></data>
+  <data name="Teams_Result_SaveReport" xml:space="preserve"><value>保存报告...</value></data>
+  <data name="Teams_Res_Status_Warning" xml:space="preserve"><value>警告</value></data>
+  <data name="Teams_Res_Status_Info" xml:space="preserve"><value>信息</value></data>
+  <data name="Svc_Sp_AttachmentsNotCopied" xml:space="preserve"><value>未复制的附件：{0}</value></data>
+  <data name="VM_AssessmentCanceled" xml:space="preserve"><value>评估已取消。未保存任何内容。</value></data>
+  <data name="VM_SharedTarget" xml:space="preserve"><value>{0} 将复制到同一目标站点 ({1})。同名的库和列表会在那里合并。</value></data>
+  <data name="Job_CheckSourceGone" xml:space="preserve"><value>{0}：在源中找不到 ({1})</value></data>
+  <data name="Job_CheckTargetGone" xml:space="preserve"><value>{0}：找不到其目标文件夹 ({1})</value></data>
+  <data name="Job_CliUsageSeveral" xml:space="preserve"><value>SharePointSmartCopy.exe --run-jobs "job 1" "job 2" ...   依次运行多个已保存的作业，并以其中最差的代码退出</value></data>
+  <data name="Job_CliUsageCheck" xml:space="preserve"><value>SharePointSmartCopy.exe --check-job "job name"   查找已保存作业中指定的所有内容，不进行复制</value></data>
+  <data name="Job_CheckOk" xml:space="preserve"><value>已检查：全部找到。</value></data>
+  <data name="Ui_JobsStarted" xml:space="preserve"><value>已在后台依次启动 {0} 个作业。结果将显示在“历史记录”中。</value></data>
+  <data name="Ui_JobChecking" xml:space="preserve"><value>正在检查“{0}”（{1}/{2}）...</value></data>
+  <data name="Ui_JobCheckNoAnswer" xml:space="preserve"><value>检查已结束，但没有结果。</value></data>
+  <data name="Ui_JobChecked" xml:space="preserve"><value>已检查的作业：{0}。有问题：{1}。</value></data>
+  <data name="Ui_JobExported" xml:space="preserve"><value>已导出的作业：{0} ({1})</value></data>
+  <data name="Ui_JobsDeleteConfirm" xml:space="preserve"><value>是否删除这 {0} 个已保存的作业（及其计划）？
+
+{1}</value></data>
+  <data name="Ui_JobExport" xml:space="preserve"><value>导出...</value></data>
+  <data name="Ui_JobExportTip" xml:space="preserve"><value>将所选作业保存到 JSON 文件，用于其他电脑或作为备份。不包含 Webhook 地址。</value></data>
+  <data name="Ui_JobCheck" xml:space="preserve"><value>检查</value></data>
+  <data name="Ui_JobCheckTip" xml:space="preserve"><value>登录并查找所选作业的站点、库和文件夹。不会复制任何内容。</value></data>
+  <data name="A11y_Columns" xml:space="preserve"><value>列</value></data>
+  <data name="A11y_People" xml:space="preserve"><value>人员映射</value></data>
+  <data name="A11y_Names" xml:space="preserve"><value>名称</value></data>
+  <data name="A11y_Selected" xml:space="preserve"><value>所选项目</value></data>
 </root>

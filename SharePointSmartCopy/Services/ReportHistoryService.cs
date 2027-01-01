@@ -19,11 +19,33 @@ public static class ReportHistoryService
     // How many reports History keeps (Settings; 0 = all of them).
     public static int Keep { get; set; } = 50;
 
+    // Names a run's files. Sorts by time; the end keeps two runs that start in the same second (two scheduled jobs) apart.
+    public static string NewId(DateTimeOffset started) => $"{started:yyyyMMdd_HHmmss}_{Guid.NewGuid().ToString("N")[..6]}";
+
     private static readonly JsonSerializerOptions _options = new()
     {
         WriteIndented = true,
         Converters    = { new JsonStringEnumConverter() }
     };
+
+    // The reports still being written.  Await it before reading History or ending the program.
+    public static Task Pending { get; private set; } = Task.CompletedTask;
+
+    // Writes a report (and its link report) without holding up the window, one after another.  Call it from the UI thread only.
+    public static void SaveInBackground(SavedReport report, List<string>? linkLines, Action<bool> done)
+    {
+        var previous = Pending;
+        Pending = Task.Run(async () =>
+        {
+            await previous.ConfigureAwait(false);
+            try
+            {
+                if (linkLines != null) SaveLinkReport(report.Id, linkLines);
+                done(Save(report));
+            }
+            catch (Exception ex) { DiagnosticsLog.WriteCrash("Saving a report", ex); }
+        });
+    }
 
     // Returns true when the report reached disk — callers that are about to discard another copy of
     // the same data (the crash journal) must only do so on true.
@@ -38,7 +60,7 @@ public static class ReportHistoryService
             var tmp = finalPath + "." + Guid.NewGuid().ToString("N") + ".tmp";
             try
             {
-                File.WriteAllText(tmp, JsonSerializer.Serialize(report, _options));
+                using (var stream = File.Create(tmp)) JsonSerializer.Serialize(stream, report, _options);
                 File.Move(tmp, finalPath, overwrite: true);
             }
             catch

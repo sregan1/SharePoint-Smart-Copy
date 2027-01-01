@@ -15,6 +15,7 @@ namespace SharePointSmartCopy.Services;
 // idle for a moment (a draft waiting its turn switches it back at once). The off state is written to a small file so a crash cannot leave
 // a library in major-only mode: RestorePendingMinorVersionsAsync turns it back on at the next run, and FlushVersionLabelGatesAsync at the
 // end of a run. The draft limit and draft visibility are read first and sent again when minor versions are turned back on.
+// Copies running at the same time on this PC follow the same rule for a library they share: see LibraryModeLock.
 public partial class SharePointService
 {
     // Set from the "Keep version labels" copy option. Off = stamps run as they always did.
@@ -33,6 +34,8 @@ public partial class SharePointService
         public int FailedToggles;
         public int WaitingForOff, WaitingForOn;   // writers waiting for the other mode, so a stream of one kind cannot starve the other
         public bool RestoreScheduled;
+        public LibraryModeLock.Hold? OffHold;   // held while Off: other copies on this PC then write no draft here and do not turn minor versions on
+        public LibraryModeLock.Hold? OnHold;    // held while drafts are written
         public bool Abandoned;           // replaced at the start of a new run: its background restore stops
     }
     // Libraries whose minor versions were switched off at least once in this run (for the note at the end of the run).
@@ -46,10 +49,33 @@ public partial class SharePointService
     private static readonly object PendingLock = new();
     private sealed record PendingRestore(string SiteUrl, string ListId, int? Limit = null, int? Visibility = null);
 
+    private static List<PendingRestore> ReadPending()
+    {
+        lock (PendingLock)
+        {
+            using var turn = PendingTurn();
+            try { return File.Exists(PendingRestorePath) ? JsonSerializer.Deserialize<List<PendingRestore>>(File.ReadAllText(PendingRestorePath)) ?? [] : []; }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException) { return []; }
+        }
+    }
+
+    // Copies running at the same time share the pending file: one at a time reads or changes it, or an entry would be lost.
+    private static FileStream? PendingTurn()
+    {
+        for (var i = 0; i < 100; i++)
+        {
+            try { Directory.CreateDirectory(Path.GetDirectoryName(PendingRestorePath)!); return new FileStream(PendingRestorePath + ".lock", FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None); }
+            catch (IOException) { Thread.Sleep(20); }
+            catch (UnauthorizedAccessException) { return null; }
+        }
+        return null;
+    }
+
     private static void SavePending(string siteUrl, string listId, bool add, int? limit = null, int? visibility = null)
     {
         lock (PendingLock)
         {
+            using var turn = PendingTurn();
             try
             {
                 var list = File.Exists(PendingRestorePath)
@@ -70,16 +96,19 @@ public partial class SharePointService
     {
         // A new run starts from the real library settings: what an earlier run believed (a library it left switched off) is forgotten here
         // and the pending file below is the record of what still needs restoring.
-        foreach (var g in _versionGates.Values) g.Abandoned = true;
-        _versionGates.Clear();
-        List<PendingRestore> list;
-        lock (PendingLock)
+        foreach (var g in _versionGates.Values)
         {
-            try { list = File.Exists(PendingRestorePath) ? JsonSerializer.Deserialize<List<PendingRestore>>(File.ReadAllText(PendingRestorePath)) ?? [] : []; }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException) { return; }
+            await g.Mutex.WaitAsync();
+            try { g.Abandoned = true; g.OffHold?.Dispose(); g.OnHold?.Dispose(); g.OffHold = g.OnHold = null; }
+            finally { g.Mutex.Release(); }
         }
-        foreach (var p in list)
+        _versionGates.Clear();
+        foreach (var p in ReadPending())
         {
+            // Another copy that is running now switched it off and still needs it that way: it turns it back on itself.
+            using var noDrafts = await LibraryModeLock.KeepDraftsOutAsync(p.SiteUrl, p.ListId);
+            using var last = noDrafts == null ? null : await LibraryModeLock.LastOneOffAsync(p.SiteUrl, p.ListId);
+            if (last == null) continue;
             var (ok, denied, gone) = await ToggleMinorVersionsAsync(p.SiteUrl, p.ListId, true, p.Limit, p.Visibility);
             if (ok || denied || gone) SavePending(p.SiteUrl, p.ListId, false);   // restored, or never can be (deleted library, no permission)
         }
@@ -177,15 +206,20 @@ public partial class SharePointService
     public void QueueModeration(string siteUrl, string listId, string serverRelativeUrl, int status, string? comments)
         => _pendingModeration.Enqueue((siteUrl, listId, serverRelativeUrl, status, comments));
 
+    public void ClearPendingModeration() => _pendingModeration.Clear();
+
     public async Task<List<string>> FlushModerationAsync(CancellationToken ct = default)
     {
         var notes = new List<string>();
         var failures = 0;
-        while (_pendingModeration.TryDequeue(out var p))
+        var waiting = new List<(string SiteUrl, string ListId, string Path, int Status, string? Comments)>();
+        while (_pendingModeration.TryDequeue(out var next)) waiting.Add(next);
+        await Parallel.ForEachAsync(waiting, new ParallelOptions { MaxDegreeOfParallelism = 6, CancellationToken = ct }, async (p, token) =>
         {
-            var err = await SetModerationByPathAsync(p.SiteUrl, p.ListId, p.Path, p.Status, p.Comments, ct);
-            if (err != null && ++failures <= 3) notes.Add($"{p.Path}: {err}");
-        }
+            var err = await SetModerationByPathAsync(p.SiteUrl, p.ListId, p.Path, p.Status, p.Comments, token);
+            if (err == null) return;
+            lock (notes) if (++failures <= 3) notes.Add($"{p.Path}: {err}");
+        });
         if (failures > 3) notes.Add($"… and {failures - 3} more files whose approval status could not be set");
         return notes;
     }
@@ -273,6 +307,23 @@ public partial class SharePointService
         catch (Exception) { return null; }
     }
 
+    // This run no longer needs minor versions off (called under gate.Mutex): turns them back on, unless another copy on this PC still needs them
+    // off. The last one turns them on. Ok = done with it; Gone = the library no longer exists.
+    private async Task<(bool Ok, bool Gone)> LeaveOffAsync(string siteUrl, string listId, VersionGate gate)
+    {
+        using var noDrafts = await LibraryModeLock.KeepDraftsOutAsync(siteUrl, listId);
+        if (noDrafts == null) return (false, false);
+        gate.OffHold?.Dispose();
+        gate.OffHold = null;
+        var last = await LibraryModeLock.LastOneOffAsync(siteUrl, listId);
+        if (last == null) { gate.Off = false; return (true, false); }
+        var (ok, _, gone) = await ToggleMinorVersionsAsync(siteUrl, listId, true, gate.DraftLimit, gate.DraftVisibility);
+        if (!ok && !gone) { gate.OffHold = last; return (false, false); }   // still switched off: keep other copies' drafts out until a later try works
+        if (ok) { gate.Off = false; SavePending(siteUrl, listId, false); }
+        last.Dispose();
+        return (ok, gone);
+    }
+
     // Once the library has had no published-file stamp running for a moment, turn minor versions back on (the window in which other
     // people's saves become major versions stays short, without one off/on pair per file). A failed restore is tried again a few times.
     private void ScheduleVersionRestore(string siteUrl, string listId, VersionGate gate)
@@ -289,11 +340,10 @@ public partial class SharePointService
                 try
                 {
                     if (!gate.Off || gate.Active > 0 || gate.Abandoned) { gate.RestoreScheduled = false; return; }
-                    var (ok, _, gone) = await ToggleMinorVersionsAsync(siteUrl, listId, true, gate.DraftLimit, gate.DraftVisibility);
+                    var (ok, gone) = await LeaveOffAsync(siteUrl, listId, gate);
                     if (ok || gone)
                     {
                         gate.Off = false;
-                        if (ok) SavePending(siteUrl, listId, false);
                         gate.RestoreScheduled = false;
                         return;
                     }
@@ -317,7 +367,9 @@ public partial class SharePointService
             try
             {
                 if (!gate.Off || gate.Active > 0) continue;
-                if ((await ToggleMinorVersionsAsync(parts[0], parts[1], true, gate.DraftLimit, gate.DraftVisibility)) is { Ok: true } or { Gone: true }) { gate.Off = false; SavePending(parts[0], parts[1], false); }
+                var (ok, gone) = await LeaveOffAsync(parts[0], parts[1], gate);
+                if (ok) { }
+                else if (gone) { gate.Off = false; SavePending(parts[0], parts[1], false); }
                 else failed.Add(parts[0]);
             }
             finally { gate.Mutex.Release(); }
@@ -337,9 +389,19 @@ public partial class SharePointService
         await gate.Mutex.WaitAsync();
         try
         {
-            if (gate.MinorEnabled == null && !gate.Off)
+            for (var i = 0; i < 10 && gate.MinorEnabled == null && !gate.Off; i++)
             {
+                using var on = await LibraryModeLock.EnterOnAsync(siteUrl, listId);
+                if (on == null)
+                {
+                    // another copy has it switched off: what the setting really is, is in the note it left for the restore
+                    if (ReadPending().FirstOrDefault(p => p.SiteUrl.TrimEnd('/').Equals(siteUrl.TrimEnd('/'), StringComparison.OrdinalIgnoreCase) && p.ListId.Equals(listId, StringComparison.OrdinalIgnoreCase)) is { } theirs)
+                        (gate.MinorEnabled, gate.DraftLimit, gate.DraftVisibility) = (true, theirs.Limit, theirs.Visibility);
+                    else await Task.Delay(500);
+                    continue;
+                }
                 if (await ReadVersioningAsync(siteUrl, listId) is { } v) { gate.MinorEnabled = v.MinorEnabled; gate.DraftLimit = v.Limit; gate.DraftVisibility = v.Visibility; gate.Moderated = v.Moderated; }
+                break;
             }
         }
         finally { gate.Mutex.Release(); }
@@ -353,7 +415,7 @@ public partial class SharePointService
         // enter: wait until the library is in the mode this write needs (writes of the same kind share it; a writer of the other kind that
         // is waiting closes the door to new ones, so each kind gets its turn)
         var counted = false;
-        var draftDeadline = DateTime.UtcNow.AddMinutes(2);
+        var deadline = DateTime.UtcNow.AddMinutes(2);
         while (true)
         {
             var entered = false;
@@ -371,7 +433,12 @@ public partial class SharePointService
                     {
                         if (gate.Active == 0 && gate.Off != wantOff)
                         {
-                            if (wantOff)
+                            if (wantOff && (gate.OffHold = await LibraryModeLock.EnterOffAsync(siteUrl, listId)) == null)
+                            {
+                                // another copy is writing drafts here: wait for it, but not forever (a published file is safe either way, only its version may change)
+                                if (DateTime.UtcNow > deadline) ungated = true;
+                            }
+                            else if (wantOff)
                             {
                                 SavePending(siteUrl, listId, true, gate.DraftLimit, gate.DraftVisibility);
                                 var (ok, denied, _) = await ToggleMinorVersionsAsync(siteUrl, listId, false);
@@ -379,19 +446,20 @@ public partial class SharePointService
                                 else
                                 {
                                     // the library is still in its normal mode: this published file is stamped as before (its version may change)
-                                    SavePending(siteUrl, listId, false);
+                                    gate.OffHold?.Dispose();
+                                    gate.OffHold = null;
+                                    using (var last = await LibraryModeLock.LastOneOffAsync(siteUrl, listId))
+                                        if (last != null) SavePending(siteUrl, listId, false);   // else another copy has it switched off and needs the note
                                     ungated = true;
                                     if (denied || ++gate.FailedToggles >= 3) gate.Denied = true;
                                 }
                             }
-                            else if ((await ToggleMinorVersionsAsync(siteUrl, listId, true, gate.DraftLimit, gate.DraftVisibility)).Ok)
-                            {
-                                gate.Off = false;
-                                SavePending(siteUrl, listId, false);
-                            }
-                            // else: a draft is NEVER written while the library is major-only (that would publish it); it waits and tries again
+                            else await LeaveOffAsync(siteUrl, listId, gate);
+                            // still off: a draft is NEVER written while the library is major-only (that would publish it); it waits and tries again
                         }
-                        if (!ungated && gate.Off == wantOff) { gate.Active++; entered = true; }
+                        // also when this run has it on: another copy may have switched it off
+                        if (!ungated && !wantOff && !gate.Off && gate.OnHold == null) gate.OnHold = await LibraryModeLock.EnterOnAsync(siteUrl, listId);
+                        if (!ungated && gate.Off == wantOff && (wantOff || gate.OnHold != null)) { gate.Active++; entered = true; }
                     }
                     if (!entered && !ungated && !counted)
                     {
@@ -399,7 +467,7 @@ public partial class SharePointService
                         counted = true;
                     }
                 }
-                givingUp = !entered && !ungated && !wantOff && DateTime.UtcNow > draftDeadline;
+                givingUp = !entered && !ungated && !wantOff && DateTime.UtcNow > deadline;
                 if ((entered || ungated || givingUp) && counted)
                 {
                     if (wantOff) gate.WaitingForOff--; else gate.WaitingForOn--;
@@ -420,6 +488,7 @@ public partial class SharePointService
             try
             {
                 gate.Active--;
+                if (gate.Active == 0) { gate.OnHold?.Dispose(); gate.OnHold = null; }
                 if (gate.Active == 0 && gate.Off) ScheduleVersionRestore(siteUrl, listId, gate);
             }
             finally { gate.Mutex.Release(); }

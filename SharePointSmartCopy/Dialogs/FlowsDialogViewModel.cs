@@ -9,6 +9,7 @@ namespace SharePointSmartCopy.Dialogs;
 // One flow in the live picker on the Packages step.
 public sealed partial class LiveFlowRow : ObservableObject
 {
+    public override string ToString() => DisplayName;
     public string Name { get; init; } = string.Empty;          // the flow's id
     public string DisplayName { get; init; } = string.Empty;
     public string State { get; init; } = string.Empty;

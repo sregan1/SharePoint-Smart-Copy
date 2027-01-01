@@ -686,7 +686,6 @@
   <data name="Ui_SkippedCount" xml:space="preserve"><value>スキップ ({0})</value></data>
   <data name="Res_UpToDate" xml:space="preserve"><value>最新</value></data>
   <data name="Svc_Perm_UniqueUnknown" xml:space="preserve"><value>コピー元に固有のアクセス許可があるかどうかを読み取れませんでした (調整またはアクセス エラー)。この項目のアクセス許可はコピーされませんでした。再実行して再試行してください。</value></data>
-  <data name="Svc_Mig_TargetRemovedPrepFailed" xml:space="preserve"><value>上書きのため既存のコピー先ファイルを削除しましたが、新しいコピーをアップロードできませんでした ({0})。現在コピー先にファイルがありません。コピーを再実行して復元してください。</value></data>
   <data name="Svc_Mig_LibraryGroupFailed" xml:space="preserve"><value>コピー先のライブラリが失敗しました ({0})。そのファイルは失敗としてマークされます。他のライブラリは続行されます。</value></data>
   <data name="Svc_Mig_SourceChangedRestart" xml:space="preserve"><value>{0}{1}: ダウンロード中にコピー元ファイルが変更されました。ダウンロードをやり直します。</value></data>
   <data name="Svc_Sp_MigrationJobStalled" xml:space="preserve"><value>SharePoint がこのインポートの進行を {0} 分間報告しなかったため、中止されました。そのファイルは失敗としてマークされます。コピーを再実行して再試行してください。</value></data>
@@ -1215,7 +1214,6 @@
   <data name="Flows_Rep_TodoHeader" xml:space="preserve"><value>インポート後の作業</value></data>
   <data name="Flows_Rep_TodoImport" xml:space="preserve"><value>修正した各パッケージをコピー先の環境にインポートし、接続を作り直してください (接続はコピーされません)。</value></data>
   <data name="Flows_Rep_TodoReview" xml:space="preserve"><value>{0}: {1}。</value></data>
-  <data name="Flows_Rep_TodoSolution" xml:space="preserve"><value>ソリューション パッケージ: ワークフロー定義のみが書き換えられました。ソリューション内の環境変数の値と接続参照 (customizations.xml) にはコピー元の値が残っています。インポート後に設定してください。</value></data>
   <data name="Flows_Rep_TodoOwners" xml:space="preserve"><value>フローの所有者と実行のみのユーザーはパッケージに含まれません。インポート後に、適切なユーザーとフローを共有してください。</value></data>
   <data name="Flows_Rep_NoChanges" xml:space="preserve"><value>変更なし (マッピングに一致するものがありませんでした)。</value></data>
   <data name="Flows_Rep_Replacements" xml:space="preserve"><value>置換 {0} 件</value></data>
@@ -1812,7 +1810,6 @@
   <data name="Teams_SummaryMessages" xml:space="preserve"><value>メッセージ: {0} 件インポート、{1} 件は既に存在、{2} 件は失敗、コピー先に投稿者と一致するユーザーがいないため {3} 件はあなたの名義で投稿。</value></data>
   <data name="Teams_Target" xml:space="preserve"><value>コピーは、サインインしているアカウント ({0}) に作成されます。</value></data>
   <data name="Teams_TargetOtherTenant" xml:space="preserve"><value>コピーは、{0} としてコピー先テナントに作成されます。ユーザーは、ID マッピングを使用して、メール アドレスでコピー先のアカウントと照合されます。</value></data>
-  <data name="Teams_UnresolvedPeople" xml:space="preserve"><value>{0} 人はコピー先に一致するユーザーがないため、除外されました。[ID マッピング] でマップしてから、もう一度コピーを実行してください:</value></data>
   <data name="Teams_Warn_Channel" xml:space="preserve"><value>チャネル {0} は作成されませんでした: {1}</value></data>
   <data name="Teams_Warn_ChannelMembers" xml:space="preserve"><value>{0} のメンバーを読み取れませんでした: {1}</value></data>
   <data name="Teams_Warn_FilesFailed" xml:space="preserve"><value>{0}: {1} 件のファイルをコピーできませんでした。もう一度コピーを実行して再試行してください。</value></data>
@@ -1820,7 +1817,6 @@
   <data name="Teams_Warn_MessagesFailed" xml:space="preserve"><value>{0}: {1} 件のメッセージをインポートできませんでした。もう一度コピーを実行して再試行してください。</value></data>
   <data name="Teams_Warn_NoSourceFiles" xml:space="preserve"><value>{0}: コピー元のファイル フォルダーを利用できないため、ファイルはコピーされませんでした。</value></data>
   <data name="Teams_Warn_NoTargetFiles" xml:space="preserve"><value>{0}: 新しいファイル フォルダーがまだ準備できていないため、ファイルはコピーされませんでした。もう一度コピーを実行して再試行してください。</value></data>
-  <data name="Teams_Warnings" xml:space="preserve"><value>{0} 件の警告:</value></data>
   <data name="Teams_WhatToCopy" xml:space="preserve"><value>コピーする内容</value></data>
   <data name="Tool_CopyForAdmin" xml:space="preserve"><value>このメッセージを管理者向けにコピー</value></data>
   <data name="Tool_CopyForAdminHint" xml:space="preserve"><value>右クリックしてこのメッセージをコピーし、管理者に送信します。</value></data>
@@ -1834,6 +1830,7 @@
   <data name="Pre_NameTooLong" xml:space="preserve"><value>コピーされませんでした: 名前 &apos;{0}&apos; は {1} 文字です。SharePoint ではファイル名またはフォルダー名に {2} 文字まで使用できます。コピー元で短くして、もう一度コピーしてください。</value></data>
   <data name="Pre_PathTooLong" xml:space="preserve"><value>コピーされませんでした: コピー先のパスが {0} 文字になります。SharePoint では {1} 文字まで使用できます。フォルダー名を短くするか、より浅い場所にコピーしてください。</value></data>
   <data name="VM_ColumnNotReadable" xml:space="preserve"><value>列 &apos;{0}&apos; はコピーされませんでした: SharePoint から、コピー元のリストにこの列が存在しないと報告されました (内部名が変更されたか、列が削除された可能性があります)。他の列とアイテムはコピーされました。</value></data>
+  <data name="VM_ListRootUnreadable" xml:space="preserve"><value>リスト '{0}' のフォルダー アドレスを読み取れなかったため、アイテムはコピーされませんでした (フォルダーが失われるためです)。</value></data>
   <data name="Pre_CancelledByUser" xml:space="preserve"><value>コピー前チェックでコピーがキャンセルされました。何もコピーされていません。</value></data>
   <data name="Pre_NotAttempted" xml:space="preserve"><value>コピーされませんでした: コピー前チェックでコピーがキャンセルされました。</value></data>
   <data name="Ui_PrecheckPassedLine" xml:space="preserve"><value>✓ コピー前チェックに合格しました: コピー先で {0:N0} 件のファイル名、フォルダー名、パスを確認しました (先頭または末尾のスペース、ピリオドで終わる名前、255 文字を超える名前、400 文字を超えるパス)。</value></data>
@@ -1867,8 +1864,8 @@
   <data name="Ui_FilterMax" xml:space="preserve"><value>最大 (MB)</value></data>
   <data name="Ui_FilterAuthor" xml:space="preserve"><value>作成者に次を含む</value></data>
   <data name="Flt_Summary" xml:space="preserve"><value>一致するファイルのみ: {0}。</value></data>
-  <data name="Flt_BadDate" xml:space="preserve"><value>「{0}」はこのコンピューターで認識できる日付ではないため、このルールは適用されません。</value></data>
-  <data name="Flt_BadSize" xml:space="preserve"><value>「{0}」はメガバイトの数値ではないため、このルールは適用されません。</value></data>
+  <data name="Flt_BadDate" xml:space="preserve"><value>「{0}」はこのコンピューターで認識できる日付ではありません。</value></data>
+  <data name="Flt_BadSize" xml:space="preserve"><value>「{0}」はメガバイトの数値ではありません。</value></data>
   <data name="Flt_NotIncluded" xml:space="preserve"><value>除外: {0} はコピー対象の種類ではありません。</value></data>
   <data name="Flt_NoExtension" xml:space="preserve"><value>拡張子なし</value></data>
   <data name="Flt_Excluded" xml:space="preserve"><value>除外: {0} ファイルはコピーされません。</value></data>
@@ -1974,7 +1971,7 @@ SharePointSmartCopy.exe --list-jobs                          保存済みジョ�
   <data name="Ui_ResumeCopy" xml:space="preserve"><value>再開</value></data>
   <data name="Run_Paused" xml:space="preserve"><value>一時停止中。[再開] をクリックするまで新しいファイルは開始されません (送信中のファイルは完了します)。</value></data>
   <data name="Run_WaitingForWindow" xml:space="preserve"><value>コピーの時間帯 ({0} から {1}) を待機中です。自動的に再開します。</value></data>
-  <data name="Run_BadSpeed" xml:space="preserve"><value>「{0}」は 1 秒あたりのメガバイト数の数値ではないため、制限は適用されません。</value></data>
+  <data name="Run_BadSpeed" xml:space="preserve"><value>「{0}」は 1 秒あたりのメガバイト数の数値ではありません。</value></data>
   <data name="Run_WindowNeedsBoth" xml:space="preserve"><value>時間帯の両方の時刻を入力してください (または両方とも空にしてください)。</value></data>
   <data name="Run_BadTime" xml:space="preserve"><value>時間帯の時刻は 20:00 や 06:00 の形式で入力してください。</value></data>
   <data name="Link_RowNote" xml:space="preserve"><value>リンクを修正しました: このファイルの {0:N0} 件のリンクがコピーを指すようになりました (リンク レポートを参照)。</value></data>
@@ -2426,4 +2423,93 @@ Target: コピー先となる既存サイトの完全なアドレス。空のま
   <data name="Ui_SaveJobWebhookHelp" xml:space="preserve"><value>Microsoft Teams または Slack の受信 Webhook アドレスを使うと、結果がチャネルに投稿されます。アクセス許可も登録も不要です。</value></data>
   <data name="Ui_SaveJobWebhookHow" xml:space="preserve"><value>このアドレスの取得方法</value></data>
   <data name="Ui_SaveJobNotifications" xml:space="preserve"><value>通知 (省略可能)</value></data>
+  <data name="Ui_JobImport" xml:space="preserve"><value>インポート...</value></data>
+  <data name="Dlg_FilterJson" xml:space="preserve"><value>JSON ファイル (*.json)|*.json|すべてのファイル (*.*)|*.*</value></data>
+  <data name="Ui_JobImportReplace" xml:space="preserve"><value>次のジョブは既に存在します:
+{0}
+
+[はい] は置き換えます。[いいえ] はそのまま残し、残りをインポートします。</value></data>
+  <data name="Ui_JobImportDone" xml:space="preserve"><value>インポートしたジョブ: {0}</value></data>
+  <data name="Ui_JobImportSkipped" xml:space="preserve"><value>インポートされなかった項目:</value></data>
+  <data name="Job_ImportNotArray" xml:space="preserve"><value>ファイルにはジョブの JSON 配列が必要です。</value></data>
+  <data name="Job_ImportEntry" xml:space="preserve"><value>エントリ {0}</value></data>
+  <data name="Job_ImportNoName" xml:space="preserve"><value>Name がありません。</value></data>
+  <data name="Job_ImportBadUrl" xml:space="preserve"><value>SourceUrl と TargetUrl は、ページではなくサイトの完全な https:// アドレスである必要があります。</value></data>
+  <data name="Job_ImportNoPaths" xml:space="preserve"><value>Roots には SourcePath と TargetPath を持つ項目が 1 つ以上必要です。</value></data>
+  <data name="Job_ImportDuplicate" xml:space="preserve"><value>ファイル内の別のエントリが同じ名前です。</value></data>
+  <data name="Job_ImportExists" xml:space="preserve"><value>この名前のジョブは既に存在します。</value></data>
+  <data name="Job_ImportNull" xml:space="preserve"><value>null の値があります。</value></data>
+  <data name="Job_PathNotFound" xml:space="preserve"><value>見つかりません: {0}</value></data>
+  <data name="Job_ImportBadNumber" xml:space="preserve"><value>{0} は {1} から {2} までの数値である必要があります。</value></data>
+  <data name="Job_ImportTwoTenants" xml:space="preserve"><value>2 つのサイトは異なるテナントにあります。最初の画面でマルチテナントと両方のアプリ登録を選択してから、もう一度インポートしてください。</value></data>
+  <data name="Job_PathIsPage" xml:space="preserve"><value>ファイル スコープではサイト ページをコピーできません: {0}</value></data>
+  <data name="VM_CopyIntoItself" xml:space="preserve"><value>「{0}」をそれ自体の中にコピーすることはできません。別のコピー先を選択してください。</value></data>
+  <data name="Teams_Review_AllChannels" xml:space="preserve"><value>すべて</value></data>
+  <data name="Teams_Result_TextFile" xml:space="preserve"><value>テキスト</value></data>
+  <data name="Teams_Res_ColStatus" xml:space="preserve"><value>状態</value></data>
+  <data name="Teams_Res_Status_Ok" xml:space="preserve"><value>完了</value></data>
+  <data name="Teams_Res_Status_Failed" xml:space="preserve"><value>失敗</value></data>
+  <data name="A11y_Results" xml:space="preserve"><value>結果</value></data>
+  <data name="A11y_Flows" xml:space="preserve"><value>フロー</value></data>
+  <data name="A11y_Packages" xml:space="preserve"><value>パッケージ</value></data>
+  <data name="A11y_Sites" xml:space="preserve"><value>サイト</value></data>
+  <data name="A11y_Forms" xml:space="preserve"><value>フォーム</value></data>
+  <data name="A11y_Teams" xml:space="preserve"><value>Teams</value></data>
+  <data name="A11y_Chats" xml:space="preserve"><value>チャット</value></data>
+  <data name="A11y_Steps" xml:space="preserve"><value>ステップ</value></data>
+  <data name="Flows_Rep_TodoSolution" xml:space="preserve"><value>ソリューション パッケージ: 環境変数内のサイトとリストのアドレスは同じマッピングで書き換えられます。その他の変数の値と接続参照 (customizations.xml) にはソースの値が残っています。インポート後に確認してください。</value></data>
+  <data name="Ui_JobImportTip" xml:space="preserve"><value>手書き、または [エクスポート] で作成した JSON ファイルから保存済みジョブを作成します。</value></data>
+  <data name="Job_ImportScope" xml:space="preserve"><value>手書きできるのは Files スコープのジョブだけです。Library と Site のジョブは [エクスポート] で作成したものが必要です。</value></data>
+  <data name="Svc_Mig_TargetRemovedStopped" xml:space="preserve"><value>ターゲットの既存ファイルは既に削除されていました。SharePoint がこのインポートを完了する可能性があります。ファイルがない場合は、もう一度コピーを実行してください。</value></data>
+  <data name="VM_ApprovalSettingsTitle" xml:space="preserve"><value>承認とチェックアウトの設定</value></data>
+  <data name="Svc_Sp_NotEmptied" xml:space="preserve"><value>{0} (ソースでは空白ですが、ターゲットは空の値を許可していません)</value></data>
+  <data name="Svc_ReplaceFailedRestored" xml:space="preserve"><value>コピーに失敗したため、以前ターゲットにあったものを元に戻しました: {0}</value></data>
+  <data name="Svc_ReplaceFailedInBin" xml:space="preserve"><value>コピーに失敗しました。以前ターゲットにあったものはターゲット サイトのごみ箱にあります。そこから復元してください: {0}</value></data>
+  <data name="VM_SitePagesMissing" xml:space="preserve"><value>ページはコピーされませんでした: {0} の [サイトのページ] ライブラリが見つからないか、読み取れませんでした。</value></data>
+  <data name="VM_SitePagesNone" xml:space="preserve"><value>{0} には [サイトのページ] ライブラリがないため、コピーするページはありません。</value></data>
+  <data name="Flows_Rep_TodoChildFlows" xml:space="preserve"><value>これらのステップは一緒に移動されない別のフローを実行するため、まだソースのフローを指しています。各ステップでフローを選び直してください: {0}</value></data>
+  <data name="Svc_Sp_ResetPermissionsFailed" xml:space="preserve"><value>アクセス許可を再び継承させることができませんでした ({0}): {1}</value></data>
+  <data name="Svc_Sp_RemoveRoleFailed" xml:space="preserve"><value>アクセス権を削除できませんでした ({0}): {1}</value></data>
+  <data name="Svc_Perm_TargetUnknown" xml:space="preserve"><value>ターゲットに固有のアクセス許可があるかどうかを読み取れなかったため、変更していません。もう一度実行して再試行してください。</value></data>
+  <data name="Svc_PermInheritsAgain" xml:space="preserve"><value>; ソースと同様に、再びアクセス許可を継承</value></data>
+  <data name="Svc_PermRemoved" xml:space="preserve"><value>; ソースにない {0} 件を削除</value></data>
+  <data name="Svc_PermKeptAccess" xml:space="preserve"><value>; ソースのすべてを対応付けられなかったため、何も削除していません</value></data>
+  <data name="VM_MatchSource" xml:space="preserve"><value>ソースに合わせる</value></data>
+  <data name="Ui_MatchPermissions" xml:space="preserve"><value>アクセス許可をソースに合わせる</value></data>
+  <data name="Ui_MatchPermissionsHelp" xml:space="preserve"><value>アクセス権を取り除くため、既定ではオフです。オフの場合、コピーはアクセス権を追加するだけです。オンの場合、コピーされるライブラリ、リスト、フォルダー、ファイル、アイテムから、ソースが与えていないアクセス権も削除され、ソースでアクセス許可を継承しているものは再び継承します。ユーザー、グループ、またはロールを対応付けられない場合、そのアイテムからは何も削除されません。コピーするアカウントのアクセス権は維持され、サイト自体のアクセス許可は追加されるだけです。</value></data>
+  <data name="VM_DatesInUtcTitle" xml:space="preserve"><value>日付</value></data>
+  <data name="VM_DatesInUtc" xml:space="preserve"><value>ターゲット サイトのタイム ゾーンを読み取れなかったため、{0} 件の日付がタイム ゾーンなしで書き込まれました。数時間ずれている可能性があります。修正するには、もう一度コピーを実行してください。</value></data>
+  <data name="Teams_OptUpdate" xml:space="preserve"><value>以前にコピーしたことがある場合は、その後に追加されたものもコピーする</value></data>
+  <data name="Teams_OptUpdateTip" xml:space="preserve"><value>以前のコピーと同じ名前のチーム、または以前コピーしたチャットの場合: 新規および変更されたファイル、新しいメッセージと返信、新しいメンバーがそのコピーに追加されます。メッセージの変更と削除は引き継がれません。メッセージの追加中、チャネルまたはチャットには投稿できません。</value></data>
+  <data name="Teams_FilterTeams" xml:space="preserve"><value>チームをフィルター</value></data>
+  <data name="Teams_FilterChats" xml:space="preserve"><value>チャットをフィルター</value></data>
+  <data name="Teams_ChannelsLoading" xml:space="preserve"><value>チャネルを読み取っています...</value></data>
+  <data name="Teams_ChannelsUnreadable" xml:space="preserve"><value>チャネルを読み取れませんでした: {0}</value></data>
+  <data name="Teams_Result_SaveReport" xml:space="preserve"><value>レポートを保存...</value></data>
+  <data name="Teams_Res_Status_Warning" xml:space="preserve"><value>警告</value></data>
+  <data name="Teams_Res_Status_Info" xml:space="preserve"><value>情報</value></data>
+  <data name="Svc_Sp_AttachmentsNotCopied" xml:space="preserve"><value>コピーされなかった添付ファイル: {0}</value></data>
+  <data name="VM_AssessmentCanceled" xml:space="preserve"><value>評価は取り消されました。何も保存されていません。</value></data>
+  <data name="VM_SharedTarget" xml:space="preserve"><value>{0} は同じターゲット サイト ({1}) にコピーされます。同じ名前のライブラリとリストはそこで統合されます。</value></data>
+  <data name="Job_CheckSourceGone" xml:space="preserve"><value>{0}: ソースで見つかりません ({1})</value></data>
+  <data name="Job_CheckTargetGone" xml:space="preserve"><value>{0}: ターゲット フォルダーが見つかりません ({1})</value></data>
+  <data name="Job_CliUsageSeveral" xml:space="preserve"><value>SharePointSmartCopy.exe --run-jobs "job 1" "job 2" ...   複数の保存済みジョブを順番に実行し、最も悪い終了コードで終了します</value></data>
+  <data name="Job_CliUsageCheck" xml:space="preserve"><value>SharePointSmartCopy.exe --check-job "job name"   保存済みジョブが指定するものをすべて検索します (コピーはしません)</value></data>
+  <data name="Job_CheckOk" xml:space="preserve"><value>確認済み: すべて見つかりました。</value></data>
+  <data name="Ui_JobsStarted" xml:space="preserve"><value>{0} 件のジョブをバックグラウンドで順番に開始しました。結果は [履歴] に表示されます。</value></data>
+  <data name="Ui_JobChecking" xml:space="preserve"><value>「{0}」を確認しています ({1}/{2})...</value></data>
+  <data name="Ui_JobCheckNoAnswer" xml:space="preserve"><value>確認は応答なしで終了しました。</value></data>
+  <data name="Ui_JobChecked" xml:space="preserve"><value>確認したジョブ: {0}。問題あり: {1}。</value></data>
+  <data name="Ui_JobExported" xml:space="preserve"><value>エクスポートしたジョブ: {0} ({1})</value></data>
+  <data name="Ui_JobsDeleteConfirm" xml:space="preserve"><value>これら {0} 件の保存済みジョブ (とスケジュール) を削除しますか?
+
+{1}</value></data>
+  <data name="Ui_JobExport" xml:space="preserve"><value>エクスポート...</value></data>
+  <data name="Ui_JobExportTip" xml:space="preserve"><value>選択したジョブを、別の PC 用またはバックアップとして JSON ファイルに保存します。Webhook のアドレスは含まれません。</value></data>
+  <data name="Ui_JobCheck" xml:space="preserve"><value>確認</value></data>
+  <data name="Ui_JobCheckTip" xml:space="preserve"><value>サインインして、選択したジョブのサイト、ライブラリ、フォルダーを検索します。何もコピーされません。</value></data>
+  <data name="A11y_Columns" xml:space="preserve"><value>列</value></data>
+  <data name="A11y_People" xml:space="preserve"><value>ユーザーのマッピング</value></data>
+  <data name="A11y_Names" xml:space="preserve"><value>名前</value></data>
+  <data name="A11y_Selected" xml:space="preserve"><value>選択したアイテム</value></data>
 </root>

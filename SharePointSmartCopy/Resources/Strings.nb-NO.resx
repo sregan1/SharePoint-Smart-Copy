@@ -686,7 +686,6 @@
   <data name="Ui_SkippedCount" xml:space="preserve"><value>Hoppet over ({0})</value></data>
   <data name="Res_UpToDate" xml:space="preserve"><value>Oppdatert</value></data>
   <data name="Svc_Perm_UniqueUnknown" xml:space="preserve"><value>Kunne ikke lese om kilden har egne tillatelser (struping eller tilgangsfeil) – tillatelser ble ikke kopiert for dette elementet. Kjør på nytt for å prøve igjen.</value></data>
-  <data name="Svc_Mig_TargetRemovedPrepFailed" xml:space="preserve"><value>Den eksisterende målfilen ble fjernet for overskriving, men den nye kopien kunne ikke lastes opp ({0}). Filen mangler for øyeblikket i målet – kjør kopieringen på nytt for å gjenopprette den.</value></data>
   <data name="Svc_Mig_LibraryGroupFailed" xml:space="preserve"><value>Et målbibliotek mislyktes ({0}). Filene er merket som mislyktes; de andre bibliotekene fortsetter.</value></data>
   <data name="Svc_Mig_SourceChangedRestart" xml:space="preserve"><value>{0}{1}: kildefilen ble endret under nedlastingen – starter nedlastingen på nytt.</value></data>
   <data name="Svc_Sp_MigrationJobStalled" xml:space="preserve"><value>SharePoint rapporterte ingen fremdrift for denne importen på {0} minutter, så den ble oppgitt. Filene er merket som mislyktes; kjør kopieringen på nytt for å prøve dem igjen.</value></data>
@@ -1215,7 +1214,6 @@ Hvis du kopierer igjen, opprettes en ny kopi av hvert. Fortsette?</value></data>
   <data name="Flows_Rep_TodoHeader" xml:space="preserve"><value>Å gjøre etter import</value></data>
   <data name="Flows_Rep_TodoImport" xml:space="preserve"><value>Importer hver oppdaterte pakke i målmiljøet og opprett tilkoblingene på nytt (de kopieres aldri).</value></data>
   <data name="Flows_Rep_TodoReview" xml:space="preserve"><value>{0}: {1}.</value></data>
-  <data name="Flows_Rep_TodoSolution" xml:space="preserve"><value>Løsningspakker: bare arbeidsflytdefinisjonene ble skrevet om. Miljøvariabelverdier og tilkoblingsreferanser i løsningen (customizations.xml) har fortsatt kildeverdier; angi dem etter import.</value></data>
   <data name="Flows_Rep_TodoOwners" xml:space="preserve"><value>Flyteiere og brukere med bare kjøretilgang er ikke en del av pakken; del flytene med de rette personene etter import.</value></data>
   <data name="Flows_Rep_NoChanges" xml:space="preserve"><value>Ingen endringer (ingenting i tilordningen samsvarte).</value></data>
   <data name="Flows_Rep_Replacements" xml:space="preserve"><value>{0} erstatninger</value></data>
@@ -1812,7 +1810,6 @@ Avbryt: gå tilbake</value></data>
   <data name="Teams_SummaryMessages" xml:space="preserve"><value>Meldinger: {0} importert, {1} fantes allerede, {2} mislyktes; {3} lagt ut som deg fordi avsenderen ikke har noen samsvar i målet.</value></data>
   <data name="Teams_Target" xml:space="preserve"><value>Kopien opprettes i kontoen du er logget på med ({0}).</value></data>
   <data name="Teams_TargetOtherTenant" xml:space="preserve"><value>Kopien opprettes i målleietakeren som {0}. Personer samsvares med målkontoer via e-postadressen, ved hjelp av identitetstilordningen din.</value></data>
-  <data name="Teams_UnresolvedPeople" xml:space="preserve"><value>{0} personer har ingen samsvar i målet og ble utelatt. Tilordne dem under Identitetstilordning og kjør kopieringen på nytt:</value></data>
   <data name="Teams_Warn_Channel" xml:space="preserve"><value>Kanalen {0} ble ikke opprettet: {1}</value></data>
   <data name="Teams_Warn_ChannelMembers" xml:space="preserve"><value>Kunne ikke lese medlemmene i {0}: {1}</value></data>
   <data name="Teams_Warn_FilesFailed" xml:space="preserve"><value>{0}: {1} filer ble ikke kopiert. Kjør kopieringen på nytt for å prøve igjen.</value></data>
@@ -1820,7 +1817,6 @@ Avbryt: gå tilbake</value></data>
   <data name="Teams_Warn_MessagesFailed" xml:space="preserve"><value>{0}: {1} meldinger ble ikke importert. Kjør kopieringen på nytt for å prøve dem igjen.</value></data>
   <data name="Teams_Warn_NoSourceFiles" xml:space="preserve"><value>{0}: kildens filmappe er ikke tilgjengelig, så filene ble ikke kopiert.</value></data>
   <data name="Teams_Warn_NoTargetFiles" xml:space="preserve"><value>{0}: den nye filmappen er ikke klar ennå, så filene ble ikke kopiert. Kjør kopieringen på nytt for å prøve igjen.</value></data>
-  <data name="Teams_Warnings" xml:space="preserve"><value>{0} advarsler:</value></data>
   <data name="Teams_WhatToCopy" xml:space="preserve"><value>Hva skal kopieres</value></data>
   <data name="Tool_CopyForAdmin" xml:space="preserve"><value>Kopier denne meldingen til administratoren din</value></data>
   <data name="Tool_CopyForAdminHint" xml:space="preserve"><value>Høyreklikk for å kopiere denne meldingen og sende den til administratoren din.</value></data>
@@ -1834,6 +1830,7 @@ Avbryt: gå tilbake</value></data>
   <data name="Pre_NameTooLong" xml:space="preserve"><value>Ikke kopiert: navnet &apos;{0}&apos; er {1} tegn langt; SharePoint tillater {2} per fil- eller mappenavn. Forkort det i kilden og kopier på nytt.</value></data>
   <data name="Pre_PathTooLong" xml:space="preserve"><value>Ikke kopiert: målbanen ville blitt {0} tegn lang; SharePoint tillater {1}. Forkort mappenavnene eller kopier til en grunnere plassering.</value></data>
   <data name="VM_ColumnNotReadable" xml:space="preserve"><value>Kolonnen &apos;{0}&apos; ble ikke kopiert: SharePoint meldte at den ikke finnes i kildelisten (det interne navnet kan ha endret seg, eller kolonnen er fjernet). De andre kolonnene og elementene ble kopiert.</value></data>
+  <data name="VM_ListRootUnreadable" xml:space="preserve"><value>Mappeadressen for listen '{0}' kunne ikke leses, så elementene ble ikke kopiert (de ville ha mistet mappene sine).</value></data>
   <data name="Pre_CancelledByUser" xml:space="preserve"><value>Kopieringen ble avbrutt ved kontrollen før kopiering. Ingenting ble kopiert.</value></data>
   <data name="Pre_NotAttempted" xml:space="preserve"><value>Ikke kopiert: kopieringen ble avbrutt ved kontrollen før kopiering.</value></data>
   <data name="Ui_PrecheckPassedLine" xml:space="preserve"><value>✓ Kontrollen før kopiering ble bestått: {0:N0} fil- og mappenavn og baner ble kontrollert ved målet for mellomrom i starten eller slutten, navn som slutter med punktum, navn på over 255 tegn og baner på over 400 tegn.</value></data>
@@ -1867,8 +1864,8 @@ Avbryt: gå tilbake</value></data>
   <data name="Ui_FilterMax" xml:space="preserve"><value>Høyst (MB)</value></data>
   <data name="Ui_FilterAuthor" xml:space="preserve"><value>Opprettet av inneholder</value></data>
   <data name="Flt_Summary" xml:space="preserve"><value>Bare filer som samsvarer: {0}.</value></data>
-  <data name="Flt_BadDate" xml:space="preserve"><value>&quot;{0}&quot; er ikke en dato denne datamaskinen forstår, så den regelen brukes ikke.</value></data>
-  <data name="Flt_BadSize" xml:space="preserve"><value>&quot;{0}&quot; er ikke et antall megabyte, så den regelen brukes ikke.</value></data>
+  <data name="Flt_BadDate" xml:space="preserve"><value>&quot;{0}&quot; er ikke en dato denne datamaskinen forstår.</value></data>
+  <data name="Flt_BadSize" xml:space="preserve"><value>&quot;{0}&quot; er ikke et antall megabyte.</value></data>
   <data name="Flt_NotIncluded" xml:space="preserve"><value>Utelatt: {0} er ikke en av typene som skal kopieres.</value></data>
   <data name="Flt_NoExtension" xml:space="preserve"><value>ingen filtype</value></data>
   <data name="Flt_Excluded" xml:space="preserve"><value>Utelatt: {0}-filer kopieres ikke.</value></data>
@@ -1974,7 +1971,7 @@ Avslutningskoder: 0 ferdig, ingenting feilet; 1 ferdig, noen elementer feilet el
   <data name="Ui_ResumeCopy" xml:space="preserve"><value>Fortsett</value></data>
   <data name="Run_Paused" xml:space="preserve"><value>På pause. Ingen ny fil startes før du klikker Fortsett (en fil som sendes, blir ferdig).</value></data>
   <data name="Run_WaitingForWindow" xml:space="preserve"><value>Venter på kopieringsvinduet ({0} til {1}). Det fortsetter av seg selv.</value></data>
-  <data name="Run_BadSpeed" xml:space="preserve"><value>&quot;{0}&quot; er ikke et antall megabyte per sekund, så ingen grense brukes.</value></data>
+  <data name="Run_BadSpeed" xml:space="preserve"><value>&quot;{0}&quot; er ikke et antall megabyte per sekund.</value></data>
   <data name="Run_WindowNeedsBoth" xml:space="preserve"><value>Fyll ut begge klokkeslettene for vinduet (eller ingen av dem).</value></data>
   <data name="Run_BadTime" xml:space="preserve"><value>Vindustidene må se ut som 20:00 og 06:00.</value></data>
   <data name="Link_RowNote" xml:space="preserve"><value>Lenker rettet: {0:N0} lenke(r) i denne filen peker nå til kopien (se lenkerapporten).</value></data>
@@ -2426,4 +2423,93 @@ Lagre mal skriver en fil med dette oppsettet som utgangspunkt. Eksporter CSV, ve
   <data name="Ui_SaveJobWebhookHelp" xml:space="preserve"><value>En innkommende webhook-adresse for Microsoft Teams eller Slack legger ut resultatet i en kanal. Den krever ingen tillatelse eller registrering.</value></data>
   <data name="Ui_SaveJobWebhookHow" xml:space="preserve"><value>Hvordan får jeg denne adressen?</value></data>
   <data name="Ui_SaveJobNotifications" xml:space="preserve"><value>Varsler (valgfritt)</value></data>
+  <data name="Ui_JobImport" xml:space="preserve"><value>Importer...</value></data>
+  <data name="Dlg_FilterJson" xml:space="preserve"><value>JSON-filer (*.json)|*.json|Alle filer (*.*)|*.*</value></data>
+  <data name="Ui_JobImportReplace" xml:space="preserve"><value>Disse jobbene finnes allerede:
+{0}
+
+Ja erstatter dem.  Nei beholder dem og importerer resten.</value></data>
+  <data name="Ui_JobImportDone" xml:space="preserve"><value>Importerte jobber: {0}</value></data>
+  <data name="Ui_JobImportSkipped" xml:space="preserve"><value>Ikke importert:</value></data>
+  <data name="Job_ImportNotArray" xml:space="preserve"><value>Filen må inneholde en JSON-matrise med jobber.</value></data>
+  <data name="Job_ImportEntry" xml:space="preserve"><value>Oppføring {0}</value></data>
+  <data name="Job_ImportNoName" xml:space="preserve"><value>Den har ikke Name.</value></data>
+  <data name="Job_ImportBadUrl" xml:space="preserve"><value>SourceUrl og TargetUrl må være den fullstendige https://-adressen til et område, ikke til en side.</value></data>
+  <data name="Job_ImportNoPaths" xml:space="preserve"><value>Roots må ha minst ett element, hvert med SourcePath og TargetPath.</value></data>
+  <data name="Job_ImportDuplicate" xml:space="preserve"><value>En annen oppføring i filen har samme navn.</value></data>
+  <data name="Job_ImportExists" xml:space="preserve"><value>Det finnes allerede en jobb med dette navnet.</value></data>
+  <data name="Job_ImportNull" xml:space="preserve"><value>En verdi er null.</value></data>
+  <data name="Job_PathNotFound" xml:space="preserve"><value>Ikke funnet: {0}</value></data>
+  <data name="Job_ImportBadNumber" xml:space="preserve"><value>{0} må være et tall fra {1} til {2}.</value></data>
+  <data name="Job_ImportTwoTenants" xml:space="preserve"><value>De to områdene er i ulike leiere. Velg flere leiere og begge appregistreringene på det første skjermbildet, og importer på nytt.</value></data>
+  <data name="Job_PathIsPage" xml:space="preserve"><value>Områdesider kan ikke kopieres i omfanget Filer: {0}</value></data>
+  <data name="VM_CopyIntoItself" xml:space="preserve"><value>"{0}" kan ikke kopieres inn i seg selv. Velg et annet mål.</value></data>
+  <data name="Teams_Review_AllChannels" xml:space="preserve"><value>Alle</value></data>
+  <data name="Teams_Result_TextFile" xml:space="preserve"><value>Tekst</value></data>
+  <data name="Teams_Res_ColStatus" xml:space="preserve"><value>Status</value></data>
+  <data name="Teams_Res_Status_Ok" xml:space="preserve"><value>Ferdig</value></data>
+  <data name="Teams_Res_Status_Failed" xml:space="preserve"><value>Mislyktes</value></data>
+  <data name="A11y_Results" xml:space="preserve"><value>Resultater</value></data>
+  <data name="A11y_Flows" xml:space="preserve"><value>Flyter</value></data>
+  <data name="A11y_Packages" xml:space="preserve"><value>Pakker</value></data>
+  <data name="A11y_Sites" xml:space="preserve"><value>Nettsteder</value></data>
+  <data name="A11y_Forms" xml:space="preserve"><value>Skjemaer</value></data>
+  <data name="A11y_Teams" xml:space="preserve"><value>Teams</value></data>
+  <data name="A11y_Chats" xml:space="preserve"><value>Chatter</value></data>
+  <data name="A11y_Steps" xml:space="preserve"><value>Trinn</value></data>
+  <data name="Flows_Rep_TodoSolution" xml:space="preserve"><value>Løsningspakker: område- og listeadresser i miljøvariabler skrives om med den samme tilordningen; andre variabelverdier og tilkoblingsreferansene (customizations.xml) inneholder fortsatt kildeverdier. Kontroller dem etter importen.</value></data>
+  <data name="Ui_JobImportTip" xml:space="preserve"><value>Oppretter lagrede jobber fra en JSON-fil, skrevet for hånd eller laget med Eksporter.</value></data>
+  <data name="Job_ImportScope" xml:space="preserve"><value>Bare en jobb med omfanget Files kan skrives for hånd. Library- og Site-jobber må komme fra Eksporter.</value></data>
+  <data name="Svc_Mig_TargetRemovedStopped" xml:space="preserve"><value>Den eksisterende filen på målet var allerede fjernet. SharePoint kan fortsatt fullføre denne importen; kjør kopieringen på nytt hvis filen mangler.</value></data>
+  <data name="VM_ApprovalSettingsTitle" xml:space="preserve"><value>Innstillinger for godkjenning og utsjekking</value></data>
+  <data name="Svc_Sp_NotEmptied" xml:space="preserve"><value>{0} (tom i kilden, men målet tillater ikke en tom verdi)</value></data>
+  <data name="Svc_ReplaceFailedRestored" xml:space="preserve"><value>Kopieringen mislyktes, så det som var på målet før, ble lagt tilbake: {0}</value></data>
+  <data name="Svc_ReplaceFailedInBin" xml:space="preserve"><value>Kopieringen mislyktes, og det som var på målet før, ligger i målområdets papirkurv; gjenopprett det derfra: {0}</value></data>
+  <data name="VM_SitePagesMissing" xml:space="preserve"><value>Ingen sider ble kopiert: biblioteket Områdesider i {0} ble ikke funnet eller kunne ikke leses.</value></data>
+  <data name="VM_SitePagesNone" xml:space="preserve"><value>{0} har ikke noe bibliotek med områdesider, så det er ingen sider å kopiere.</value></data>
+  <data name="Flows_Rep_TodoChildFlows" xml:space="preserve"><value>Disse trinnene kjører en annen flyt som ikke flyttes med, så de peker fortsatt på kildeflyten. Velg flyten på nytt i hvert trinn: {0}</value></data>
+  <data name="Svc_Sp_ResetPermissionsFailed" xml:space="preserve"><value>Kunne ikke få det til å arve tillatelser igjen ({0}): {1}</value></data>
+  <data name="Svc_Sp_RemoveRoleFailed" xml:space="preserve"><value>Kunne ikke fjerne tilgang ({0}): {1}</value></data>
+  <data name="Svc_Perm_TargetUnknown" xml:space="preserve"><value>Kunne ikke lese om målet har egne tillatelser, så de ble latt være som de er. Kjør på nytt for å prøve igjen.</value></data>
+  <data name="Svc_PermInheritsAgain" xml:space="preserve"><value>; arver tillatelsene sine igjen, som i kilden</value></data>
+  <data name="Svc_PermRemoved" xml:space="preserve"><value>; {0} fjernet som kilden ikke har</value></data>
+  <data name="Svc_PermKeptAccess" xml:space="preserve"><value>; ingenting ble fjernet, fordi ikke alt i kilden kunne matches</value></data>
+  <data name="VM_MatchSource" xml:space="preserve"><value>Som kilden</value></data>
+  <data name="Ui_MatchPermissions" xml:space="preserve"><value>Gjør tillatelser like kilden</value></data>
+  <data name="Ui_MatchPermissionsHelp" xml:space="preserve"><value>Av som standard, fordi det tar bort tilgang. Uten dette legger en kopi bare til tilgang. Med det mister kopierte biblioteker, lister, mapper, filer og elementer også tilgang som kilden ikke gir, og det som arver tillatelsene sine i kilden, arver dem igjen. Hvis en person, gruppe eller rolle ikke kan matches, fjernes ingenting fra det elementet. Kontoen som kopierer, beholder tilgangen sin, og tillatelser på selve området blir bare lagt til.</value></data>
+  <data name="VM_DatesInUtcTitle" xml:space="preserve"><value>Datoer</value></data>
+  <data name="VM_DatesInUtc" xml:space="preserve"><value>{0} datoer ble skrevet uten målområdets tidssone, fordi den ikke kunne leses. De kan være noen timer feil. Kjør kopieringen på nytt for å rette dem.</value></data>
+  <data name="Teams_OptUpdate" xml:space="preserve"><value>Hvis det er kopiert før, kopier også det som er lagt til siden</value></data>
+  <data name="Teams_OptUpdateTip" xml:space="preserve"><value>For et team med samme navn som en tidligere kopi, eller en chat som er kopiert før: nye og endrede filer, nye meldinger og svar og nye medlemmer legges til i den kopien. Endringer i meldinger og slettinger overføres ikke. En kanal eller chat er stengt for innlegg mens meldinger legges til.</value></data>
+  <data name="Teams_FilterTeams" xml:space="preserve"><value>Filtrer team</value></data>
+  <data name="Teams_FilterChats" xml:space="preserve"><value>Filtrer chatter</value></data>
+  <data name="Teams_ChannelsLoading" xml:space="preserve"><value>Leser kanalene...</value></data>
+  <data name="Teams_ChannelsUnreadable" xml:space="preserve"><value>Kanalene kunne ikke leses: {0}</value></data>
+  <data name="Teams_Result_SaveReport" xml:space="preserve"><value>Lagre rapport...</value></data>
+  <data name="Teams_Res_Status_Warning" xml:space="preserve"><value>Advarsel</value></data>
+  <data name="Teams_Res_Status_Info" xml:space="preserve"><value>Informasjon</value></data>
+  <data name="Svc_Sp_AttachmentsNotCopied" xml:space="preserve"><value>Vedlegg som ikke ble kopiert: {0}</value></data>
+  <data name="VM_AssessmentCanceled" xml:space="preserve"><value>Vurderingen ble avbrutt. Ingenting ble lagret.</value></data>
+  <data name="VM_SharedTarget" xml:space="preserve"><value>{0} går til det samme målområdet ({1}). Biblioteker og lister med samme navn slås sammen der.</value></data>
+  <data name="Job_CheckSourceGone" xml:space="preserve"><value>{0}: ikke funnet i kilden ({1})</value></data>
+  <data name="Job_CheckTargetGone" xml:space="preserve"><value>{0}: målmappen ble ikke funnet ({1})</value></data>
+  <data name="Job_CliUsageSeveral" xml:space="preserve"><value>SharePointSmartCopy.exe --run-jobs "job 1" "job 2" ...   kjører flere lagrede jobber, én etter én, og avslutter med den verste av kodene</value></data>
+  <data name="Job_CliUsageCheck" xml:space="preserve"><value>SharePointSmartCopy.exe --check-job "job name"   slår opp alt en lagret jobb nevner, uten å kopiere</value></data>
+  <data name="Job_CheckOk" xml:space="preserve"><value>Kontrollert: alt ble funnet.</value></data>
+  <data name="Ui_JobsStarted" xml:space="preserve"><value>Startet {0} jobber i bakgrunnen, én etter én. Resultatene finnes under Logg.</value></data>
+  <data name="Ui_JobChecking" xml:space="preserve"><value>Kontrollerer "{0}" ({1} av {2})...</value></data>
+  <data name="Ui_JobCheckNoAnswer" xml:space="preserve"><value>Kontrollen ble avsluttet uten svar.</value></data>
+  <data name="Ui_JobChecked" xml:space="preserve"><value>Kontrollerte jobber: {0}. Med problemer: {1}.</value></data>
+  <data name="Ui_JobExported" xml:space="preserve"><value>Eksporterte jobber: {0} ({1})</value></data>
+  <data name="Ui_JobsDeleteConfirm" xml:space="preserve"><value>Slette disse {0} lagrede jobbene (og tidsplanene deres)?
+
+{1}</value></data>
+  <data name="Ui_JobExport" xml:space="preserve"><value>Eksporter...</value></data>
+  <data name="Ui_JobExportTip" xml:space="preserve"><value>Lagrer de valgte jobbene i en JSON-fil, for en annen PC eller som sikkerhetskopi. Webhook-adresser utelates.</value></data>
+  <data name="Ui_JobCheck" xml:space="preserve"><value>Kontroller</value></data>
+  <data name="Ui_JobCheckTip" xml:space="preserve"><value>Logger på og slår opp områdene, bibliotekene og mappene i de valgte jobbene. Ingenting kopieres.</value></data>
+  <data name="A11y_Columns" xml:space="preserve"><value>Kolonner</value></data>
+  <data name="A11y_People" xml:space="preserve"><value>Tilordning av personer</value></data>
+  <data name="A11y_Names" xml:space="preserve"><value>Navn</value></data>
+  <data name="A11y_Selected" xml:space="preserve"><value>Valgte elementer</value></data>
 </root>

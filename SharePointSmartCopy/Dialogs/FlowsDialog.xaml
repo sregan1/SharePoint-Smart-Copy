@@ -331,7 +331,7 @@
                                 <Button Style="{StaticResource LinkBtn}" Content="{loc:Loc Flows_Live_SelectAll}" Click="LiveSelectAll_Click"/>
                                 <Button Style="{StaticResource LinkBtn}" Content="{loc:Loc Flows_Live_SelectNone}" Click="LiveSelectNone_Click" Margin="8,0,0,0"/>
                             </StackPanel>
-                            <ListBox ItemsSource="{Binding LiveFlows}" MaxHeight="260" HorizontalContentAlignment="Stretch"
+                            <ListBox AutomationProperties.Name="{loc:Loc A11y_Flows}" ItemsSource="{Binding LiveFlows}" MaxHeight="260" HorizontalContentAlignment="Stretch"
                                      Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderLightBrush}">
                                 <ListBox.ItemTemplate>
                                     <DataTemplate>
@@ -375,7 +375,7 @@
                     </Border>
 
                     <!-- What was added: one row per package, with the flows found in it -->
-                    <DataGrid x:Name="PackagesList" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True" HeadersVisibility="Column"
+                    <DataGrid AutomationProperties.Name="{loc:Loc A11y_Packages}" x:Name="PackagesList" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True" HeadersVisibility="Column"
                               GridLinesVisibility="Horizontal" MaxHeight="230" Margin="0,12,0,0" SelectionMode="Single"
                               Visibility="{Binding HasPackages, Converter={StaticResource BoolToVis}}"
                               Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderLightBrush}">
@@ -419,7 +419,7 @@
                         </Expander.Header>
                         <StackPanel>
                             <TextBlock Style="{StaticResource SubHeader}" Margin="0,0,0,8" Text="{loc:Loc Flows_ResourcesHint}"/>
-                            <DataGrid x:Name="ResourcesGrid" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True"
+                            <DataGrid AutomationProperties.Name="{loc:Loc Flows_ResourcesHint}" x:Name="ResourcesGrid" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True"
                                       HeadersVisibility="Column" GridLinesVisibility="Horizontal" MaxHeight="230"
                                       Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderLightBrush}">
                                 <DataGrid.Columns>
@@ -532,7 +532,7 @@
                         <TextBlock TextWrapping="Wrap" FontSize="12" Text="{loc:Loc Flows_NoSitesFound}"/>
                     </Border>
 
-                    <DataGrid x:Name="SitesGrid" AutoGenerateColumns="False" CanUserAddRows="False" HeadersVisibility="Column"
+                    <DataGrid AutomationProperties.Name="{loc:Loc A11y_Sites}" x:Name="SitesGrid" AutoGenerateColumns="False" CanUserAddRows="False" HeadersVisibility="Column"
                               GridLinesVisibility="Horizontal" MaxHeight="300" Margin="0,12,0,0"
                               Visibility="{Binding HasSites, Converter={StaticResource BoolToVis}}"
                               Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderLightBrush}">
@@ -574,7 +574,7 @@
                     <StackPanel Orientation="Horizontal" Margin="0,10,0,0" Visibility="{Binding ShowManualHost, Converter={StaticResource BoolToVis}}">
                         <TextBlock Text="{loc:Loc Flows_TargetHost}" VerticalAlignment="Center" FontSize="12" Margin="0,0,8,0"
                                    Foreground="{DynamicResource TextSecondaryBrush}"/>
-                        <TextBox x:Name="HostBox" Width="300" Style="{StaticResource WatermarkTextBox}" Tag="https://fabrikam.sharepoint.com"/>
+                        <TextBox AutomationProperties.Name="{loc:Loc Flows_TargetHost}" x:Name="HostBox" Width="300" Style="{StaticResource WatermarkTextBox}" Tag="https://fabrikam.sharepoint.com"/>
                         <Button Style="{StaticResource SecondaryBtn}" Content="{loc:Loc Flows_FillHost}" Click="FillHost_Click" Margin="8,0,0,0"/>
                     </StackPanel>
                 </StackPanel>
@@ -695,7 +695,7 @@
                                                         <ComboBox ItemsSource="{Binding TargetLists}" DisplayMemberPath="Title" SelectedItem="{Binding Picked, Mode=TwoWay}"
                                                                   AutomationProperties.Name="{loc:Loc Flows_CardTargetList}"/>
                                                         <TextBlock Text="{loc:Loc Flows_CardOrId}" FontSize="12" Margin="0,8,0,2" Foreground="{DynamicResource TextSecondaryBrush}"/>
-                                                        <TextBox Text="{Binding TargetListId, UpdateSourceTrigger=LostFocus}" Style="{StaticResource BaseTextBox}" KeyDown="ListIdBox_KeyDown"/>
+                                                        <TextBox AutomationProperties.Name="{loc:Loc Flows_CardOrId}" Text="{Binding TargetListId, UpdateSourceTrigger=LostFocus}" Style="{StaticResource BaseTextBox}" KeyDown="ListIdBox_KeyDown"/>
                                                         <TextBlock Text="{Binding TargetNote}" FontSize="12" TextWrapping="Wrap" Margin="0,8,0,0"
                                                                    Visibility="{Binding HasTargetNote, Converter={StaticResource BoolToVis}}"/>
                                                     </StackPanel>
@@ -738,7 +738,7 @@
                                             <CheckBox Content="{Binding ColumnsToggleText}" IsChecked="{Binding ShowAllColumns, Mode=TwoWay}" Margin="0,8,0,0"
                                                       Visibility="{Binding HasHiddenColumns, Converter={StaticResource BoolToVis}}"/>
 
-                                            <DataGrid ItemsSource="{Binding ColumnsView}" AutoGenerateColumns="False" CanUserAddRows="False" HeadersVisibility="Column"
+                                            <DataGrid AutomationProperties.Name="{loc:Loc A11y_Columns}" ItemsSource="{Binding ColumnsView}" AutoGenerateColumns="False" CanUserAddRows="False" HeadersVisibility="Column"
                                                       GridLinesVisibility="Horizontal" MaxHeight="300" Margin="0,6,0,0" SelectionUnit="Cell"
                                                       Visibility="{Binding HasVisibleColumns, Converter={StaticResource BoolToVis}}"
                                                       Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderLightBrush}">
@@ -757,7 +757,7 @@
                                                     <DataGridTemplateColumn Header="{loc:Loc Flows_ColTargetColumn}" Width="*">
                                                         <DataGridTemplateColumn.CellTemplate>
                                                             <DataTemplate>
-                                                                <ComboBox ItemsSource="{Binding Options}" DisplayMemberPath="Label" SelectedValuePath="Internal"
+                                                                <ComboBox AutomationProperties.Name="{Binding SourceLabel}" ItemsSource="{Binding Options}" DisplayMemberPath="Label" SelectedValuePath="Internal"
                                                                           SelectedValue="{Binding Selected, UpdateSourceTrigger=PropertyChanged}" Margin="2,1"/>
                                                             </DataTemplate>
                                                         </DataGridTemplateColumn.CellTemplate>
@@ -807,7 +807,7 @@
                     </StackPanel>
                     <TextBlock TextWrapping="Wrap" FontSize="12" Margin="0,6,0,0" Text="{Binding TargetFormsText}"
                                Visibility="{Binding HasTargetFormsText, Converter={StaticResource BoolToVis}}"/>
-                    <DataGrid x:Name="FormsGrid" AutoGenerateColumns="False" CanUserAddRows="False" HeadersVisibility="Column"
+                    <DataGrid AutomationProperties.Name="{loc:Loc A11y_Forms}" x:Name="FormsGrid" AutoGenerateColumns="False" CanUserAddRows="False" HeadersVisibility="Column"
                               GridLinesVisibility="Horizontal" MaxHeight="240" Margin="0,6,0,0"
                               Visibility="{Binding HasForms, Converter={StaticResource BoolToVis}}"
                               Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderLightBrush}">
@@ -833,7 +833,7 @@
                             <DataGridTemplateColumn Header="{loc:Loc Flows_ColPickForm}" Width="190">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
-                                        <ComboBox ItemsSource="{Binding Options}" DisplayMemberPath="Title" SelectedItem="{Binding Picked, Mode=TwoWay}" SelectionChanged="FormCombo_SelectionChanged"
+                                        <ComboBox AutomationProperties.Name="{loc:Loc Flows_ColPickForm}" ItemsSource="{Binding Options}" DisplayMemberPath="Title" SelectedItem="{Binding Picked, Mode=TwoWay}" SelectionChanged="FormCombo_SelectionChanged"
                                                   Margin="2,1" ToolTip="{loc:Loc Flows_ColPickFormTip}"/>
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
@@ -841,7 +841,7 @@
                             <DataGridTemplateColumn Header="{loc:Loc Flows_ColNewForm}" Width="*">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
-                                        <TextBox Text="{Binding NewId, UpdateSourceTrigger=LostFocus, Mode=TwoWay}" Style="{StaticResource BaseTextBox}" Margin="2,1"/>
+                                        <TextBox AutomationProperties.Name="{loc:Loc Flows_ColNewForm}" Text="{Binding NewId, UpdateSourceTrigger=LostFocus, Mode=TwoWay}" Style="{StaticResource BaseTextBox}" Margin="2,1"/>
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
@@ -887,7 +887,7 @@
                                     Visibility="{Binding HasAutofill, Converter={StaticResource BoolToVis}}"/>
                         </Grid>
                         <TextBlock Style="{StaticResource SubHeader}" Margin="0,2,0,0" Text="{loc:Loc Flows_ValuesHint}"/>
-                        <DataGrid x:Name="ValuesGrid" AutoGenerateColumns="False" CanUserAddRows="False" HeadersVisibility="Column"
+                        <DataGrid AutomationProperties.Name="{loc:Loc Flows_ValuesHeader}" x:Name="ValuesGrid" AutoGenerateColumns="False" CanUserAddRows="False" HeadersVisibility="Column"
                                   GridLinesVisibility="Horizontal" MaxHeight="260" Margin="0,2,0,0"
                                   Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderLightBrush}">
                             <DataGrid.GroupStyle>
@@ -906,7 +906,7 @@
                                 <DataGridTemplateColumn Header="{loc:Loc Flows_ColValueTarget}" Width="*">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
-                                            <TextBox Text="{Binding Target, UpdateSourceTrigger=LostFocus, Mode=TwoWay}" Style="{StaticResource BaseTextBox}" Margin="2,1"/>
+                                            <TextBox AutomationProperties.Name="{loc:Loc Flows_ColValueTarget}" Text="{Binding Target, UpdateSourceTrigger=LostFocus, Mode=TwoWay}" Style="{StaticResource BaseTextBox}" Margin="2,1"/>
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>
                                 </DataGridTemplateColumn>
@@ -1130,7 +1130,7 @@
                                 ToolTip="{loc:Loc Flows_SaveMappingReuseTip}"/>
                     </WrapPanel>
 
-                    <DataGrid x:Name="PackagesGrid" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True"
+                    <DataGrid AutomationProperties.Name="{loc:Loc A11y_Packages}" x:Name="PackagesGrid" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True"
                               HeadersVisibility="Column" GridLinesVisibility="Horizontal" MaxHeight="200"
                               Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderLightBrush}">
                         <DataGrid.Columns>

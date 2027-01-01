@@ -47,6 +47,7 @@ public partial class AzureRegistration : ObservableObject
 
     [JsonIgnore]
     public string DisplayName => string.IsNullOrWhiteSpace(Name) ? Loc.T("VM_Unnamed") : Name;
+    public override string ToString() => DisplayName;   // what a screen reader calls the row
 }
 
 public enum CopyMode { MigrationApi, EnhancedRest }
@@ -151,6 +152,7 @@ public class AppSettings
     // Site scope with Copy permissions: also copy the members of the site's groups, custom permission levels and site collection administrators
     // (SitePermissionSetupService). Off by default: it grants access.
     public bool      CopySiteGroupMembers { get; set; } = false;
+    public bool      MatchSourcePermissions { get; set; } = false;
     // Site scope: also copy the site logo and hub association (SiteAppearanceService).
     public bool      CopySiteAppearance   { get; set; } = false;
     // Copy only what changed since the last run (Files scope): see DeltaState.
@@ -207,9 +209,11 @@ public class AppSettings
         Converters = { new JsonStringEnumConverter() }
     };
 
+    // SPSC_SETTINGS_DIR redirects the file (a check of the windows uses it, so the real settings are never touched). Unset in normal use.
     private static readonly string SettingsPath = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-        "SharePointSmartCopy",
+        Environment.GetEnvironmentVariable("SPSC_SETTINGS_DIR") is { Length: > 0 } overrideDir
+            ? overrideDir
+            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SharePointSmartCopy"),
         "settings.json");
 
     public static AppSettings Load()
@@ -249,9 +253,15 @@ public class AppSettings
         Directory.CreateDirectory(Path.GetDirectoryName(SettingsPath)!);
         // Write-then-move so a crash mid-write can't corrupt the settings file
         // (Load silently resets to defaults on corrupt JSON, losing all registrations).
-        var tempPath = SettingsPath + ".tmp";
+        // A second window of the app can save at the same moment: each writes a file of its own, and a busy settings file is tried again.
+        var tempPath = $"{SettingsPath}.{Environment.ProcessId}.tmp";
         File.WriteAllText(tempPath, JsonSerializer.Serialize(this, _jsonOptions));
-        File.Move(tempPath, SettingsPath, overwrite: true);
+        for (var attempt = 1; ; attempt++)
+        {
+            try { File.Move(tempPath, SettingsPath, overwrite: true); return; }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException && attempt < 8) { Thread.Sleep(40 * attempt); }
+            catch { try { File.Delete(tempPath); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { } throw; }
+        }
     }
 
     public AzureRegistration? ActiveRegistration =>

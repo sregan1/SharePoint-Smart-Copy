@@ -45,6 +45,7 @@ public partial class MainViewModel
             AutoFixNames            = AutoFixNames,
             FixLinks                = FixLinks,
             CopySiteGroupMembers    = CopySiteGroupMembers,
+            MatchSourcePermissions  = MatchSourcePermissions,
             CopySiteAppearance      = CopySiteAppearance,
             IncrementalChanges      = IncrementalChanges,
             KeepVersionLabels       = KeepVersionLabels,
@@ -164,7 +165,7 @@ public partial class MainViewModel
         _missingJobParts.Clear();
     }
 
-    private SavedJobSettings BuildSavedJobSettings()
+    public SavedJobSettings BuildSavedJobSettings()
     {
         static SavedJobRegistration? Of(AzureRegistration? r) => r == null ? null : new SavedJobRegistration { Name = r.Name, ClientId = r.ClientId, TenantId = r.TenantId };
         return new SavedJobSettings
@@ -244,6 +245,7 @@ public partial class MainViewModel
         AutoFixNames         = job.AutoFixNames;
         FixLinks             = job.FixLinks;
         CopySiteGroupMembers = job.CopySiteGroupMembers;
+        MatchSourcePermissions = job.MatchSourcePermissions;
         CopySiteAppearance = job.CopySiteAppearance;
         IncrementalChanges   = job.IncrementalChanges;
         KeepVersionLabels    = job.KeepVersionLabels;
@@ -289,7 +291,11 @@ public partial class MainViewModel
         if (job.Scope == CopyScope.Files)
         {
             if (job.Roots.Count == 0) return Loc.T("Job_NothingSelected");
-            foreach (var j in await BuildJobsFromRootsAsync(job.Roots)) CopyJobs.Add(j);
+            var (roots, pathProblem) = await ResolveJobPathsAsync(job.Roots);
+            if (pathProblem != null) return pathProblem;
+            var copies = await BuildJobsFromRootsAsync(roots);
+            if (await CopyIntoItselfProblemAsync(copies) is { } intoItself) return intoItself;
+            foreach (var j in copies) CopyJobs.Add(j);
         }
         else if (job.Scope == CopyScope.Library)
         {
@@ -317,6 +323,108 @@ public partial class MainViewModel
         return null;
     }
 
+    // The roots of an imported job name paths: find the drive and item ids. The job itself is not changed, so its file keeps the paths.
+    private async Task<(List<SavedReportRoot> Roots, string? Problem)> ResolveJobPathsAsync(List<SavedReportRoot> roots)
+    {
+        if (roots.All(r => r.SourcePath == null)) return (roots, null);
+        var sourceSite = SourceUrl.TrimEnd('/');
+        var sourceLibraries = await SpService.GetLibrariesAsync(await SpService.GetSiteIdAsync(sourceSite), sourceSite);
+        var targetLibraries = await SpService.GetLibrariesAsync(TargetSiteId, TargetUrl.TrimEnd('/'));
+
+        var resolved = new List<SavedReportRoot>();
+        var problems = new List<string>();   // all of them, so a job with several wrong paths is corrected once
+        void Problem(string key, string path) => problems.Add(Loc.T(key, path));
+        foreach (var root in roots)
+        {
+            if (root.SourcePath == null) { resolved.Add(root); continue; }
+            var (source, sourceRest) = FindLibrary(sourceLibraries, root.SourcePath);
+            if (source == null) Problem("Job_PathNotFound", $"{sourceSite}/{root.SourcePath}");
+            var (target, targetRest) = FindLibrary(targetLibraries, root.TargetPath ?? string.Empty);
+            if (target == null) Problem("Job_PathNotFound", $"{TargetUrl.TrimEnd('/')}/{root.TargetPath}");
+            if (source == null) continue;
+
+            // a page copied as a file arrives empty; the Pages scope copies its content
+            if (source.ServerRelativePath?.EndsWith("/SitePages", StringComparison.OrdinalIgnoreCase) == true)
+            {
+                Problem("Job_PathIsPage", $"{sourceSite}/{root.SourcePath}");
+                continue;
+            }
+
+            var found = new SavedReportRoot
+            {
+                SourceDriveId = source.DriveId, SourceItemId = "root", SourceName = source.Name, IsFolder = true, IsLibrary = true,
+                TargetDriveId = target?.DriveId ?? string.Empty, TargetParentItemId = "root", TargetSubFolderPath = targetRest,
+            };
+            if (sourceRest.Length > 0)
+            {
+                var id = await SpService.ResolveItemIdByPathAsync(source.DriveId, "root", sourceRest);
+                if (id == null) { Problem("Job_PathNotFound", $"{sourceSite}/{root.SourcePath}"); continue; }
+                var (name, isFolder) = await SpService.GetItemNameAsync(source.DriveId, id);
+                (found.SourceItemId, found.SourceName, found.IsFolder, found.IsLibrary) = (id, name, isFolder, false);
+            }
+            resolved.Add(found);
+        }
+        return (resolved, problems.Count > 0 ? string.Join("\n", problems.Distinct()) : null);
+
+        // "Shared Documents/HR": the library by its address ("Shared Documents") or else its title ("Documents"), and what is left of the path.
+        static (SharePointNode? Library, string Remainder) FindLibrary(List<SharePointNode> libraries, string path)
+        {
+            var parts = path.Replace('\\', '/').Split('/', StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length == 0) return (null, string.Empty);
+            var library = libraries.FirstOrDefault(l => l.ServerRelativePath?.Split('/')[^1].Equals(parts[0], StringComparison.OrdinalIgnoreCase) == true)
+                          ?? libraries.FirstOrDefault(l => l.Name.Equals(parts[0], StringComparison.OrdinalIgnoreCase));
+            return (library, string.Join('/', parts[1..]));
+        }
+    }
+
+    // never quietly run with other choices than the ones that were saved, nor without a filter or time window that cannot be read
+    private string? OptionsProblem(SavedJob job)
+    {
+        if (AdminPolicy.Current.Problem(job.OverwriteMode == Models.OverwriteMode.Overwrite, job.CopyPermissions) is { } blocked) return blocked;
+        var filtered = job.Scope == CopyScope.Files || (job.Scope is CopyScope.Library or CopyScope.Site && (job.Settings?.CopyLibraryContent ?? CopyLibraryContent));
+        if (filtered && FilterProblemOf(job.FilterModifiedAfter, job.FilterModifiedBefore, job.FilterMinSizeMb, job.FilterMaxSizeMb) is { Length: > 0 } badFilter) return badFilter;
+        return RunControlsProblemOf(job.SpeedLimitMb, job.WindowFrom, job.WindowTo) is { Length: > 0 } badControl ? badControl : null;
+    }
+
+    // Connects both sides of a saved job and looks up everything it names, without copying. Returns what is wrong; empty = it can run.
+    public async Task<IReadOnlyList<string>> CheckSavedJobAsync(SavedJob job)
+    {
+        var problems = new List<string>();
+        try
+        {
+            if (OptionsProblem(job) is { } badOption) problems.Add(badOption);
+            string? thrown = null;
+            try
+            {
+                if (await ApplySavedJobAsync(job) is { } problem) problems.AddRange(problem.Split('\n'));
+                else problems.AddRange(_missingJobParts.Select(m => $"{m.Name}: {m.Why}"));
+            }
+            catch (Exception ex) { thrown = ex.Message; }   // often a library that is gone: the roots below then name it
+            problems.AddRange(SitePairs.Where(p => p.TargetProblem.Length > 0).Select(p => $"{p.Label}: {p.TargetProblem}"));
+            var before = problems.Count;
+            if (job.Scope == CopyScope.Files && TargetConnected)
+                foreach (var root in job.Roots.Where(r => r.SourcePath == null))
+                {
+                    if (IsMultiTenant)
+                    {
+                        Router.RegisterDrive(root.SourceDriveId, AuthService);
+                        Router.RegisterDrive(root.TargetDriveId, TargetAuthService);
+                    }
+                    await LookUpAsync(root.SourceDriveId, root.SourceItemId, "Job_CheckSourceGone", root.SourceName);
+                    await LookUpAsync(root.TargetDriveId, root.TargetParentItemId, "Job_CheckTargetGone", root.SourceName);
+                }
+            if (thrown != null && problems.Count == before) problems.Add(thrown);
+        }
+        catch (Exception ex) { problems.Add(ex.Message); }
+        return problems;
+
+        async Task LookUpAsync(string driveId, string itemId, string text, string name)
+        {
+            try { await SpService.GetItemNameAsync(driveId, itemId.Length == 0 ? "root" : itemId); }
+            catch (Exception ex) { problems.Add(Loc.T(text, name, ex.Message)); }
+        }
+    }
+
     // Runs a saved job from start to finish and waits until the copy and its metadata pass are done. No window is needed: the answers the
     // wizard would ask for (flagged names, missing user mapping) take their unattended defaults, i.e. flagged items are left out and the run goes on.
     public async Task<SavedJobRunSummary> RunSavedJobAsync(SavedJob job)
@@ -325,14 +433,14 @@ public partial class MainViewModel
         SavedJobRunSummary Failed(string why) => new(false, why, 0, 0, 0, 0, DateTimeOffset.Now - started, job.SourceUrl, job.TargetUrl);
         try
         {
-            // never quietly run with other choices than the ones that were saved
-            if (AdminPolicy.Current.Problem(job.OverwriteMode == Models.OverwriteMode.Overwrite, job.CopyPermissions) is { } blocked) return Failed(blocked);
+            if (OptionsProblem(job) is { } badOption) return Failed(badOption);
             if (await ApplySavedJobAsync(job) is { } problem) return Failed(problem);
             CurrentStep = 3;
             if (job.Scope is CopyScope.Site or CopyScope.Library) await StartLibraryCopyAsync(); else await StartCopyAsync();
             // the metadata pass (folder dates, people, permissions) outlives the copy call
             var deadline = DateTimeOffset.Now.AddHours(12);
             while ((IsCopying || IsUpdatingMetadata) && DateTimeOffset.Now < deadline) await Task.Delay(1000);
+            await ReportHistoryService.Pending;
             var runProblem = RunError != null ? Loc.T("VM_VerdictRunError", RunError)
                 : IsCopying || IsUpdatingMetadata || IsMetadataCancelled ? Loc.T("Job_MetadataUnfinished") : null;
             return new SavedJobRunSummary(true, runProblem, SuccessCount, FailedCount, SkippedCount, CancelledCount, DateTimeOffset.Now - started, job.SourceUrl, job.TargetUrl)

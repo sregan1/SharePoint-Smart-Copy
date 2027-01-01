@@ -686,7 +686,6 @@
   <data name="Ui_SkippedCount" xml:space="preserve"><value>건너뜀 ({0})</value></data>
   <data name="Res_UpToDate" xml:space="preserve"><value>최신 상태</value></data>
   <data name="Svc_Perm_UniqueUnknown" xml:space="preserve"><value>원본에 고유한 사용 권한이 있는지 읽지 못했습니다(제한 또는 액세스 오류). 이 항목의 사용 권한은 복사되지 않았습니다. 다시 실행하여 재시도하세요.</value></data>
-  <data name="Svc_Mig_TargetRemovedPrepFailed" xml:space="preserve"><value>덮어쓰기를 위해 기존 대상 파일을 제거했지만 새 복사본을 업로드하지 못했습니다({0}). 현재 대상에 파일이 없습니다. 복사를 다시 실행하여 복원하세요.</value></data>
   <data name="Svc_Mig_LibraryGroupFailed" xml:space="preserve"><value>대상 라이브러리가 실패했습니다({0}). 해당 파일은 실패로 표시되며, 다른 라이브러리는 계속 진행됩니다.</value></data>
   <data name="Svc_Mig_SourceChangedRestart" xml:space="preserve"><value>{0}{1}: 다운로드 중에 원본 파일이 변경되었습니다. 다운로드를 처음부터 다시 시작합니다.</value></data>
   <data name="Svc_Sp_MigrationJobStalled" xml:space="preserve"><value>SharePoint가 이 가져오기에 대해 {0}분 동안 진행 상황을 보고하지 않아 중단되었습니다. 해당 파일은 실패로 표시됩니다. 복사를 다시 실행하여 재시도하세요.</value></data>
@@ -1215,7 +1214,6 @@
   <data name="Flows_Rep_TodoHeader" xml:space="preserve"><value>가져온 후 할 일</value></data>
   <data name="Flows_Rep_TodoImport" xml:space="preserve"><value>수정된 각 패키지를 대상 환경으로 가져오고 연결을 다시 만드세요(연결은 복사되지 않습니다).</value></data>
   <data name="Flows_Rep_TodoReview" xml:space="preserve"><value>{0}: {1}.</value></data>
-  <data name="Flows_Rep_TodoSolution" xml:space="preserve"><value>솔루션 패키지: 워크플로 정의만 다시 쓰였습니다. 솔루션의 환경 변수 값과 연결 참조(customizations.xml)에는 여전히 원본 값이 들어 있습니다. 가져온 후 설정하세요.</value></data>
   <data name="Flows_Rep_TodoOwners" xml:space="preserve"><value>흐름 소유자와 실행 전용 사용자는 패키지에 포함되지 않습니다. 가져온 후 적절한 사용자와 흐름을 공유하세요.</value></data>
   <data name="Flows_Rep_NoChanges" xml:space="preserve"><value>변경 사항 없음(매핑과 일치하는 항목이 없음).</value></data>
   <data name="Flows_Rep_Replacements" xml:space="preserve"><value>대체 {0}건</value></data>
@@ -1812,7 +1810,6 @@
   <data name="Teams_SummaryMessages" xml:space="preserve"><value>메시지: {0}개 가져옴, {1}개 이미 있음, {2}개 실패, 대상에 작성자와 일치하는 사용자가 없어 {3}개는 내 이름으로 게시됨.</value></data>
   <data name="Teams_Target" xml:space="preserve"><value>복사본은 로그인한 계정({0})에 만들어집니다.</value></data>
   <data name="Teams_TargetOtherTenant" xml:space="preserve"><value>복사본은 {0}(으)로 대상 테넌트에 만들어집니다. 사용자는 ID 매핑을 사용하여 이메일로 대상 계정과 일치시킵니다.</value></data>
-  <data name="Teams_UnresolvedPeople" xml:space="preserve"><value>{0}명은 대상에 일치하는 항목이 없어 제외되었습니다. ID 매핑에서 매핑한 다음 복사를 다시 실행하세요:</value></data>
   <data name="Teams_Warn_Channel" xml:space="preserve"><value>채널 {0}을(를) 만들지 못했습니다: {1}</value></data>
   <data name="Teams_Warn_ChannelMembers" xml:space="preserve"><value>{0}의 멤버를 읽을 수 없습니다: {1}</value></data>
   <data name="Teams_Warn_FilesFailed" xml:space="preserve"><value>{0}: 파일 {1}개를 복사하지 못했습니다. 복사를 다시 실행하여 재시도하세요.</value></data>
@@ -1820,7 +1817,6 @@
   <data name="Teams_Warn_MessagesFailed" xml:space="preserve"><value>{0}: 메시지 {1}개를 가져오지 못했습니다. 복사를 다시 실행하여 재시도하세요.</value></data>
   <data name="Teams_Warn_NoSourceFiles" xml:space="preserve"><value>{0}: 원본 파일 폴더를 사용할 수 없어 파일이 복사되지 않았습니다.</value></data>
   <data name="Teams_Warn_NoTargetFiles" xml:space="preserve"><value>{0}: 새 파일 폴더가 아직 준비되지 않아 파일이 복사되지 않았습니다. 복사를 다시 실행하여 재시도하세요.</value></data>
-  <data name="Teams_Warnings" xml:space="preserve"><value>경고 {0}개:</value></data>
   <data name="Teams_WhatToCopy" xml:space="preserve"><value>복사할 항목</value></data>
   <data name="Tool_CopyForAdmin" xml:space="preserve"><value>관리자에게 보낼 이 메시지 복사</value></data>
   <data name="Tool_CopyForAdminHint" xml:space="preserve"><value>마우스 오른쪽 단추를 클릭하여 이 메시지를 복사한 다음 관리자에게 보내세요.</value></data>
@@ -1834,6 +1830,7 @@
   <data name="Pre_NameTooLong" xml:space="preserve"><value>복사되지 않음: 이름 &apos;{0}&apos;의 길이가 {1}자입니다. SharePoint에서는 파일 또는 폴더 이름에 {2}자까지 허용합니다. 원본에서 이름을 줄이고 다시 복사하세요.</value></data>
   <data name="Pre_PathTooLong" xml:space="preserve"><value>복사되지 않음: 대상 경로의 길이가 {0}자가 됩니다. SharePoint에서는 {1}자까지 허용합니다. 폴더 이름을 줄이거나 더 얕은 위치로 복사하세요.</value></data>
   <data name="VM_ColumnNotReadable" xml:space="preserve"><value>열 &apos;{0}&apos;이(가) 복사되지 않았습니다. SharePoint에서 원본 목록에 이 열이 없다고 보고했습니다(내부 이름이 변경되었거나 열이 제거되었을 수 있음). 다른 열과 항목은 복사되었습니다.</value></data>
+  <data name="VM_ListRootUnreadable" xml:space="preserve"><value>목록 '{0}'의 폴더 주소를 읽을 수 없어 해당 항목을 복사하지 않았습니다(폴더 구조가 사라지게 됩니다).</value></data>
   <data name="Pre_CancelledByUser" xml:space="preserve"><value>복사 전 검사에서 복사가 취소되었습니다. 복사된 항목이 없습니다.</value></data>
   <data name="Pre_NotAttempted" xml:space="preserve"><value>복사되지 않음: 복사 전 검사에서 복사가 취소되었습니다.</value></data>
   <data name="Ui_PrecheckPassedLine" xml:space="preserve"><value>✓ 복사 전 검사 통과: 대상에서 파일 및 폴더 이름과 경로 {0:N0}개를 검사했습니다(시작 또는 끝의 공백, 마침표로 끝나는 이름, 255자를 초과하는 이름, 400자를 초과하는 경로).</value></data>
@@ -1867,8 +1864,8 @@
   <data name="Ui_FilterMax" xml:space="preserve"><value>최대(MB)</value></data>
   <data name="Ui_FilterAuthor" xml:space="preserve"><value>만든 사람에 다음 포함</value></data>
   <data name="Flt_Summary" xml:space="preserve"><value>일치하는 파일만: {0}.</value></data>
-  <data name="Flt_BadDate" xml:space="preserve"><value>&quot;{0}&quot;은(는) 이 컴퓨터에서 인식할 수 있는 날짜가 아니므로 해당 규칙은 적용되지 않습니다.</value></data>
-  <data name="Flt_BadSize" xml:space="preserve"><value>&quot;{0}&quot;은(는) 메가바이트 숫자가 아니므로 해당 규칙은 적용되지 않습니다.</value></data>
+  <data name="Flt_BadDate" xml:space="preserve"><value>&quot;{0}&quot;은(는) 이 컴퓨터에서 인식할 수 있는 날짜가 아닙니다.</value></data>
+  <data name="Flt_BadSize" xml:space="preserve"><value>&quot;{0}&quot;은(는) 메가바이트 숫자가 아닙니다.</value></data>
   <data name="Flt_NotIncluded" xml:space="preserve"><value>제외됨: {0}은(는) 복사할 형식이 아닙니다.</value></data>
   <data name="Flt_NoExtension" xml:space="preserve"><value>확장명 없음</value></data>
   <data name="Flt_Excluded" xml:space="preserve"><value>제외됨: {0} 파일은 복사되지 않습니다.</value></data>
@@ -1974,7 +1971,7 @@ SharePointSmartCopy.exe --list-jobs                          저장된 작업을
   <data name="Ui_ResumeCopy" xml:space="preserve"><value>다시 시작</value></data>
   <data name="Run_Paused" xml:space="preserve"><value>일시 중지됨. 다시 시작을 클릭할 때까지 새 파일을 시작하지 않습니다(전송 중인 파일은 끝까지 전송됨).</value></data>
   <data name="Run_WaitingForWindow" xml:space="preserve"><value>복사 시간대({0}~{1})를 기다리는 중입니다. 알아서 계속됩니다.</value></data>
-  <data name="Run_BadSpeed" xml:space="preserve"><value>&quot;{0}&quot;은(는) 초당 메가바이트 숫자가 아니므로 제한이 적용되지 않습니다.</value></data>
+  <data name="Run_BadSpeed" xml:space="preserve"><value>&quot;{0}&quot;은(는) 초당 메가바이트 숫자가 아닙니다.</value></data>
   <data name="Run_WindowNeedsBoth" xml:space="preserve"><value>시간대의 두 시각을 모두 입력하세요(또는 모두 비워 두세요).</value></data>
   <data name="Run_BadTime" xml:space="preserve"><value>시간대 시각은 20:00과 06:00 형식이어야 합니다.</value></data>
   <data name="Link_RowNote" xml:space="preserve"><value>링크 수정됨: 이 파일의 링크 {0:N0}개가 이제 복사본을 가리킵니다(링크 보고서 참조).</value></data>
@@ -2426,4 +2423,93 @@ Target: 복사 대상이 되는 기존 사이트의 전체 주소. 비워 두면
   <data name="Ui_SaveJobWebhookHelp" xml:space="preserve"><value>Microsoft Teams 또는 Slack의 수신 웹후크 주소는 결과를 채널에 게시합니다. 권한이나 등록이 필요하지 않습니다.</value></data>
   <data name="Ui_SaveJobWebhookHow" xml:space="preserve"><value>이 주소는 어떻게 얻나요?</value></data>
   <data name="Ui_SaveJobNotifications" xml:space="preserve"><value>알림(선택 사항)</value></data>
+  <data name="Ui_JobImport" xml:space="preserve"><value>가져오기...</value></data>
+  <data name="Dlg_FilterJson" xml:space="preserve"><value>JSON 파일 (*.json)|*.json|모든 파일 (*.*)|*.*</value></data>
+  <data name="Ui_JobImportReplace" xml:space="preserve"><value>다음 작업은 이미 있습니다:
+{0}
+
+&apos;예&apos;는 바꿉니다.  &apos;아니요&apos;는 유지하고 나머지를 가져옵니다.</value></data>
+  <data name="Ui_JobImportDone" xml:space="preserve"><value>가져온 작업: {0}</value></data>
+  <data name="Ui_JobImportSkipped" xml:space="preserve"><value>가져오지 않음:</value></data>
+  <data name="Job_ImportNotArray" xml:space="preserve"><value>파일에는 작업의 JSON 배열이 있어야 합니다.</value></data>
+  <data name="Job_ImportEntry" xml:space="preserve"><value>항목 {0}</value></data>
+  <data name="Job_ImportNoName" xml:space="preserve"><value>Name이 없습니다.</value></data>
+  <data name="Job_ImportBadUrl" xml:space="preserve"><value>SourceUrl과 TargetUrl은 페이지가 아니라 사이트의 전체 https:// 주소여야 합니다.</value></data>
+  <data name="Job_ImportNoPaths" xml:space="preserve"><value>Roots에는 SourcePath와 TargetPath가 있는 항목이 하나 이상 필요합니다.</value></data>
+  <data name="Job_ImportDuplicate" xml:space="preserve"><value>파일의 다른 항목과 이름이 같습니다.</value></data>
+  <data name="Job_ImportExists" xml:space="preserve"><value>이 이름의 작업이 이미 있습니다.</value></data>
+  <data name="Job_ImportNull" xml:space="preserve"><value>null인 값이 있습니다.</value></data>
+  <data name="Job_PathNotFound" xml:space="preserve"><value>찾을 수 없음: {0}</value></data>
+  <data name="Job_ImportBadNumber" xml:space="preserve"><value>{0}은(는) {1}에서 {2} 사이의 숫자여야 합니다.</value></data>
+  <data name="Job_ImportTwoTenants" xml:space="preserve"><value>두 사이트가 서로 다른 테넌트에 있습니다. 첫 화면에서 다중 테넌트와 두 앱 등록을 선택한 다음 다시 가져오세요.</value></data>
+  <data name="Job_PathIsPage" xml:space="preserve"><value>파일 범위에서는 사이트 페이지를 복사할 수 없습니다: {0}</value></data>
+  <data name="VM_CopyIntoItself" xml:space="preserve"><value>"{0}"을(를) 자기 자신 안으로 복사할 수 없습니다. 다른 대상을 선택하세요.</value></data>
+  <data name="Teams_Review_AllChannels" xml:space="preserve"><value>전체</value></data>
+  <data name="Teams_Result_TextFile" xml:space="preserve"><value>텍스트</value></data>
+  <data name="Teams_Res_ColStatus" xml:space="preserve"><value>상태</value></data>
+  <data name="Teams_Res_Status_Ok" xml:space="preserve"><value>완료</value></data>
+  <data name="Teams_Res_Status_Failed" xml:space="preserve"><value>실패</value></data>
+  <data name="A11y_Results" xml:space="preserve"><value>결과</value></data>
+  <data name="A11y_Flows" xml:space="preserve"><value>흐름</value></data>
+  <data name="A11y_Packages" xml:space="preserve"><value>패키지</value></data>
+  <data name="A11y_Sites" xml:space="preserve"><value>사이트</value></data>
+  <data name="A11y_Forms" xml:space="preserve"><value>양식</value></data>
+  <data name="A11y_Teams" xml:space="preserve"><value>Teams</value></data>
+  <data name="A11y_Chats" xml:space="preserve"><value>채팅</value></data>
+  <data name="A11y_Steps" xml:space="preserve"><value>단계</value></data>
+  <data name="Flows_Rep_TodoSolution" xml:space="preserve"><value>솔루션 패키지: 환경 변수의 사이트 및 목록 주소는 같은 매핑으로 다시 작성됩니다. 다른 변수 값과 연결 참조(customizations.xml)에는 여전히 원본 값이 있습니다. 가져온 후 확인하세요.</value></data>
+  <data name="Ui_JobImportTip" xml:space="preserve"><value>직접 작성했거나 내보내기로 만든 JSON 파일에서 저장된 작업을 만듭니다.</value></data>
+  <data name="Job_ImportScope" xml:space="preserve"><value>Files 범위의 작업만 직접 작성할 수 있습니다. Library 및 Site 작업은 내보내기로 만든 것이어야 합니다.</value></data>
+  <data name="Svc_Mig_TargetRemovedStopped" xml:space="preserve"><value>대상의 기존 파일이 이미 제거되었습니다. SharePoint가 이 가져오기를 완료할 수도 있습니다. 파일이 없으면 복사를 다시 실행하세요.</value></data>
+  <data name="VM_ApprovalSettingsTitle" xml:space="preserve"><value>승인 및 체크 아웃 설정</value></data>
+  <data name="Svc_Sp_NotEmptied" xml:space="preserve"><value>{0}(원본에서는 비어 있지만 대상이 빈 값을 허용하지 않음)</value></data>
+  <data name="Svc_ReplaceFailedRestored" xml:space="preserve"><value>복사에 실패하여 이전에 대상에 있던 항목을 되돌렸습니다: {0}</value></data>
+  <data name="Svc_ReplaceFailedInBin" xml:space="preserve"><value>복사에 실패했으며 이전에 대상에 있던 항목은 대상 사이트의 휴지통에 있습니다. 거기에서 복원하세요: {0}</value></data>
+  <data name="VM_SitePagesMissing" xml:space="preserve"><value>페이지가 복사되지 않았습니다. {0}의 사이트 페이지 라이브러리를 찾을 수 없거나 읽을 수 없습니다.</value></data>
+  <data name="VM_SitePagesNone" xml:space="preserve"><value>{0}에 사이트 페이지 라이브러리가 없으므로 복사할 페이지가 없습니다.</value></data>
+  <data name="Flows_Rep_TodoChildFlows" xml:space="preserve"><value>이 단계는 함께 이동되지 않는 다른 흐름을 실행하므로 여전히 원본 흐름을 가리킵니다. 각 단계에서 흐름을 다시 선택하세요: {0}</value></data>
+  <data name="Svc_Sp_ResetPermissionsFailed" xml:space="preserve"><value>사용 권한을 다시 상속하도록 만들 수 없습니다({0}): {1}</value></data>
+  <data name="Svc_Sp_RemoveRoleFailed" xml:space="preserve"><value>액세스 권한을 제거할 수 없습니다({0}): {1}</value></data>
+  <data name="Svc_Perm_TargetUnknown" xml:space="preserve"><value>대상에 고유한 사용 권한이 있는지 읽을 수 없어 그대로 두었습니다. 다시 시도하려면 다시 실행하세요.</value></data>
+  <data name="Svc_PermInheritsAgain" xml:space="preserve"><value>; 원본과 같이 사용 권한을 다시 상속함</value></data>
+  <data name="Svc_PermRemoved" xml:space="preserve"><value>; 원본에 없는 {0}개 제거됨</value></data>
+  <data name="Svc_PermKeptAccess" xml:space="preserve"><value>; 원본의 모든 항목을 일치시킬 수 없어 아무것도 제거하지 않음</value></data>
+  <data name="VM_MatchSource" xml:space="preserve"><value>원본과 일치</value></data>
+  <data name="Ui_MatchPermissions" xml:space="preserve"><value>사용 권한을 원본과 일치시키기</value></data>
+  <data name="Ui_MatchPermissionsHelp" xml:space="preserve"><value>액세스 권한을 제거하므로 기본적으로 꺼져 있습니다. 이 옵션이 없으면 복사는 액세스 권한을 추가하기만 합니다. 이 옵션을 사용하면 복사되는 라이브러리, 목록, 폴더, 파일 및 항목에서 원본이 부여하지 않는 액세스 권한도 제거되고, 원본에서 사용 권한을 상속하는 항목은 다시 상속합니다. 사용자, 그룹 또는 역할을 일치시킬 수 없으면 해당 항목에서 아무것도 제거하지 않습니다. 복사하는 계정은 액세스 권한을 유지하며, 사이트 자체의 사용 권한은 추가되기만 합니다.</value></data>
+  <data name="VM_DatesInUtcTitle" xml:space="preserve"><value>날짜</value></data>
+  <data name="VM_DatesInUtc" xml:space="preserve"><value>대상 사이트의 표준 시간대를 읽을 수 없어 날짜 {0}개가 표준 시간대 없이 기록되었습니다. 몇 시간 차이가 날 수 있습니다. 수정하려면 복사를 다시 실행하세요.</value></data>
+  <data name="Teams_OptUpdate" xml:space="preserve"><value>이전에 복사한 경우 그 이후에 추가된 항목도 복사</value></data>
+  <data name="Teams_OptUpdateTip" xml:space="preserve"><value>이전 복사본과 이름이 같은 팀 또는 이전에 복사한 채팅의 경우: 새 파일과 변경된 파일, 새 메시지와 회신, 새 구성원이 해당 복사본에 추가됩니다. 메시지 변경과 삭제는 반영되지 않습니다. 메시지가 추가되는 동안 채널 또는 채팅에 게시할 수 없습니다.</value></data>
+  <data name="Teams_FilterTeams" xml:space="preserve"><value>팀 필터링</value></data>
+  <data name="Teams_FilterChats" xml:space="preserve"><value>채팅 필터링</value></data>
+  <data name="Teams_ChannelsLoading" xml:space="preserve"><value>채널을 읽는 중...</value></data>
+  <data name="Teams_ChannelsUnreadable" xml:space="preserve"><value>채널을 읽을 수 없습니다: {0}</value></data>
+  <data name="Teams_Result_SaveReport" xml:space="preserve"><value>보고서 저장...</value></data>
+  <data name="Teams_Res_Status_Warning" xml:space="preserve"><value>경고</value></data>
+  <data name="Teams_Res_Status_Info" xml:space="preserve"><value>정보</value></data>
+  <data name="Svc_Sp_AttachmentsNotCopied" xml:space="preserve"><value>복사되지 않은 첨부 파일: {0}</value></data>
+  <data name="VM_AssessmentCanceled" xml:space="preserve"><value>평가가 취소되었습니다. 아무것도 저장되지 않았습니다.</value></data>
+  <data name="VM_SharedTarget" xml:space="preserve"><value>{0}이(가) 같은 대상 사이트({1})로 복사됩니다. 이름이 같은 라이브러리와 목록은 그곳에서 합쳐집니다.</value></data>
+  <data name="Job_CheckSourceGone" xml:space="preserve"><value>{0}: 원본에서 찾을 수 없음({1})</value></data>
+  <data name="Job_CheckTargetGone" xml:space="preserve"><value>{0}: 대상 폴더를 찾을 수 없음({1})</value></data>
+  <data name="Job_CliUsageSeveral" xml:space="preserve"><value>SharePointSmartCopy.exe --run-jobs "job 1" "job 2" ...   저장된 작업 여러 개를 차례로 실행하고 그중 가장 나쁜 코드로 종료합니다</value></data>
+  <data name="Job_CliUsageCheck" xml:space="preserve"><value>SharePointSmartCopy.exe --check-job "job name"   복사하지 않고 저장된 작업이 지정하는 모든 항목을 조회합니다</value></data>
+  <data name="Job_CheckOk" xml:space="preserve"><value>확인됨: 모두 찾았습니다.</value></data>
+  <data name="Ui_JobsStarted" xml:space="preserve"><value>작업 {0}개를 백그라운드에서 차례로 시작했습니다. 결과는 기록에 표시됩니다.</value></data>
+  <data name="Ui_JobChecking" xml:space="preserve"><value>"{0}" 확인 중({1}/{2})...</value></data>
+  <data name="Ui_JobCheckNoAnswer" xml:space="preserve"><value>확인이 응답 없이 끝났습니다.</value></data>
+  <data name="Ui_JobChecked" xml:space="preserve"><value>확인한 작업: {0}. 문제 있음: {1}.</value></data>
+  <data name="Ui_JobExported" xml:space="preserve"><value>내보낸 작업: {0}({1})</value></data>
+  <data name="Ui_JobsDeleteConfirm" xml:space="preserve"><value>저장된 작업 {0}개(및 일정)를 삭제하시겠습니까?
+
+{1}</value></data>
+  <data name="Ui_JobExport" xml:space="preserve"><value>내보내기...</value></data>
+  <data name="Ui_JobExportTip" xml:space="preserve"><value>선택한 작업을 다른 PC용 또는 백업으로 JSON 파일에 저장합니다. 웹후크 주소는 제외됩니다.</value></data>
+  <data name="Ui_JobCheck" xml:space="preserve"><value>확인</value></data>
+  <data name="Ui_JobCheckTip" xml:space="preserve"><value>로그인하여 선택한 작업의 사이트, 라이브러리 및 폴더를 조회합니다. 아무것도 복사되지 않습니다.</value></data>
+  <data name="A11y_Columns" xml:space="preserve"><value>열</value></data>
+  <data name="A11y_People" xml:space="preserve"><value>사용자 매핑</value></data>
+  <data name="A11y_Names" xml:space="preserve"><value>이름</value></data>
+  <data name="A11y_Selected" xml:space="preserve"><value>선택한 항목</value></data>
 </root>

@@ -12,6 +12,7 @@ public partial class SharePointNode : ObservableObject
     [ObservableProperty] private string _driveId = string.Empty;
     [ObservableProperty] private string _siteId = string.Empty;
     [ObservableProperty] private string _siteUrl = string.Empty;
+    public override string ToString() => Name;   // what a screen reader calls the row
     [ObservableProperty] private NodeType _type;
     [ObservableProperty] private long? _size;
     [ObservableProperty] private string? _webUrl;

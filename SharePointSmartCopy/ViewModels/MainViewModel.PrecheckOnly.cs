@@ -28,6 +28,7 @@ public partial class MainViewModel
     [RelayCommand(CanExecute = nameof(CanRunPrecheck))]
     private async Task RunPrecheckAsync()
     {
+        if (CopyOptionsProblem is { Length: > 0 } unreadable) { CheckNowStatus = unreadable; return; }
         IsCheckingNow = true;
         CheckNowStatus = Loc.T("VM_CheckNowRunning");
         var scratch = new ObservableCollection<CopyResult>();   // the scan adds a row per file; they are not the report's rows

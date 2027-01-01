@@ -45,12 +45,12 @@
             </Grid.ColumnDefinitions>
             <StackPanel Grid.Column="0">
                 <TextBlock Text="{loc:Loc Ui_SourceEmailDomain}" Style="{StaticResource FieldLabel}"/>
-                <TextBox x:Name="SourceDomainBox" FlowDirection="LeftToRight" Tag="contoso.com"
+                <TextBox AutomationProperties.Name="{loc:Loc Ui_SourceEmailDomain}" x:Name="SourceDomainBox" FlowDirection="LeftToRight" Tag="contoso.com"
                          Style="{StaticResource WatermarkTextBox}" TextChanged="Input_Changed"/>
             </StackPanel>
             <StackPanel Grid.Column="2">
                 <TextBlock Text="{loc:Loc Ui_TargetEmailDomain}" Style="{StaticResource FieldLabel}"/>
-                <TextBox x:Name="TargetDomainBox" FlowDirection="LeftToRight" Tag="fabrikam.com"
+                <TextBox AutomationProperties.Name="{loc:Loc Ui_TargetEmailDomain}" x:Name="TargetDomainBox" FlowDirection="LeftToRight" Tag="fabrikam.com"
                          Style="{StaticResource WatermarkTextBox}" TextChanged="Input_Changed"/>
             </StackPanel>
         </Grid>
@@ -74,7 +74,7 @@
         </WrapPanel>
 
         <!-- Emails and group names are always left-to-right, even in right-to-left languages. -->
-        <DataGrid x:Name="MappingGrid" Grid.Row="4" FlowDirection="LeftToRight"
+        <DataGrid AutomationProperties.Name="{loc:Loc A11y_People}" x:Name="MappingGrid" Grid.Row="4" FlowDirection="LeftToRight"
                   AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False"
                   SelectionMode="Extended" SelectionUnit="FullRow" HeadersVisibility="Column"
                   GridLinesVisibility="Horizontal" RowHeight="28"

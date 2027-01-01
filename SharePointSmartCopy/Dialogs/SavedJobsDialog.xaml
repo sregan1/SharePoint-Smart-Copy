@@ -21,7 +21,7 @@
         </StackPanel>
 
         <ListBox x:Name="JobList" Grid.Row="1" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderLightBrush}"
-                 AutomationProperties.Name="{loc:Loc Ui_SavedJobs}" SelectionChanged="JobList_SelectionChanged"
+                 AutomationProperties.Name="{loc:Loc Ui_SavedJobs}" SelectionChanged="JobList_SelectionChanged" SelectionMode="Extended"
                  ScrollViewer.HorizontalScrollBarVisibility="Disabled">
             <ListBox.ItemTemplate>
                 <DataTemplate>
@@ -57,6 +57,21 @@
                                 </Style>
                             </TextBlock.Style>
                         </TextBlock>
+                        <TextBlock Text="{Binding CheckText}" FontSize="12" TextWrapping="Wrap">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding CheckFailed}" Value="True">
+                                            <Setter Property="Foreground" Value="{DynamicResource DangerBrush}"/>
+                                        </DataTrigger>
+                                        <Trigger Property="Text" Value="">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                        </Trigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
                     </StackPanel>
                 </DataTemplate>
             </ListBox.ItemTemplate>
@@ -73,8 +88,11 @@
                 <Button Content="{loc:Loc Ui_Close}" Style="{StaticResource SecondaryBtn}" IsCancel="True" Click="Close_Click"/>
             </StackPanel>
             <WrapPanel DockPanel.Dock="Left">
+                <Button Content="{loc:Loc Ui_JobImport}" Style="{StaticResource SecondaryBtn}" Margin="0,0,8,6" Click="Import_Click" ToolTip="{loc:Loc Ui_JobImportTip}"/>
+                <Button x:Name="ExportBtn" Content="{loc:Loc Ui_JobExport}" Style="{StaticResource SecondaryBtn}" Margin="0,0,8,6" Click="Export_Click" ToolTip="{loc:Loc Ui_JobExportTip}"/>
                 <Button x:Name="OpenBtn" Content="{loc:Loc Ui_JobOpen}" Style="{StaticResource PrimaryBtn}" Margin="0,0,8,6" Click="Open_Click" ToolTip="{loc:Loc Ui_JobOpenTip}"/>
                 <Button x:Name="RunBtn" Content="{loc:Loc Ui_JobRunNow}" Style="{StaticResource SecondaryBtn}" Margin="0,0,8,6" Click="RunNow_Click" ToolTip="{loc:Loc Ui_JobRunNowTip}"/>
+                <Button x:Name="CheckBtn" Content="{loc:Loc Ui_JobCheck}" Style="{StaticResource SecondaryBtn}" Margin="0,0,8,6" Click="Check_Click" ToolTip="{loc:Loc Ui_JobCheckTip}"/>
                 <Button x:Name="ScheduleBtn" Content="{loc:Loc Ui_JobSchedule}" Style="{StaticResource SecondaryBtn}" Margin="0,0,8,6" Click="Schedule_Click"/>
                 <Button x:Name="Unschedule" Content="{loc:Loc Ui_JobUnschedule}" Style="{StaticResource SecondaryBtn}" Margin="0,0,8,6" Click="Unschedule_Click"/>
                 <Button x:Name="NotifyBtn" Content="{loc:Loc Ui_JobNotifications}" Style="{StaticResource SecondaryBtn}" Margin="0,0,8,6" Click="Notify_Click" ToolTip="{loc:Loc Ui_SaveJobNotifications}"/>

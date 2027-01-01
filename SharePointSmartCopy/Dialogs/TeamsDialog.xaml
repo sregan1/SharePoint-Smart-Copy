@@ -226,6 +226,8 @@
                             <WrapPanel Margin="0,6,0,0">
                                 <Button Style="{StaticResource LinkBtn}" Content="{loc:Loc Teams_SelectAll}" Click="SelectAll_Click"/>
                                 <Button Style="{StaticResource LinkBtn}" Content="{loc:Loc Teams_ClearSelection}" Click="ClearSelection_Click" Margin="8,0,0,0"/>
+                                <TextBox x:Name="TeamFilterBox" Style="{StaticResource WatermarkTextBox}" Tag="{loc:Loc Teams_FilterTeams}" Width="220" Margin="16,0,0,0"
+                                         TextChanged="TeamFilter_TextChanged" AutomationProperties.Name="{loc:Loc Teams_FilterTeams}"/>
                                 <TextBlock x:Name="SelectionCount" VerticalAlignment="Center" Margin="16,0,0,0" FontWeight="SemiBold"/>
                             </WrapPanel>
                         </StackPanel>
@@ -234,7 +236,7 @@
                                 AutomationProperties.HelpText="{loc:Loc Teams_Choose_ReloadTip}"/>
                     </Grid>
                 </Border>
-                <TreeView x:Name="Tree" Grid.Row="1" Background="{DynamicResource SurfaceBrush}"
+                <TreeView AutomationProperties.Name="{loc:Loc A11y_Teams}" x:Name="Tree" Grid.Row="1" Background="{DynamicResource SurfaceBrush}"
                           BorderBrush="{DynamicResource BorderLightBrush}"/>
             </Grid>
 
@@ -299,9 +301,11 @@
                     <WrapPanel Grid.Row="0" Margin="0,0,0,6">
                         <Button Style="{StaticResource LinkBtn}" Content="{loc:Loc Teams_Chats_SelectAll}" Click="ChatSelectAll_Click"/>
                         <Button Style="{StaticResource LinkBtn}" Content="{loc:Loc Teams_Chats_Clear}" Click="ChatClear_Click" Margin="8,0,0,0"/>
+                        <TextBox x:Name="ChatFilterBox" Style="{StaticResource WatermarkTextBox}" Tag="{loc:Loc Teams_FilterChats}" Width="220" Margin="16,0,0,0"
+                                 TextChanged="ChatFilter_TextChanged" AutomationProperties.Name="{loc:Loc Teams_FilterChats}"/>
                         <TextBlock x:Name="ChatSelectionCount" VerticalAlignment="Center" Margin="16,0,0,0" FontWeight="SemiBold"/>
                     </WrapPanel>
-                    <TreeView x:Name="ChatTree" Grid.Row="1" Background="{DynamicResource SurfaceBrush}"
+                    <TreeView AutomationProperties.Name="{loc:Loc A11y_Chats}" x:Name="ChatTree" Grid.Row="1" Background="{DynamicResource SurfaceBrush}"
                               BorderBrush="{DynamicResource BorderLightBrush}"/>
                 </Grid>
             </Grid>
@@ -314,7 +318,7 @@
                         <StackPanel>
                             <StackPanel x:Name="TeamOptions">
                                 <TextBlock Text="{loc:Loc Teams_NewName}" Style="{StaticResource SectionHeader}"/>
-                                <TextBox x:Name="NewNameBox" Width="460" HorizontalAlignment="Left" Margin="0,6,0,0" TextChanged="NewNameBox_TextChanged"/>
+                                <TextBox AutomationProperties.Name="{loc:Loc Teams_NewName}" x:Name="NewNameBox" Width="460" HorizontalAlignment="Left" Margin="0,6,0,0" TextChanged="NewNameBox_TextChanged"/>
                                 <TextBlock Text="{loc:Loc Teams_NewNameHint}" TextWrapping="Wrap" Margin="0,4,0,0" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
                                 <TextBlock Text="{loc:Loc Teams_WhatToCopy}" Style="{StaticResource SectionHeader}" Margin="0,16,0,0"/>
                                 <CheckBox x:Name="OptSettings" Content="{loc:Loc Teams_OptSettings}" IsChecked="True" Margin="0,6,0,0"/>
@@ -326,6 +330,10 @@
                                            Foreground="{DynamicResource TextSecondaryBrush}"/>
                             </StackPanel>
                             <TextBlock x:Name="ChatOptionsText" TextWrapping="Wrap" Text="{loc:Loc Teams_ChatOptionsInfo}"/>
+                            <CheckBox AutomationProperties.Name="{loc:Loc Teams_OptUpdate}" x:Name="OptUpdate" ToolTip="{loc:Loc Teams_OptUpdateTip}" Margin="0,12,0,0">
+                                <TextBlock TextWrapping="Wrap" Text="{loc:Loc Teams_OptUpdate}"/>
+                            </CheckBox>
+                            <TextBlock Text="{loc:Loc Teams_OptUpdateTip}" TextWrapping="Wrap" Margin="22,2,0,0" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
                         </StackPanel>
                     </Border>
                 </StackPanel>
@@ -337,7 +345,7 @@
                     <Border Style="{StaticResource Card}">
                         <TextBlock x:Name="ReviewText" TextWrapping="Wrap"/>
                     </Border>
-                    <DataGrid x:Name="ReviewNames" Margin="0,12,0,0" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False"
+                    <DataGrid AutomationProperties.Name="{loc:Loc A11y_Names}" x:Name="ReviewNames" Margin="0,12,0,0" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False"
                               HeadersVisibility="Column" GridLinesVisibility="Horizontal" MaxHeight="260" SelectionUnit="Cell"
                               Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderLightBrush}" CellEditEnding="ReviewNames_CellEditEnding">
                         <DataGrid.Columns>
@@ -357,7 +365,7 @@
             </ScrollViewer>
 
             <!-- Step 5: copying -->
-            <TextBox x:Name="LogBox" Visibility="{Binding CurrentStep, Converter={StaticResource EqToVis}, ConverterParameter=5}"
+            <TextBox AutomationProperties.Name="{loc:Loc Ui_Activity}" x:Name="LogBox" Visibility="{Binding CurrentStep, Converter={StaticResource EqToVis}, ConverterParameter=5}"
                      IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" FontFamily="Consolas" FontSize="12"/>
 
             <!-- Step 6: results, like the Files report: outcome banner, number tiles, a status line per part -->
@@ -404,9 +412,10 @@
 
                 <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,4,0,8">
                     <Button Style="{StaticResource SecondaryBtn}" Content="{loc:Loc Teams_Result_CopyReport}" Click="CopyReport_Click"/>
+                    <Button Style="{StaticResource SecondaryBtn}" Content="{loc:Loc Teams_Result_SaveReport}" Click="SaveReport_Click" Margin="8,0,0,0"/>
                 </StackPanel>
 
-                <DataGrid x:Name="ResultRows" Grid.Row="3" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False"
+                <DataGrid AutomationProperties.Name="{loc:Loc A11y_Results}" x:Name="ResultRows" Grid.Row="3" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False"
                           HeadersVisibility="Column" GridLinesVisibility="Horizontal" SelectionMode="Single"
                           Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderLightBrush}">
                     <DataGrid.Columns>

@@ -686,7 +686,6 @@
   <data name="Ui_SkippedCount" xml:space="preserve"><value>Ignorés ({0})</value></data>
   <data name="Res_UpToDate" xml:space="preserve"><value>À jour</value></data>
   <data name="Svc_Perm_UniqueUnknown" xml:space="preserve"><value>Impossible de lire si la source possède ses propres autorisations (limitation ou erreur d&apos;accès) — les autorisations n&apos;ont pas été copiées pour cet élément. Relancez pour réessayer.</value></data>
-  <data name="Svc_Mig_TargetRemovedPrepFailed" xml:space="preserve"><value>Le fichier cible existant a été supprimé pour le remplacement, mais la nouvelle copie n&apos;a pas pu être téléversée ({0}). Le fichier est actuellement absent de la cible — relancez la copie pour le restaurer.</value></data>
   <data name="Svc_Mig_LibraryGroupFailed" xml:space="preserve"><value>Une bibliothèque cible a échoué ({0}). Ses fichiers sont marqués comme échoués ; les autres bibliothèques continuent.</value></data>
   <data name="Svc_Mig_SourceChangedRestart" xml:space="preserve"><value>{0}{1} : le fichier source a changé pendant son téléchargement — le téléchargement est relancé depuis le début.</value></data>
   <data name="Svc_Sp_MigrationJobStalled" xml:space="preserve"><value>SharePoint n&apos;a signalé aucune progression pour cette importation depuis {0} minutes ; elle a donc été abandonnée. Ses fichiers sont marqués comme échoués ; relancez la copie pour les réessayer.</value></data>
@@ -1215,7 +1214,6 @@ Une nouvelle copie crée un second exemplaire de chacun. Continuer ?</value></da
   <data name="Flows_Rep_TodoHeader" xml:space="preserve"><value>À faire après l&apos;importation</value></data>
   <data name="Flows_Rep_TodoImport" xml:space="preserve"><value>Importez chaque package corrigé dans l&apos;environnement cible et recréez les connexions (elles ne sont jamais copiées).</value></data>
   <data name="Flows_Rep_TodoReview" xml:space="preserve"><value>{0} : {1}.</value></data>
-  <data name="Flows_Rep_TodoSolution" xml:space="preserve"><value>Packages de solution : seules les définitions de flux ont été réécrites. Les valeurs de variables d&apos;environnement et les références de connexion de la solution (customizations.xml) contiennent toujours les valeurs source ; définissez-les après l&apos;importation.</value></data>
   <data name="Flows_Rep_TodoOwners" xml:space="preserve"><value>Les propriétaires de flux et les utilisateurs en exécution seule ne font pas partie du package ; partagez les flux avec les bonnes personnes après l&apos;importation.</value></data>
   <data name="Flows_Rep_NoChanges" xml:space="preserve"><value>Aucune modification (rien dans le mappage ne correspondait).</value></data>
   <data name="Flows_Rep_Replacements" xml:space="preserve"><value>{0} remplacements</value></data>
@@ -1812,7 +1810,6 @@ Annuler : revenir en arrière</value></data>
   <data name="Teams_SummaryMessages" xml:space="preserve"><value>Messages : {0} importés, {1} déjà présents, {2} en échec ; {3} publiés en votre nom car l'auteur n'a pas de correspondance dans la cible.</value></data>
   <data name="Teams_Target" xml:space="preserve"><value>La copie sera créée dans le compte avec lequel vous êtes connecté ({0}).</value></data>
   <data name="Teams_TargetOtherTenant" xml:space="preserve"><value>La copie sera créée dans le tenant cible, en tant que {0}. Les personnes sont associées aux comptes cibles par leur e-mail, selon votre mappage d'identités.</value></data>
-  <data name="Teams_UnresolvedPeople" xml:space="preserve"><value>{0} personnes n'ont pas de correspondance dans la cible et ont été exclues. Mappez-les sous Mappage d'identités et relancez la copie :</value></data>
   <data name="Teams_Warn_Channel" xml:space="preserve"><value>Le canal {0} n'a pas été créé : {1}</value></data>
   <data name="Teams_Warn_ChannelMembers" xml:space="preserve"><value>Impossible de lire les membres de {0} : {1}</value></data>
   <data name="Teams_Warn_FilesFailed" xml:space="preserve"><value>{0} : {1} fichiers n'ont pas pu être copiés. Relancez la copie pour réessayer.</value></data>
@@ -1820,7 +1817,6 @@ Annuler : revenir en arrière</value></data>
   <data name="Teams_Warn_MessagesFailed" xml:space="preserve"><value>{0} : {1} messages n'ont pas pu être importés. Relancez la copie pour les réessayer.</value></data>
   <data name="Teams_Warn_NoSourceFiles" xml:space="preserve"><value>{0} : le dossier de fichiers source est indisponible ; ses fichiers n'ont donc pas été copiés.</value></data>
   <data name="Teams_Warn_NoTargetFiles" xml:space="preserve"><value>{0} : le nouveau dossier de fichiers n'est pas encore prêt ; ses fichiers n'ont donc pas été copiés. Relancez la copie pour réessayer.</value></data>
-  <data name="Teams_Warnings" xml:space="preserve"><value>{0} avertissements :</value></data>
   <data name="Teams_WhatToCopy" xml:space="preserve"><value>Éléments à copier</value></data>
   <data name="Tool_CopyForAdmin" xml:space="preserve"><value>Copier ce message pour votre administrateur</value></data>
   <data name="Tool_CopyForAdminHint" xml:space="preserve"><value>Faites un clic droit pour copier ce message et l'envoyer à votre administrateur.</value></data>
@@ -1834,6 +1830,7 @@ Annuler : revenir en arrière</value></data>
   <data name="Pre_NameTooLong" xml:space="preserve"><value>Non copié : le nom « {0} » comporte {1} caractères ; SharePoint autorise {2} caractères par nom de fichier ou de dossier. Raccourcissez-le à la source et copiez à nouveau.</value></data>
   <data name="Pre_PathTooLong" xml:space="preserve"><value>Non copié : le chemin de destination ferait {0} caractères ; SharePoint en autorise {1}. Raccourcissez les noms de dossiers ou copiez vers un emplacement moins profond.</value></data>
   <data name="VM_ColumnNotReadable" xml:space="preserve"><value>La colonne « {0} » n&apos;a pas été copiée : SharePoint a indiqué qu&apos;elle n&apos;existe pas dans la liste source (son nom interne a peut-être changé ou la colonne a été supprimée). Les autres colonnes et les éléments ont été copiés.</value></data>
+  <data name="VM_ListRootUnreadable" xml:space="preserve"><value>Impossible de lire l'adresse du dossier de la liste '{0}', ses éléments n'ont donc pas été copiés (ils auraient perdu leurs dossiers).</value></data>
   <data name="Pre_CancelledByUser" xml:space="preserve"><value>Copie annulée lors de la vérification préalable à la copie. Rien n&apos;a été copié.</value></data>
   <data name="Pre_NotAttempted" xml:space="preserve"><value>Non copié : la copie a été annulée lors de la vérification préalable à la copie.</value></data>
   <data name="Ui_PrecheckPassedLine" xml:space="preserve"><value>✓ Vérification préalable à la copie réussie : {0:N0} nom(s) et chemin(s) de fichiers et de dossiers vérifiés à la destination (espaces au début ou à la fin, noms se terminant par un point, noms de plus de 255 caractères et chemins de plus de 400 caractères).</value></data>
@@ -1867,8 +1864,8 @@ Annuler : revenir en arrière</value></data>
   <data name="Ui_FilterMax" xml:space="preserve"><value>Au plus (Mo)</value></data>
   <data name="Ui_FilterAuthor" xml:space="preserve"><value>Créé par contient</value></data>
   <data name="Flt_Summary" xml:space="preserve"><value>Uniquement les fichiers correspondants : {0}.</value></data>
-  <data name="Flt_BadDate" xml:space="preserve"><value>« {0} » n&apos;est pas une date reconnue par cet ordinateur ; cette règle n&apos;est donc pas appliquée.</value></data>
-  <data name="Flt_BadSize" xml:space="preserve"><value>« {0} » n&apos;est pas un nombre de mégaoctets ; cette règle n&apos;est donc pas appliquée.</value></data>
+  <data name="Flt_BadDate" xml:space="preserve"><value>« {0} » n&apos;est pas une date reconnue par cet ordinateur.</value></data>
+  <data name="Flt_BadSize" xml:space="preserve"><value>« {0} » n&apos;est pas un nombre de mégaoctets.</value></data>
   <data name="Flt_NotIncluded" xml:space="preserve"><value>Exclu : {0} ne fait pas partie des types à copier.</value></data>
   <data name="Flt_NoExtension" xml:space="preserve"><value>aucune extension</value></data>
   <data name="Flt_Excluded" xml:space="preserve"><value>Exclu : les fichiers {0} ne sont pas copiés.</value></data>
@@ -1974,7 +1971,7 @@ Codes de sortie : 0 terminé, aucun échec ; 1 terminé, certains éléments ont
   <data name="Ui_ResumeCopy" xml:space="preserve"><value>Reprendre</value></data>
   <data name="Run_Paused" xml:space="preserve"><value>En pause. Aucun nouveau fichier n&apos;est démarré tant que vous ne cliquez pas sur Reprendre (un fichier en cours d&apos;envoi se termine).</value></data>
   <data name="Run_WaitingForWindow" xml:space="preserve"><value>En attente de la plage de copie ({0} à {1}). Elle reprendra d&apos;elle-même.</value></data>
-  <data name="Run_BadSpeed" xml:space="preserve"><value>« {0} » n&apos;est pas un nombre de mégaoctets par seconde ; aucune limite n&apos;est donc appliquée.</value></data>
+  <data name="Run_BadSpeed" xml:space="preserve"><value>« {0} » n&apos;est pas un nombre de mégaoctets par seconde.</value></data>
   <data name="Run_WindowNeedsBoth" xml:space="preserve"><value>Renseignez les deux heures de la plage (ou aucune).</value></data>
   <data name="Run_BadTime" xml:space="preserve"><value>Les heures de la plage doivent ressembler à 20:00 et 06:00.</value></data>
   <data name="Link_RowNote" xml:space="preserve"><value>Liens corrigés : {0:N0} lien(s) de ce fichier pointent maintenant vers la copie (voir le rapport des liens).</value></data>
@@ -2426,4 +2423,93 @@ Enregistrer le modèle écrit un fichier avec cette structure comme point de dé
   <data name="Ui_SaveJobWebhookHelp" xml:space="preserve"><value>Une adresse de webhook entrant Microsoft Teams ou Slack publie le résultat dans un canal. Elle ne demande aucune autorisation ni inscription.</value></data>
   <data name="Ui_SaveJobWebhookHow" xml:space="preserve"><value>Comment obtenir cette adresse ?</value></data>
   <data name="Ui_SaveJobNotifications" xml:space="preserve"><value>Notifications (facultatif)</value></data>
+  <data name="Ui_JobImport" xml:space="preserve"><value>Importer...</value></data>
+  <data name="Dlg_FilterJson" xml:space="preserve"><value>Fichiers JSON (*.json)|*.json|Tous les fichiers (*.*)|*.*</value></data>
+  <data name="Ui_JobImportReplace" xml:space="preserve"><value>Ces travaux existent déjà :
+{0}
+
+Oui les remplace.  Non les conserve et importe les autres.</value></data>
+  <data name="Ui_JobImportDone" xml:space="preserve"><value>Travaux importés : {0}</value></data>
+  <data name="Ui_JobImportSkipped" xml:space="preserve"><value>Non importés :</value></data>
+  <data name="Job_ImportNotArray" xml:space="preserve"><value>Le fichier doit contenir un tableau JSON de travaux.</value></data>
+  <data name="Job_ImportEntry" xml:space="preserve"><value>Entrée {0}</value></data>
+  <data name="Job_ImportNoName" xml:space="preserve"><value>Name est absent.</value></data>
+  <data name="Job_ImportBadUrl" xml:space="preserve"><value>SourceUrl et TargetUrl doivent être l'adresse https:// complète d'un site, pas d'une page.</value></data>
+  <data name="Job_ImportNoPaths" xml:space="preserve"><value>Roots doit contenir au moins un élément, chacun avec SourcePath et TargetPath.</value></data>
+  <data name="Job_ImportDuplicate" xml:space="preserve"><value>Une autre entrée du fichier porte le même nom.</value></data>
+  <data name="Job_ImportExists" xml:space="preserve"><value>Un travail portant ce nom existe déjà.</value></data>
+  <data name="Job_ImportNull" xml:space="preserve"><value>Une valeur est null.</value></data>
+  <data name="Job_PathNotFound" xml:space="preserve"><value>Introuvable : {0}</value></data>
+  <data name="Job_ImportBadNumber" xml:space="preserve"><value>{0} doit être un nombre de {1} à {2}.</value></data>
+  <data name="Job_ImportTwoTenants" xml:space="preserve"><value>Les deux sites sont dans des locataires différents. Choisissez le mode multilocataire et les deux inscriptions d'application sur le premier écran, puis importez de nouveau.</value></data>
+  <data name="Job_PathIsPage" xml:space="preserve"><value>Les pages de site ne peuvent pas être copiées dans l'étendue Fichiers : {0}</value></data>
+  <data name="VM_CopyIntoItself" xml:space="preserve"><value>« {0} » ne peut pas être copié dans lui-même. Choisissez une autre destination.</value></data>
+  <data name="Teams_Review_AllChannels" xml:space="preserve"><value>Tous</value></data>
+  <data name="Teams_Result_TextFile" xml:space="preserve"><value>Texte</value></data>
+  <data name="Teams_Res_ColStatus" xml:space="preserve"><value>Statut</value></data>
+  <data name="Teams_Res_Status_Ok" xml:space="preserve"><value>Terminé</value></data>
+  <data name="Teams_Res_Status_Failed" xml:space="preserve"><value>Échoués</value></data>
+  <data name="A11y_Results" xml:space="preserve"><value>Résultats</value></data>
+  <data name="A11y_Flows" xml:space="preserve"><value>Flux</value></data>
+  <data name="A11y_Packages" xml:space="preserve"><value>Packages</value></data>
+  <data name="A11y_Sites" xml:space="preserve"><value>Sites</value></data>
+  <data name="A11y_Forms" xml:space="preserve"><value>Formulaires</value></data>
+  <data name="A11y_Teams" xml:space="preserve"><value>Teams</value></data>
+  <data name="A11y_Chats" xml:space="preserve"><value>Conversations</value></data>
+  <data name="A11y_Steps" xml:space="preserve"><value>Étapes</value></data>
+  <data name="Flows_Rep_TodoSolution" xml:space="preserve"><value>Packages de solution : les adresses de sites et de listes dans les variables d'environnement sont réécrites avec le même mappage ; les autres valeurs de variables et les références de connexion (customizations.xml) contiennent toujours les valeurs source. Vérifiez-les après l'importation.</value></data>
+  <data name="Ui_JobImportTip" xml:space="preserve"><value>Crée des travaux enregistrés à partir d'un fichier JSON, écrit à la main ou produit avec Exporter.</value></data>
+  <data name="Job_ImportScope" xml:space="preserve"><value>Seul un travail de l'étendue Files peut être écrit à la main. Les travaux Library et Site doivent provenir d'Exporter.</value></data>
+  <data name="Svc_Mig_TargetRemovedStopped" xml:space="preserve"><value>Le fichier existant sur la cible a déjà été supprimé. SharePoint peut encore terminer cette importation ; relancez la copie si le fichier est absent.</value></data>
+  <data name="VM_ApprovalSettingsTitle" xml:space="preserve"><value>Paramètres d'approbation et d'extraction</value></data>
+  <data name="Svc_Sp_NotEmptied" xml:space="preserve"><value>{0} (vide à la source, mais la cible n'accepte pas de valeur vide)</value></data>
+  <data name="Svc_ReplaceFailedRestored" xml:space="preserve"><value>La copie a échoué ; l'élément qui se trouvait sur la cible a été rétabli : {0}</value></data>
+  <data name="Svc_ReplaceFailedInBin" xml:space="preserve"><value>La copie a échoué et l'élément qui se trouvait sur la cible est dans la corbeille du site cible ; restaurez-le à partir de là : {0}</value></data>
+  <data name="VM_SitePagesMissing" xml:space="preserve"><value>Aucune page n'a été copiée : la bibliothèque Pages du site de {0} est introuvable ou n'a pas pu être lue.</value></data>
+  <data name="VM_SitePagesNone" xml:space="preserve"><value>{0} n'a pas de bibliothèque Pages du site ; il n'y a donc aucune page à copier.</value></data>
+  <data name="Flows_Rep_TodoChildFlows" xml:space="preserve"><value>Ces étapes exécutent un autre flux qui n'est pas déplacé avec elles ; elles pointent donc toujours vers le flux source. Choisissez à nouveau le flux dans chaque étape : {0}</value></data>
+  <data name="Svc_Sp_ResetPermissionsFailed" xml:space="preserve"><value>Impossible de rétablir l'héritage des autorisations ({0}) : {1}</value></data>
+  <data name="Svc_Sp_RemoveRoleFailed" xml:space="preserve"><value>Impossible de retirer l'accès ({0}) : {1}</value></data>
+  <data name="Svc_Perm_TargetUnknown" xml:space="preserve"><value>Impossible de savoir si la cible a ses propres autorisations ; elles ont été laissées telles quelles. Relancez pour réessayer.</value></data>
+  <data name="Svc_PermInheritsAgain" xml:space="preserve"><value>; hérite à nouveau de ses autorisations, comme à la source</value></data>
+  <data name="Svc_PermRemoved" xml:space="preserve"><value>; {0} retirés que la source n'a pas</value></data>
+  <data name="Svc_PermKeptAccess" xml:space="preserve"><value>; rien n'a été retiré, car tout n'a pas pu être mis en correspondance à la source</value></data>
+  <data name="VM_MatchSource" xml:space="preserve"><value>Comme la source</value></data>
+  <data name="Ui_MatchPermissions" xml:space="preserve"><value>Rendre les autorisations identiques à la source</value></data>
+  <data name="Ui_MatchPermissionsHelp" xml:space="preserve"><value>Désactivé par défaut, car cela retire des accès. Sans cette option, une copie ne fait qu'ajouter des accès. Avec elle, les bibliothèques, listes, dossiers, fichiers et éléments copiés perdent aussi les accès que la source ne donne pas, et ce qui hérite de ses autorisations à la source en hérite à nouveau. Si une personne, un groupe ou un rôle ne peut pas être mis en correspondance, rien n'est retiré de cet élément. Le compte qui copie garde son accès, et les autorisations du site lui-même sont seulement complétées.</value></data>
+  <data name="VM_DatesInUtcTitle" xml:space="preserve"><value>Dates</value></data>
+  <data name="VM_DatesInUtc" xml:space="preserve"><value>{0} dates ont été écrites sans le fuseau horaire du site cible, car il n'a pas pu être lu. Elles peuvent être décalées de quelques heures. Relancez la copie pour les corriger.</value></data>
+  <data name="Teams_OptUpdate" xml:space="preserve"><value>Si déjà copié, copier aussi ce qui a été ajouté depuis</value></data>
+  <data name="Teams_OptUpdateTip" xml:space="preserve"><value>Pour une équipe portant le même nom qu'une copie antérieure, ou une conversation déjà copiée : les fichiers nouveaux et modifiés, les nouveaux messages et réponses et les nouveaux membres sont ajoutés à cette copie. Les modifications de messages et les suppressions ne sont pas reprises. Un canal ou une conversation est fermé à la publication pendant l'ajout des messages.</value></data>
+  <data name="Teams_FilterTeams" xml:space="preserve"><value>Filtrer les équipes</value></data>
+  <data name="Teams_FilterChats" xml:space="preserve"><value>Filtrer les conversations</value></data>
+  <data name="Teams_ChannelsLoading" xml:space="preserve"><value>Lecture des canaux...</value></data>
+  <data name="Teams_ChannelsUnreadable" xml:space="preserve"><value>Impossible de lire les canaux : {0}</value></data>
+  <data name="Teams_Result_SaveReport" xml:space="preserve"><value>Enregistrer le rapport...</value></data>
+  <data name="Teams_Res_Status_Warning" xml:space="preserve"><value>Avertissement</value></data>
+  <data name="Teams_Res_Status_Info" xml:space="preserve"><value>Information</value></data>
+  <data name="Svc_Sp_AttachmentsNotCopied" xml:space="preserve"><value>Pièces jointes non copiées : {0}</value></data>
+  <data name="VM_AssessmentCanceled" xml:space="preserve"><value>L'évaluation a été annulée. Rien n'a été enregistré.</value></data>
+  <data name="VM_SharedTarget" xml:space="preserve"><value>{0} vont dans le même site cible ({1}). Les bibliothèques et listes de même nom y sont réunies.</value></data>
+  <data name="Job_CheckSourceGone" xml:space="preserve"><value>{0} : introuvable à la source ({1})</value></data>
+  <data name="Job_CheckTargetGone" xml:space="preserve"><value>{0} : son dossier cible est introuvable ({1})</value></data>
+  <data name="Job_CliUsageSeveral" xml:space="preserve"><value>SharePointSmartCopy.exe --run-jobs "job 1" "job 2" ...   exécute plusieurs travaux enregistrés l'un après l'autre et se termine avec le pire de leurs codes</value></data>
+  <data name="Job_CliUsageCheck" xml:space="preserve"><value>SharePointSmartCopy.exe --check-job "job name"   recherche tout ce que nomme un travail enregistré, sans copier</value></data>
+  <data name="Job_CheckOk" xml:space="preserve"><value>Vérifié : tout a été trouvé.</value></data>
+  <data name="Ui_JobsStarted" xml:space="preserve"><value>{0} travaux démarrés en arrière-plan, l'un après l'autre. Les résultats seront dans l'historique.</value></data>
+  <data name="Ui_JobChecking" xml:space="preserve"><value>Vérification de « {0} » ({1} sur {2})...</value></data>
+  <data name="Ui_JobCheckNoAnswer" xml:space="preserve"><value>La vérification s'est terminée sans réponse.</value></data>
+  <data name="Ui_JobChecked" xml:space="preserve"><value>Travaux vérifiés : {0}. Avec problèmes : {1}.</value></data>
+  <data name="Ui_JobExported" xml:space="preserve"><value>Travaux exportés : {0} ({1})</value></data>
+  <data name="Ui_JobsDeleteConfirm" xml:space="preserve"><value>Supprimer ces {0} travaux enregistrés (et leurs planifications) ?
+
+{1}</value></data>
+  <data name="Ui_JobExport" xml:space="preserve"><value>Exporter...</value></data>
+  <data name="Ui_JobExportTip" xml:space="preserve"><value>Enregistre les travaux sélectionnés dans un fichier JSON, pour un autre PC ou comme sauvegarde. Les adresses de webhook sont omises.</value></data>
+  <data name="Ui_JobCheck" xml:space="preserve"><value>Vérifier</value></data>
+  <data name="Ui_JobCheckTip" xml:space="preserve"><value>Se connecte et recherche les sites, bibliothèques et dossiers des travaux sélectionnés. Rien n'est copié.</value></data>
+  <data name="A11y_Columns" xml:space="preserve"><value>Colonnes</value></data>
+  <data name="A11y_People" xml:space="preserve"><value>Mappage des personnes</value></data>
+  <data name="A11y_Names" xml:space="preserve"><value>Noms</value></data>
+  <data name="A11y_Selected" xml:space="preserve"><value>Éléments sélectionnés</value></data>
 </root>

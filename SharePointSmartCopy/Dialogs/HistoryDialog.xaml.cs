@@ -76,6 +76,7 @@ public partial class HistoryDialog : Window
     // accounting for the background thread.
     private async Task LoadReportsAsync()
     {
+        await ReportHistoryService.Pending;   // the run that just ended may still be on its way to disk
         _reports = await Task.Run(ReportHistoryService.LoadSummaries);
         ReportList.ItemsSource = null;
         ReportList.ItemsSource = _reports;
@@ -184,9 +185,21 @@ public partial class HistoryDialog : Window
         };
         if (dlg.ShowDialog() != true) return;
 
-        System.IO.File.WriteAllBytes(dlg.FileName, CsvReportExport.ReportBytes(report));
-        System.Diagnostics.Process.Start(
-            new System.Diagnostics.ProcessStartInfo(dlg.FileName) { UseShellExecute = true });
+        SaveAndOpen(dlg.FileName, () => System.IO.File.WriteAllBytes(dlg.FileName, CsvReportExport.ReportBytes(report)));
+    }
+
+    // Says so when the file cannot be written, which is usually because it is still open in Excel.
+    private void SaveAndOpen(string path, Action save)
+    {
+        try
+        {
+            save();
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(path) { UseShellExecute = true });
+        }
+        catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)
+        {
+            MessageBox.Show(this, ex.Message, Title, MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
     }
 
     // Who ran what and how it ended, for every run on this PC (AuditLog), also those whose report is gone.
@@ -214,8 +227,7 @@ public partial class HistoryDialog : Window
             FileName = $"{SiteUrlHelper.ReportFilenamePrefix(summary.SourceUrl, summary.TargetUrl, AppSettings.Load().PrefixReportFilenamesWithSiteNames)}LinkReport_{summary.Id}.csv"
         };
         if (dlg.ShowDialog() != true) return;
-        System.IO.File.Copy(source, dlg.FileName, overwrite: true);
-        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(dlg.FileName) { UseShellExecute = true });
+        SaveAndOpen(dlg.FileName, () => System.IO.File.Copy(source, dlg.FileName, overwrite: true));
     }
 
     private async void VerifyButton_Click(object sender, RoutedEventArgs e)

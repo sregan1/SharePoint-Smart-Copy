@@ -15,15 +15,52 @@ namespace SharePointSmartCopy.ViewModels;
 // Partial class MainViewModel: LibraryCopy.
 public partial class MainViewModel : ObservableObject
 {
-    // A custom list read from the source site; Def is null (and ReadError set) when reading it failed.
+    // The last step of a Library or Site run, after every file and metadata pass: IsUpdatingMetadata stays on until it is done, so the window
+    // asks before closing and a scheduled job waits for it.  The report is then saved again with what it found.
+    private async Task FinishStructureAsync()
+    {
+        var rows = CopyResults.Count;
+        try { await ApplyDeferredStructureSettingsAsync(); }
+        catch (Exception ex) { OnFolderIssue(ex.Message); PushActivity(ex.Message); }
+        finally
+        {
+            MetadataEta        = string.Empty;
+            IsUpdatingMetadata = false;
+            if (IsCopyComplete)   // otherwise the end of the run saves the report
+            {
+                if (CopyResults.Count != rows)
+                {
+                    TotalCount = CopyResults.Count;
+                    OnPropertyChanged(nameof(SuccessCount));
+                    OnPropertyChanged(nameof(FailedCount));
+                    OnPropertyChanged(nameof(ShowRetryFailed));
+                    NotifyReportVerdict();
+                }
+                FinishReport(CopyResults.Count != rows);
+            }
+        }
+    }
+
+    // Also after a stopped run: without it, files that wait for approval at the source would stay visible to everyone at the target.
     private async Task ApplyDeferredStructureSettingsAsync()
     {
-        try
+        List<string> settingNotes;
+        try { settingNotes = await _libraryCopyService.ApplyPendingSettingsAsync(); }
+        catch (Exception ex) { settingNotes = [ex.Message]; }
+        if (settingNotes.Count > 0)
         {
-            foreach (var note in await _libraryCopyService.ApplyPendingSettingsAsync())
-                PushActivity(note);
+            foreach (var note in settingNotes) PushActivity(note);
+            CopyResults.Add(new CopyResult
+            {
+                FileName          = Loc.T("VM_ApprovalSettingsTitle"),
+                SourcePath        = string.Empty,
+                TargetPath        = _runSitePairs.Count > 1 ? Loc.T("VM_AllSites") : TargetUrl.TrimEnd('/'),
+                Status            = CopyStatus.Failed,
+                ErrorMessage      = string.Join(" ", settingNotes.Take(6)),
+                IsLibraryCreation = true,
+                SiteLabel         = _runSitePairs.Count > 1 ? Loc.T("VM_AllSites") : string.Empty,
+            });
         }
-        catch (Exception ex) when (ex is not OperationCanceledException) { PushActivity(ex.Message); }
 
         // Managed metadata: term sets copied to the target, and how many values were remapped or left out.
         var (taxRemapped, taxSkipped) = SpService.TaxonomyStats;
@@ -45,6 +82,8 @@ public partial class MainViewModel : ObservableObject
             }));
         }
 
+        AddDatesInUtc();
+
         // One summary line for lookup values (matched by item ID where the item was copied in this run).
         var (byId, byText, unresolved) = SpService.LookupStats;
         if (byId + byText + unresolved > 0)
@@ -65,6 +104,22 @@ public partial class MainViewModel : ObservableObject
     }
 
 
+    // Dates that were written without the time zone of the target site, in a run of any scope.
+    private void AddDatesInUtc()
+    {
+        if (SpService.DatesInUtc > 0)
+            System.Windows.Application.Current.Dispatcher.Invoke(() => CopyResults.Add(new CopyResult
+            {
+                FileName          = Loc.T("VM_DatesInUtcTitle"),
+                SourcePath        = string.Empty,
+                TargetPath        = _runSitePairs.Count > 1 ? Loc.T("VM_AllSites") : TargetUrl.TrimEnd('/'),
+                Status            = CopyStatus.Failed,
+                ErrorMessage      = Loc.T("VM_DatesInUtc", SpService.DatesInUtc),
+                IsLibraryCreation = true,
+                SiteLabel         = _runSitePairs.Count > 1 ? Loc.T("VM_AllSites") : string.Empty,
+            }));
+    }
+
     private async Task StartLibraryCopyAsync()
     {
         if (!ConfirmUserMapping()) return;
@@ -76,6 +131,7 @@ public partial class MainViewModel : ObservableObject
         ResultFilter     = ResultFilterKind.All;
         FileResultFilter = ResultFilterKind.All;
         _copyStartTime = DateTimeOffset.Now;
+        _runId         = ReportHistoryService.NewId(_copyStartTime);
         _copyEndTime   = null;
         // Library / site runs get the same crash journal as a file copy (SaveReport completes it), and the
         // same fresh "people the target can't find" log.
@@ -85,6 +141,7 @@ public partial class MainViewModel : ObservableObject
         SpService.Unresolved.Clear();
         SpService.ClearLookupCache();   // lookup values resolve against the target as it is NOW
         _libraryCopyService.ResetTermStoreRun();
+        _permissionCopyService.MatchSource = MatchSourcePermissions;
         _libraryCopyService.CopyTermSets = CopyTermSets;
         _libraryCopyService.Structure = new LibraryCopyService.StructureOptions
         {
@@ -125,12 +182,10 @@ public partial class MainViewModel : ObservableObject
             {
                 if (anyMetadataCancelled) IsMetadataCancelled = true;
                 else MetadataElapsedTime = FormatDuration(DateTimeOffset.Now - _metadataStartTime);
-                MetadataEta        = string.Empty;
-                IsUpdatingMetadata = false;
-                ResaveReportIfFolderIssues();   // the report was saved before the passes finished
                 // Content approval and require check-out are switched on only now, after every file and the metadata passes
                 // are done: on the empty new list they would have changed how the copy's own writes behave.
-                if (!anyMetadataCancelled) _ = ApplyDeferredStructureSettingsAsync();
+                IsUpdatingMetadata = true;
+                _ = FinishStructureAsync();
             }
         }
         IProgress<bool>? MakeMetadataProgress()

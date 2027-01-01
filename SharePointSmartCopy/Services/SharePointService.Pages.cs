@@ -79,6 +79,25 @@ public partial class SharePointService
         }
     }
 
+    // True only when the site itself says it has no such library; false also when it could not be asked.
+    public async Task<bool> HasNoSitePagesAsync(string siteUrl)
+    {
+        try
+        {
+            using var resp = await SendSharePointRequestAsync(token =>
+            {
+                var r = new HttpRequestMessage(HttpMethod.Get, $"{siteUrl.TrimEnd('/')}/_api/web/lists?$filter=BaseTemplate eq 119&$select=Id");
+                r.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+                r.Headers.Accept.ParseAdd("application/json;odata=nometadata");
+                return r;
+            }, siteUrl);
+            if (!resp.IsSuccessStatusCode) return false;
+            using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
+            return doc.RootElement.TryGetProperty("value", out var lists) && lists.GetArrayLength() == 0;
+        }
+        catch (Exception ex) when (ex is HttpRequestException or JsonException or OperationCanceledException) { return false; }
+    }
+
     // Uses SharePoint REST to find the Site Pages list GUID — more reliable than Graph Lists API
     // because it matches by BaseTemplate=119 regardless of display name locale.
     private async Task<string?> GetSitePagesListIdViaRestAsync(string siteUrl)

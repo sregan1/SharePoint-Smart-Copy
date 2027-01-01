@@ -103,6 +103,9 @@ public partial class SharePointService
         _lookupThresholdFailed.Clear();
         _lookupIdMap.Clear();
         _lookupResolvedById = _lookupResolvedByText = _lookupUnresolved = 0;
+        _datesInUtc = 0;
+        _missingUsersUntil.Clear();   // someone added since the last run is looked up again
+        _ownUserIds.Clear();
         TermMap.Clear();
         _targetContentTypeFields.Clear();   // a type or column added since the last run counts
         _numberFormats.Clear();
@@ -243,13 +246,59 @@ public partial class SharePointService
     // per-file Graph call later. This is what the Migration API post-import custom-fields pass uses
     // to restamp Modified/Editor without a GetFileMetadataAsync call per file (that call previously
     // ran once per file with custom columns, on top of the custom-field write itself).
+    //
+    // `scope`, when given, limits the read to the chosen folders (with everything below them) and single items. Anything unexpected on
+    // that way reads the whole library instead, so a value is never missing because of it.
     public async Task<Dictionary<string, Dictionary<string, object?>>> BulkReadCustomFieldsAsync(
         string siteUrl, string listId, IEnumerable<SpColumnDef> columns,
         IProgress<int>? progress = null, IProgress<string>? warningLog = null,
         Dictionary<string, FileMetadata>? systemMetadataOut = null,
-        CancellationToken ct = default)
+        CancellationToken ct = default, ItemReadScope? scope = null)
     {
         var cols = columns.ToList();
+        if (scope != null)
+        {
+            try
+            {
+                var meta = systemMetadataOut == null ? null : new Dictionary<string, FileMetadata>();
+                var some = await BulkReadCustomFieldsCoreAsync(siteUrl, listId, cols, progress, warningLog, meta, ct, scope);
+                if (scope.ItemIds.All(id => some.ContainsKey(id.ToString())))
+                {
+                    if (meta != null) foreach (var (id, m) in meta) systemMetadataOut![id] = m;
+                    return some;
+                }
+            }
+            catch (Exception ex) when (ex is HttpRequestException or JsonException or InvalidOperationException && !ct.IsCancellationRequested)
+            {
+                System.Diagnostics.Debug.WriteLine($"[BulkReadCustomFields] folder read failed, reading the library: {ex.Message}");
+            }
+        }
+        return await BulkReadCustomFieldsCoreAsync(siteUrl, listId, cols, progress, warningLog, systemMetadataOut, ct, null);
+    }
+
+    public sealed record ItemReadScope(IReadOnlyList<string> FolderPaths, IReadOnlyList<int> ItemIds);
+
+    public async Task<int> GetListItemCountAsync(string siteUrl, string listId, CancellationToken ct = default)
+    {
+        using var response = await SendSharePointRequestAsync(token =>
+        {
+            var r = new HttpRequestMessage(HttpMethod.Get, $"{siteUrl.TrimEnd('/')}/_api/web/lists('{listId}')?$select=ItemCount");
+            r.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+            r.Headers.Accept.ParseAdd("application/json;odata=nometadata");
+            return r;
+        }, siteUrl, cancellationToken: ct);
+        response.EnsureSuccessStatusCode();
+        using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync(ct));
+        return doc.RootElement.GetProperty("ItemCount").GetInt32();
+    }
+
+    // One page of a bulk read: a GET address, or the items below Folder with an ID above AfterId.
+    private sealed record ItemPage(string? Url, string? Folder = null, int AfterId = 0);
+
+    private async Task<Dictionary<string, Dictionary<string, object?>>> BulkReadCustomFieldsCoreAsync(
+        string siteUrl, string listId, List<SpColumnDef> cols, IProgress<int>? progress, IProgress<string>? warningLog,
+        Dictionary<string, FileMetadata>? systemMetadataOut, CancellationToken ct, ItemReadScope? scope)
+    {
 
         // Chunk columns into groups of 20 to stay within URL length limits. A library with no custom columns still gets one
         // (empty) pass, which reads each item's content type.
@@ -307,18 +356,26 @@ public partial class SharePointService
                         selectParts.Add(RestFieldName(c.InternalName));
                     }
                 }
-                var nextUrl = $"{siteUrl.TrimEnd('/')}/_api/web/lists('{listId}')/items" +
-                              $"?$select={Uri.EscapeDataString(string.Join(",", selectParts))}" +
-                              (expandParts.Count > 0 ? $"&$expand={Uri.EscapeDataString(string.Join(",", expandParts))}" : "") +
-                              "&$top=1000";
+                var listUrl = $"{siteUrl.TrimEnd('/')}/_api/web/lists('{listId}')";
+                var select  = $"?$select={Uri.EscapeDataString(string.Join(",", selectParts))}" +
+                              (expandParts.Count > 0 ? $"&$expand={Uri.EscapeDataString(string.Join(",", expandParts))}" : "");
+                var pages = new Queue<ItemPage>();
+                if (scope == null) pages.Enqueue(new ItemPage($"{listUrl}/items{select}&$top=1000"));
+                else
+                {
+                    foreach (var folder in scope.FolderPaths) pages.Enqueue(new ItemPage(null, folder));
+                    foreach (var ids in scope.ItemIds.Chunk(30))
+                        pages.Enqueue(new ItemPage($"{listUrl}/items{select}&$filter={Uri.EscapeDataString(string.Join(" or ", ids.Select(id => $"ID eq {id}")))}&$top=1000"));
+                }
 
                 bool retryWithFieldExcluded = false;
-                while (nextUrl != null)
+                while (pages.TryDequeue(out var page))
                 {
                     ct.ThrowIfCancellationRequested();
                     using var response = await SendSharePointRequestAsync(token =>
                     {
-                        var r = new HttpRequestMessage(HttpMethod.Get, nextUrl);
+                        var r = new HttpRequestMessage(page.Folder == null ? HttpMethod.Get : HttpMethod.Post, page.Url ?? $"{listUrl}/GetItems{select}");
+                        if (page.Folder != null) r.Content = FolderItemsQuery(page.Folder, page.AfterId);
                         r.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
                         r.Headers.Accept.ParseAdd("application/json;odata=nometadata");
                         return r;
@@ -355,6 +412,7 @@ public partial class SharePointService
                     using var doc = JsonDocument.Parse(body);
                     var root = doc.RootElement;
 
+                    var lastId = page.AfterId;
                     if (root.TryGetProperty("value", out var items))
                     {
                         foreach (var item in items.EnumerateArray())
@@ -364,6 +422,7 @@ public partial class SharePointService
                                 ? idProp.GetInt32().ToString()
                                 : idProp.GetString() ?? "";
                             if (string.IsNullOrEmpty(itemId)) continue;
+                            if (page.Folder != null && int.TryParse(itemId, out var number)) lastId = Math.Max(lastId, number);
 
                             if (!result.TryGetValue(itemId, out var fields))
                             {
@@ -415,7 +474,10 @@ public partial class SharePointService
                         }
                     }
 
-                    nextUrl = GetNextLink(root);
+                    if (page.Folder == null) { if (GetNextLink(root) is { } next) pages.Enqueue(new ItemPage(next)); }
+                    // read on until a page is empty; an empty first page is either an empty folder or a query that did not work: the caller reads the library
+                    else if (lastId > page.AfterId) pages.Enqueue(page with { AfterId = lastId });
+                    else if (page.AfterId == 0) throw new InvalidOperationException($"No items below {page.Folder}");
                 }
 
                 if (!retryWithFieldExcluded) break;
@@ -429,6 +491,18 @@ public partial class SharePointService
         }
 
         return result;
+    }
+
+    // Everything below a folder in ID order, the order the list view threshold allows, 1,000 at a time.
+    private static StringContent FolderItemsQuery(string folderServerRelativePath, int afterId)
+    {
+        var query = new Dictionary<string, object>
+        {
+            ["ViewXml"] = "<View Scope='RecursiveAll'><Query><OrderBy Override='TRUE'><FieldRef Name='ID' Ascending='TRUE'/></OrderBy></Query><RowLimit Paged='TRUE'>1000</RowLimit></View>",
+            ["FolderServerRelativeUrl"] = folderServerRelativePath,
+        };
+        if (afterId > 0) query["ListItemCollectionPosition"] = new Dictionary<string, object> { ["PagingInfo"] = $"Paged=TRUE&p_ID={afterId}" };
+        return new StringContent(JsonSerializer.Serialize(new Dictionary<string, object> { ["query"] = query }), System.Text.Encoding.UTF8, "application/json");
     }
 
     // Parses "The field or property 'X' does not exist." out of a ValidateUpdateListItem/items()
@@ -800,7 +874,8 @@ public partial class SharePointService
         string driveId, string itemId,
         Dictionary<string, object?> fields,
         IEnumerable<SpColumnMap> mappings,
-        CancellationToken ct = default)
+        CancellationToken ct = default,
+        bool clearBlanks = false)
     {
         if (fields.Count == 0) return null;
 
@@ -809,7 +884,7 @@ public partial class SharePointService
         var ids = await GetSharePointIdsAsync(driveId, itemId, ct)
             ?? throw new Exception(Loc.T("Svc_Sp_CouldNotResolveSharePoint", driveId, itemId));
 
-        return await ApplyFileCustomFieldsCoreAsync(ids.siteUrl, ids.listId, ids.listItemId, fields, mappings, null, ct);
+        return await ApplyFileCustomFieldsCoreAsync(ids.siteUrl, ids.listId, ids.listItemId, fields, mappings, null, ct, clearBlanks);
     }
 
     // Same as ApplyFileCustomFieldsAsync, but resolves the target item via its REST server-relative
@@ -829,7 +904,8 @@ public partial class SharePointService
         IEnumerable<SpColumnMap> mappings,
         FileMetadata? restamp = null,
         CancellationToken ct = default,
-        Action<string>? versionNote = null)
+        Action<string>? versionNote = null,
+        bool clearBlanks = false)
     {
         if (fields.Count == 0 && restamp == null) return null;
 
@@ -840,8 +916,8 @@ public partial class SharePointService
         // (checked with ValidateUpdateListItem and CSOM UpdateOverwriteVersion). Compare the label around the write so the row says so.
         var labelBefore = restamp != null && versionNote != null ? await GetFileVersionLabelAsync(siteUrl, serverRelativeUrl) : null;
         var error = restamp == null
-            ? await ApplyFileCustomFieldsCoreAsync(siteUrl, listId, listItemId.ToString(), fields, mappings, restamp, ct)
-            : await WithVersionLabelKeptAsync(siteUrl, listId, listItemId, () => ApplyFileCustomFieldsCoreAsync(siteUrl, listId, listItemId.ToString(), fields, mappings, restamp, ct));
+            ? await ApplyFileCustomFieldsCoreAsync(siteUrl, listId, listItemId.ToString(), fields, mappings, restamp, ct, clearBlanks)
+            : await WithVersionLabelKeptAsync(siteUrl, listId, listItemId, () => ApplyFileCustomFieldsCoreAsync(siteUrl, listId, listItemId.ToString(), fields, mappings, restamp, ct, clearBlanks));
         if (labelBefore != null)
         {
             var labelAfter = await GetFileVersionLabelAsync(siteUrl, serverRelativeUrl);
@@ -897,12 +973,43 @@ public partial class SharePointService
         return changed;
     }
 
+    // Can this target column be emptied because the source value is blank?  A yes/no is never blank and a required column refuses it.  An item
+    // that was just created holds nothing yet, except where the column fills in a default value.
+    private static bool MayClear(SpColumnDef column, bool holdsOldValues)
+    {
+        if (column.FieldType == SupportedFieldType.Boolean) return false;
+        var schema = column.SchemaXml ?? string.Empty;
+        if (schema.Contains("Required=\"TRUE\"", StringComparison.OrdinalIgnoreCase)) return false;
+        return holdsOldValues || schema.Contains("<Default>", StringComparison.OrdinalIgnoreCase) || schema.Contains("<DefaultFormula>", StringComparison.OrdinalIgnoreCase);
+    }
+
+    // What ValidateUpdateListItem takes for "empty": an empty list of people, or an empty text for every other type.
+    private static string ClearValue(SpColumnDef? column) => column != null && SpColumnDef.IsUserType(column.FieldType) ? "[]" : string.Empty;
+
+    // The fields a ValidateUpdateListItem answer says were refused (all of the list's fields are in it, read-only ones always as refused).
+    private static List<string> RefusedFields(string body)
+    {
+        var refused = new List<string>();
+        try
+        {
+            using var doc = JsonDocument.Parse(body);
+            if (doc.RootElement.TryGetProperty("value", out var vals))
+                foreach (var v in vals.EnumerateArray())
+                    if (v.TryGetProperty("HasException", out var hx) && hx.ValueKind == JsonValueKind.True && v.TryGetProperty("FieldName", out var fn) && fn.GetString() is { } name)
+                        refused.Add(name);
+        }
+        catch (JsonException) { }
+        return refused;
+    }
+
+    // clearBlanks: the target file may hold values from before, so a column that is blank at the source is emptied.
     private async Task<string?> ApplyFileCustomFieldsCoreAsync(
         string siteUrl, string listId, string listItemId,
         Dictionary<string, object?> fields,
         IEnumerable<SpColumnMap> mappings,
         FileMetadata? restamp,
-        CancellationToken ct)
+        CancellationToken ct,
+        bool clearBlanks = false)
     {
         fields = FixLinksInFields(fields, listItemId);
         var mappingLookup = SpColumnMap.BuildTargetNameMap(mappings);
@@ -978,6 +1085,16 @@ public partial class SharePointService
             submittedFields.Add(ContentTypeFieldKey);
         }
 
+        // Columns that are blank at the source, after the content type check above: they must not keep the file off its type.
+        var cleared = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var srcName in fields.Where(f => f.Value == null && f.Key != ContentTypeFieldKey).Select(f => f.Key))
+        {
+            var targetName = mappingLookup.TryGetValue(srcName, out var mapped) ? mapped : srcName;
+            if (targetName == null || submittedFields.Contains(targetName)) continue;
+            if (!targetColsByName.TryGetValue(targetName, out var column) || !MayClear(column, clearBlanks) || !cleared.Add(targetName)) continue;
+            formValues.Add((targetName, ClearValue(column)));
+        }
+
         // Fold a Modified/Created/Editor/Author correction into this SAME ValidateUpdateListItem
         // call instead of a separate call after this one returns — the write itself bumps
         // Modified/Editor to the calling account (see the Migration API caller), so the correction
@@ -1026,7 +1143,16 @@ public partial class SharePointService
             }, siteUrl, cancellationToken: ct);
 
             body = await response.Content.ReadAsStringAsync(ct);
-            if (response.IsSuccessStatusCode) break;
+            if (response.IsSuccessStatusCode)
+            {
+                // One refused value makes SharePoint save nothing: a column that will not be emptied must not cost the others.
+                var keptOld = RefusedFields(body).Where(cleared.Remove).ToList();
+                if (keptOld.Count == 0) break;
+                formValues.RemoveAll(f => keptOld.Contains(f.FieldName, StringComparer.OrdinalIgnoreCase));
+                lookupErrors.AddRange(keptOld.Select(n => Loc.T("Svc_Sp_NotEmptied", n)));
+                if (formValues.Count == 0) return Loc.T("Svc_Sp_CustomFieldErrors", string.Join(", ", lookupErrors));
+                continue;
+            }
 
             var badColumn = TryExtractNonexistentColumnName(body);
             if (badColumn != null &&

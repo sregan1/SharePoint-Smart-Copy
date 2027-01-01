@@ -203,6 +203,7 @@ public partial class SettingsDialog : Window
             AutoFixNames            = _original.AutoFixNames,
             FixLinks                = _original.FixLinks,
             CopySiteGroupMembers    = _original.CopySiteGroupMembers,
+            MatchSourcePermissions  = _original.MatchSourcePermissions,
             CopySiteAppearance      = _original.CopySiteAppearance,
             IncrementalChanges      = _original.IncrementalChanges,
             CopyNavigation          = _original.CopyNavigation,

@@ -686,7 +686,6 @@
   <data name="Ui_SkippedCount" xml:space="preserve"><value>छोड़े गए ({0})</value></data>
   <data name="Res_UpToDate" xml:space="preserve"><value>अप-टू-डेट</value></data>
   <data name="Svc_Perm_UniqueUnknown" xml:space="preserve"><value>यह पढ़ा नहीं जा सका कि स्रोत की अपनी परमिशन हैं या नहीं (थ्रॉटलिंग या एक्सेस त्रुटि) — इस आइटम की परमिशन कॉपी नहीं की गईं। दोबारा प्रयास करने के लिए फिर से चलाएँ।</value></data>
-  <data name="Svc_Mig_TargetRemovedPrepFailed" xml:space="preserve"><value>ओवरराइट के लिए मौजूदा लक्ष्य फ़ाइल हटा दी गई, लेकिन नई कॉपी अपलोड नहीं हो सकी ({0})। फ़ाइल अभी लक्ष्य से गायब है — उसे बहाल करने के लिए कॉपी फिर से चलाएँ।</value></data>
   <data name="Svc_Mig_LibraryGroupFailed" xml:space="preserve"><value>एक लक्ष्य लाइब्रेरी विफल रही ({0})। उसकी फ़ाइलें विफल चिह्नित की गई हैं; अन्य लाइब्रेरी जारी रहती हैं।</value></data>
   <data name="Svc_Mig_SourceChangedRestart" xml:space="preserve"><value>{0}{1}: डाउनलोड के दौरान स्रोत फ़ाइल बदल गई — डाउनलोड फिर से शुरू किया जा रहा है।</value></data>
   <data name="Svc_Sp_MigrationJobStalled" xml:space="preserve"><value>SharePoint ने इस इम्पोर्ट के लिए {0} मिनट तक कोई प्रगति नहीं बताई, इसलिए उसे छोड़ दिया गया। उसकी फ़ाइलें विफल चिह्नित की गई हैं; उन्हें फिर से आज़माने के लिए कॉपी दोबारा चलाएँ।</value></data>
@@ -1215,7 +1214,6 @@
   <data name="Flows_Rep_TodoHeader" xml:space="preserve"><value>इम्पोर्ट के बाद करने योग्य</value></data>
   <data name="Flows_Rep_TodoImport" xml:space="preserve"><value>प्रत्येक पैच किए गए पैकेज को लक्ष्य एनवायरनमेंट में इम्पोर्ट करें और कनेक्शन फिर से बनाएँ (वे कभी कॉपी नहीं होते)।</value></data>
   <data name="Flows_Rep_TodoReview" xml:space="preserve"><value>{0}: {1}।</value></data>
-  <data name="Flows_Rep_TodoSolution" xml:space="preserve"><value>सॉल्यूशन पैकेज: केवल वर्कफ़्लो परिभाषाएँ फिर से लिखी गईं। सॉल्यूशन (customizations.xml) में एनवायरनमेंट वेरिएबल मान और कनेक्शन संदर्भ में अब भी स्रोत के मान हैं; इम्पोर्ट के बाद उन्हें सेट करें।</value></data>
   <data name="Flows_Rep_TodoOwners" xml:space="preserve"><value>फ़्लो के स्वामी और केवल-रन उपयोगकर्ता पैकेज का हिस्सा नहीं हैं; इम्पोर्ट के बाद फ़्लो सही लोगों के साथ साझा करें।</value></data>
   <data name="Flows_Rep_NoChanges" xml:space="preserve"><value>कोई बदलाव नहीं (मैपिंग में कुछ भी मेल नहीं खाया)।</value></data>
   <data name="Flows_Rep_Replacements" xml:space="preserve"><value>{0} प्रतिस्थापन</value></data>
@@ -1812,7 +1810,6 @@
   <data name="Teams_SummaryMessages" xml:space="preserve"><value>संदेश: {0} आयात किए गए, {1} पहले से मौजूद, {2} विफल; {3} आपके नाम से पोस्ट किए गए क्योंकि लक्ष्य में लेखक का कोई मिलान नहीं है।</value></data>
   <data name="Teams_Target" xml:space="preserve"><value>कॉपी उस खाते में बनाई जाएगी जिससे आपने साइन इन किया है ({0})।</value></data>
   <data name="Teams_TargetOtherTenant" xml:space="preserve"><value>कॉपी लक्ष्य टेनेंट में {0} के रूप में बनाई जाएगी। लोगों को उनके ईमेल से लक्ष्य खातों से मिलाया जाता है, आपकी पहचान मैपिंग का उपयोग करके।</value></data>
-  <data name="Teams_UnresolvedPeople" xml:space="preserve"><value>{0} लोगों का लक्ष्य में कोई मिलान नहीं है और उन्हें छोड़ दिया गया। उन्हें पहचान मैपिंग में मैप करें और कॉपी दोबारा चलाएँ:</value></data>
   <data name="Teams_Warn_Channel" xml:space="preserve"><value>चैनल {0} नहीं बनाया गया: {1}</value></data>
   <data name="Teams_Warn_ChannelMembers" xml:space="preserve"><value>{0} के सदस्य नहीं पढ़े जा सके: {1}</value></data>
   <data name="Teams_Warn_FilesFailed" xml:space="preserve"><value>{0}: {1} फ़ाइलें कॉपी नहीं हो सकीं। दोबारा प्रयास करने के लिए कॉपी फिर चलाएँ।</value></data>
@@ -1820,7 +1817,6 @@
   <data name="Teams_Warn_MessagesFailed" xml:space="preserve"><value>{0}: {1} संदेश आयात नहीं हो सके। उन्हें दोबारा आज़माने के लिए कॉपी फिर चलाएँ।</value></data>
   <data name="Teams_Warn_NoSourceFiles" xml:space="preserve"><value>{0}: स्रोत फ़ाइल फ़ोल्डर उपलब्ध नहीं है, इसलिए उसकी फ़ाइलें कॉपी नहीं हुईं।</value></data>
   <data name="Teams_Warn_NoTargetFiles" xml:space="preserve"><value>{0}: नया फ़ाइल फ़ोल्डर अभी तैयार नहीं है, इसलिए उसकी फ़ाइलें कॉपी नहीं हुईं। दोबारा प्रयास करने के लिए कॉपी फिर चलाएँ।</value></data>
-  <data name="Teams_Warnings" xml:space="preserve"><value>{0} चेतावनियाँ:</value></data>
   <data name="Teams_WhatToCopy" xml:space="preserve"><value>क्या कॉपी करना है</value></data>
   <data name="Tool_CopyForAdmin" xml:space="preserve"><value>यह संदेश अपने व्यवस्थापक के लिए कॉपी करें</value></data>
   <data name="Tool_CopyForAdminHint" xml:space="preserve"><value>इस संदेश को कॉपी करके अपने व्यवस्थापक को भेजने के लिए राइट-क्लिक करें।</value></data>
@@ -1834,6 +1830,7 @@
   <data name="Pre_NameTooLong" xml:space="preserve"><value>कॉपी नहीं हुआ: नाम &apos;{0}&apos; {1} वर्ण लंबा है; SharePoint फ़ाइल या फ़ोल्डर के नाम में {2} वर्णों की अनुमति देता है। स्रोत पर इसे छोटा करें और फिर से कॉपी करें।</value></data>
   <data name="Pre_PathTooLong" xml:space="preserve"><value>कॉपी नहीं हुआ: गंतव्य पथ {0} वर्ण लंबा होगा; SharePoint {1} की अनुमति देता है। फ़ोल्डर के नाम छोटे करें या कम गहरे स्थान पर कॉपी करें।</value></data>
   <data name="VM_ColumnNotReadable" xml:space="preserve"><value>कॉलम &apos;{0}&apos; कॉपी नहीं हुआ: SharePoint ने बताया कि यह स्रोत सूची में मौजूद नहीं है (इसका आंतरिक नाम बदल गया हो सकता है या कॉलम हटा दिया गया हो सकता है)। अन्य कॉलम और आइटम कॉपी हो गए।</value></data>
+  <data name="VM_ListRootUnreadable" xml:space="preserve"><value>सूची '{0}' का फ़ोल्डर पता पढ़ा नहीं जा सका, इसलिए इसके आइटम कॉपी नहीं किए गए (वे अपने फ़ोल्डर खो देते)।</value></data>
   <data name="Pre_CancelledByUser" xml:space="preserve"><value>कॉपी से पहले की जाँच में कॉपी रद्द कर दी गई। कुछ भी कॉपी नहीं हुआ।</value></data>
   <data name="Pre_NotAttempted" xml:space="preserve"><value>कॉपी नहीं हुआ: कॉपी से पहले की जाँच में कॉपी रद्द कर दी गई।</value></data>
   <data name="Ui_PrecheckPassedLine" xml:space="preserve"><value>✓ कॉपी से पहले की जाँच सफल: गंतव्य पर {0:N0} फ़ाइल और फ़ोल्डर नामों और पथों की शुरुआत या अंत में रिक्त स्थान, बिंदु पर समाप्त होने वाले नाम, 255 से अधिक वर्णों वाले नाम और 400 से अधिक वर्णों वाले पथों के लिए जाँच की गई।</value></data>
@@ -1867,8 +1864,8 @@
   <data name="Ui_FilterMax" xml:space="preserve"><value>अधिकतम (MB)</value></data>
   <data name="Ui_FilterAuthor" xml:space="preserve"><value>निर्माता में शामिल है</value></data>
   <data name="Flt_Summary" xml:space="preserve"><value>केवल मेल खाने वाली फ़ाइलें: {0}।</value></data>
-  <data name="Flt_BadDate" xml:space="preserve"><value>&quot;{0}&quot; ऐसी तारीख नहीं है जिसे यह कंप्यूटर समझता हो, इसलिए वह नियम लागू नहीं किया गया।</value></data>
-  <data name="Flt_BadSize" xml:space="preserve"><value>&quot;{0}&quot; मेगाबाइट की संख्या नहीं है, इसलिए वह नियम लागू नहीं किया गया।</value></data>
+  <data name="Flt_BadDate" xml:space="preserve"><value>&quot;{0}&quot; ऐसी तारीख नहीं है जिसे यह कंप्यूटर समझता हो।</value></data>
+  <data name="Flt_BadSize" xml:space="preserve"><value>&quot;{0}&quot; मेगाबाइट की संख्या नहीं है।</value></data>
   <data name="Flt_NotIncluded" xml:space="preserve"><value>छोड़ा गया: {0} कॉपी किए जाने वाले प्रकारों में नहीं है।</value></data>
   <data name="Flt_NoExtension" xml:space="preserve"><value>कोई एक्सटेंशन नहीं</value></data>
   <data name="Flt_Excluded" xml:space="preserve"><value>छोड़ा गया: {0} फ़ाइलें कॉपी नहीं की जातीं।</value></data>
@@ -1974,7 +1971,7 @@ SharePointSmartCopy.exe --list-jobs                          सहेजे ह
   <data name="Ui_ResumeCopy" xml:space="preserve"><value>फिर शुरू करें</value></data>
   <data name="Run_Paused" xml:space="preserve"><value>रुका हुआ। फिर शुरू करें पर क्लिक करने तक कोई नई फ़ाइल शुरू नहीं होगी (भेजी जा रही फ़ाइल पूरी होती है)।</value></data>
   <data name="Run_WaitingForWindow" xml:space="preserve"><value>कॉपी विंडो की प्रतीक्षा ({0} से {1})। यह खुद आगे बढ़ेगी।</value></data>
-  <data name="Run_BadSpeed" xml:space="preserve"><value>&quot;{0}&quot; मेगाबाइट प्रति सेकंड की संख्या नहीं है, इसलिए कोई सीमा लागू नहीं की गई।</value></data>
+  <data name="Run_BadSpeed" xml:space="preserve"><value>&quot;{0}&quot; मेगाबाइट प्रति सेकंड की संख्या नहीं है।</value></data>
   <data name="Run_WindowNeedsBoth" xml:space="preserve"><value>विंडो के दोनों समय भरें (या कोई नहीं)।</value></data>
   <data name="Run_BadTime" xml:space="preserve"><value>विंडो के समय 20:00 और 06:00 जैसे दिखने चाहिए।</value></data>
   <data name="Link_RowNote" xml:space="preserve"><value>लिंक ठीक किए गए: इस फ़ाइल के {0:N0} लिंक अब कॉपी की ओर इशारा करते हैं (लिंक रिपोर्ट देखें)।</value></data>
@@ -2426,4 +2423,93 @@ Target: उस मौजूदा साइट का पूरा पता ज
   <data name="Ui_SaveJobWebhookHelp" xml:space="preserve"><value>Microsoft Teams या Slack का इनकमिंग वेबहुक पता परिणाम को किसी चैनल में पोस्ट करता है। इसके लिए कोई अनुमति या पंजीकरण नहीं चाहिए।</value></data>
   <data name="Ui_SaveJobWebhookHow" xml:space="preserve"><value>यह पता कैसे मिलेगा?</value></data>
   <data name="Ui_SaveJobNotifications" xml:space="preserve"><value>सूचनाएँ (वैकल्पिक)</value></data>
+  <data name="Ui_JobImport" xml:space="preserve"><value>आयात करें...</value></data>
+  <data name="Dlg_FilterJson" xml:space="preserve"><value>JSON फ़ाइलें (*.json)|*.json|सभी फ़ाइलें (*.*)|*.*</value></data>
+  <data name="Ui_JobImportReplace" xml:space="preserve"><value>ये जॉब पहले से मौजूद हैं:
+{0}
+
+&apos;हाँ&apos; इन्हें बदल देता है।  &apos;नहीं&apos; इन्हें रखता है और बाकी आयात करता है।</value></data>
+  <data name="Ui_JobImportDone" xml:space="preserve"><value>आयात किए गए जॉब: {0}</value></data>
+  <data name="Ui_JobImportSkipped" xml:space="preserve"><value>आयात नहीं हुए:</value></data>
+  <data name="Job_ImportNotArray" xml:space="preserve"><value>फ़ाइल में जॉब की JSON सूची (array) होनी चाहिए।</value></data>
+  <data name="Job_ImportEntry" xml:space="preserve"><value>प्रविष्टि {0}</value></data>
+  <data name="Job_ImportNoName" xml:space="preserve"><value>इसमें Name नहीं है।</value></data>
+  <data name="Job_ImportBadUrl" xml:space="preserve"><value>SourceUrl और TargetUrl किसी साइट का पूरा https:// पता होना चाहिए, किसी पेज का नहीं।</value></data>
+  <data name="Job_ImportNoPaths" xml:space="preserve"><value>Roots में कम से कम एक आइटम चाहिए, हर एक में SourcePath और TargetPath।</value></data>
+  <data name="Job_ImportDuplicate" xml:space="preserve"><value>फ़ाइल की एक और प्रविष्टि का नाम यही है।</value></data>
+  <data name="Job_ImportExists" xml:space="preserve"><value>इस नाम का जॉब पहले से मौजूद है।</value></data>
+  <data name="Job_ImportNull" xml:space="preserve"><value>कोई मान null है।</value></data>
+  <data name="Job_PathNotFound" xml:space="preserve"><value>नहीं मिला: {0}</value></data>
+  <data name="Job_ImportBadNumber" xml:space="preserve"><value>{0} {1} से {2} तक की संख्या होनी चाहिए।</value></data>
+  <data name="Job_ImportTwoTenants" xml:space="preserve"><value>दोनों साइटें अलग-अलग टेनेंट में हैं। पहली स्क्रीन पर मल्टी-टेनेंट और दोनों ऐप पंजीकरण चुनें, फिर दोबारा आयात करें।</value></data>
+  <data name="Job_PathIsPage" xml:space="preserve"><value>फ़ाइलें दायरे में साइट पेज कॉपी नहीं किए जा सकते: {0}</value></data>
+  <data name="VM_CopyIntoItself" xml:space="preserve"><value>"{0}" को उसी के अंदर कॉपी नहीं किया जा सकता। कोई दूसरा गंतव्य चुनें।</value></data>
+  <data name="Teams_Review_AllChannels" xml:space="preserve"><value>सभी</value></data>
+  <data name="Teams_Result_TextFile" xml:space="preserve"><value>टेक्स्ट</value></data>
+  <data name="Teams_Res_ColStatus" xml:space="preserve"><value>स्थिति</value></data>
+  <data name="Teams_Res_Status_Ok" xml:space="preserve"><value>पूरा</value></data>
+  <data name="Teams_Res_Status_Failed" xml:space="preserve"><value>विफल</value></data>
+  <data name="A11y_Results" xml:space="preserve"><value>परिणाम</value></data>
+  <data name="A11y_Flows" xml:space="preserve"><value>फ़्लो</value></data>
+  <data name="A11y_Packages" xml:space="preserve"><value>पैकेज</value></data>
+  <data name="A11y_Sites" xml:space="preserve"><value>साइट</value></data>
+  <data name="A11y_Forms" xml:space="preserve"><value>फ़ॉर्म</value></data>
+  <data name="A11y_Teams" xml:space="preserve"><value>Teams</value></data>
+  <data name="A11y_Chats" xml:space="preserve"><value>चैट</value></data>
+  <data name="A11y_Steps" xml:space="preserve"><value>चरण</value></data>
+  <data name="Flows_Rep_TodoSolution" xml:space="preserve"><value>सॉल्यूशन पैकेज: एनवायरनमेंट वेरिएबल में साइट और सूची के पते उसी मैपिंग से फिर लिखे जाते हैं; बाकी वेरिएबल मान और कनेक्शन संदर्भ (customizations.xml) में अब भी स्रोत के मान हैं। आयात के बाद उन्हें जाँचें।</value></data>
+  <data name="Ui_JobImportTip" xml:space="preserve"><value>हाथ से लिखी या निर्यात से बनाई गई JSON फ़ाइल से सहेजे हुए जॉब बनाता है।</value></data>
+  <data name="Job_ImportScope" xml:space="preserve"><value>केवल Files स्कोप का जॉब हाथ से लिखा जा सकता है। Library और Site जॉब निर्यात से आने चाहिए।</value></data>
+  <data name="Svc_Mig_TargetRemovedStopped" xml:space="preserve"><value>लक्ष्य की मौजूदा फ़ाइल पहले ही हटाई जा चुकी थी। SharePoint यह आयात अब भी पूरा कर सकता है; फ़ाइल न मिले तो कॉपी फिर चलाएँ।</value></data>
+  <data name="VM_ApprovalSettingsTitle" xml:space="preserve"><value>स्वीकृति और चेक-आउट सेटिंग</value></data>
+  <data name="Svc_Sp_NotEmptied" xml:space="preserve"><value>{0} (स्रोत में खाली, लेकिन लक्ष्य खाली मान की अनुमति नहीं देता)</value></data>
+  <data name="Svc_ReplaceFailedRestored" xml:space="preserve"><value>कॉपी विफल रही, इसलिए लक्ष्य पर पहले जो था उसे वापस रखा गया: {0}</value></data>
+  <data name="Svc_ReplaceFailedInBin" xml:space="preserve"><value>कॉपी विफल रही, और लक्ष्य पर पहले जो था वह लक्ष्य साइट के रीसायकल बिन में है; वहाँ से पुनर्स्थापित करें: {0}</value></data>
+  <data name="VM_SitePagesMissing" xml:space="preserve"><value>कोई पेज कॉपी नहीं हुआ: {0} की साइट पेज लाइब्रेरी नहीं मिली या पढ़ी नहीं जा सकी।</value></data>
+  <data name="VM_SitePagesNone" xml:space="preserve"><value>{0} में साइट पेज लाइब्रेरी नहीं है, इसलिए कॉपी करने के लिए कोई पेज नहीं है।</value></data>
+  <data name="Flows_Rep_TodoChildFlows" xml:space="preserve"><value>ये चरण एक दूसरा फ़्लो चलाते हैं जो इनके साथ नहीं जाता, इसलिए ये अब भी स्रोत फ़्लो की ओर हैं। हर चरण में फ़्लो फिर चुनें: {0}</value></data>
+  <data name="Svc_Sp_ResetPermissionsFailed" xml:space="preserve"><value>इसे फिर से परमिशन इनहेरिट नहीं कराया जा सका ({0}): {1}</value></data>
+  <data name="Svc_Sp_RemoveRoleFailed" xml:space="preserve"><value>एक्सेस नहीं हटाया जा सका ({0}): {1}</value></data>
+  <data name="Svc_Perm_TargetUnknown" xml:space="preserve"><value>यह पढ़ा नहीं जा सका कि लक्ष्य की अपनी परमिशन हैं या नहीं, इसलिए उन्हें जैसा था वैसा छोड़ा गया। फिर कोशिश करने के लिए दोबारा चलाएँ।</value></data>
+  <data name="Svc_PermInheritsAgain" xml:space="preserve"><value>; स्रोत की तरह फिर से परमिशन इनहेरिट करता है</value></data>
+  <data name="Svc_PermRemoved" xml:space="preserve"><value>; {0} हटाए गए जो स्रोत में नहीं हैं</value></data>
+  <data name="Svc_PermKeptAccess" xml:space="preserve"><value>; कुछ नहीं हटाया गया, क्योंकि स्रोत की हर चीज़ का मिलान नहीं हो सका</value></data>
+  <data name="VM_MatchSource" xml:space="preserve"><value>स्रोत जैसा</value></data>
+  <data name="Ui_MatchPermissions" xml:space="preserve"><value>परमिशन को स्रोत जैसा बनाएँ</value></data>
+  <data name="Ui_MatchPermissionsHelp" xml:space="preserve"><value>डिफ़ॉल्ट रूप से बंद है, क्योंकि यह एक्सेस हटाता है। इसके बिना कॉपी केवल एक्सेस जोड़ती है। इसके साथ, कॉपी की गई लाइब्रेरी, सूचियाँ, फ़ोल्डर, फ़ाइलें और आइटम वह एक्सेस भी खो देते हैं जो स्रोत नहीं देता, और जो स्रोत में परमिशन इनहेरिट करता है वह उन्हें फिर इनहेरिट करता है। यदि किसी व्यक्ति, समूह या भूमिका का मिलान न हो सके, तो उस आइटम से कुछ नहीं हटाया जाता। कॉपी करने वाला खाता अपना एक्सेस रखता है, और साइट की अपनी परमिशन केवल जोड़ी जाती हैं।</value></data>
+  <data name="VM_DatesInUtcTitle" xml:space="preserve"><value>तारीखें</value></data>
+  <data name="VM_DatesInUtc" xml:space="preserve"><value>{0} तारीखें लक्ष्य साइट के टाइम ज़ोन के बिना लिखी गईं, क्योंकि उसे पढ़ा नहीं जा सका। इनमें कुछ घंटों का अंतर हो सकता है। इन्हें ठीक करने के लिए कॉपी फिर चलाएँ।</value></data>
+  <data name="Teams_OptUpdate" xml:space="preserve"><value>यदि पहले कॉपी किया गया था, तो उसके बाद जो जोड़ा गया वह भी कॉपी करें</value></data>
+  <data name="Teams_OptUpdateTip" xml:space="preserve"><value>पिछली कॉपी के समान नाम वाली टीम, या पहले कॉपी की गई चैट के लिए: नई और बदली हुई फ़ाइलें, नए संदेश और जवाब, और नए सदस्य उस कॉपी में जोड़े जाते हैं। संदेशों के बदलाव और हटाए गए संदेश नहीं लाए जाते। संदेश जोड़े जाते समय चैनल या चैट में पोस्ट नहीं किया जा सकता।</value></data>
+  <data name="Teams_FilterTeams" xml:space="preserve"><value>टीमें फ़िल्टर करें</value></data>
+  <data name="Teams_FilterChats" xml:space="preserve"><value>चैट फ़िल्टर करें</value></data>
+  <data name="Teams_ChannelsLoading" xml:space="preserve"><value>चैनल पढ़े जा रहे हैं...</value></data>
+  <data name="Teams_ChannelsUnreadable" xml:space="preserve"><value>चैनल पढ़े नहीं जा सके: {0}</value></data>
+  <data name="Teams_Result_SaveReport" xml:space="preserve"><value>रिपोर्ट सहेजें...</value></data>
+  <data name="Teams_Res_Status_Warning" xml:space="preserve"><value>चेतावनी</value></data>
+  <data name="Teams_Res_Status_Info" xml:space="preserve"><value>जानकारी</value></data>
+  <data name="Svc_Sp_AttachmentsNotCopied" xml:space="preserve"><value>अटैचमेंट जो कॉपी नहीं हुए: {0}</value></data>
+  <data name="VM_AssessmentCanceled" xml:space="preserve"><value>मूल्यांकन रद्द किया गया। कुछ भी सहेजा नहीं गया।</value></data>
+  <data name="VM_SharedTarget" xml:space="preserve"><value>{0} एक ही लक्ष्य साइट ({1}) में जाते हैं। समान नाम वाली लाइब्रेरी और सूचियाँ वहाँ मिला दी जाती हैं।</value></data>
+  <data name="Job_CheckSourceGone" xml:space="preserve"><value>{0}: स्रोत में नहीं मिला ({1})</value></data>
+  <data name="Job_CheckTargetGone" xml:space="preserve"><value>{0}: इसका लक्ष्य फ़ोल्डर नहीं मिला ({1})</value></data>
+  <data name="Job_CliUsageSeveral" xml:space="preserve"><value>SharePointSmartCopy.exe --run-jobs "job 1" "job 2" ...   कई सहेजे हुए जॉब एक के बाद एक चलाता है और उनके सबसे खराब कोड के साथ समाप्त होता है</value></data>
+  <data name="Job_CliUsageCheck" xml:space="preserve"><value>SharePointSmartCopy.exe --check-job "job name"   सहेजे हुए जॉब में बताई हर चीज़ खोजता है, बिना कॉपी किए</value></data>
+  <data name="Job_CheckOk" xml:space="preserve"><value>जाँच हो गई: सब कुछ मिल गया।</value></data>
+  <data name="Ui_JobsStarted" xml:space="preserve"><value>{0} जॉब बैकग्राउंड में एक के बाद एक शुरू किए गए। परिणाम इतिहास में मिलेंगे।</value></data>
+  <data name="Ui_JobChecking" xml:space="preserve"><value>"{0}" की जाँच हो रही है ({1}/{2})...</value></data>
+  <data name="Ui_JobCheckNoAnswer" xml:space="preserve"><value>जाँच बिना उत्तर के समाप्त हुई।</value></data>
+  <data name="Ui_JobChecked" xml:space="preserve"><value>जाँचे गए जॉब: {0}। समस्या वाले: {1}।</value></data>
+  <data name="Ui_JobExported" xml:space="preserve"><value>निर्यात किए गए जॉब: {0} ({1})</value></data>
+  <data name="Ui_JobsDeleteConfirm" xml:space="preserve"><value>ये {0} सहेजे हुए जॉब (और उनके शेड्यूल) हटाएँ?
+
+{1}</value></data>
+  <data name="Ui_JobExport" xml:space="preserve"><value>निर्यात करें...</value></data>
+  <data name="Ui_JobExportTip" xml:space="preserve"><value>चुने हुए जॉब को दूसरे PC के लिए या बैकअप के रूप में JSON फ़ाइल में सहेजता है। वेबहुक पते शामिल नहीं होते।</value></data>
+  <data name="Ui_JobCheck" xml:space="preserve"><value>जाँचें</value></data>
+  <data name="Ui_JobCheckTip" xml:space="preserve"><value>साइन इन करके चुने हुए जॉब की साइटें, लाइब्रेरी और फ़ोल्डर खोजता है। कुछ भी कॉपी नहीं होता।</value></data>
+  <data name="A11y_Columns" xml:space="preserve"><value>कॉलम</value></data>
+  <data name="A11y_People" xml:space="preserve"><value>लोगों की मैपिंग</value></data>
+  <data name="A11y_Names" xml:space="preserve"><value>नाम</value></data>
+  <data name="A11y_Selected" xml:space="preserve"><value>चुने हुए आइटम</value></data>
 </root>

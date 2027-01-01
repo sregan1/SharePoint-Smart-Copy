@@ -23,7 +23,7 @@ public sealed class TeamsCopyService
 {
     // ChannelIds: the source channels to copy (null = every channel). The General channel is always copied: every team has one.
     public sealed record Options(string NewName, bool CopySettings, bool CopyMembers, bool CopyFiles, bool CopyMessages = false, IReadOnlySet<string>? ChannelIds = null,
-        bool RemoveCopyingUser = false);
+        bool RemoveCopyingUser = false, bool Update = false);   // Update: a team copied before also gets what was added to it since
 
     // One source member and what the mapping made of them.
     public sealed record MemberPlan(TeamsApiClient.MemberInfo Member, string? MappedEmail, string? TargetUserId)
@@ -99,6 +99,18 @@ public sealed class TeamsCopyService
             plan[i] = new MemberPlan(m, mapped, await ResolveAsync(m.UserId, m.Email, t));
         });
         return [.. plan];
+    }
+
+    // The same for the people of a chat.
+    public async Task<List<MemberPlan>> PlanChatMembersAsync(TeamsApiClient.ChatInfo chat, CancellationToken ct)
+    {
+        var plan = new List<MemberPlan>();
+        foreach (var m in await _src.ListChatMembersAsync(chat.Id, ct))
+        {
+            var mapped = _crossTenant && !string.IsNullOrWhiteSpace(m.Email) ? _mapper.MapEmail(m.Email) : m.Email;
+            plan.Add(new MemberPlan(m, mapped, await ResolveAsync(m.UserId, m.Email, ct)));
+        }
+        return plan;
     }
 
     // The target person for a source person: the same id within one tenant, otherwise found by mapped email (null = no match).
@@ -230,8 +242,11 @@ public sealed class TeamsCopyService
                 {
                     outcome.ChannelsReused++;
                     pairs.Add((ch, existing));
+                    if (options.Update || !map.ChannelMembersDone.GetValueOrDefault(ch.Id)) await AddChannelMembersAsync(ch, existing);
                     continue;
                 }
+                map.ChannelMembersDone.TryRemove(ch.Id, out _);
+                map.MessagesUntil.TryRemove(ch.Id, out _);
                 map.Channels.TryRemove(ch.Id, out _);
                 map.FilesDone.TryRemove(ch.Id, out _);
                 map.MessagesDone.TryRemove(ch.Id, out _);
@@ -265,42 +280,52 @@ public sealed class TeamsCopyService
             outcome.ChannelsCreated++;
             pairs.Add((ch, newId));
 
-            // A private or shared channel has its own member list: bring over the source's.
-            if (options.CopyMembers && ch.Kind != TeamsApiClient.ChannelKind.Standard)
+            await AddChannelMembersAsync(ch, newId);
+        }
+
+        // A private or shared channel has its own member list: bring over the source's. Remembered once everyone is in, so a second run
+        // tries again for the ones who could not be added.
+        async Task AddChannelMembersAsync(TeamsApiClient.ChannelInfo ch, string targetChannelId)
+        {
+            if (!options.CopyMembers || ch.Kind == TeamsApiClient.ChannelKind.Standard) return;
+            List<TeamsApiClient.MemberInfo> channelMembers;
+            try { channelMembers = await _src.ListChannelMembersAsync(source.Id, ch.Id, ct); }
+            catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                List<TeamsApiClient.MemberInfo> channelMembers;
-                try { channelMembers = await _src.ListChannelMembersAsync(source.Id, ch.Id, ct); }
-                catch (Exception ex) when (ex is not OperationCanceledException)
-                {
-                    outcome.Warnings.Add(Loc.T("Teams_Warn_ChannelMembers", ch.DisplayName, ex.Message));
-                    continue;
-                }
-                foreach (var m in channelMembers)
-                {
-                    if (!string.IsNullOrWhiteSpace(m.Email)) _emailBySourceId[m.UserId] = m.Email;
-                    var tid = await ResolveAsync(m.UserId, m.Email, ct);
-                    if (tid == null) { var t = PersonText(m); if (!outcome.UnresolvedPeople.Contains(t)) outcome.UnresolvedPeople.Add(t); continue; }
-                    if (string.Equals(tid, me, StringComparison.OrdinalIgnoreCase)) continue;
-                    await Guarded(outcome, $"{ch.DisplayName}: {m.DisplayName}",
-                        () => _tgt.AddChannelMemberAsync(targetTeamId, newId, tid, m.IsOwner, ct), ct, ignoreConflict: true);
-                }
+                outcome.Warnings.Add(Loc.T("Teams_Warn_ChannelMembers", ch.DisplayName, ex.Message));
+                return;
             }
+            var all = true;
+            foreach (var m in channelMembers)
+            {
+                if (!string.IsNullOrWhiteSpace(m.Email)) _emailBySourceId[m.UserId] = m.Email;
+                var tid = await ResolveAsync(m.UserId, m.Email, ct);
+                if (tid == null) { all = false; var t = PersonText(m); if (!outcome.UnresolvedPeople.Contains(t)) outcome.UnresolvedPeople.Add(t); continue; }
+                if (string.Equals(tid, me, StringComparison.OrdinalIgnoreCase)) continue;
+                if (!await Guarded(outcome, $"{ch.DisplayName}: {m.DisplayName}",
+                        () => _tgt.AddChannelMemberAsync(targetTeamId, targetChannelId, tid, m.IsOwner, ct), ct, ignoreConflict: true)) all = false;
+            }
+            if (!all) return;
+            map.ChannelMembersDone[ch.Id] = true;
+            TeamsIdMapStore.Save(source.Id, _targetAccount, map);
         }
 
         // ── Files (before the messages, so a message can link to the copy of a file attached to it) ──
         if (options.CopyFiles)
-            await CopyFilesAsync(source, map, pairs, outcome, log, ct);
+            await CopyFilesAsync(source, map, pairs, options.Update, outcome, log, ct);
 
         // ── Messages ──
         if (options.CopyMessages)
-            await CopyMessagesAsync(source, map, pairs, me, outcome, log, ct);
+            await CopyMessagesAsync(source, map, pairs, options.Update, me, outcome, log, ct);
 
         // ── The copying user ──
         // Creating a team makes the account that runs the copy an owner. Taken off at the very end (it was needed for the steps above), and only
-        // when the copied owners include someone else: a team must keep an owner.
+        // when the team really has another owner by now (the ones planned may not all have been added): a team must keep an owner.
         if (options.RemoveCopyingUser && options.CopyMembers)
         {
-            var otherOwners = plan.Any(p => p.Resolved && p.Member.IsOwner && !string.Equals(p.TargetUserId, me, StringComparison.OrdinalIgnoreCase));
+            var otherOwners = false;
+            await Guarded(outcome, Loc.T("Teams_RemoveMeWhat"), async () => otherOwners = (await _tgt.ListTeamMembersAsync(targetTeamId, ct))
+                .Any(m => m.IsOwner && !string.Equals(m.UserId, me, StringComparison.OrdinalIgnoreCase)), ct);
             if (otherOwners)
                 await Guarded(outcome, Loc.T("Teams_RemoveMeWhat"), async () =>
                 {
@@ -314,10 +339,10 @@ public sealed class TeamsCopyService
     }
 
     private async Task CopyMessagesAsync(TeamsApiClient.TeamInfo source, TeamsIdMapStore.TeamMap map,
-        List<(TeamsApiClient.ChannelInfo Source, string TargetId)> pairs, string me, Outcome outcome, IProgress<string> log, CancellationToken ct)
+        List<(TeamsApiClient.ChannelInfo Source, string TargetId)> pairs, bool update, string me, Outcome outcome, IProgress<string> log, CancellationToken ct)
     {
         var importer = new TeamsMessageImporter(_src, _import!, me, ResolveAuthorAsync, log);
-        var todo = pairs.Where(p => !map.IsThreadFinished(p.Source.Id)).ToList();
+        var todo = pairs.Where(p => update || !map.IsThreadFinished(p.Source.Id)).ToList();
         // Microsoft limits the import to 5 requests a second PER THREAD (channel), so several channels are imported at the same time
         try
         {
@@ -394,7 +419,8 @@ public sealed class TeamsCopyService
     }
 
     // Copies a chat into a NEW chat in the target (the same people, mapped) and imports its messages. Resumes on a second run.
-    public async Task<ChatOutcome> CopyChatAsync(TeamsApiClient.ChatInfo chat, IProgress<string> log, CancellationToken ct)
+    // update: a chat copied before also gets the messages that were posted since.
+    public async Task<ChatOutcome> CopyChatAsync(TeamsApiClient.ChatInfo chat, IProgress<string> log, CancellationToken ct, bool update = false)
     {
         if (_import == null) throw new InvalidOperationException(Loc.T("Teams_Msg_NeedSecret"));
         var outcome = new ChatOutcome();
@@ -432,11 +458,11 @@ public sealed class TeamsCopyService
         if (resumedMap && map.TargetTeamId.Length > 0 && !await _tgt.ChatExistsAsync(map.TargetTeamId, ct))
         {
             TeamsIdMapStore.Forget(chat.Id, _targetAccount);
-            return await CopyChatAsync(chat, log, ct);
+            return await CopyChatAsync(chat, log, ct, update);
         }
         outcome.TargetChatId = map.TargetTeamId;
 
-        if (map.IsThreadFinished(chat.Id))
+        if (map.IsThreadFinished(chat.Id) && !update)
         {
             log.Report(Loc.T("Teams_Chat_AlreadyDone", label));
             if (map.HistoryPending) await ShareHistoryAsync(chat, map, me, label, outcome, log, ct);
@@ -497,12 +523,13 @@ public sealed class TeamsCopyService
 
     // One folder job per channel: the contents of the source channel's files folder into the target channel's.
     private async Task CopyFilesAsync(TeamsApiClient.TeamInfo source, TeamsIdMapStore.TeamMap map,
-        List<(TeamsApiClient.ChannelInfo Source, string TargetId)> pairs, Outcome outcome, IProgress<string> log, CancellationToken ct)
+        List<(TeamsApiClient.ChannelInfo Source, string TargetId)> pairs, bool update, Outcome outcome, IProgress<string> log, CancellationToken ct)
     {
         foreach (var (ch, targetChannelId) in pairs)
         {
             ct.ThrowIfCancellationRequested();
-            if (map.FilesDone.GetValueOrDefault(ch.Id)) { outcome.ChannelsWithFiles++; continue; }
+            var copiedBefore = map.FilesDone.GetValueOrDefault(ch.Id);
+            if (copiedBefore && !update) { outcome.ChannelsWithFiles++; continue; }
 
             log.Report(Loc.T("Teams_Step_Files", ch.DisplayName));
             try
@@ -526,7 +553,8 @@ public sealed class TeamsCopyService
             var metadataPasses = new MetadataPasses();
             await _copy.ExecuteAsync([job], results, new CopyRunOptions
             {
-                OverwriteMode = OverwriteMode.Skip,
+                // an update also brings a file that was changed in the source since; one that was changed in the copy later is left alone
+                OverwriteMode = copiedBefore ? OverwriteMode.IfNewer : OverwriteMode.Skip,
                 CopyVersions = true,
                 MaxParallel = _maxParallel,
                 MaxVersions = 0,
@@ -595,13 +623,16 @@ public sealed class TeamsCopyService
     }
 
     // Runs one step; a failure is recorded as a warning so one bad member or setting does not stop the whole copy.
-    private async Task Guarded(Outcome outcome, string what, Func<Task> step, CancellationToken ct, bool ignoreConflict = false)
+    // False when the step failed.
+    private async Task<bool> Guarded(Outcome outcome, string what, Func<Task> step, CancellationToken ct, bool ignoreConflict = false)
     {
+        var ok = true;
         try { await step(); }
         catch (OperationCanceledException) { throw; }
         catch (TeamsApiClient.TeamsHttpException ex) when (ignoreConflict && ex.Status == 409) { /* already a member */ }
-        catch (Exception ex) { lock (outcome.Warnings) outcome.Warnings.Add($"{what}: {ex.Message}"); }
+        catch (Exception ex) { ok = false; lock (outcome.Warnings) outcome.Warnings.Add($"{what}: {ex.Message}"); }
         ct.ThrowIfCancellationRequested();
+        return ok;
     }
 
     private static string KindText(TeamsApiClient.ChannelKind kind) => kind switch

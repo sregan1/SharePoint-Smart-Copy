@@ -216,7 +216,8 @@ public partial class SharePointService
                                 + (extraNames?.RemoveAll(n => string.Equals(n, missing, StringComparison.OrdinalIgnoreCase)) ?? 0);
                     if (removed > 0)
                     {
-                        if (droppedColumns != null && !droppedColumns.Contains(missing, StringComparer.OrdinalIgnoreCase))
+                        // (a list without attachments has no such column: nothing is missing then)
+                        if (droppedColumns != null && missing != "Attachments" && !droppedColumns.Contains(missing, StringComparer.OrdinalIgnoreCase))
                             droppedColumns.Add(missing);
                         hasLookups = cols.Any(c => SpColumnDef.IsLookupType(c.FieldType));
                         result.Clear();
@@ -399,19 +400,106 @@ public partial class SharePointService
         return result;
     }
 
+    // What a caller does with an item while it is written. Created: its ID is known. BeforeDates: everything else that changes the item (its
+    // attachments) goes in here, because each such change stamps today's date and the calling account; the real ones are written after it.
+    public sealed record ItemSteps(Action<string>? Created = null, Func<string, Task>? BeforeDates = null);
+
+    public async Task<List<(string Name, string ServerRelativeUrl)>> GetAttachmentsAsync(string siteUrl, string listId, string itemId, CancellationToken ct = default)
+    {
+        using var resp = await SendSharePointRequestAsync(token =>
+        {
+            var r = new HttpRequestMessage(HttpMethod.Get, $"{siteUrl.TrimEnd('/')}/_api/web/lists('{listId}')/items({itemId})/AttachmentFiles?$select=FileName,ServerRelativeUrl");
+            r.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+            r.Headers.Accept.ParseAdd("application/json;odata=nometadata");
+            return r;
+        }, siteUrl, cancellationToken: ct);
+        var body = await resp.Content.ReadAsStringAsync(ct);
+        if (!resp.IsSuccessStatusCode) throw new HttpRequestException($"HTTP {(int)resp.StatusCode}: {body[..Math.Min(body.Length, 200)]}");
+        using var doc = JsonDocument.Parse(body);
+        return doc.RootElement.TryGetProperty("value", out var files)
+            ? files.EnumerateArray().Select(f => (f.GetProperty("FileName").GetString() ?? "", f.GetProperty("ServerRelativeUrl").GetString() ?? "")).Where(f => f.Item1.Length > 0).ToList()
+            : [];
+    }
+
+    // Copies the files attached to an item. One of the same name at the target is replaced (the old one goes to the recycle bin); others that
+    // are there stay. Returns what could not be copied, or null.
+    public async Task<string?> CopyAttachmentsAsync(string sourceSite, string sourceListId, string sourceItemId,
+        string targetSite, string targetListId, string targetItemId, bool itemExisted, CancellationToken ct = default)
+    {
+        var failed = new List<string>();
+        try
+        {
+            var files = await GetAttachmentsAsync(sourceSite, sourceListId, sourceItemId, ct);
+            var there = itemExisted ? (await GetAttachmentsAsync(targetSite, targetListId, targetItemId, ct)).Select(f => f.Name).ToHashSet(StringComparer.OrdinalIgnoreCase) : [];
+            var item  = $"{targetSite.TrimEnd('/')}/_api/web/lists('{targetListId}')/items({targetItemId})/AttachmentFiles";
+            foreach (var (name, path) in files)
+            {
+                try
+                {
+                    byte[] content;
+                    using (var get = await SendSharePointRequestAsync(token =>
+                    {
+                        var r = new HttpRequestMessage(HttpMethod.Get, $"{sourceSite.TrimEnd('/')}/_api/web/GetFileByServerRelativePath({ServerRelativePathArg(path)})/$value?{ServerRelativePathAliasQuery(path)}");
+                        r.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+                        return r;
+                    }, sourceSite, cancellationToken: ct))
+                    {
+                        if (!get.IsSuccessStatusCode) throw new HttpRequestException($"HTTP {(int)get.StatusCode}");
+                        content = await get.Content.ReadAsByteArrayAsync(ct);
+                    }
+                    var arg = Uri.EscapeDataString("'" + name.Replace("'", "''") + "'");
+                    if (there.Contains(name)) await PostAttachmentAsync($"{item}/getByFileNameAsPath(decodedUrl=@n)/recycleObject?@n={arg}", null);
+                    await PostAttachmentAsync($"{item}/addUsingPath(decodedUrl=@n)?@n={arg}", content);
+                }
+                catch (Exception ex) when (!ct.IsCancellationRequested) { failed.Add($"{name} ({ex.Message})"); }
+            }
+        }
+        catch (Exception ex) when (!ct.IsCancellationRequested) { failed.Add(ex.Message); }
+        return failed.Count == 0 ? null : Loc.T("Svc_Sp_AttachmentsNotCopied", string.Join("; ", failed.Take(5)));
+
+        async Task PostAttachmentAsync(string url, byte[]? content)
+        {
+            using var resp = await SendSharePointRequestAsync(token =>
+            {
+                var r = new HttpRequestMessage(HttpMethod.Post, url);
+                r.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+                r.Headers.Accept.ParseAdd("application/json;odata=nometadata");
+                r.Content = new ByteArrayContent(content ?? []);
+                return r;
+            }, targetSite, cancellationToken: ct);
+            if (resp.IsSuccessStatusCode) return;
+            var body = await resp.Content.ReadAsStringAsync(ct);
+            throw new HttpRequestException($"HTTP {(int)resp.StatusCode}: {body[..Math.Min(body.Length, 200)]}");
+        }
+    }
+
     // Creates a list item and optionally back-fills Created/Modified timestamps.
     // Returns (new item ID or null, field-write error or null).
     public async Task<(string? Id, string? FieldError)> CreateListItemAsync(
         string siteUrl, string listId,
         Dictionary<string, object?> fields,
         string? createdDate, string? modifiedDate,
-        CancellationToken ct = default, string? createdByEmail = null, string? modifiedByEmail = null)
+        CancellationToken ct = default, string? createdByEmail = null, string? modifiedByEmail = null, IReadOnlyCollection<string>? blankFields = null,
+        ItemSteps? steps = null,
+        // Server-relative address of the list folder the item goes in; null = the list's top level.
+        string? folderUrl = null)
     {
         ct.ThrowIfCancellationRequested();
 
         // Person/taxonomy values cannot be set through the plain item POST body — they
         // go through the ValidateUpdateListItem pass below alongside the date back-fill.
         var (simpleFields, complexFields) = SplitComplexFields(fields);
+
+        // A plain POST cannot choose a folder: the item is created there the way a one-version history is.
+        if (folderUrl != null)
+        {
+            DateTimeOffset? modified = DateTimeOffset.TryParse(modifiedDate, System.Globalization.CultureInfo.InvariantCulture,
+                System.Globalization.DateTimeStyles.AssumeUniversal, out var m) ? m : null;
+            var (id, warning, _) = await CreateListItemWithHistoryAsync(siteUrl, listId,
+                [new ListItemVersion("1.0", modified, modifiedByEmail, simpleFields)], fields, createdDate, modifiedDate,
+                createdDate != null || modifiedDate != null, ct, createdByEmail, blankFields, steps, folderUrl);
+            return id != null ? (id, warning) : throw new HttpRequestException(warning);
+        }
 
         var createUrl = $"{siteUrl.TrimEnd('/')}/_api/web/lists('{listId}')/items";
         var body      = JsonSerializer.Serialize(simpleFields.ToDictionary(kv => RestFieldName(kv.Key), kv => kv.Value));   // underscore-leading internal names need the OData_ prefix in a REST body
@@ -451,9 +539,11 @@ public partial class SharePointService
         }
 
         if (newItemId == null) return (null, null);
+        steps?.Created?.Invoke(newItemId);
+        if (steps?.BeforeDates != null) await steps.BeforeDates(newItemId);
         var fieldError = await ValidateUpdateItemFieldsAsync(siteUrl, listId, newItemId, complexFields, createdDate, modifiedDate, ct,
             await ResolveItemPersonLoginAsync(siteUrl, modifiedByEmail, "editor", ct),
-            await ResolveItemPersonLoginAsync(siteUrl, createdByEmail, "author", ct));
+            await ResolveItemPersonLoginAsync(siteUrl, createdByEmail, "author", ct), blankFields, holdsOldValues: false);
         if (skippedFieldsWarning != null)
             fieldError = fieldError == null ? skippedFieldsWarning : $"{skippedFieldsWarning} {fieldError}";
         return (newItemId, fieldError);
@@ -560,15 +650,17 @@ public partial class SharePointService
         string siteUrl, string listId, string itemId,
         List<(string Name, object Value)> complexFields,
         string? createdDate, string? modifiedDate,
-        CancellationToken ct = default, string? editorLogin = null, string? authorLogin = null)
+        CancellationToken ct = default, string? editorLogin = null, string? authorLogin = null,
+        // Target columns that are blank at the source: emptied where the item holds an old or a default value (see MayClear).
+        IReadOnlyCollection<string>? blankFields = null, bool holdsOldValues = false)
     {
-        var formValues      = new List<object>();
+        var formValues      = new List<(string FieldName, string FieldValue)>();
         var submittedFields = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var lookupErrors    = new List<string>();
 
         // Target column defs (cached) supply each lookup column's bound list for ID resolution.
         Dictionary<string, SpColumnDef>? targetColsByName = null;
-        if (complexFields.Any(f => f.Value is LookupFieldValue))
+        if (complexFields.Any(f => f.Value is LookupFieldValue) || blankFields is { Count: > 0 })
         {
             List<SpColumnDef> targetCols;
             try { targetCols = await GetLibraryColumnsAsync(siteUrl, listId); }
@@ -590,7 +682,7 @@ public partial class SharePointService
                 }
                 var formatted = await ResolveLookupFormValueAsync(siteUrl, tgtCol, lookup, f.Name, lookupErrors, ct);
                 if (formatted == null) continue;
-                formValues.Add(new { FieldName = f.Name, FieldValue = formatted });
+                formValues.Add((f.Name, formatted));
                 submittedFields.Add(f.Name);
                 continue;
             }
@@ -600,30 +692,39 @@ public partial class SharePointService
             // Cross-tenant: leave out (and record) people who do not exist in the target.
             var checkedValue = await DropUnresolvedPeopleAsync(siteUrl, taxValue, ct);
             if (checkedValue == null) continue;
-            formValues.Add(new { FieldName = f.Name, FieldValue = FormatFieldValueForValidate(checkedValue) });
+            formValues.Add((f.Name, FormatFieldValueForValidate(checkedValue)));
             submittedFields.Add(f.Name);
         }
-        var lookupWarning = lookupErrors.Count > 0 ? string.Join(", ", lookupErrors) : null;
+        var cleared = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var name in blankFields ?? [])
+        {
+            SpColumnDef? column = null;
+            if (name != "Title" && (targetColsByName == null || !targetColsByName.TryGetValue(name, out column) || !MayClear(column, holdsOldValues))) continue;
+            if (!submittedFields.Contains(name) && cleared.Add(name)) formValues.Add((name, ClearValue(column)));
+        }
         // Created/Modified arrive as the raw REST ISO strings ("…T…Z"). That is the exact format this file
         // documents ValidateUpdateListItem failing to parse (or reading as site-local), so convert them
         // the same way the file/folder paths do (see BuildDateAndPersonFormValuesAsync).
-        if (createdDate  != null) { formValues.Add(new { FieldName = "Created",  FieldValue = await ToSiteLocalFormDateAsync(siteUrl, createdDate) });  submittedFields.Add("Created"); }
-        if (modifiedDate != null) { formValues.Add(new { FieldName = "Modified", FieldValue = await ToSiteLocalFormDateAsync(siteUrl, modifiedDate) }); submittedFields.Add("Modified"); }
+        if (createdDate  != null) { formValues.Add(("Created",  await ToSiteLocalFormDateAsync(siteUrl, createdDate)));  submittedFields.Add("Created"); }
+        if (modifiedDate != null) { formValues.Add(("Modified", await ToSiteLocalFormDateAsync(siteUrl, modifiedDate))); submittedFields.Add("Modified"); }
         // Without this the write itself stamps the calling account as the current version's editor.
         if (!string.IsNullOrEmpty(editorLogin))
         {
-            formValues.Add(new { FieldName = "Editor", FieldValue = JsonSerializer.Serialize(new[] { new { Key = editorLogin } }) });
+            formValues.Add(("Editor", JsonSerializer.Serialize(new[] { new { Key = editorLogin } })));
             submittedFields.Add("Editor");
         }
         if (!string.IsNullOrEmpty(authorLogin))
         {
-            formValues.Add(new { FieldName = "Author", FieldValue = JsonSerializer.Serialize(new[] { new { Key = authorLogin } }) });
+            formValues.Add(("Author", JsonSerializer.Serialize(new[] { new { Key = authorLogin } })));
             submittedFields.Add("Author");
         }
-        if (formValues.Count == 0) return lookupWarning;
-
-        var payload = JsonSerializer.Serialize(new { formValues, bNewDocumentUpdate = true });
-        var url     = $"{siteUrl.TrimEnd('/')}/_api/web/lists('{listId}')/items({itemId})/ValidateUpdateListItem()";
+        string? Warning() => lookupErrors.Count > 0 ? string.Join(", ", lookupErrors) : null;
+        if (formValues.Count == 0) return Warning();
+        var url  = $"{siteUrl.TrimEnd('/')}/_api/web/lists('{listId}')/items({itemId})/ValidateUpdateListItem()";
+        var body = string.Empty;
+        while (true)
+        {
+        var payload = JsonSerializer.Serialize(new { formValues = formValues.Select(f => new { f.FieldName, f.FieldValue }), bNewDocumentUpdate = true });
 
         using var resp = await SendSharePointRequestAsync(token =>
         {
@@ -634,9 +735,17 @@ public partial class SharePointService
             return r;
         }, siteUrl, cancellationToken: ct);
 
-        var body = await resp.Content.ReadAsStringAsync(ct);
+        body = await resp.Content.ReadAsStringAsync(ct);
         if (!resp.IsSuccessStatusCode)
             return Loc.T("Svc_Sp_FieldWriteFailed", (int)resp.StatusCode, body[..Math.Min(200, body.Length)]);
+        // One refused value makes SharePoint save nothing: a column that will not be emptied must not cost the others (or the dates).
+        var keptOld = RefusedFields(body).Where(cleared.Remove).ToList();
+        if (keptOld.Count == 0) break;
+        formValues.RemoveAll(f => keptOld.Contains(f.FieldName, StringComparer.OrdinalIgnoreCase));
+        lookupErrors.AddRange(keptOld.Select(n => Loc.T("Svc_Sp_NotEmptied", n)));
+        if (formValues.Count == 0) return Warning();
+        }
+        var lookupWarning = Warning();
 
         // ValidateUpdateListItem reports an entry for every field in the list, including read-only
         // system fields that always carry HasException=true — only surface fields we submitted.
@@ -672,7 +781,8 @@ public partial class SharePointService
         string siteUrl, string listId, string itemId,
         Dictionary<string, object?> fields,
         string? createdDate, string? modifiedDate,
-        CancellationToken ct = default, string? createdByEmail = null, string? modifiedByEmail = null)
+        CancellationToken ct = default, string? createdByEmail = null, string? modifiedByEmail = null, IReadOnlyCollection<string>? blankFields = null,
+        ItemSteps? steps = null)
     {
         ct.ThrowIfCancellationRequested();
 
@@ -698,9 +808,10 @@ public partial class SharePointService
             throw new HttpRequestException(Loc.T("Svc_Sp_UpdateItemFailed", (int)resp.StatusCode, resp.ReasonPhrase, errBody));
         }
 
+        if (steps?.BeforeDates != null) await steps.BeforeDates(itemId);
         return await ValidateUpdateItemFieldsAsync(siteUrl, listId, itemId, complexFields, createdDate, modifiedDate, ct,
             await ResolveItemPersonLoginAsync(siteUrl, modifiedByEmail, "editor", ct),
-            await ResolveItemPersonLoginAsync(siteUrl, createdByEmail, "author", ct));
+            await ResolveItemPersonLoginAsync(siteUrl, createdByEmail, "author", ct), blankFields, holdsOldValues: true);
     }
 
     // ── List item version history ─────────────────────────────────────────────────────────────
@@ -779,27 +890,13 @@ public partial class SharePointService
     public async Task<(string? Id, string? Warning, int Copied)> CreateListItemWithHistoryAsync(
         string siteUrl, string listId, IReadOnlyList<ListItemVersion> versions,
         Dictionary<string, object?> finalFields, string? createdDate, string? modifiedDate,
-        bool preserveMetadata, CancellationToken ct = default, string? createdByEmail = null)
+        bool preserveMetadata, CancellationToken ct = default, string? createdByEmail = null, IReadOnlyCollection<string>? blankFields = null,
+        ItemSteps? steps = null, string? folderUrl = null)
     {
         if (versions.Count == 0) return (null, null, 0);
         var warnings = new List<string>();
 
-        // The list's real root folder (its URL name drops characters the title keeps).
-        string? rootUrl = null;
-        using (var rf = await SendSharePointRequestAsync(token =>
-        {
-            var r = new HttpRequestMessage(HttpMethod.Get, $"{siteUrl.TrimEnd('/')}/_api/web/lists('{listId}')/rootfolder?$select=ServerRelativeUrl");
-            r.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
-            r.Headers.Accept.ParseAdd("application/json;odata=nometadata");
-            return r;
-        }, siteUrl, cancellationToken: ct))
-        {
-            if (rf.IsSuccessStatusCode)
-            {
-                using var rd = JsonDocument.Parse(await rf.Content.ReadAsStringAsync(ct));
-                rootUrl = rd.RootElement.TryGetProperty("ServerRelativeUrl", out var su) ? su.GetString() : null;
-            }
-        }
+        var rootUrl = folderUrl ?? await GetListRootUrlAsync(siteUrl, listId, ct);
         if (string.IsNullOrEmpty(rootUrl)) return (null, "list folder not found", 0);
 
         // Which columns hold numbers: those are written with the site's own decimal separator.
@@ -807,6 +904,7 @@ public partial class SharePointService
 
         string? itemId = null;
         var copied = 0;
+        var filled = new HashSet<string>(StringComparer.OrdinalIgnoreCase);   // the columns that hold a value after the versions written so far
         for (var i = 0; i < versions.Count; i++)
         {
             ct.ThrowIfCancellationRequested();
@@ -821,6 +919,12 @@ public partial class SharePointService
                 else if (targetColumns.TryGetValue(name, out var numberCol)) text = await ToSiteFormNumberAsync(siteUrl, numberCol, text, ct);
                 entries.Add((name, text));
             }
+            // A value that was removed in this version: without this the earlier one would stay, in the history and in the finished item.
+            var emptied = filled.Where(n => n != "Title" && (!v.Fields.TryGetValue(n, out var now) || now == null)).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            foreach (var name in emptied) entries.Add((name, string.Empty));
+            var filledBefore = filled.ToHashSet(StringComparer.OrdinalIgnoreCase);
+            foreach (var (name, value) in v.Fields) if (value != null) filled.Add(name);
+            filled.ExceptWith(emptied);
             if (preserveMetadata)
                 foreach (var (name, val) in await BuildDateAndPersonFormValuesAsync(
                              siteUrl, v.Modified, i == 0 ? v.Modified : null, i == 0 ? v.EditorEmail : null, v.EditorEmail))
@@ -870,6 +974,7 @@ public partial class SharePointService
                     // Once the item exists a network error must not escape: the caller would create it a second time.
                     if (i == 0) return (null, ex.Message, 0);
                     warnings.Add($"version {v.Label}: {ex.Message}");
+                    filled = filledBefore;
                     skip = true;
                     break;
                 }
@@ -877,6 +982,7 @@ public partial class SharePointService
                 {
                     if (i == 0) return (null, $"HTTP {status} {respBody[..Math.Min(respBody.Length, 200)]}", 0);
                     warnings.Add($"version {v.Label}: HTTP {status}");
+                    filled = filledBefore;
                     skip = true;
                     break;
                 }
@@ -910,6 +1016,15 @@ public partial class SharePointService
                         return (null, bad.Count > 0 ? $"fields rejected: {string.Join(", ", bad)}" : "the new item's ID was not returned", 0);
                     }
                     itemId = newId;
+                    steps?.Created?.Invoke(newId);
+                }
+                // A column that will not be emptied made SharePoint save nothing: once more without it.
+                else if (attempt == 0 && bad.Any(emptied.Contains))
+                {
+                    var keptOld = bad.Where(emptied.Contains).ToList();
+                    entries.RemoveAll(e => keptOld.Contains(e.Name, StringComparer.OrdinalIgnoreCase));
+                    rejected.AddRange(keptOld);
+                    continue;
                 }
                 rejected.AddRange(bad);
                 break;
@@ -925,12 +1040,86 @@ public partial class SharePointService
         if (preserveMetadata && !string.IsNullOrEmpty(lastEditor))
             lastEditorLogin = await ResolveTargetLoginAsync(siteUrl, lastEditor, ct);
 
+        if (steps?.BeforeDates != null) await steps.BeforeDates(itemId!);
         var (_, complex) = SplitComplexFields(finalFields);
         var finalError = await ValidateUpdateItemFieldsAsync(siteUrl, listId, itemId!, complex,
             preserveMetadata ? createdDate : null, preserveMetadata ? modifiedDate : null, ct, lastEditorLogin,
-            preserveMetadata ? await ResolveItemPersonLoginAsync(siteUrl, createdByEmail, "author", ct) : null);
+            preserveMetadata ? await ResolveItemPersonLoginAsync(siteUrl, createdByEmail, "author", ct) : null, blankFields, holdsOldValues: false);
         if (finalError != null) warnings.Add(finalError);
         return (itemId, warnings.Count > 0 ? string.Join("; ", warnings) : null, copied);
+    }
+
+    // ── Folders in lists ───────────────────────────────────────────────────────────────────────
+
+    private async Task<(bool Ok, int Status, string Body)> SendListJsonAsync(
+        string siteUrl, HttpMethod method, string url, object? payload, CancellationToken ct, bool merge = false)
+    {
+        var json = payload == null ? null : JsonSerializer.Serialize(payload);
+        using var resp = await SendSharePointRequestAsync(token =>
+        {
+            var r = new HttpRequestMessage(method, url);
+            r.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+            r.Headers.Accept.ParseAdd("application/json;odata=nometadata");
+            if (merge) { r.Headers.Add("X-HTTP-Method", "MERGE"); r.Headers.Add("If-Match", "*"); }
+            if (json != null) r.Content = new StringContent(json, System.Text.Encoding.UTF8, "application/json");
+            return r;
+        }, siteUrl, cancellationToken: ct);
+        return (resp.IsSuccessStatusCode, (int)resp.StatusCode, await resp.Content.ReadAsStringAsync(ct));
+    }
+
+    // The list's real root folder (its URL name drops characters the title keeps).  Null when it could not be read.
+    public async Task<string?> GetListRootUrlAsync(string siteUrl, string listId, CancellationToken ct = default)
+    {
+        var (ok, _, body) = await SendListJsonAsync(siteUrl, HttpMethod.Get,
+            $"{siteUrl.TrimEnd('/')}/_api/web/lists('{listId}')/rootfolder?$select=ServerRelativeUrl", null, ct);
+        if (!ok) return null;
+        using var doc = JsonDocument.Parse(body);
+        return doc.RootElement.TryGetProperty("ServerRelativeUrl", out var su) ? su.GetString() : null;
+    }
+
+    // The folders of a list: path below the list's root folder -> item ID.  Read page by page without a filter, which a large list refuses.
+    public async Task<Dictionary<string, string>> GetListFoldersAsync(string siteUrl, string listId, string rootUrl, CancellationToken ct = default)
+    {
+        var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        string? next = $"{siteUrl.TrimEnd('/')}/_api/web/lists('{listId}')/items?$select=Id,FileRef,FSObjType&$top=5000";
+        while (next != null)
+        {
+            var (ok, status, body) = await SendListJsonAsync(siteUrl, HttpMethod.Get, next, null, ct);
+            if (!ok) throw new HttpRequestException($"HTTP {status} {body[..Math.Min(body.Length, 200)]}");
+            using var doc = JsonDocument.Parse(body);
+            foreach (var el in doc.RootElement.GetProperty("value").EnumerateArray())
+                if (el.GetProperty("FSObjType").ToString() == "1" && el.GetProperty("FileRef").GetString() is { } path &&
+                    path.StartsWith(rootUrl + "/", StringComparison.OrdinalIgnoreCase))
+                    result[path[(rootUrl.Length + 1)..]] = el.GetProperty("Id").GetInt32().ToString(System.Globalization.CultureInfo.InvariantCulture);
+            next = GetNextLink(doc.RootElement);
+        }
+        return result;
+    }
+
+    // A list without "New Folder" refuses the folders.
+    public async Task EnableListFolderCreationAsync(string siteUrl, string listId, CancellationToken ct = default) =>
+        await SendListJsonAsync(siteUrl, HttpMethod.Post, $"{siteUrl.TrimEnd('/')}/_api/web/lists('{listId}')",
+            new { EnableFolderCreation = true }, ct, merge: true);
+
+    // Creates a folder in a list and returns its item ID.  contentTypeId: the folder's own type (a discussion, say); null = a plain folder.
+    public async Task<string> CreateListFolderAsync(string siteUrl, string listId, string parentUrl, string name,
+        string? contentTypeId, CancellationToken ct = default)
+    {
+        var formValues = new List<object> { new { FieldName = "Title", FieldValue = name }, new { FieldName = "FileLeafRef", FieldValue = name } };
+        if (contentTypeId != null) formValues.Add(new { FieldName = "ContentTypeId", FieldValue = contentTypeId });
+        var (ok, status, body) = await SendListJsonAsync(siteUrl, HttpMethod.Post,
+            $"{siteUrl.TrimEnd('/')}/_api/web/lists('{listId}')/AddValidateUpdateItemUsingPath()",
+            new { listItemCreateInfo = new { FolderPath = new { DecodedUrl = parentUrl }, UnderlyingObjectType = 1 }, formValues, bNewDocumentUpdate = false }, ct);
+        if (ok)
+        {
+            using var doc = JsonDocument.Parse(body);
+            if (doc.RootElement.TryGetProperty("value", out var values))
+                foreach (var entry in values.EnumerateArray())
+                    if (entry.TryGetProperty("FieldName", out var fn) && fn.GetString() == "Id" &&
+                        entry.TryGetProperty("FieldValue", out var fv) && fv.GetString() is { } id && id != "0")
+                        return id;
+        }
+        throw new HttpRequestException(Loc.T("Svc_Sp_CreateItemFailed", status, name, body[..Math.Min(body.Length, 300)]));
     }
 
     private static object? ExtractJsonValue(JsonElement el) => el.ValueKind switch

@@ -704,27 +704,11 @@ public partial class SharePointService
     public async Task<(string graphItemId, int sitePagesId)> CreatePageStubAsync(
         string siteUrl, string targetFolderRelUrl,
         string driveId, string parentItemId,
-        string fileName, bool overwrite, string? titleFrom = null)
+        string fileName, string? titleFrom = null)
     {
         System.Diagnostics.Debug.WriteLine($"[CreatePageStub] {fileName} → {siteUrl}");
 
-        // Delete existing page first — SitePages API returns 409 if the file already exists.
-        if (overwrite)
-        {
-            try
-            {
-                var existing = await Graph.Drives[driveId].Items[parentItemId]
-                    .ItemWithPath(Uri.EscapeDataString(fileName))
-                    .GetAsync(cfg => cfg.QueryParameters.Select = ["id"]);
-                if (existing?.Id != null)
-                {
-                    await Graph.Drives[driveId].Items[existing.Id].DeleteAsync();
-                    System.Diagnostics.Debug.WriteLine($"[CreatePageStub] deleted existing: {existing.Id}");
-                }
-            }
-            catch { /* file doesn't exist — nothing to delete */ }
-        }
-
+        // SharePoint answers 409 when a page with this name exists: the caller moves it out of the way first.
         var title = System.IO.Path.GetFileNameWithoutExtension(titleFrom ?? fileName)
                         .Replace('-', ' ').Replace('_', ' ');
 

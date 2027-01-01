@@ -320,7 +320,7 @@ public partial class MainViewModel : ObservableObject
             Loc.T("VM_SumParallel", MaxParallelCopies),
             Loc.T("VM_SumPreserveMetadata", PreserveMetadata ? Loc.T("VM_Yes") : Loc.T("VM_No")),
             Loc.T("VM_SumFolderRepair", PreserveMetadata && ReapplyFolderMetadataEveryRun ? Loc.T("VM_EveryRun") : Loc.T("VM_NewFoldersOnly")),
-            Loc.T("VM_SumPermissions", CopyPermissions ? Loc.T("VM_Yes") : Loc.T("VM_No")),
+            Loc.T("VM_SumPermissions", !CopyPermissions ? Loc.T("VM_No") : MatchSourcePermissions ? Loc.T("VM_MatchSource") : Loc.T("VM_Yes")),
             Loc.T("VM_SumCustomColumns", EffectiveCopyCustomColumns ? Loc.T("VM_Yes") : Loc.T("VM_No")),
             .. (IsLibraryOrSiteScope ? [Loc.T("VM_SumStructure", StructureSummary())] : Array.Empty<string>())
         ]);
@@ -428,7 +428,7 @@ public partial class MainViewModel : ObservableObject
             _activityWriter?.Dispose();
             _activityWriter = null;
             System.IO.Directory.CreateDirectory(DiagnosticsLog.LogDirectory);
-            var path = System.IO.Path.Combine(DiagnosticsLog.LogDirectory, $"activity-{DateTime.Now:yyyyMMdd-HHmmss}.log");
+            var path = System.IO.Path.Combine(DiagnosticsLog.LogDirectory, $"activity-{DateTime.Now:yyyyMMdd-HHmmss}-{Guid.NewGuid().ToString("N")[..4]}.log");
             _activityWriter = DiagnosticsLog.OpenActivityLog(path);
             ActivityLogPath = path;
         }
@@ -497,6 +497,7 @@ public partial class MainViewModel : ObservableObject
 
     private bool            _hasFolderJobs;
     private DateTimeOffset  _copyStartTime;
+    private string          _runId = string.Empty;   // names the run's report, journal and link report
     private DateTimeOffset? _copyEndTime;
     private DateTimeOffset? _etaStartTime;
     private long            _etaStartDone;
@@ -604,6 +605,48 @@ public partial class MainViewModel : ObservableObject
         PushActivity(message);
     }
 
+    // A folder or library copied into itself would copy its own copies, one level deeper on every run. Returns why the copy must not start, or null.
+    private async Task<string?> CopyIntoItselfProblemAsync(IEnumerable<CopyJob> jobs)
+    {
+        foreach (var job in jobs.Where(j => (j.IsFolder || j.IsLibrary) && j.SourceDriveId.Equals(j.TargetDriveId, StringComparison.OrdinalIgnoreCase)))
+        {
+            if (!job.IsLibrary)
+            {
+                var source = await SpService.GetItemPathAsync(job.SourceDriveId, job.SourceItemId);
+                var target = $"{await SpService.GetItemPathAsync(job.TargetDriveId, job.TargetParentItemId)}/{job.TargetSubFolderPath}".Trim('/');
+                bool Within(string path) => source.Length == 0 || $"{path}/".StartsWith($"{source}/", StringComparison.OrdinalIgnoreCase);
+                if (!Within(target) && !Within($"{target}/{job.SourceName}".TrimStart('/'))) continue;   // the second: into its own parent, onto itself
+            }
+            return Loc.T("VM_CopyIntoItself", job.SourceName);
+        }
+        return null;
+    }
+
+    // The chosen folders and files of a library, when reading only their column values takes fewer requests than reading the whole library's.
+    private async Task<SharePointService.ItemReadScope?> ColumnReadScopeAsync(string driveId, string listId, string libraryUrl, CancellationToken ct)
+    {
+        var jobs = CopyJobs.Where(j => j.SourceDriveId == driveId).ToList();
+        if (jobs.Any(j => j.IsLibrary || j.SourceItemId is "" or "root")) return null;
+        try
+        {
+            var items = await SpService.GetListItemCountAsync(SourceUrl.TrimEnd('/'), listId, ct);
+            if (items <= 2000 || jobs.Count > items / 1000) return null;
+            var folders = new List<string>();
+            var ids = new List<int>();
+            foreach (var job in jobs)
+            {
+                if (await SpService.GetSharePointIdsAsync(job.SourceDriveId, job.SourceItemId, ct) is not { } sp || !int.TryParse(sp.listItemId, out var id)) return null;
+                ids.Add(id);   // the folder itself has column values too
+                if (!job.IsFolder) continue;
+                var path = $"{libraryUrl.TrimEnd('/')}/{await SpService.GetItemPathAsync(job.SourceDriveId, job.SourceItemId)}";
+                if (path.IndexOfAny(['%', '#']) >= 0) return null;   // SharePoint misreads these in the folder address of a query
+                folders.Add(path);
+            }
+            return new SharePointService.ItemReadScope(folders, ids);
+        }
+        catch (Exception) when (!ct.IsCancellationRequested) { return null; }
+    }
+
     [RelayCommand]
     private async Task StartCopyAsync()
     {
@@ -630,6 +673,7 @@ public partial class MainViewModel : ObservableObject
         CompletedCount = 0;
         TotalProgress  = 0;
         _copyStartTime = DateTimeOffset.Now;
+        _runId         = ReportHistoryService.NewId(_copyStartTime);
         _copyEndTime   = null;
 
         foreach (var job in CopyJobs.Where(j => !j.IsFolder))
@@ -666,6 +710,7 @@ public partial class MainViewModel : ObservableObject
         SpService.Unresolved.Clear();   // people the target can't find are collected per run
         SpService.ClearLookupCache();   // lookup values resolve against the target as it is NOW
         _libraryCopyService.ResetTermStoreRun();
+        _permissionCopyService.MatchSource = MatchSourcePermissions;
         _libraryCopyService.CopyTermSets = CopyTermSets;
         _libraryCopyService.Structure = new LibraryCopyService.StructureOptions
         {
@@ -683,7 +728,7 @@ public partial class MainViewModel : ObservableObject
                 IsMetadataCancelled = true;
             MetadataEta        = string.Empty;
             IsUpdatingMetadata = false;
-            ResaveReportIfFolderIssues();   // the report was saved before this pass ran
+            if (IsCopyComplete) FinishReport(changed: false);   // the report was saved before this pass ran
         });
         var onFolderProgress = new Progress<(int done, int total)>(p =>
         {
@@ -713,6 +758,7 @@ public partial class MainViewModel : ObservableObject
 
         try
         {
+            if (await CopyIntoItselfProblemAsync(CopyJobs) is { } intoItself) throw new InvalidOperationException(intoItself);
             int versionLimit = CopyVersions && !CopyAllVersions ? MaxVersions : 0;
 
             // Build bulk field cache for custom columns (single paginated pass)
@@ -743,7 +789,8 @@ public partial class MainViewModel : ObservableObject
                             var systemMeta = wantsSystemMeta ? new Dictionary<string, FileMetadata>() : null;
                             var cache  = await SpService.BulkReadCustomFieldsAsync(
                                 SourceUrl.TrimEnd('/'), listId, cols, warningLog: onActivity,
-                                systemMetadataOut: systemMeta, ct: _copyCts.Token);
+                                systemMetadataOut: systemMeta, ct: _copyCts.Token,
+                                scope: await ColumnReadScopeAsync(driveId, listId, srvUrl, _copyCts.Token));
                             foreach (var (itemId, fields) in cache)
                                 _bulkFieldCache[$"{listId}:{itemId}"] = fields;
                             if (systemMeta != null)
@@ -804,25 +851,28 @@ public partial class MainViewModel : ObservableObject
                 .ToList();
             if (EffectiveCopyCustomColumns && columnsToCreate.Count > 0 && CopyJobs.Count > 0)
             {
-                try
+                StatusMessage = Loc.T("VM_CreatingTargetColumns");
+                // The wizard copies into one library; an imported job can name several.
+                foreach (var target in CopyJobs.DistinctBy(j => j.TargetDriveId, StringComparer.OrdinalIgnoreCase).ToList())
                 {
-                    StatusMessage = Loc.T("VM_CreatingTargetColumns");
-                    // Every job of a run goes to the same library. A saved job has no folder picked in the tree, so the jobs say which.
-                    var targetServerRelUrl = CopyJobs[0].TargetLibraryServerRelativeUrl is { Length: > 0 } known
-                        ? known
-                        : await SpService.GetLibraryServerRelativeUrlAsync(CopyJobs[0].TargetDriveId);
-                    var libraryName  = targetServerRelUrl?.TrimEnd('/').Split('/').LastOrDefault() ?? string.Empty;
-                    var targetListId = await SpService.GetListIdByServerRelativeUrlAsync(
-                        TargetUrl.TrimEnd('/'), targetServerRelUrl!);
-                    var created = await _libraryCopyService.AddMissingColumnsAsync(
-                        TargetUrl.TrimEnd('/'), targetListId, columnsToCreate, SourceUrl.TrimEnd('/'));
-                    AddColumnCreationResult(libraryName, $"{TargetUrl.TrimEnd('/')}/{libraryName}", created);
+                    try
+                    {
+                        var targetServerRelUrl = target.TargetLibraryServerRelativeUrl is { Length: > 0 } known
+                            ? known
+                            : await SpService.GetLibraryServerRelativeUrlAsync(target.TargetDriveId);
+                        var libraryName  = targetServerRelUrl?.TrimEnd('/').Split('/').LastOrDefault() ?? string.Empty;
+                        var targetListId = await SpService.GetListIdByServerRelativeUrlAsync(
+                            TargetUrl.TrimEnd('/'), targetServerRelUrl!);
+                        var created = await _libraryCopyService.AddMissingColumnsAsync(
+                            TargetUrl.TrimEnd('/'), targetListId, columnsToCreate, SourceUrl.TrimEnd('/'));
+                        AddColumnCreationResult(libraryName, $"{TargetUrl.TrimEnd('/')}/{libraryName}", created);
+                    }
+                    catch (Exception ex) when (!_copyCts.IsCancellationRequested)
+                    {
+                        AddColumnCreationResult(target.TargetDisplayPath, TargetUrl.TrimEnd('/'), ([], [ex.Message]));
+                    }
                 }
-                catch (Exception ex) when (!_copyCts.IsCancellationRequested)
-                {
-                    AddColumnCreationResult(CopyJobs[0].TargetDisplayPath, TargetUrl.TrimEnd('/'), ([], [ex.Message]));
-                }
-                finally { StatusMessage = string.Empty; }
+                StatusMessage = string.Empty;
             }
 
             // Pages scope must use Enhanced REST — SPMI cannot import .aspx files into the Site
@@ -886,6 +936,7 @@ public partial class MainViewModel : ObservableObject
             progressTimer.Stop();
             await FlushVersionLabelGatesAsync();
             AddSourceChanges();
+            AddDatesInUtc();
             CommitDeltaIfClean();
             EndRunControls();
             IsCopying      = false;
@@ -984,6 +1035,8 @@ public partial class MainViewModel : ObservableObject
     // lookup would stamp whichever row comes first).
     private void AddPermissionResult(PermissionCopyResult perm, string targetPath, CopyResult? targetRow = null)
     {
+        // a name that several rows have says nothing about which one is meant: the outcome then gets a row of its own
+        static CopyResult? OnlyOne(IEnumerable<CopyResult> rows) => rows.Take(2).ToList() is [var one] ? one : null;
         string detail;
         CopyStatus status;
         if (perm.Error != null)
@@ -1006,9 +1059,9 @@ public partial class MainViewModel : ObservableObject
             ?? CopyResults.FirstOrDefault(r =>
                 !r.IsPermissionResult &&
                 string.Equals(r.TargetPath, targetPath, StringComparison.OrdinalIgnoreCase))
-            ?? CopyResults.FirstOrDefault(r =>
+            ?? OnlyOne(CopyResults.Where(r =>
                 !r.IsPermissionResult &&
-                string.Equals(r.FileName, perm.ItemName, StringComparison.OrdinalIgnoreCase));
+                string.Equals(r.FileName, perm.ItemName, StringComparison.OrdinalIgnoreCase)));
 
         if (row != null)
         {

@@ -9,7 +9,7 @@ using SharePointSmartCopy.ViewModels;
 namespace SharePointSmartCopy;
 
 // The command line of the app: SharePointSmartCopy.exe --run-job "name" runs a saved job without showing the window and exits with a code;
-// --list-jobs prints them. The same exe is used so the release stays one file. The run drives the real view model (see
+// --run-jobs "a" "b" runs several, one after another; --check-job "name" looks up everything a job names without copying; --list-jobs prints them. The same exe is used so the release stays one file. The run drives the real view model (see
 // MainViewModel.RunSavedJobAsync), so its report and History entry are the ones a run from the window makes.
 //
 // Exit codes: 0 the job ran and nothing failed, 1 it ran and some items failed or were cancelled or it broke off part-way, 2 it could not run (job not found, a site
@@ -25,6 +25,7 @@ internal static class HeadlessRunner
 
     public static bool IsCommandLine(IReadOnlyList<string> args) =>
         args.Any(a => a.Equals("--run-job", StringComparison.OrdinalIgnoreCase) || a.Equals("--list-jobs", StringComparison.OrdinalIgnoreCase)
+                      || a.Equals("--run-jobs", StringComparison.OrdinalIgnoreCase) || a.Equals("--check-job", StringComparison.OrdinalIgnoreCase)
                       || a.Equals("--help", StringComparison.OrdinalIgnoreCase) || a.Equals("-h", StringComparison.OrdinalIgnoreCase));
 
     // Called from App.OnStartup (on the UI thread, with the Application already created). Never returns to the caller's flow: the process exits.
@@ -75,7 +76,7 @@ internal static class HeadlessRunner
     // A run that never got as far as a report still belongs in the audit log.
     private static void Audit(SavedJob job, DateTimeOffset started, string result, string problem) => AuditLog.Write(new AuditLog.Entry
     {
-        RunId = started.ToString("yyyyMMdd_HHmmss"), Started = started, Duration = DateTimeOffset.Now - started, Kind = job.Scope.ToString(),
+        RunId = ReportHistoryService.NewId(started), Started = started, Duration = DateTimeOffset.Now - started, Kind = job.Scope.ToString(),
         Source = job.SourceUrl, Target = job.TargetUrl, Result = result, Problem = problem,
     });
 
@@ -100,6 +101,45 @@ internal static class HeadlessRunner
         catch (UnauthorizedAccessException) { return false; }   // it exists and belongs to a run with other rights
     }
 
+    // One process per job, one at a time: each run is the same as when it is started alone. A job that fails does not keep the next from running.
+    // Exits with the worst of the codes.
+    private static async Task<int> RunSeveralAsync(List<string> names, List<string> options)
+    {
+        if (names.Count == 0 || string.IsNullOrEmpty(JobScheduler.ExePath)) { Console.Error.WriteLine(Loc.T("Job_CliUsageSeveral")); return 3; }
+        var worst = 0;
+        foreach (var name in names)
+        {
+            var start = new System.Diagnostics.ProcessStartInfo(JobScheduler.ExePath) { UseShellExecute = false };
+            foreach (var a in (string[])["--run-job", name, .. options]) start.ArgumentList.Add(a);
+            try
+            {
+                using var run = System.Diagnostics.Process.Start(start)!;
+                await run.WaitForExitAsync();
+                worst = Math.Max(worst, run.ExitCode is >= 0 and <= 3 ? run.ExitCode : 2);   // anything else: it was ended by force
+            }
+            catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException) { worst = Math.Max(worst, CouldNotRun(ex.Message)); }
+        }
+        return worst;
+    }
+
+    // Prints what is wrong, one line each. 0 = everything was found, 2 = the job could not run as it is.
+    private static async Task<int> CheckAsync(string name, string[] args)
+    {
+        var job = SavedJobStore.Find(name);
+        AuthService.AllowPrompts = args.Any(a => a.Equals("--sign-in", StringComparison.OrdinalIgnoreCase));
+        AppSettings.ReadOnly = true;
+        IReadOnlyList<string> problems = job == null ? [Loc.T("Job_CliNotFound", name)] : await new MainViewModel().CheckSavedJobAsync(job);
+        var text = problems.Count == 0 ? Loc.T("Job_CheckOk") : string.Join(Environment.NewLine, problems);
+        if (Console.IsOutputRedirected)
+        {
+            // the saved jobs window reads this: UTF-8 whatever the PC's console uses
+            using var to = Console.OpenStandardOutput();
+            await to.WriteAsync(System.Text.Encoding.UTF8.GetBytes(text));
+        }
+        else Console.WriteLine(text);
+        return problems.Count == 0 ? 0 : 2;
+    }
+
     private static async Task<int> RunAsync(string[] args)
     {
         string? Value(string name) { var i = Array.FindIndex(args, a => a.Equals(name, StringComparison.OrdinalIgnoreCase)); return i >= 0 && i + 1 < args.Length ? args[i + 1] : null; }
@@ -111,11 +151,16 @@ internal static class HeadlessRunner
             foreach (var j in jobs) Console.WriteLine($"{j.Name}  |  {MainViewModel.DescribeJob(j)}" + (j.LastRun is { } lr ? $"  |  {lr:g}: {j.LastResult}" : string.Empty));
             return 0;
         }
+        if (Array.FindIndex(args, a => a.Equals("--run-jobs", StringComparison.OrdinalIgnoreCase)) is >= 0 and var several)
+            return await RunSeveralAsync(args[(several + 1)..].TakeWhile(a => !a.StartsWith("--")).ToList(), args.Where(a => a.Equals("--sign-in", StringComparison.OrdinalIgnoreCase) || a.Equals("--no-notify", StringComparison.OrdinalIgnoreCase)).ToList());
+        if (Value("--check-job") is { } toCheck) return await CheckAsync(toCheck, args);
         var name = Value("--run-job");
         if (string.IsNullOrWhiteSpace(name))
         {
             Console.WriteLine(Loc.T("Job_CliUsage"));
             Console.WriteLine(Loc.T("Job_CliUsageSignIn"));
+            Console.WriteLine(Loc.T("Job_CliUsageSeveral"));
+            Console.WriteLine(Loc.T("Job_CliUsageCheck"));
             return args.Any(a => a is "--help" or "-h") ? 0 : 3;
         }
         var job = SavedJobStore.Find(name);

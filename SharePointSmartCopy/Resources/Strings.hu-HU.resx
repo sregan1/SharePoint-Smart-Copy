@@ -686,7 +686,6 @@
   <data name="Ui_SkippedCount" xml:space="preserve"><value>Kihagyott ({0})</value></data>
   <data name="Res_UpToDate" xml:space="preserve"><value>Naprakész</value></data>
   <data name="Svc_Perm_UniqueUnknown" xml:space="preserve"><value>Nem sikerült megállapítani, hogy a forrásnak vannak-e saját engedélyei (szabályozás vagy hozzáférési hiba) – az engedélyek nem lettek átmásolva ennél az elemnél. Az újrapróbálkozáshoz futtassa újra.</value></data>
-  <data name="Svc_Mig_TargetRemovedPrepFailed" xml:space="preserve"><value>A meglévő célfájl el lett távolítva a felülíráshoz, de az új másolatot nem sikerült feltölteni ({0}). A fájl jelenleg hiányzik a célból – a visszaállításhoz futtassa újra a másolást.</value></data>
   <data name="Svc_Mig_LibraryGroupFailed" xml:space="preserve"><value>Egy célkönyvtár hibát jelzett ({0}). A fájljai Sikertelen állapotúak; a többi könyvtár folytatódik.</value></data>
   <data name="Svc_Mig_SourceChangedRestart" xml:space="preserve"><value>{0}{1}: a forrásfájl megváltozott a letöltés közben – a letöltés újraindul.</value></data>
   <data name="Svc_Sp_MigrationJobStalled" xml:space="preserve"><value>A SharePoint {0} percig nem jelzett előrehaladást ennél az importálásnál, ezért fel lett adva. A fájljai Sikertelen állapotúak; az újrapróbálkozáshoz futtassa újra a másolást.</value></data>
@@ -1215,7 +1214,6 @@ Az ismételt másolás mindegyikből második másolatot hoz létre. Folytatja?<
   <data name="Flows_Rep_TodoHeader" xml:space="preserve"><value>Importálás utáni teendők</value></data>
   <data name="Flows_Rep_TodoImport" xml:space="preserve"><value>Importálja az egyes javított csomagokat a célkörnyezetbe, és hozza létre újra a kapcsolatokat (azok sosem másolódnak).</value></data>
   <data name="Flows_Rep_TodoReview" xml:space="preserve"><value>{0}: {1}.</value></data>
-  <data name="Flows_Rep_TodoSolution" xml:space="preserve"><value>Megoldáscsomagok: csak a munkafolyamat-definíciók lettek átírva. A megoldásban (customizations.xml) lévő környezeti változók értékei és kapcsolati hivatkozások még a forrás értékeit tartalmazzák; importálás után állítsa be őket.</value></data>
   <data name="Flows_Rep_TodoOwners" xml:space="preserve"><value>A folyamattulajdonosok és a csak futtató felhasználók nem részei a csomagnak; importálás után ossza meg a folyamatokat a megfelelő személyekkel.</value></data>
   <data name="Flows_Rep_NoChanges" xml:space="preserve"><value>Nincs változás (a leképezésben semmi sem egyezett).</value></data>
   <data name="Flows_Rep_Replacements" xml:space="preserve"><value>{0} csere</value></data>
@@ -1812,7 +1810,6 @@ Mégse: vissza</value></data>
   <data name="Teams_SummaryMessages" xml:space="preserve"><value>Üzenetek: {0} importálva, {1} már megvolt, {2} sikertelen; {3} az Ön nevében lett közzétéve, mert a szerzőhöz nincs egyezés a célban.</value></data>
   <data name="Teams_Target" xml:space="preserve"><value>A másolat abban a fiókban jön létre, amellyel bejelentkezett ({0}).</value></data>
   <data name="Teams_TargetOtherTenant" xml:space="preserve"><value>A másolat a célbérlőben jön létre, mint {0}. A személyeket az e-mail-címük alapján rendeli a célfiókokhoz, az identitásleképezés felhasználásával.</value></data>
-  <data name="Teams_UnresolvedPeople" xml:space="preserve"><value>{0} személyhez nincs egyezés a célban, ezért ki lettek hagyva. Képezze le őket az Identitásleképezés alatt, és futtassa újra a másolást:</value></data>
   <data name="Teams_Warn_Channel" xml:space="preserve"><value>A(z) {0} csatorna nem lett létrehozva: {1}</value></data>
   <data name="Teams_Warn_ChannelMembers" xml:space="preserve"><value>A(z) {0} tagjait nem sikerült beolvasni: {1}</value></data>
   <data name="Teams_Warn_FilesFailed" xml:space="preserve"><value>{0}: {1} fájl másolása sikertelen. Az újrapróbálkozáshoz futtassa újra a másolást.</value></data>
@@ -1820,7 +1817,6 @@ Mégse: vissza</value></data>
   <data name="Teams_Warn_MessagesFailed" xml:space="preserve"><value>{0}: {1} üzenet importálása sikertelen. Az újrapróbálkozáshoz futtassa újra a másolást.</value></data>
   <data name="Teams_Warn_NoSourceFiles" xml:space="preserve"><value>{0}: a forrásfájlok mappája nem érhető el, ezért a fájlok nem lettek átmásolva.</value></data>
   <data name="Teams_Warn_NoTargetFiles" xml:space="preserve"><value>{0}: az új fájlmappa még nem áll készen, ezért a fájlok nem lettek átmásolva. Az újrapróbálkozáshoz futtassa újra a másolást.</value></data>
-  <data name="Teams_Warnings" xml:space="preserve"><value>{0} figyelmeztetés:</value></data>
   <data name="Teams_WhatToCopy" xml:space="preserve"><value>Mit másoljon</value></data>
   <data name="Tool_CopyForAdmin" xml:space="preserve"><value>Üzenet másolása a rendszergazdának</value></data>
   <data name="Tool_CopyForAdminHint" xml:space="preserve"><value>Kattintson a jobb gombbal az üzenet másolásához, majd küldje el a rendszergazdának.</value></data>
@@ -1834,6 +1830,7 @@ Mégse: vissza</value></data>
   <data name="Pre_NameTooLong" xml:space="preserve"><value>Nem másolva: a(z) &apos;{0}&apos; név {1} karakter hosszú; a SharePoint fájl- vagy mappanevenként {2} karaktert enged. Rövidítse le a forrásnál, és másolja újra.</value></data>
   <data name="Pre_PathTooLong" xml:space="preserve"><value>Nem másolva: a célútvonal {0} karakter hosszú lenne; a SharePoint {1} karaktert enged. Rövidítse a mappaneveket, vagy másoljon sekélyebb helyre.</value></data>
   <data name="VM_ColumnNotReadable" xml:space="preserve"><value>A(z) &apos;{0}&apos; oszlop nem lett másolva: a SharePoint jelezte, hogy nem létezik a forráslistában (előfordulhat, hogy a belső neve megváltozott, vagy az oszlopot eltávolították). A többi oszlop és az elemek másolva lettek.</value></data>
+  <data name="VM_ListRootUnreadable" xml:space="preserve"><value>A(z) '{0}' lista mappacímét nem sikerült beolvasni, ezért az elemei nem lettek átmásolva (elveszítették volna a mappáikat).</value></data>
   <data name="Pre_CancelledByUser" xml:space="preserve"><value>A másolás megszakítva a másolás előtti ellenőrzésnél. Semmi sem lett másolva.</value></data>
   <data name="Pre_NotAttempted" xml:space="preserve"><value>Nem másolva: a másolás megszakadt a másolás előtti ellenőrzésnél.</value></data>
   <data name="Ui_PrecheckPassedLine" xml:space="preserve"><value>✓ A másolás előtti ellenőrzés sikeres: {0:N0} fájl- és mappanév és útvonal ellenőrizve a célhelyen (kezdő vagy záró szóköz, ponttal végződő nevek, 255 karaktert meghaladó nevek és 400 karaktert meghaladó útvonalak).</value></data>
@@ -1867,8 +1864,8 @@ Mégse: vissza</value></data>
   <data name="Ui_FilterMax" xml:space="preserve"><value>Legfeljebb (MB)</value></data>
   <data name="Ui_FilterAuthor" xml:space="preserve"><value>Létrehozó tartalmazza</value></data>
   <data name="Flt_Summary" xml:space="preserve"><value>Csak a megfelelő fájlok: {0}.</value></data>
-  <data name="Flt_BadDate" xml:space="preserve"><value>A(z) &quot;{0}&quot; nem olyan dátum, amelyet ez a számítógép értelmez, ezért a szabály nem lett alkalmazva.</value></data>
-  <data name="Flt_BadSize" xml:space="preserve"><value>A(z) &quot;{0}&quot; nem érvényes megabájtszám, ezért a szabály nem lett alkalmazva.</value></data>
+  <data name="Flt_BadDate" xml:space="preserve"><value>A(z) &quot;{0}&quot; nem olyan dátum, amelyet ez a számítógép értelmez.</value></data>
+  <data name="Flt_BadSize" xml:space="preserve"><value>A(z) &quot;{0}&quot; nem érvényes megabájtszám.</value></data>
   <data name="Flt_NotIncluded" xml:space="preserve"><value>Kihagyva: a(z) {0} nem tartozik a másolandó típusok közé.</value></data>
   <data name="Flt_NoExtension" xml:space="preserve"><value>nincs kiterjesztés</value></data>
   <data name="Flt_Excluded" xml:space="preserve"><value>Kihagyva: a(z) {0} fájlok nem másolódnak.</value></data>
@@ -1974,7 +1971,7 @@ Kilépési kódok: 0 kész, nem volt hiba; 1 kész, egyes elemek sikertelenek vo
   <data name="Ui_ResumeCopy" xml:space="preserve"><value>Folytatás</value></data>
   <data name="Run_Paused" xml:space="preserve"><value>Szüneteltetve. Új fájl nem indul, amíg a Folytatásra nem kattint (az éppen küldött fájl befejeződik).</value></data>
   <data name="Run_WaitingForWindow" xml:space="preserve"><value>Várakozás a másolási időablakra ({0} és {1} között). Magától folytatódik.</value></data>
-  <data name="Run_BadSpeed" xml:space="preserve"><value>A(z) &quot;{0}&quot; nem érvényes megabájt/másodperc érték, ezért nincs korlát alkalmazva.</value></data>
+  <data name="Run_BadSpeed" xml:space="preserve"><value>A(z) &quot;{0}&quot; nem érvényes megabájt/másodperc érték.</value></data>
   <data name="Run_WindowNeedsBoth" xml:space="preserve"><value>Töltse ki az ablak mindkét időpontját (vagy egyiket sem).</value></data>
   <data name="Run_BadTime" xml:space="preserve"><value>Az ablak időpontjainak ilyen formájúnak kell lenniük: 20:00 és 06:00.</value></data>
   <data name="Link_RowNote" xml:space="preserve"><value>Javított hivatkozások: ebben a fájlban {0:N0} hivatkozás már a másolatra mutat (lásd a hivatkozásjelentést).</value></data>
@@ -2426,4 +2423,93 @@ A Sablon mentése egy ilyen elrendezésű fájlt ír, amelyből kiindulhat. A CS
   <data name="Ui_SaveJobWebhookHelp" xml:space="preserve"><value>A Microsoft Teams vagy Slack bejövő webhookcíme egy csatornára teszi közzé az eredményt. Nem igényel engedélyt vagy regisztrációt.</value></data>
   <data name="Ui_SaveJobWebhookHow" xml:space="preserve"><value>Hogyan szerzem meg ezt a címet?</value></data>
   <data name="Ui_SaveJobNotifications" xml:space="preserve"><value>Értesítések (nem kötelező)</value></data>
+  <data name="Ui_JobImport" xml:space="preserve"><value>Importálás...</value></data>
+  <data name="Dlg_FilterJson" xml:space="preserve"><value>JSON-fájlok (*.json)|*.json|Minden fájl (*.*)|*.*</value></data>
+  <data name="Ui_JobImportReplace" xml:space="preserve"><value>Ezek a feladatok már léteznek:
+{0}
+
+Az Igen lecseréli őket.  A Nem megtartja őket, és a többit importálja.</value></data>
+  <data name="Ui_JobImportDone" xml:space="preserve"><value>Importált feladatok: {0}</value></data>
+  <data name="Ui_JobImportSkipped" xml:space="preserve"><value>Nem importált:</value></data>
+  <data name="Job_ImportNotArray" xml:space="preserve"><value>A fájlnak feladatok JSON-tömbjét kell tartalmaznia.</value></data>
+  <data name="Job_ImportEntry" xml:space="preserve"><value>{0}. bejegyzés</value></data>
+  <data name="Job_ImportNoName" xml:space="preserve"><value>Nincs Name értéke.</value></data>
+  <data name="Job_ImportBadUrl" xml:space="preserve"><value>A SourceUrl és a TargetUrl egy webhely teljes https:// címe legyen, ne egy lapé.</value></data>
+  <data name="Job_ImportNoPaths" xml:space="preserve"><value>A Roots legalább egy elemet igényel, mindegyikben SourcePath és TargetPath értékkel.</value></data>
+  <data name="Job_ImportDuplicate" xml:space="preserve"><value>A fájl egy másik bejegyzésének ugyanez a neve.</value></data>
+  <data name="Job_ImportExists" xml:space="preserve"><value>Már létezik ilyen nevű feladat.</value></data>
+  <data name="Job_ImportNull" xml:space="preserve"><value>Az egyik érték null.</value></data>
+  <data name="Job_PathNotFound" xml:space="preserve"><value>Nem található: {0}</value></data>
+  <data name="Job_ImportBadNumber" xml:space="preserve"><value>A(z) {0} értéke {1} és {2} közötti szám legyen.</value></data>
+  <data name="Job_ImportTwoTenants" xml:space="preserve"><value>A két webhely különböző bérlőkben van. Válassza a több-bérlős módot és mindkét alkalmazásregisztrációt az első képernyőn, majd importáljon újra.</value></data>
+  <data name="Job_PathIsPage" xml:space="preserve"><value>Webhelylapok nem másolhatók a Fájlok hatókörben: {0}</value></data>
+  <data name="VM_CopyIntoItself" xml:space="preserve"><value>A(z) "{0}" nem másolható önmagába. Válasszon másik célt.</value></data>
+  <data name="Teams_Review_AllChannels" xml:space="preserve"><value>Összes</value></data>
+  <data name="Teams_Result_TextFile" xml:space="preserve"><value>Szöveg</value></data>
+  <data name="Teams_Res_ColStatus" xml:space="preserve"><value>Állapot</value></data>
+  <data name="Teams_Res_Status_Ok" xml:space="preserve"><value>Kész</value></data>
+  <data name="Teams_Res_Status_Failed" xml:space="preserve"><value>Sikertelen</value></data>
+  <data name="A11y_Results" xml:space="preserve"><value>Eredmények</value></data>
+  <data name="A11y_Flows" xml:space="preserve"><value>Folyamatok</value></data>
+  <data name="A11y_Packages" xml:space="preserve"><value>Csomagok</value></data>
+  <data name="A11y_Sites" xml:space="preserve"><value>Webhelyek</value></data>
+  <data name="A11y_Forms" xml:space="preserve"><value>Űrlapok</value></data>
+  <data name="A11y_Teams" xml:space="preserve"><value>Teams</value></data>
+  <data name="A11y_Chats" xml:space="preserve"><value>Csevegések</value></data>
+  <data name="A11y_Steps" xml:space="preserve"><value>Lépések</value></data>
+  <data name="Flows_Rep_TodoSolution" xml:space="preserve"><value>Megoldáscsomagok: a környezeti változókban lévő webhely- és listacímek ugyanazzal a leképezéssel íródnak át; a többi változóérték és a kapcsolathivatkozások (customizations.xml) továbbra is forrásértékeket tartalmaznak. Ellenőrizze őket az importálás után.</value></data>
+  <data name="Ui_JobImportTip" xml:space="preserve"><value>Mentett feladatokat hoz létre egy JSON-fájlból, amelyet kézzel írtak vagy az Exportálás készített.</value></data>
+  <data name="Job_ImportScope" xml:space="preserve"><value>Kézzel csak Files hatókörű feladat írható. A Library és Site feladatoknak az Exportálásból kell származniuk.</value></data>
+  <data name="Svc_Mig_TargetRemovedStopped" xml:space="preserve"><value>A célhelyen meglévő fájl már el lett távolítva. A SharePoint még befejezheti ezt az importálást; ha a fájl hiányzik, futtassa újra a másolást.</value></data>
+  <data name="VM_ApprovalSettingsTitle" xml:space="preserve"><value>Jóváhagyási és kivételi beállítások</value></data>
+  <data name="Svc_Sp_NotEmptied" xml:space="preserve"><value>{0} (a forrásban üres, de a cél nem engedélyez üres értéket)</value></data>
+  <data name="Svc_ReplaceFailedRestored" xml:space="preserve"><value>A másolás nem sikerült, ezért a célhelyen korábban lévő visszakerült: {0}</value></data>
+  <data name="Svc_ReplaceFailedInBin" xml:space="preserve"><value>A másolás nem sikerült, és ami korábban a célhelyen volt, a célwebhely lomtárában van; onnan állítsa vissza: {0}</value></data>
+  <data name="VM_SitePagesMissing" xml:space="preserve"><value>Nem lettek lapok másolva: a(z) {0} Webhelylapok tára nem található vagy nem olvasható.</value></data>
+  <data name="VM_SitePagesNone" xml:space="preserve"><value>A(z) {0} webhelynek nincs Webhelylapok tára, így nincsenek másolandó lapok.</value></data>
+  <data name="Flows_Rep_TodoChildFlows" xml:space="preserve"><value>Ezek a lépések egy másik folyamatot futtatnak, amely nem kerül át velük, ezért továbbra is a forrásfolyamatra mutatnak. Válassza ki újra a folyamatot minden lépésben: {0}</value></data>
+  <data name="Svc_Sp_ResetPermissionsFailed" xml:space="preserve"><value>Nem sikerült visszaállítani az engedélyek öröklését ({0}): {1}</value></data>
+  <data name="Svc_Sp_RemoveRoleFailed" xml:space="preserve"><value>Nem sikerült eltávolítani a hozzáférést ({0}): {1}</value></data>
+  <data name="Svc_Perm_TargetUnknown" xml:space="preserve"><value>Nem olvasható, hogy a célnak vannak-e saját engedélyei, ezért változatlanok maradtak. Futtassa újra az ismételt próbálkozáshoz.</value></data>
+  <data name="Svc_PermInheritsAgain" xml:space="preserve"><value>; újra örökli az engedélyeit, mint a forrásban</value></data>
+  <data name="Svc_PermRemoved" xml:space="preserve"><value>; {0} eltávolítva, amely a forrásban nincs meg</value></data>
+  <data name="Svc_PermKeptAccess" xml:space="preserve"><value>; semmi nem lett eltávolítva, mert a forrásban nem mindent lehetett megfeleltetni</value></data>
+  <data name="VM_MatchSource" xml:space="preserve"><value>Mint a forrás</value></data>
+  <data name="Ui_MatchPermissions" xml:space="preserve"><value>Engedélyek igazítása a forráshoz</value></data>
+  <data name="Ui_MatchPermissionsHelp" xml:space="preserve"><value>Alapértelmezés szerint ki van kapcsolva, mert hozzáférést vesz el. Enélkül a másolás csak hozzáférést ad. Ezzel a másolt tárak, listák, mappák, fájlok és elemek elveszítik azt a hozzáférést is, amelyet a forrás nem ad, és ami a forrásban örökli az engedélyeit, az újra örökli őket. Ha egy személy, csoport vagy szerepkör nem feleltethető meg, arról az elemről semmi nem lesz eltávolítva. A másolást végző fiók megtartja a hozzáférését, magának a webhelynek az engedélyei pedig csak bővülnek.</value></data>
+  <data name="VM_DatesInUtcTitle" xml:space="preserve"><value>Dátumok</value></data>
+  <data name="VM_DatesInUtc" xml:space="preserve"><value>{0} dátum a célwebhely időzónája nélkül lett beírva, mert az nem volt olvasható. Néhány órával eltérhetnek. A javításukhoz futtassa újra a másolást.</value></data>
+  <data name="Teams_OptUpdate" xml:space="preserve"><value>Ha már korábban le lett másolva, az azóta hozzáadottakat is másolja</value></data>
+  <data name="Teams_OptUpdateTip" xml:space="preserve"><value>Egy korábbi másolattal azonos nevű csapat vagy egy már másolt csevegés esetén: az új és módosított fájlok, az új üzenetek és válaszok, valamint az új tagok bekerülnek abba a másolatba. Az üzenetek módosításai és a törlések nem kerülnek át. A csatornába vagy csevegésbe nem lehet írni, amíg üzenetek kerülnek bele.</value></data>
+  <data name="Teams_FilterTeams" xml:space="preserve"><value>Csapatok szűrése</value></data>
+  <data name="Teams_FilterChats" xml:space="preserve"><value>Csevegések szűrése</value></data>
+  <data name="Teams_ChannelsLoading" xml:space="preserve"><value>Csatornák beolvasása...</value></data>
+  <data name="Teams_ChannelsUnreadable" xml:space="preserve"><value>A csatornák nem olvashatók: {0}</value></data>
+  <data name="Teams_Result_SaveReport" xml:space="preserve"><value>Jelentés mentése...</value></data>
+  <data name="Teams_Res_Status_Warning" xml:space="preserve"><value>Figyelmeztetés</value></data>
+  <data name="Teams_Res_Status_Info" xml:space="preserve"><value>Információ</value></data>
+  <data name="Svc_Sp_AttachmentsNotCopied" xml:space="preserve"><value>Nem másolt mellékletek: {0}</value></data>
+  <data name="VM_AssessmentCanceled" xml:space="preserve"><value>Az értékelés megszakadt. Semmi nem lett mentve.</value></data>
+  <data name="VM_SharedTarget" xml:space="preserve"><value>{0} ugyanarra a célwebhelyre kerülnek ({1}). Az azonos nevű tárak és listák ott egyesülnek.</value></data>
+  <data name="Job_CheckSourceGone" xml:space="preserve"><value>{0}: nem található a forrásban ({1})</value></data>
+  <data name="Job_CheckTargetGone" xml:space="preserve"><value>{0}: a célmappája nem található ({1})</value></data>
+  <data name="Job_CliUsageSeveral" xml:space="preserve"><value>SharePointSmartCopy.exe --run-jobs "job 1" "job 2" ...   több mentett feladatot futtat egymás után, és a kódjaik közül a legrosszabbal lép ki</value></data>
+  <data name="Job_CliUsageCheck" xml:space="preserve"><value>SharePointSmartCopy.exe --check-job "job name"   megkeres mindent, amit egy mentett feladat megnevez, másolás nélkül</value></data>
+  <data name="Job_CheckOk" xml:space="preserve"><value>Ellenőrizve: minden megtalálható.</value></data>
+  <data name="Ui_JobsStarted" xml:space="preserve"><value>{0} feladat elindult a háttérben, egymás után. Az eredmények az Előzmények között lesznek.</value></data>
+  <data name="Ui_JobChecking" xml:space="preserve"><value>A(z) „{0}” ellenőrzése ({1}/{2})...</value></data>
+  <data name="Ui_JobCheckNoAnswer" xml:space="preserve"><value>Az ellenőrzés válasz nélkül ért véget.</value></data>
+  <data name="Ui_JobChecked" xml:space="preserve"><value>Ellenőrzött feladatok: {0}. Problémás: {1}.</value></data>
+  <data name="Ui_JobExported" xml:space="preserve"><value>Exportált feladatok: {0} ({1})</value></data>
+  <data name="Ui_JobsDeleteConfirm" xml:space="preserve"><value>Törli ezt a(z) {0} mentett feladatot (és az ütemezésüket)?
+
+{1}</value></data>
+  <data name="Ui_JobExport" xml:space="preserve"><value>Exportálás...</value></data>
+  <data name="Ui_JobExportTip" xml:space="preserve"><value>A kijelölt feladatokat JSON-fájlba menti, másik számítógéphez vagy biztonsági másolatként. A webhookcímek kimaradnak.</value></data>
+  <data name="Ui_JobCheck" xml:space="preserve"><value>Ellenőrzés</value></data>
+  <data name="Ui_JobCheckTip" xml:space="preserve"><value>Bejelentkezik, és megkeresi a kijelölt feladatok webhelyeit, tárait és mappáit. Semmi nem lesz másolva.</value></data>
+  <data name="A11y_Columns" xml:space="preserve"><value>Oszlopok</value></data>
+  <data name="A11y_People" xml:space="preserve"><value>Személyek leképezése</value></data>
+  <data name="A11y_Names" xml:space="preserve"><value>Nevek</value></data>
+  <data name="A11y_Selected" xml:space="preserve"><value>Kijelölt elemek</value></data>
 </root>

@@ -340,7 +340,7 @@
                                   DataType="{x:Type models:SharePointNode}"
                                   ItemsSource="{Binding Children}">
             <StackPanel Orientation="Horizontal" Margin="2,2">
-                <CheckBox IsChecked="{Binding IsChecked, Mode=TwoWay}"
+                <CheckBox IsChecked="{Binding IsChecked, Mode=TwoWay}" AutomationProperties.Name="{Binding Name}"
                           Style="{StaticResource ItemsOnlyCheckBox}"
                           IsThreeState="True"
                           Checked="SourceNode_CheckChanged"
@@ -486,7 +486,7 @@
         <!-- ══ Step Indicator ═══════════════════════════════════════════════════ -->
         <Border Grid.Row="1" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderLightBrush}"
                 BorderThickness="0,0,0,1" Padding="20,12">
-            <ItemsControl ItemsSource="{StaticResource WizardSteps}" HorizontalAlignment="Center">
+            <ItemsControl AutomationProperties.Name="{loc:Loc A11y_Steps}" ItemsSource="{StaticResource WizardSteps}" HorizontalAlignment="Center">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
                         <UniformGrid Rows="1"/>
@@ -568,7 +568,7 @@
                         Visibility="{Binding IsSingleTenant, Converter={StaticResource BoolToVis}}">
                     <StackPanel>
                         <TextBlock Text="{loc:Loc Ui_SingleTenantRegistrationLabel}" Style="{StaticResource FieldLabel}"/>
-                        <ComboBox ItemsSource="{Binding RegistrationNames}"
+                        <ComboBox AutomationProperties.Name="{loc:Loc Ui_SingleTenantRegistrationLabel}" ItemsSource="{Binding RegistrationNames}"
                                   SelectedIndex="{Binding SourceRegistrationIndex, Mode=TwoWay}"
                                   IsEnabled="{Binding IsBusy, Converter={StaticResource InvBool}}"/>
                         <Button x:Name="SingleTenantMoreBtn" Content="{loc:Loc Ui_ShowMore}" Style="{StaticResource LinkBtn}"
@@ -596,13 +596,13 @@
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0">
                             <TextBlock Text="{loc:Loc Ui_SourceRegistration}" Style="{StaticResource FieldLabel}"/>
-                            <ComboBox ItemsSource="{Binding RegistrationNames}"
+                            <ComboBox AutomationProperties.Name="{loc:Loc Ui_SourceRegistration}" ItemsSource="{Binding RegistrationNames}"
                                       SelectedIndex="{Binding SourceRegistrationIndex, Mode=TwoWay}"
                                       IsEnabled="{Binding IsBusy, Converter={StaticResource InvBool}}"/>
                         </StackPanel>
                         <StackPanel Grid.Column="2">
                             <TextBlock Text="{loc:Loc Ui_TargetRegistrationLabel}" Style="{StaticResource FieldLabel}"/>
-                            <ComboBox ItemsSource="{Binding TargetRegistrationChoices}"
+                            <ComboBox AutomationProperties.Name="{loc:Loc Ui_TargetRegistrationLabel}" ItemsSource="{Binding TargetRegistrationChoices}"
                                       SelectedIndex="{Binding TargetRegistrationChoiceIndex, Mode=TwoWay}"
                                       IsEnabled="{Binding IsBusy, Converter={StaticResource InvBool}}"/>
                         </StackPanel>
@@ -623,7 +623,7 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <!-- URLs are always left-to-right, even in right-to-left languages. Enter connects. -->
-                    <TextBox x:Name="SourceUrlBox" Grid.Column="0" FlowDirection="LeftToRight"
+                    <TextBox AutomationProperties.Name="{loc:Loc Ui_SourceSiteUrl}" x:Name="SourceUrlBox" Grid.Column="0" FlowDirection="LeftToRight"
                              Text="{Binding SourceUrl, UpdateSourceTrigger=PropertyChanged}"
                              Tag="https://contoso.sharepoint.com/sites/source"
                              Style="{StaticResource WatermarkTextBox}">
@@ -889,7 +889,7 @@
                 <Border Grid.Row="5" BorderBrush="{DynamicResource BorderLightBrush}" BorderThickness="1"
                         Background="{DynamicResource SurfaceBrush}"
                         Visibility="{Binding IsSiteScope, Converter={StaticResource InvBoolToVis}}">
-                    <TreeView x:Name="SourceTreeView"
+                    <TreeView AutomationProperties.Name="{loc:Loc Ui_Source}" x:Name="SourceTreeView"
                               ItemsSource="{Binding SourceLibraries}"
                               ItemTemplate="{StaticResource SourceNodeTemplate}"
                               VirtualizingPanel.IsVirtualizing="False"
@@ -926,6 +926,8 @@
                                 Command="{Binding SaveSitePairsTemplateCommand}" ToolTip="{loc:Loc Ui_SiteCsvTemplateTip}"/>
                         <Button Content="{loc:Loc Ui_SiteAssess}" Style="{StaticResource SecondaryBtn}" Margin="8,0,0,0" Padding="12,2" Command="{Binding AssessSitesCommand}"
                                 IsEnabled="{Binding IsAssessing, Converter={StaticResource InvBool}}" ToolTip="{loc:Loc Ui_SiteAssessTip}"/>
+                        <Button Content="{loc:Loc Ui_Cancel}" Style="{StaticResource LinkBtn}" Margin="4,0,0,0" Command="{Binding CancelAssessmentCommand}"
+                                Visibility="{Binding IsAssessing, Converter={StaticResource BoolToVis}}"/>
                         <TextBox Width="250" Margin="12,0,0,0" VerticalContentAlignment="Center"
                                  Style="{StaticResource WatermarkTextBox}" Tag="{loc:Loc Ui_SiteFilterWatermark}"
                                  Text="{Binding SiteFilter, UpdateSourceTrigger=PropertyChanged}"
@@ -945,12 +947,12 @@
                     </WrapPanel>
                     <Border Grid.Row="1" BorderBrush="{DynamicResource BorderLightBrush}" BorderThickness="1"
                             Background="{DynamicResource SurfaceBrush}">
-                        <ListBox ItemsSource="{Binding AvailableSitesView}" BorderThickness="0" Background="Transparent"
+                        <ListBox AutomationProperties.Name="{loc:Loc A11y_Sites}" ItemsSource="{Binding AvailableSitesView}" BorderThickness="0" Background="Transparent"
                                  ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                             <ListBox.ItemTemplate>
                                 <DataTemplate>
                                   <StackPanel>
-                                    <CheckBox Margin="4,3" IsChecked="{Binding IsChecked, Mode=TwoWay}">
+                                    <CheckBox Margin="4,3" IsChecked="{Binding IsChecked, Mode=TwoWay}" AutomationProperties.Name="{Binding Title}">
                                         <CheckBox.Style>
                                             <Style TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}">
                                                 <Style.Triggers>
@@ -990,7 +992,7 @@
                                             </StackPanel>
                                             <ProgressBar IsIndeterminate="True" Height="3" Margin="0,2,0,4" Visibility="{Binding IsLoadingContent, Converter={StaticResource BoolToVis}}"/>
                                             <TextBlock Text="{Binding ContentError}" FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource DangerBrush}"/>
-                                            <TreeView ItemsSource="{Binding Libraries}" ItemTemplate="{StaticResource SourceNodeTemplate}"
+                                            <TreeView AutomationProperties.Name="{loc:Loc Ui_SiteChooseContentHint}" ItemsSource="{Binding Libraries}" ItemTemplate="{StaticResource SourceNodeTemplate}"
                                                       MaxHeight="260" BorderThickness="0" Background="Transparent"
                                                       VirtualizingPanel.IsVirtualizing="False" ScrollViewer.CanContentScroll="False"
                                                       ScrollViewer.VerticalScrollBarVisibility="Auto">
@@ -1075,7 +1077,7 @@
                     </Border>
 
                     <TextBlock Text="{loc:Loc Ui_TargetSiteUrl}" Style="{StaticResource FieldLabel}" Margin="0,6,0,4"/>
-                    <TextBox x:Name="TargetUrlBox" FlowDirection="LeftToRight"
+                    <TextBox AutomationProperties.Name="{loc:Loc Ui_TargetSiteUrl}" x:Name="TargetUrlBox" FlowDirection="LeftToRight"
                              Text="{Binding TargetUrl, UpdateSourceTrigger=PropertyChanged}"
                              Tag="https://contoso.sharepoint.com/sites/target"
                              Style="{StaticResource WatermarkTextBox}"
@@ -1201,7 +1203,7 @@
                         </Border>
 
                         <Border BorderBrush="{DynamicResource BorderLightBrush}" BorderThickness="1" Background="{DynamicResource SurfaceBrush}" MinHeight="300" MaxHeight="480">
-                            <TreeView x:Name="TargetTreeView"
+                            <TreeView AutomationProperties.Name="{loc:Loc Ui_Target}" x:Name="TargetTreeView"
                                       ItemsSource="{Binding TargetLibraries}"
                                       ItemTemplate="{StaticResource TargetNodeTemplate}"
                                       SelectedItemChanged="TargetTree_SelectedItemChanged"
@@ -1273,6 +1275,18 @@
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
+                            <Border Padding="10,8" Margin="0,0,0,8">
+                                <Border.Style>
+                                    <Style TargetType="Border" BasedOn="{StaticResource WarningBanner}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding SharedTargetsText}" Value="">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <TextBlock TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource WarningTextBrush}" Text="{Binding SharedTargetsText}"/>
+                            </Border>
                             <StackPanel Orientation="Horizontal">
                                 <Button Content="{loc:Loc Ui_SiteMapCheck}" Command="{Binding CheckSitePairsCommand}"
                                         IsEnabled="{Binding IsCheckingSitePairs, Converter={StaticResource InvBool}}">
@@ -1313,11 +1327,11 @@
                                                     <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold"
                                                                TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
                                                 </StackPanel>
-                                                <ComboBox ItemsSource="{Binding DataContext.TargetCustomLists, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                <ComboBox AutomationProperties.Name="{loc:Loc Ui_DestinationList}" ItemsSource="{Binding DataContext.TargetCustomLists, RelativeSource={RelativeSource AncestorType=Window}}"
                                                           SelectedItem="{Binding DestinationList}"
                                                           DisplayMemberPath="Title"
                                                           Margin="0,0,0,6"/>
-                                                <TextBox Style="{StaticResource WatermarkTextBox}"
+                                                <TextBox Style="{StaticResource WatermarkTextBox}" AutomationProperties.Name="{loc:Loc Ui_NewListNameHint}"
                                                          Tag="{loc:Loc Ui_NewListNameHint}"
                                                          Text="{Binding NewDestinationName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                                          Visibility="{Binding IsCreatingNewDestination, Converter={StaticResource BoolToVis}}"/>
@@ -1472,7 +1486,7 @@
                                                  AutomationProperties.Name="{loc:Loc Ui2_AutoLatestNVersions}">
                                         <StackPanel Orientation="Horizontal">
                                             <TextBlock Text="{loc:Loc Ui_Latest}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
-                                            <TextBox Text="{Binding MaxVersions, UpdateSourceTrigger=PropertyChanged}"
+                                            <TextBox AutomationProperties.Name="{loc:Loc Ui2_AutoLatestNVersions}" Text="{Binding MaxVersions, UpdateSourceTrigger=PropertyChanged}"
                                                      IsEnabled="{Binding CopyAllVersions, Converter={StaticResource InvBool}}"
                                                      Width="48" FontSize="12" Padding="6,2" VerticalAlignment="Center"/>
                                             <TextBlock Text="{loc:Loc Ui_Versions}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
@@ -1505,6 +1519,10 @@
                                 <Run FontFamily="{StaticResource GlyphFont}" Text="&#xE72E;"/>
                                 <Run Text="{loc:Loc Policy_PermissionsBlocked}"/>
                             </TextBlock>
+                            <CheckBox IsChecked="{Binding MatchSourcePermissions}" IsEnabled="{Binding CopyPermissions}" Margin="22,8,0,0" FontSize="12"
+                                      AutomationProperties.Name="{loc:Loc Ui_MatchPermissions}" ToolTip="{loc:Loc Ui_MatchPermissionsHelp}">
+                                <TextBlock TextWrapping="Wrap" Text="{loc:Loc Ui_MatchPermissions}" VerticalAlignment="Center"/>
+                            </CheckBox>
                             <!-- Site scope, with Copy permissions: also who is in the groups, custom permission levels and site administrators. -->
                             <CheckBox IsChecked="{Binding CopySiteGroupMembers}" IsEnabled="{Binding CopyPermissions}" Margin="22,8,0,0" FontSize="12"
                                       Visibility="{Binding IsSiteScope, Converter={StaticResource BoolToVis}}"
@@ -1791,7 +1809,7 @@
                                 <TextBlock Text="{loc:Loc Ui_ParallelCopies}" FontSize="12" FontWeight="SemiBold"
                                            Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4"/>
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,2">
-                                    <Slider Minimum="1" Maximum="16" Value="{Binding MaxParallelCopies}"
+                                    <Slider AutomationProperties.Name="{loc:Loc Ui_ParallelCopies}" Minimum="1" Maximum="16" Value="{Binding MaxParallelCopies}"
                                             Width="120" VerticalAlignment="Center"/>
                                     <TextBlock Text="{Binding MaxParallelCopies}" FontSize="14" FontWeight="SemiBold"
                                                Margin="8,0,0,0" VerticalAlignment="Center"/>
@@ -2035,7 +2053,7 @@
                         <TextBlock Text="{loc:Loc Ui_NothingSelectedYetGoBack}"
                                    Style="{StaticResource GhostText}"
                                    Visibility="{Binding LibrarySummaryCount, Converter={StaticResource EqToVis}, ConverterParameter=0}"/>
-                        <ListView ItemsSource="{Binding LibraryPreviewItems}" Padding="4" Background="Transparent">
+                        <ListView AutomationProperties.Name="{loc:Loc A11y_Selected}" ItemsSource="{Binding LibraryPreviewItems}" Padding="4" Background="Transparent">
                             <!-- tighter rows: the default item padding and the rename box's own padding made each library line tall -->
                             <ListView.ItemContainerStyle>
                                 <Style TargetType="ListViewItem">
@@ -2063,7 +2081,7 @@
                                                 <!-- Item-level copies: the destination list was chosen on the Target
                                                      step, so this column is display-only there. Whole library/list
                                                      copies: editable rename. -->
-                                                <TextBox Text="{Binding OverrideName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                <TextBox AutomationProperties.Name="{Binding Name}" Text="{Binding OverrideName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                                          Tag="{Binding Name}"
                                                          FontSize="12" Background="Transparent"
                                                          VerticalAlignment="Center" Width="185">
@@ -2102,7 +2120,7 @@
                         <TextBlock Text="{loc:Loc Ui_NothingSelectedYetGoBack2}"
                                    Style="{StaticResource GhostText}"
                                    Visibility="{Binding CopyJobs.Count, Converter={StaticResource EqToVis}, ConverterParameter=0}"/>
-                        <ListView ItemsSource="{Binding CopyJobs}" Background="Transparent"
+                        <ListView AutomationProperties.Name="{loc:Loc A11y_Selected}" ItemsSource="{Binding CopyJobs}" Background="Transparent"
                                   ScrollViewer.HorizontalScrollBarVisibility="Auto">
                             <ListView.View>
                                 <GridView>
@@ -2269,7 +2287,7 @@
                                            FontSize="10" FontWeight="SemiBold"
                                            Foreground="{DynamicResource TextTertiaryBrush}"
                                            Margin="0,0,0,4"/>
-                                <TextBox Text="{Binding ActivityText, Mode=OneWay}"
+                                <TextBox AutomationProperties.Name="{loc:Loc Ui_Activity}" Text="{Binding ActivityText, Mode=OneWay}"
                                          FontSize="11" FontFamily="Consolas"
                                          Foreground="{DynamicResource TextSecondaryBrush}"
                                          TextWrapping="Wrap"
@@ -2295,7 +2313,7 @@
                             </Thumb.Template>
                         </Thumb>
                         <!-- Full activity log saved to disk (selectable path; survives after the run). -->
-                        <TextBox Text="{Binding ActivityLogPath, Mode=OneWay}"
+                        <TextBox AutomationProperties.Name="{loc:Loc Ui_Activity}" Text="{Binding ActivityLogPath, Mode=OneWay}"
                                  Visibility="{Binding ActivityLogPath, Converter={StaticResource NotNullToVis}}"
                                  IsReadOnly="True" BorderThickness="0" Background="Transparent"
                                  FontSize="10" FontFamily="Consolas" Padding="0" Margin="0,4,0,0"
@@ -2409,7 +2427,7 @@
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
-                    <ListView x:Name="ProgressList" ItemsSource="{Binding CopyResultsView}"
+                    <ListView AutomationProperties.Name="{loc:Loc A11y_Results}" x:Name="ProgressList" ItemsSource="{Binding CopyResultsView}"
                               GridViewColumnHeader.Click="ProgressList_ColumnHeaderClick"
                               ScrollViewer.HorizontalScrollBarVisibility="Auto">
                         <ListView.View>
@@ -2454,7 +2472,7 @@
                                 <GridViewColumn Header="{loc:Loc Ui_Details}"  Width="190">
                                     <GridViewColumn.CellTemplate>
                                         <DataTemplate>
-                                            <TextBox IsReadOnly="True" BorderThickness="0" Background="Transparent"
+                                            <TextBox IsReadOnly="True" AutomationProperties.Name="{loc:Loc Ui_Details}" BorderThickness="0" Background="Transparent"
                                                      Padding="0" FontSize="12" Cursor="IBeam"
                                                      Text="{Binding ErrorMessage, Mode=OneWay}"
                                                      Foreground="{DynamicResource TextPrimaryBrush}"/>
@@ -2756,7 +2774,7 @@
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
-                        <DataGrid ItemsSource="{Binding FileResultsView}"
+                        <DataGrid AutomationProperties.Name="{loc:Loc A11y_Results}" ItemsSource="{Binding FileResultsView}"
                                   AutoGenerateColumns="False" IsReadOnly="True"
                                   CanUserAddRows="False" GridLinesVisibility="Horizontal"
                                   HeadersVisibility="Column" Background="{DynamicResource SurfaceBrush}"
@@ -2804,7 +2822,7 @@
                                 <DataGridTemplateColumn Header="{loc:Loc Ui_Details}" Width="*" MinWidth="170" SortMemberPath="ErrorMessage">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
-                                            <TextBox IsReadOnly="True" BorderThickness="0" Background="Transparent"
+                                            <TextBox IsReadOnly="True" AutomationProperties.Name="{loc:Loc Ui_Details}" BorderThickness="0" Background="Transparent"
                                                      Padding="2,1" FontSize="12" Cursor="IBeam"
                                                      Text="{Binding ErrorMessage, Mode=OneWay}"
                                                      Foreground="{DynamicResource TextPrimaryBrush}"/>

@@ -496,15 +496,36 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
         // just fails the copy outright (nameAlreadyExists). Overwrite clears it first; Skip/IfNewer
         // both leave an existing target alone (a folder-level "newer than" comparison isn't
         // meaningful the way a per-file one is, and this only affects the rare special-folder case).
-        // Returns true if the caller should proceed with the native copy, false to skip it.
-        async Task<bool> PrepareNativeCopyTargetAsync(string driveId, string parentId, string name)
+        // The one it replaces is put back when the copy fails.  Null = left alone, it is there already.
+        async Task<(string? Error, string? Warning)?> ReplaceNativeAsync(
+            string srcDriveId, string srcItemId, string tgtDriveId, string tgtParentId, string name, string tgtSiteUrl)
         {
-            if (overwriteMode == OverwriteMode.Overwrite)
+            if (overwriteMode != OverwriteMode.Overwrite && await spService.ChildExistsAsync(tgtDriveId, tgtParentId, name)) return null;
+            // A Document Set needs its content type on the target library first (a clear message, not Graph's raw failure)
+            var contentTypeProblem = await spService.EnsureDocumentSetContentTypeAsync(srcDriveId, srcItemId, tgtSiteUrl, tgtDriveId, cancellationToken);
+            if (contentTypeProblem != null) return (contentTypeProblem, null);
+            var original = overwriteMode == OverwriteMode.Overwrite
+                ? await spService.RecycleFileIfExistsAsync(tgtDriveId, tgtParentId, name, cancellationToken) : null;
+            try
             {
-                await spService.DeleteChildIfExistsAsync(driveId, parentId, name);
-                return true;
+                var (error, warning) = await NativeCopyAsync(srcDriveId, srcItemId, tgtDriveId, tgtParentId, name);
+                if (error != null) throw new InvalidOperationException(error);
+                return (null, warning);
             }
-            return !await spService.ChildExistsAsync(driveId, parentId, name);
+            catch (Exception ex)
+            {
+                if (original == null) { if (ex is OperationCanceledException) throw; return (ex.Message, null); }
+                // What the failed copy left under this name is in the way of the original.
+                var restored = false;
+                try
+                {
+                    await spService.DeleteChildIfExistsAsync(tgtDriveId, tgtParentId, name);
+                    restored = await spService.RestoreRecycledFileAsync(original);
+                }
+                catch (Exception) { /* it stays in the recycle bin, and the row says so */ }
+                if (restored && ex is OperationCanceledException) throw;
+                return (Loc.T(restored ? "Svc_ReplaceFailedRestored" : "Svc_ReplaceFailedInBin", ex is OperationCanceledException ? Loc.T("Svc_Cancelled") : ex.Message), null);
+            }
         }
 
         // A special container (Document Set, OneNote notebook) that already exists at the target on a re-run (Skip / If newer): the
@@ -668,11 +689,8 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
         // the native copy stamps all of them with the copy time and the running account. Version history rides along with the
         // copy when versions are being copied. A restore that falls short is a warning on a successful row, not a failure.
         async Task<(string? Error, string? Warning)> NativeCopyAsync(
-            string srcDriveId, string srcItemId, string tgtDriveId, string tgtParentId, string name, string tgtSiteUrl)
+            string srcDriveId, string srcItemId, string tgtDriveId, string tgtParentId, string name)
         {
-            // A Document Set needs its content type on the target library first (a clear message, not Graph's raw failure)
-            var contentTypeProblem = await spService.EnsureDocumentSetContentTypeAsync(srcDriveId, srcItemId, tgtSiteUrl, tgtDriveId, cancellationToken);
-            if (contentTypeProblem != null) return (contentTypeProblem, null);
             var error = await spService.CopyFolderNativeAsync(
                 srcDriveId, srcItemId, tgtDriveId, tgtParentId, name, cancellationToken, includeVersionHistory: copyVersions);
             if (error != null || !preserveMetadata) return (error, null);
@@ -771,8 +789,11 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
                 else if (await spService.IsRootFolderSpecialContainerAsync(job.SourceDriveId, job.SourceItemId)
                          && !await TargetContainerExistsAsync(job, ""))
                 {
+                    // Under the repaired names, which are the ones just checked ("Fix invalid names automatically").
+                    var rootName   = FixDir(job.SourceName);
+                    var rootFolder = FixDir(job.TargetSubFolderPath);
                     var rootProblem = CheckName(
-                        job.TargetLibraryServerRelativeUrl, $"{job.TargetSubFolderPath}/{job.SourceName}");
+                        job.TargetLibraryServerRelativeUrl, $"{rootFolder}/{rootName}");
                     if (rootProblem != null)
                     {
                         AddPending(new CopyResult
@@ -804,31 +825,32 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
                     // stamp — a plain-folder root has no reason to be probed for a ProgID at all).
                     var folderResult = new CopyResult
                     {
-                        FileName   = job.SourceName,
+                        FileName   = rootName,
                         SourcePath = job.SourceDisplayPath,
                         TargetPath = job.TargetDisplayPath,
+                        RenameNote = rootName == job.SourceName ? string.Empty : Loc.T("Pre_RenamedFrom", job.SourceName),
                         Status     = CopyStatus.Copying
                     };
                     AddPending(folderResult);
-                    activityLog?.Report(Loc.T("Svc_NativeCopying", job.SourceName));
+                    activityLog?.Report(Loc.T("Svc_NativeCopying", rootName));
                     try
                     {
                         var parentId = await spService.GetOrCreateFolderPathAsync(
-                            job.TargetDriveId, job.TargetParentItemId, job.TargetSubFolderPath);
-                        if (!await PrepareNativeCopyTargetAsync(job.TargetDriveId, parentId, job.SourceName))
+                            job.TargetDriveId, job.TargetParentItemId, rootFolder);
+                        if (await ReplaceNativeAsync(
+                                job.SourceDriveId, job.SourceItemId, job.TargetDriveId, parentId, rootName, job.TargetSiteUrl) is not { } outcome)
                         {
                             folderResult.Status = CopyStatus.Skipped;
-                            activityLog?.Report(Loc.T("Svc_SkippedExists", job.SourceName));
+                            activityLog?.Report(Loc.T("Svc_SkippedExists", rootName));
                         }
                         else
                         {
-                            var (copyError, copyWarning) = await NativeCopyAsync(
-                                job.SourceDriveId, job.SourceItemId, job.TargetDriveId, parentId, job.SourceName, job.TargetSiteUrl);
+                            var (copyError, copyWarning) = outcome;
                             folderResult.Status       = copyError == null ? CopyStatus.Success : CopyStatus.Failed;
-                            folderResult.ErrorMessage = copyError ?? copyWarning;
+                            folderResult.ErrorMessage = copyError ?? copyWarning ?? (folderResult.RenameNote is { Length: > 0 } renamed ? renamed : null);
                             activityLog?.Report(copyError == null
-                                ? Loc.T("Svc_NativeDone", job.SourceName)
-                                : Loc.T("Svc_NativeFailedErr", job.SourceName, copyError));
+                                ? Loc.T("Svc_NativeDone", rootName)
+                                : Loc.T("Svc_NativeFailedErr", rootName, copyError));
                         }
                     }
                     catch (OperationCanceledException)
@@ -948,11 +970,13 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
                                 continue;
                             }
                             // Deferred until the pre-copy check has been answered (see deferredScanWork).
+                            var copyName = FixDir(name);   // the name just checked ("Fix invalid names automatically")
                             deferredScanWork.Add(async () =>
                             {
                             var folderResult = new CopyResult
                             {
-                                FileName   = name,
+                                FileName   = copyName,
+                                RenameNote = copyName == name ? string.Empty : Loc.T("Pre_RenamedFrom", name),
                                 SourcePath = $"{job.SourceDisplayPath}/{relativePath}",
                                 TargetPath = $"{job.TargetDisplayPath}/{relativePath}",
                                 Status     = CopyStatus.Copying
@@ -963,17 +987,17 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
                             {
                                 var parentId = await spService.GetOrCreateFolderPathAsync(
                                     job.TargetDriveId, job.TargetParentItemId, parentSubFolder);
-                                if (!await PrepareNativeCopyTargetAsync(job.TargetDriveId, parentId, name))
+                                if (await ReplaceNativeAsync(
+                                        driveId, itemId, job.TargetDriveId, parentId, copyName, job.TargetSiteUrl) is not { } outcome)
                                 {
                                     folderResult.Status = CopyStatus.Skipped;
                                     activityLog?.Report(Loc.T("Svc_SkippedExists", name));
                                 }
                                 else
                                 {
-                                    var (copyError, copyWarning) = await NativeCopyAsync(
-                                        driveId, itemId, job.TargetDriveId, parentId, name, job.TargetSiteUrl);
+                                    var (copyError, copyWarning) = outcome;
                                     folderResult.Status       = copyError == null ? CopyStatus.Success : CopyStatus.Failed;
-                                    folderResult.ErrorMessage = copyError ?? copyWarning;
+                                    folderResult.ErrorMessage = copyError ?? copyWarning ?? (folderResult.RenameNote is { Length: > 0 } renamed ? renamed : null);
                                     activityLog?.Report(copyError == null
                                         ? Loc.T("Svc_NativeDone", name)
                                         : Loc.T("Svc_NativeFailedErr", name, copyError));
@@ -1334,7 +1358,7 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
             // which on a 100k-file run is pure waste when 0 items need it. When some do, resolve
             // in parallel (bounded) instead of strictly sequentially.
             if (copyPermissions && permissionService != null && permissionFlags != null &&
-                permissionFlags.Values.Any(v => v))
+                (permissionService.MatchSource || permissionFlags.Values.Any(v => v)))
             {
                 var permCandidates = allTasks.Where(t =>
                     t.result.Status == CopyStatus.Success ||
@@ -1356,7 +1380,9 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
                             return;
                         }
                         var flagKey = SharePointService.PermissionFlagKey(srcIds.Value.listId, srcIds.Value.listItemId);
-                        if (!permissionFlags.TryGetValue(flagKey, out var hu) || !hu) return;
+                        if (!permissionFlags.TryGetValue(flagKey, out var hu)) return;
+                        // A file this run created inherits already; one that was there before can have access of its own to take away.
+                        if (!hu && !(permissionService.MatchSource && (overwriteMode != OverwriteMode.Skip || result.Status == CopyStatus.Skipped))) return;
 
                         var sub = job.TargetSubFolderPath?.Trim('/');
                         var tgtRelUrl = string.IsNullOrEmpty(sub)
@@ -1372,7 +1398,7 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
                             job.SourceSiteUrl, job.TargetSiteUrl,
                             $"web/lists('{srcIds.Value.listId}')/items({srcIds.Value.listItemId})",
                             "web/GetFileByServerRelativePath(decodedurl=@p)/ListItemAllFields",
-                            hasUniquePermissions: true,
+                            hasUniquePermissions: hu,
                             job.SourceName, ct,
                             targetAliasQuery: $"@p='{Uri.EscapeDataString(tgtRelUrl.Replace("'", "''"))}'");
 
@@ -1446,7 +1472,8 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
                             }
                             var cfErr = await spService.ApplyFileCustomFieldsByPathAsync(
                                 job.TargetSiteUrl, targetListId, tgtRelUrl, customFields, columnMappings, srcMeta, ct,
-                                note => result.ErrorMessage ??= note);
+                                note => result.ErrorMessage ??= note,
+                                clearBlanks: result.Status == CopyStatus.Skipped);   // a copied file is new; an up to date one was there before
                             result.CustomFieldStatus  = cfErr != null ? CopyStatus.Failed : CopyStatus.Success;
                             result.CustomFieldDetails = cfErr;
                             if (cfErr != null) result.ErrorMessage ??= cfErr;
@@ -1573,13 +1600,28 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
         // in the manifest, so with permissions enabled run the folder pass in permission-only mode
         // (applyMetadata: false) — previously folders with broken inheritance silently kept target
         // defaults in this mode.
+        static IEnumerable<string> AncestorInclusivePaths(string path)
+        {
+            var parts = path.Split('/');
+            return Enumerable.Range(1, parts.Length).Select(i => string.Join("/", parts.Take(i)));
+        }
+        // The target folders this run put something in, with every folder above them.
+        HashSet<string> TouchedFolders(params CopyStatus[] statuses) => allTasks
+            .Where(t => statuses.Contains(t.result.Status) && !string.IsNullOrEmpty(t.job.TargetSubFolderPath))
+            .SelectMany(t => AncestorInclusivePaths(t.job.TargetSubFolderPath!))
+            // Newly-created empty folders never appear in allTasks (see
+            // newlyCreatedEmptyFolderPaths' declaration) — folded in here so they aren't filtered
+            // out of the folder-metadata pass as "not touched this run".
+            .Concat(newlyCreatedEmptyFolderPaths.Where(p => !string.IsNullOrEmpty(p)).SelectMany(AncestorInclusivePaths))
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
         if (isMigrationMode)
         {
             var spmiFolderJobs = jobs.Where(j => j.IsFolder).ToList();
             if (copyPermissions && permissionService != null && spmiFolderJobs.Count > 0)
                 _ = ApplyAllFolderMetadataAsync(spmiFolderJobs, maxParallel, onMetadataDone, cancellationToken,
                     copyPermissions, permissionService, results, onFolderProgress,
-                    dirtyFolderPaths: null, applyMetadata: false, activityLog: activityLog,
+                    // With a filter, only folders that hold something it let through: the pass creates the folders it visits.
+                    dirtyFolderPaths: _filter != null ? TouchedFolders(CopyStatus.Success, CopyStatus.Skipped) : null, applyMetadata: false, activityLog: activityLog,
                     scannedFoldersByJob: scannedFoldersByJob);
             else
                 onMetadataDone?.Report(true);
@@ -1589,20 +1631,7 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
         // For REST mode: only update folders that received at least one successful copy.
         // Build an ancestor-inclusive set from successful file job paths so we skip
         // every clean branch (e.g. unchanged folders when running "If Newer").
-        static IEnumerable<string> AncestorInclusivePaths(string path)
-        {
-            var parts = path.Split('/');
-            return Enumerable.Range(1, parts.Length).Select(i => string.Join("/", parts.Take(i)));
-        }
-        var dirtyFolderPaths = allTasks
-            .Where(t => t.result.Status == CopyStatus.Success
-                     && !string.IsNullOrEmpty(t.job.TargetSubFolderPath))
-            .SelectMany(t => AncestorInclusivePaths(t.job.TargetSubFolderPath!))
-            // Newly-created empty folders never appear in allTasks (see
-            // newlyCreatedEmptyFolderPaths' declaration) — folded in here so they aren't filtered
-            // out of the folder-metadata pass as "not touched this run".
-            .Concat(newlyCreatedEmptyFolderPaths.Where(p => !string.IsNullOrEmpty(p)).SelectMany(AncestorInclusivePaths))
-            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var dirtyFolderPaths = TouchedFolders(CopyStatus.Success);
 
         var folderJobs = jobs.Where(j => j.IsFolder).ToList();
         bool anyFileCopied = results.Any(r => r.Status == CopyStatus.Success);
@@ -1725,6 +1754,7 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
             // Set when IfNewer finds the target already current: the file copy is skipped
             // but permissions (below) still refresh when enabled.
             string? upToDateItemId = null;
+            var existedAtTarget = false;   // not looked up in Overwrite mode
 
             if (overwriteMode != OverwriteMode.Overwrite)
             {
@@ -1733,6 +1763,7 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
                 var folderSnapshot = await GetOrBuildFolderSnapshotAsync(job.TargetDriveId, targetParentId);
                 if (folderSnapshot.TryGetValue(job.SourceName, out var existing))
                 {
+                    existedAtTarget = true;
                     if (overwriteMode == OverwriteMode.Skip)
                     {
                         result.Status = CopyStatus.Skipped;
@@ -1803,7 +1834,8 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
                 }
                 else
                     targetGraphItemId = await CopyCurrentVersionAsync(job, result, targetParentId, overwrite, ct,
-                        copyCustomColumns, columnMappings, bulkFieldCache, copyPages, remapPageWebPartUrls, preserveMetadata);
+                        copyCustomColumns, columnMappings, bulkFieldCache, copyPages, remapPageWebPartUrls, preserveMetadata,
+                        replacesExisting: overwriteMode == OverwriteMode.Overwrite || existedAtTarget);
 
                 result.Status = CopyStatus.Success;
             }
@@ -1821,11 +1853,11 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
                     }
                     else
                     {
-                        var hasUnique = permissionFlags != null &&
-                            permissionFlags.TryGetValue(
+                        var known = permissionFlags != null &
+                            (permissionFlags ?? []).TryGetValue(
                                 SharePointService.PermissionFlagKey(srcIds.Value.listId, srcIds.Value.listItemId),
-                                out var hu) && hu;
-                        if (hasUnique)
+                                out var hasUnique);
+                        if (hasUnique || (known && permissionService.MatchSource && overwriteMode != OverwriteMode.Skip))
                         {
                             var tgtIds = await spService.GetSharePointIdsAsync(job.TargetDriveId, targetGraphItemId);
                             if (tgtIds.HasValue)
@@ -1834,7 +1866,7 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
                                     job.SourceSiteUrl, job.TargetSiteUrl,
                                     $"web/lists('{srcIds.Value.listId}')/items({srcIds.Value.listItemId})",
                                     $"web/lists('{tgtIds.Value.listId}')/items({tgtIds.Value.listItemId})",
-                                    hasUniquePermissions: true,
+                                    hasUniquePermissions: hasUnique,
                                     job.SourceName, ct);
                                 if ((perm.HasActivity) && permissionResults != null)
                                     AddPermissionRow(permissionResults, perm, result);
@@ -1904,7 +1936,7 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
         CopyJob job, CopyResult result, string targetParentId, bool overwrite, CancellationToken ct,
         bool copyCustomColumns = false, List<ColumnMapping>? columnMappings = null,
         Dictionary<string, Dictionary<string, object?>>? bulkFieldCache = null,
-        bool copyPages = false, bool remapPageWebPartUrls = true, bool preserveMetadata = true)
+        bool copyPages = false, bool remapPageWebPartUrls = true, bool preserveMetadata = true, bool replacesExisting = false)
     {
         ct.ThrowIfCancellationRequested();
         System.Diagnostics.Debug.WriteLine($"[CopyCurrentVersion] START: {job.SourceName} isPage={job.IsPage}");
@@ -1950,11 +1982,13 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
             // into its folder once it is finished.
             var inFolder = !string.IsNullOrEmpty(job.TargetSubFolderPath);
             var stubName = inFolder ? $"SmartCopy-{Guid.NewGuid():N}.aspx" : job.SourceName;
+            // A page in the library root is created under its own name, so the one it replaces has to go first.  It is put back when that fails.
+            var replacedPage = overwrite && !inFolder ? await spService.RecycleFileIfExistsAsync(job.TargetDriveId, targetParentId, job.SourceName, ct) : null;
             try
             {
             (targetItemId, targetSitePagesId) = await spService.CreatePageStubAsync(
                 job.TargetSiteUrl, inFolder ? job.TargetLibraryServerRelativeUrl : targetFolderRelUrl,
-                job.TargetDriveId, inFolder ? "root" : targetParentId, stubName, overwrite && !inFolder, titleFrom: job.SourceName);
+                job.TargetDriveId, inFolder ? "root" : targetParentId, stubName, titleFrom: job.SourceName);
             System.Diagnostics.Debug.WriteLine($"[CopyCurrentVersion] stub created: graphItemId={targetItemId} sitePagesId={targetSitePagesId}");
 
             // SavePage + Publish immediately (do not allow any other file operation in between)
@@ -2005,6 +2039,18 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
                 catch { /* the failure below is what the user needs to see */ }
                 throw;
             }
+            catch (Exception ex) when (replacedPage != null)
+            {
+                var restored = false;
+                try
+                {
+                    await spService.PermanentlyDeleteFileAsync(job.TargetSiteUrl, $"{job.TargetLibraryServerRelativeUrl.TrimEnd('/')}/{stubName}", ct: CancellationToken.None);
+                    restored = await spService.RestoreRecycledFileAsync(replacedPage);
+                }
+                catch (Exception) { /* it stays in the recycle bin, and the row says so */ }
+                if (ex is OperationCanceledException && restored) throw;
+                throw new Exception(Loc.T(restored ? "Svc_ReplaceFailedRestored" : "Svc_ReplaceFailedInBin", ex is OperationCanceledException ? Loc.T("Svc_Cancelled") : ex.Message), ex);
+            }
         }
         else
         {
@@ -2046,7 +2092,7 @@ public class CopyService(SharePointService spService, MigrationJobService migrat
                 if (spIds.HasValue && bulkFieldCache.TryGetValue($"{spIds.Value.listId}:{spIds.Value.listItemId}", out var customFields))
                 {
                     var cfErr = await spService.ApplyFileCustomFieldsAsync(
-                        job.TargetDriveId, targetItemId, customFields, columnMappings, ct);
+                        job.TargetDriveId, targetItemId, customFields, columnMappings, ct, clearBlanks: replacesExisting);
                     result.CustomFieldStatus  = cfErr != null ? CopyStatus.Failed : CopyStatus.Success;
                     result.CustomFieldDetails = cfErr;
                     if (cfErr != null) result.ErrorMessage ??= cfErr;

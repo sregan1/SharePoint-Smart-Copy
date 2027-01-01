@@ -686,7 +686,6 @@
   <data name="Ui_SkippedCount" xml:space="preserve"><value>ข้าม ({0})</value></data>
   <data name="Res_UpToDate" xml:space="preserve"><value>เป็นปัจจุบัน</value></data>
   <data name="Svc_Perm_UniqueUnknown" xml:space="preserve"><value>ไม่สามารถอ่านได้ว่าต้นทางมีสิทธิ์เฉพาะของตัวเองหรือไม่ (ถูกจำกัดอัตราหรือเกิดข้อผิดพลาดในการเข้าถึง) — ไม่ได้คัดลอกสิทธิ์สำหรับรายการนี้ เรียกใช้อีกครั้งเพื่อลองใหม่</value></data>
-  <data name="Svc_Mig_TargetRemovedPrepFailed" xml:space="preserve"><value>ไฟล์ปลายทางที่มีอยู่ถูกลบเพื่อเขียนทับ แต่ไม่สามารถอัปโหลดสำเนาใหม่ได้ ({0}) ขณะนี้ไม่มีไฟล์ในปลายทาง — เรียกใช้การคัดลอกอีกครั้งเพื่อกู้คืน</value></data>
   <data name="Svc_Mig_LibraryGroupFailed" xml:space="preserve"><value>ไลบรารีปลายทางล้มเหลว ({0}) ไฟล์ของไลบรารีนั้นถูกทำเครื่องหมายเป็นล้มเหลว ไลบรารีอื่นยังทำงานต่อไป</value></data>
   <data name="Svc_Mig_SourceChangedRestart" xml:space="preserve"><value>{0}{1}: ไฟล์ต้นทางมีการเปลี่ยนแปลงระหว่างดาวน์โหลด — เริ่มดาวน์โหลดใหม่</value></data>
   <data name="Svc_Sp_MigrationJobStalled" xml:space="preserve"><value>SharePoint ไม่รายงานความคืบหน้าของการนำเข้านี้เป็นเวลา {0} นาที จึงยกเลิกการนำเข้า ไฟล์ของการนำเข้านี้ถูกทำเครื่องหมายเป็นล้มเหลว เรียกใช้การคัดลอกอีกครั้งเพื่อลองใหม่</value></data>
@@ -1215,7 +1214,6 @@
   <data name="Flows_Rep_TodoHeader" xml:space="preserve"><value>สิ่งที่ต้องทำหลังนำเข้า</value></data>
   <data name="Flows_Rep_TodoImport" xml:space="preserve"><value>นำเข้าแพ็กเกจที่แก้ไขแต่ละรายการในสภาพแวดล้อมปลายทางและสร้างการเชื่อมต่อใหม่ (ไม่มีการคัดลอกการเชื่อมต่อ)</value></data>
   <data name="Flows_Rep_TodoReview" xml:space="preserve"><value>{0}: {1}</value></data>
-  <data name="Flows_Rep_TodoSolution" xml:space="preserve"><value>แพ็กเกจโซลูชัน: เขียนใหม่เฉพาะนิยามเวิร์กโฟลว์เท่านั้น ค่าตัวแปรสภาพแวดล้อมและการอ้างอิงการเชื่อมต่อในโซลูชัน (customizations.xml) ยังเป็นค่าของต้นทาง ให้ตั้งค่าหลังนำเข้า</value></data>
   <data name="Flows_Rep_TodoOwners" xml:space="preserve"><value>เจ้าของโฟลว์และผู้ใช้ที่เรียกใช้ได้อย่างเดียวไม่ได้เป็นส่วนของแพ็กเกจ ให้แชร์โฟลว์กับบุคคลที่เหมาะสมหลังนำเข้า</value></data>
   <data name="Flows_Rep_NoChanges" xml:space="preserve"><value>ไม่มีการเปลี่ยนแปลง (ไม่มีสิ่งใดในการแมปที่ตรงกัน)</value></data>
   <data name="Flows_Rep_Replacements" xml:space="preserve"><value>แทนที่ {0} รายการ</value></data>
@@ -1812,7 +1810,6 @@
   <data name="Teams_SummaryMessages" xml:space="preserve"><value>ข้อความ: นำเข้า {0} มีอยู่แล้ว {1} ล้มเหลว {2} โพสต์ในนามของคุณ {3} เนื่องจากไม่พบผู้เขียนที่ตรงกันในปลายทาง</value></data>
   <data name="Teams_Target" xml:space="preserve"><value>สำเนาจะถูกสร้างในบัญชีที่คุณลงชื่อเข้าใช้ ({0})</value></data>
   <data name="Teams_TargetOtherTenant" xml:space="preserve"><value>สำเนาจะถูกสร้างในผู้เช่าปลายทางในนาม {0} ผู้คนจะถูกจับคู่กับบัญชีปลายทางด้วยอีเมล โดยใช้การแมปข้อมูลประจำตัวของคุณ</value></data>
-  <data name="Teams_UnresolvedPeople" xml:space="preserve"><value>{0} คนไม่มีรายการที่ตรงกันในปลายทางและถูกข้ามไป แมปไว้ที่การแมปข้อมูลประจำตัว แล้วเรียกใช้การคัดลอกอีกครั้ง:</value></data>
   <data name="Teams_Warn_Channel" xml:space="preserve"><value>ไม่ได้สร้างแชนเนล {0}: {1}</value></data>
   <data name="Teams_Warn_ChannelMembers" xml:space="preserve"><value>อ่านสมาชิกของ {0} ไม่ได้: {1}</value></data>
   <data name="Teams_Warn_FilesFailed" xml:space="preserve"><value>{0}: คัดลอกไฟล์ {1} ไฟล์ไม่สำเร็จ เรียกใช้การคัดลอกอีกครั้งเพื่อลองใหม่</value></data>
@@ -1820,7 +1817,6 @@
   <data name="Teams_Warn_MessagesFailed" xml:space="preserve"><value>{0}: นำเข้า {1} ข้อความไม่สำเร็จ เรียกใช้การคัดลอกอีกครั้งเพื่อลองใหม่</value></data>
   <data name="Teams_Warn_NoSourceFiles" xml:space="preserve"><value>{0}: โฟลเดอร์ไฟล์ต้นทางไม่พร้อมใช้งาน จึงไม่ได้คัดลอกไฟล์</value></data>
   <data name="Teams_Warn_NoTargetFiles" xml:space="preserve"><value>{0}: โฟลเดอร์ไฟล์ใหม่ยังไม่พร้อม จึงไม่ได้คัดลอกไฟล์ เรียกใช้การคัดลอกอีกครั้งเพื่อลองใหม่</value></data>
-  <data name="Teams_Warnings" xml:space="preserve"><value>{0} คำเตือน:</value></data>
   <data name="Teams_WhatToCopy" xml:space="preserve"><value>สิ่งที่จะคัดลอก</value></data>
   <data name="Tool_CopyForAdmin" xml:space="preserve"><value>คัดลอกข้อความนี้ให้ผู้ดูแลระบบของคุณ</value></data>
   <data name="Tool_CopyForAdminHint" xml:space="preserve"><value>คลิกขวาเพื่อคัดลอกข้อความนี้และส่งให้ผู้ดูแลระบบของคุณ</value></data>
@@ -1834,6 +1830,7 @@
   <data name="Pre_NameTooLong" xml:space="preserve"><value>ไม่ได้คัดลอก: ชื่อ &apos;{0}&apos; ยาว {1} อักขระ; SharePoint อนุญาต {2} อักขระต่อชื่อไฟล์หรือโฟลเดอร์ โปรดทำให้สั้นลงที่ต้นทางแล้วคัดลอกอีกครั้ง</value></data>
   <data name="Pre_PathTooLong" xml:space="preserve"><value>ไม่ได้คัดลอก: เส้นทางปลายทางจะยาว {0} อักขระ; SharePoint อนุญาต {1} โปรดทำให้ชื่อโฟลเดอร์สั้นลงหรือคัดลอกไปยังตำแหน่งที่ตื้นกว่า</value></data>
   <data name="VM_ColumnNotReadable" xml:space="preserve"><value>ไม่ได้คัดลอกคอลัมน์ &apos;{0}&apos;: SharePoint รายงานว่าไม่มีคอลัมน์นี้ในรายการต้นทาง (ชื่อภายในอาจเปลี่ยนไปหรือคอลัมน์ถูกลบ) คอลัมน์อื่นและรายการต่าง ๆ ถูกคัดลอกแล้ว</value></data>
+  <data name="VM_ListRootUnreadable" xml:space="preserve"><value>ไม่สามารถอ่านที่อยู่โฟลเดอร์ของรายการ '{0}' ได้ จึงไม่ได้คัดลอกรายการในนั้น (รายการจะสูญเสียโฟลเดอร์)</value></data>
   <data name="Pre_CancelledByUser" xml:space="preserve"><value>ยกเลิกการคัดลอกที่การตรวจสอบก่อนคัดลอก ไม่มีสิ่งใดถูกคัดลอก</value></data>
   <data name="Pre_NotAttempted" xml:space="preserve"><value>ไม่ได้คัดลอก: การคัดลอกถูกยกเลิกที่การตรวจสอบก่อนคัดลอก</value></data>
   <data name="Ui_PrecheckPassedLine" xml:space="preserve"><value>✓ การตรวจสอบก่อนคัดลอกผ่าน: ตรวจสอบชื่อและเส้นทางของไฟล์และโฟลเดอร์ {0:N0} รายการที่ปลายทางเกี่ยวกับช่องว่างที่ต้นหรือท้าย ชื่อที่ลงท้ายด้วยจุด ชื่อที่ยาวเกิน 255 อักขระ และเส้นทางที่ยาวเกิน 400 อักขระ</value></data>
@@ -1867,8 +1864,8 @@
   <data name="Ui_FilterMax" xml:space="preserve"><value>อย่างมาก (MB)</value></data>
   <data name="Ui_FilterAuthor" xml:space="preserve"><value>สร้างโดยมีคำว่า</value></data>
   <data name="Flt_Summary" xml:space="preserve"><value>เฉพาะไฟล์ที่ตรงกัน: {0}</value></data>
-  <data name="Flt_BadDate" xml:space="preserve"><value>&quot;{0}&quot; ไม่ใช่วันที่ที่คอมพิวเตอร์เครื่องนี้เข้าใจ จึงไม่ใช้กฎนั้น</value></data>
-  <data name="Flt_BadSize" xml:space="preserve"><value>&quot;{0}&quot; ไม่ใช่จำนวนเมกะไบต์ จึงไม่ใช้กฎนั้น</value></data>
+  <data name="Flt_BadDate" xml:space="preserve"><value>&quot;{0}&quot; ไม่ใช่วันที่ที่คอมพิวเตอร์เครื่องนี้เข้าใจ</value></data>
+  <data name="Flt_BadSize" xml:space="preserve"><value>&quot;{0}&quot; ไม่ใช่จำนวนเมกะไบต์</value></data>
   <data name="Flt_NotIncluded" xml:space="preserve"><value>ไม่รวม: {0} ไม่ใช่หนึ่งในประเภทที่จะคัดลอก</value></data>
   <data name="Flt_NoExtension" xml:space="preserve"><value>ไม่มีนามสกุล</value></data>
   <data name="Flt_Excluded" xml:space="preserve"><value>ไม่รวม: ไม่คัดลอกไฟล์ {0}</value></data>
@@ -1974,7 +1971,7 @@ SharePointSmartCopy.exe --list-jobs                          แสดงรา�
   <data name="Ui_ResumeCopy" xml:space="preserve"><value>ดำเนินการต่อ</value></data>
   <data name="Run_Paused" xml:space="preserve"><value>หยุดชั่วคราว จะไม่เริ่มไฟล์ใหม่จนกว่าคุณจะคลิกดำเนินการต่อ (ไฟล์ที่กำลังส่งอยู่จะทำให้เสร็จ)</value></data>
   <data name="Run_WaitingForWindow" xml:space="preserve"><value>กำลังรอช่วงเวลาการคัดลอก ({0} ถึง {1}) จะดำเนินต่อเอง</value></data>
-  <data name="Run_BadSpeed" xml:space="preserve"><value>&quot;{0}&quot; ไม่ใช่จำนวนเมกะไบต์ต่อวินาที จึงไม่ใช้ขีดจำกัด</value></data>
+  <data name="Run_BadSpeed" xml:space="preserve"><value>&quot;{0}&quot; ไม่ใช่จำนวนเมกะไบต์ต่อวินาที</value></data>
   <data name="Run_WindowNeedsBoth" xml:space="preserve"><value>กรอกทั้งสองเวลาของช่วงเวลา (หรือไม่กรอกเลย)</value></data>
   <data name="Run_BadTime" xml:space="preserve"><value>เวลาของช่วงเวลาต้องมีรูปแบบเช่น 20:00 และ 06:00</value></data>
   <data name="Link_RowNote" xml:space="preserve"><value>แก้ไขลิงก์แล้ว: {0:N0} ลิงก์ในไฟล์นี้ชี้ไปที่ฉบับคัดลอกแล้ว (ดูรายงานลิงก์)</value></data>
@@ -2426,4 +2423,93 @@ Save template เขียนไฟล์ที่มีรูปแบบนี
   <data name="Ui_SaveJobWebhookHelp" xml:space="preserve"><value>ที่อยู่ webhook ขาเข้าของ Microsoft Teams หรือ Slack จะโพสต์ผลลัพธ์ลงในแชนเนล ไม่ต้องใช้สิทธิ์หรือลงทะเบียนใด ๆ</value></data>
   <data name="Ui_SaveJobWebhookHow" xml:space="preserve"><value>จะรับที่อยู่นี้ได้อย่างไร</value></data>
   <data name="Ui_SaveJobNotifications" xml:space="preserve"><value>การแจ้งเตือน (ไม่บังคับ)</value></data>
+  <data name="Ui_JobImport" xml:space="preserve"><value>นำเข้า...</value></data>
+  <data name="Dlg_FilterJson" xml:space="preserve"><value>ไฟล์ JSON (*.json)|*.json|ไฟล์ทั้งหมด (*.*)|*.*</value></data>
+  <data name="Ui_JobImportReplace" xml:space="preserve"><value>งานเหล่านี้มีอยู่แล้ว:
+{0}
+
+&apos;ใช่&apos; จะแทนที่  &apos;ไม่&apos; จะเก็บไว้และนำเข้าส่วนที่เหลือ</value></data>
+  <data name="Ui_JobImportDone" xml:space="preserve"><value>งานที่นำเข้า: {0}</value></data>
+  <data name="Ui_JobImportSkipped" xml:space="preserve"><value>ไม่ได้นำเข้า:</value></data>
+  <data name="Job_ImportNotArray" xml:space="preserve"><value>ไฟล์ต้องมีอาร์เรย์ JSON ของงาน</value></data>
+  <data name="Job_ImportEntry" xml:space="preserve"><value>รายการ {0}</value></data>
+  <data name="Job_ImportNoName" xml:space="preserve"><value>ไม่มี Name</value></data>
+  <data name="Job_ImportBadUrl" xml:space="preserve"><value>SourceUrl และ TargetUrl ต้องเป็นที่อยู่ https:// แบบเต็มของไซต์ ไม่ใช่ของหน้า</value></data>
+  <data name="Job_ImportNoPaths" xml:space="preserve"><value>Roots ต้องมีอย่างน้อยหนึ่งรายการ แต่ละรายการมี SourcePath และ TargetPath</value></data>
+  <data name="Job_ImportDuplicate" xml:space="preserve"><value>มีรายการอื่นในไฟล์ใช้ชื่อเดียวกัน</value></data>
+  <data name="Job_ImportExists" xml:space="preserve"><value>มีงานชื่อนี้อยู่แล้ว</value></data>
+  <data name="Job_ImportNull" xml:space="preserve"><value>มีค่าเป็น null</value></data>
+  <data name="Job_PathNotFound" xml:space="preserve"><value>ไม่พบ: {0}</value></data>
+  <data name="Job_ImportBadNumber" xml:space="preserve"><value>{0} ต้องเป็นตัวเลขตั้งแต่ {1} ถึง {2}</value></data>
+  <data name="Job_ImportTwoTenants" xml:space="preserve"><value>ทั้งสองไซต์อยู่คนละผู้เช่า เลือกแบบหลายผู้เช่าและการลงทะเบียนแอปทั้งสองรายการในหน้าจอแรก แล้วนำเข้าอีกครั้ง</value></data>
+  <data name="Job_PathIsPage" xml:space="preserve"><value>ไม่สามารถคัดลอกหน้าของไซต์ในขอบเขตไฟล์ได้: {0}</value></data>
+  <data name="VM_CopyIntoItself" xml:space="preserve"><value>ไม่สามารถคัดลอก "{0}" ลงในตัวเองได้ เลือกปลายทางอื่น</value></data>
+  <data name="Teams_Review_AllChannels" xml:space="preserve"><value>ทั้งหมด</value></data>
+  <data name="Teams_Result_TextFile" xml:space="preserve"><value>ข้อความ</value></data>
+  <data name="Teams_Res_ColStatus" xml:space="preserve"><value>สถานะ</value></data>
+  <data name="Teams_Res_Status_Ok" xml:space="preserve"><value>เสร็จสิ้น</value></data>
+  <data name="Teams_Res_Status_Failed" xml:space="preserve"><value>ล้มเหลว</value></data>
+  <data name="A11y_Results" xml:space="preserve"><value>ผลลัพธ์</value></data>
+  <data name="A11y_Flows" xml:space="preserve"><value>โฟลว์</value></data>
+  <data name="A11y_Packages" xml:space="preserve"><value>แพ็กเกจ</value></data>
+  <data name="A11y_Sites" xml:space="preserve"><value>ไซต์</value></data>
+  <data name="A11y_Forms" xml:space="preserve"><value>ฟอร์ม</value></data>
+  <data name="A11y_Teams" xml:space="preserve"><value>Teams</value></data>
+  <data name="A11y_Chats" xml:space="preserve"><value>แชต</value></data>
+  <data name="A11y_Steps" xml:space="preserve"><value>ขั้นตอน</value></data>
+  <data name="Flows_Rep_TodoSolution" xml:space="preserve"><value>แพ็กเกจโซลูชัน: ที่อยู่ไซต์และรายการในตัวแปรสภาพแวดล้อมจะถูกเขียนใหม่ด้วยการแมปเดียวกัน ค่าตัวแปรอื่นและการอ้างอิงการเชื่อมต่อ (customizations.xml) ยังเป็นค่าของต้นทาง โปรดตรวจสอบหลังนำเข้า</value></data>
+  <data name="Ui_JobImportTip" xml:space="preserve"><value>สร้างงานที่บันทึกไว้จากไฟล์ JSON ที่เขียนเองหรือสร้างด้วยส่งออก</value></data>
+  <data name="Job_ImportScope" xml:space="preserve"><value>เขียนเองได้เฉพาะงานในขอบเขต Files เท่านั้น งาน Library และ Site ต้องมาจากส่งออก</value></data>
+  <data name="Svc_Mig_TargetRemovedStopped" xml:space="preserve"><value>ไฟล์เดิมที่ปลายทางถูกลบออกไปแล้ว SharePoint อาจยังนำเข้าครั้งนี้จนเสร็จ หากไม่มีไฟล์ ให้เรียกใช้การคัดลอกอีกครั้ง</value></data>
+  <data name="VM_ApprovalSettingsTitle" xml:space="preserve"><value>การตั้งค่าการอนุมัติและการเช็คเอาท์</value></data>
+  <data name="Svc_Sp_NotEmptied" xml:space="preserve"><value>{0} (ว่างที่ต้นทาง แต่ปลายทางไม่อนุญาตค่าว่าง)</value></data>
+  <data name="Svc_ReplaceFailedRestored" xml:space="preserve"><value>การคัดลอกล้มเหลว จึงนำสิ่งที่เคยอยู่ที่ปลายทางกลับคืน: {0}</value></data>
+  <data name="Svc_ReplaceFailedInBin" xml:space="preserve"><value>การคัดลอกล้มเหลว และสิ่งที่เคยอยู่ที่ปลายทางอยู่ในถังรีไซเคิลของไซต์ปลายทาง โปรดคืนค่าจากที่นั่น: {0}</value></data>
+  <data name="VM_SitePagesMissing" xml:space="preserve"><value>ไม่มีหน้าใดถูกคัดลอก: ไม่พบหรืออ่านไลบรารีหน้าไซต์ของ {0} ไม่ได้</value></data>
+  <data name="VM_SitePagesNone" xml:space="preserve"><value>{0} ไม่มีไลบรารีหน้าไซต์ จึงไม่มีหน้าให้คัดลอก</value></data>
+  <data name="Flows_Rep_TodoChildFlows" xml:space="preserve"><value>ขั้นตอนเหล่านี้เรียกใช้โฟลว์อื่นที่ไม่ได้ย้ายไปด้วย จึงยังชี้ไปที่โฟลว์ต้นทาง โปรดเลือกโฟลว์ใหม่ในแต่ละขั้นตอน: {0}</value></data>
+  <data name="Svc_Sp_ResetPermissionsFailed" xml:space="preserve"><value>ไม่สามารถทำให้สืบทอดสิทธิ์อีกครั้งได้ ({0}): {1}</value></data>
+  <data name="Svc_Sp_RemoveRoleFailed" xml:space="preserve"><value>ไม่สามารถเอาสิทธิ์การเข้าถึงออกได้ ({0}): {1}</value></data>
+  <data name="Svc_Perm_TargetUnknown" xml:space="preserve"><value>ไม่สามารถอ่านได้ว่าปลายทางมีสิทธิ์ของตนเองหรือไม่ จึงปล่อยไว้ตามเดิม เรียกใช้อีกครั้งเพื่อลองใหม่</value></data>
+  <data name="Svc_PermInheritsAgain" xml:space="preserve"><value>; สืบทอดสิทธิ์อีกครั้งเหมือนที่ต้นทาง</value></data>
+  <data name="Svc_PermRemoved" xml:space="preserve"><value>; เอาออก {0} รายการที่ต้นทางไม่มี</value></data>
+  <data name="Svc_PermKeptAccess" xml:space="preserve"><value>; ไม่มีการเอาสิ่งใดออก เพราะจับคู่ทุกอย่างที่ต้นทางไม่ได้</value></data>
+  <data name="VM_MatchSource" xml:space="preserve"><value>เหมือนต้นทาง</value></data>
+  <data name="Ui_MatchPermissions" xml:space="preserve"><value>ทำให้สิทธิ์ตรงกับต้นทาง</value></data>
+  <data name="Ui_MatchPermissionsHelp" xml:space="preserve"><value>ปิดไว้ตามค่าเริ่มต้น เพราะตัวเลือกนี้ถอนสิทธิ์การเข้าถึง หากไม่ใช้ การคัดลอกจะเพิ่มสิทธิ์เท่านั้น หากใช้ ไลบรารี รายการ โฟลเดอร์ ไฟล์ และรายการย่อยที่คัดลอกจะเสียสิทธิ์ที่ต้นทางไม่ได้ให้ด้วย และสิ่งที่สืบทอดสิทธิ์ที่ต้นทางจะสืบทอดอีกครั้ง หากจับคู่บุคคล กลุ่ม หรือบทบาทไม่ได้ จะไม่มีการเอาสิ่งใดออกจากรายการนั้น บัญชีที่คัดลอกยังคงสิทธิ์ของตน และสิทธิ์ของตัวไซต์เองจะถูกเพิ่มเท่านั้น</value></data>
+  <data name="VM_DatesInUtcTitle" xml:space="preserve"><value>วันที่</value></data>
+  <data name="VM_DatesInUtc" xml:space="preserve"><value>วันที่ {0} รายการถูกเขียนโดยไม่มีโซนเวลาของไซต์ปลายทาง เพราะอ่านไม่ได้ อาจคลาดเคลื่อนไปสองสามชั่วโมง เรียกใช้การคัดลอกอีกครั้งเพื่อแก้ไข</value></data>
+  <data name="Teams_OptUpdate" xml:space="preserve"><value>หากเคยคัดลอกแล้ว ให้คัดลอกสิ่งที่เพิ่มหลังจากนั้นด้วย</value></data>
+  <data name="Teams_OptUpdateTip" xml:space="preserve"><value>สำหรับทีมที่มีชื่อเดียวกับสำเนาก่อนหน้า หรือแชตที่เคยคัดลอก: ไฟล์ใหม่และที่เปลี่ยนแปลง ข้อความและการตอบกลับใหม่ และสมาชิกใหม่จะถูกเพิ่มลงในสำเนานั้น การแก้ไขข้อความและการลบจะไม่ถูกนำมาด้วย ช่องหรือแชตจะปิดไม่ให้โพสต์ระหว่างที่เพิ่มข้อความ</value></data>
+  <data name="Teams_FilterTeams" xml:space="preserve"><value>กรองทีม</value></data>
+  <data name="Teams_FilterChats" xml:space="preserve"><value>กรองแชต</value></data>
+  <data name="Teams_ChannelsLoading" xml:space="preserve"><value>กำลังอ่านช่อง...</value></data>
+  <data name="Teams_ChannelsUnreadable" xml:space="preserve"><value>อ่านช่องไม่ได้: {0}</value></data>
+  <data name="Teams_Result_SaveReport" xml:space="preserve"><value>บันทึกรายงาน...</value></data>
+  <data name="Teams_Res_Status_Warning" xml:space="preserve"><value>คำเตือน</value></data>
+  <data name="Teams_Res_Status_Info" xml:space="preserve"><value>ข้อมูล</value></data>
+  <data name="Svc_Sp_AttachmentsNotCopied" xml:space="preserve"><value>ไฟล์แนบที่ไม่ได้คัดลอก: {0}</value></data>
+  <data name="VM_AssessmentCanceled" xml:space="preserve"><value>ยกเลิกการประเมินแล้ว ไม่มีการบันทึกใดๆ</value></data>
+  <data name="VM_SharedTarget" xml:space="preserve"><value>{0} จะไปยังไซต์ปลายทางเดียวกัน ({1}) ไลบรารีและรายการที่มีชื่อเดียวกันจะถูกรวมกันที่นั่น</value></data>
+  <data name="Job_CheckSourceGone" xml:space="preserve"><value>{0}: ไม่พบที่ต้นทาง ({1})</value></data>
+  <data name="Job_CheckTargetGone" xml:space="preserve"><value>{0}: ไม่พบโฟลเดอร์ปลายทาง ({1})</value></data>
+  <data name="Job_CliUsageSeveral" xml:space="preserve"><value>SharePointSmartCopy.exe --run-jobs "job 1" "job 2" ...   เรียกใช้งานที่บันทึกไว้หลายงานทีละงาน และจบด้วยรหัสที่แย่ที่สุดของงานเหล่านั้น</value></data>
+  <data name="Job_CliUsageCheck" xml:space="preserve"><value>SharePointSmartCopy.exe --check-job "job name"   ค้นหาทุกสิ่งที่งานที่บันทึกไว้ระบุ โดยไม่คัดลอก</value></data>
+  <data name="Job_CheckOk" xml:space="preserve"><value>ตรวจสอบแล้ว: พบทั้งหมด</value></data>
+  <data name="Ui_JobsStarted" xml:space="preserve"><value>เริ่ม {0} งานในเบื้องหลังทีละงานแล้ว ผลลัพธ์จะอยู่ในประวัติ</value></data>
+  <data name="Ui_JobChecking" xml:space="preserve"><value>กำลังตรวจสอบ "{0}" ({1} จาก {2})...</value></data>
+  <data name="Ui_JobCheckNoAnswer" xml:space="preserve"><value>การตรวจสอบสิ้นสุดโดยไม่มีคำตอบ</value></data>
+  <data name="Ui_JobChecked" xml:space="preserve"><value>งานที่ตรวจสอบ: {0} มีปัญหา: {1}</value></data>
+  <data name="Ui_JobExported" xml:space="preserve"><value>งานที่ส่งออก: {0} ({1})</value></data>
+  <data name="Ui_JobsDeleteConfirm" xml:space="preserve"><value>ลบงานที่บันทึกไว้ {0} งานนี้ (และกำหนดการ) หรือไม่
+
+{1}</value></data>
+  <data name="Ui_JobExport" xml:space="preserve"><value>ส่งออก...</value></data>
+  <data name="Ui_JobExportTip" xml:space="preserve"><value>บันทึกงานที่เลือกลงในไฟล์ JSON สำหรับพีซีเครื่องอื่นหรือเป็นข้อมูลสำรอง ไม่รวมที่อยู่เว็บฮุก</value></data>
+  <data name="Ui_JobCheck" xml:space="preserve"><value>ตรวจสอบ</value></data>
+  <data name="Ui_JobCheckTip" xml:space="preserve"><value>ลงชื่อเข้าใช้และค้นหาไซต์ ไลบรารี และโฟลเดอร์ของงานที่เลือก ไม่มีการคัดลอกใดๆ</value></data>
+  <data name="A11y_Columns" xml:space="preserve"><value>คอลัมน์</value></data>
+  <data name="A11y_People" xml:space="preserve"><value>การแมปบุคคล</value></data>
+  <data name="A11y_Names" xml:space="preserve"><value>ชื่อ</value></data>
+  <data name="A11y_Selected" xml:space="preserve"><value>รายการที่เลือก</value></data>
 </root>

@@ -686,7 +686,6 @@
   <data name="Ui_SkippedCount" xml:space="preserve"><value>Пропущено ({0})</value></data>
   <data name="Res_UpToDate" xml:space="preserve"><value>Актуально</value></data>
   <data name="Svc_Perm_UniqueUnknown" xml:space="preserve"><value>Не удалось определить, есть ли у источника собственные разрешения (ограничение скорости или ошибка доступа) — разрешения для этого элемента не скопированы. Повторите запуск.</value></data>
-  <data name="Svc_Mig_TargetRemovedPrepFailed" xml:space="preserve"><value>Существующий файл в целевом расположении был удален для перезаписи, но новую копию не удалось отправить ({0}). Сейчас файл в целевом расположении отсутствует — повторите копирование, чтобы восстановить его.</value></data>
   <data name="Svc_Mig_LibraryGroupFailed" xml:space="preserve"><value>Сбой целевой библиотеки ({0}). Ее файлы помечены как «Сбой»; остальные библиотеки продолжают обрабатываться.</value></data>
   <data name="Svc_Mig_SourceChangedRestart" xml:space="preserve"><value>{0}{1}: исходный файл изменился во время скачивания — скачивание начинается заново.</value></data>
   <data name="Svc_Sp_MigrationJobStalled" xml:space="preserve"><value>SharePoint не сообщал о ходе этого импорта в течение {0} мин., поэтому он был прекращен. Его файлы помечены как «Сбой»; повторите копирование, чтобы попробовать снова.</value></data>
@@ -1215,7 +1214,6 @@
   <data name="Flows_Rep_TodoHeader" xml:space="preserve"><value>Что сделать после импорта</value></data>
   <data name="Flows_Rep_TodoImport" xml:space="preserve"><value>Импортируйте каждый исправленный пакет в целевую среду и заново создайте подключения (они никогда не копируются).</value></data>
   <data name="Flows_Rep_TodoReview" xml:space="preserve"><value>{0}: {1}.</value></data>
-  <data name="Flows_Rep_TodoSolution" xml:space="preserve"><value>Пакеты решений: перезаписаны только определения рабочих процессов. Значения переменных среды и ссылки на подключения в решении (customizations.xml) по-прежнему содержат значения источника; задайте их после импорта.</value></data>
   <data name="Flows_Rep_TodoOwners" xml:space="preserve"><value>Владельцы потоков и пользователи только для запуска не входят в пакет; после импорта предоставьте доступ к потокам нужным людям.</value></data>
   <data name="Flows_Rep_NoChanges" xml:space="preserve"><value>Без изменений (ничто в сопоставлении не совпало).</value></data>
   <data name="Flows_Rep_Replacements" xml:space="preserve"><value>Замен: {0}</value></data>
@@ -1812,7 +1810,6 @@
   <data name="Teams_SummaryMessages" xml:space="preserve"><value>Сообщения: импортировано {0}, уже было {1}, с ошибкой {2}; опубликовано от вашего имени: {3} (у автора нет соответствия в целевом клиенте).</value></data>
   <data name="Teams_Target" xml:space="preserve"><value>Копия будет создана в учетной записи, с которой вы вошли ({0}).</value></data>
   <data name="Teams_TargetOtherTenant" xml:space="preserve"><value>Копия будет создана в целевом клиенте от имени {0}. Пользователи сопоставляются с целевыми учетными записями по адресу электронной почты с учетом вашего сопоставления удостоверений.</value></data>
-  <data name="Teams_UnresolvedPeople" xml:space="preserve"><value>У пользователей ({0}) нет соответствия в целевом клиенте, они исключены. Сопоставьте их в разделе «Сопоставление удостоверений» и снова запустите копирование:</value></data>
   <data name="Teams_Warn_Channel" xml:space="preserve"><value>Канал {0} не создан: {1}</value></data>
   <data name="Teams_Warn_ChannelMembers" xml:space="preserve"><value>Не удалось прочитать участников {0}: {1}</value></data>
   <data name="Teams_Warn_FilesFailed" xml:space="preserve"><value>{0}: не удалось скопировать файлов: {1}. Запустите копирование снова, чтобы повторить попытку.</value></data>
@@ -1820,7 +1817,6 @@
   <data name="Teams_Warn_MessagesFailed" xml:space="preserve"><value>{0}: не удалось импортировать сообщений: {1}. Запустите копирование снова, чтобы повторить попытку.</value></data>
   <data name="Teams_Warn_NoSourceFiles" xml:space="preserve"><value>{0}: исходная папка файлов недоступна, поэтому ее файлы не скопированы.</value></data>
   <data name="Teams_Warn_NoTargetFiles" xml:space="preserve"><value>{0}: новая папка файлов еще не готова, поэтому ее файлы не скопированы. Запустите копирование снова, чтобы повторить попытку.</value></data>
-  <data name="Teams_Warnings" xml:space="preserve"><value>Предупреждений: {0}:</value></data>
   <data name="Teams_WhatToCopy" xml:space="preserve"><value>Что копировать</value></data>
   <data name="Tool_CopyForAdmin" xml:space="preserve"><value>Скопировать это сообщение для администратора</value></data>
   <data name="Tool_CopyForAdminHint" xml:space="preserve"><value>Щелкните правой кнопкой мыши, чтобы скопировать это сообщение и отправить его администратору.</value></data>
@@ -1834,6 +1830,7 @@
   <data name="Pre_NameTooLong" xml:space="preserve"><value>Не скопировано: имя «{0}» содержит {1} симв.; SharePoint допускает {2} на имя файла или папки. Сократите его в источнике и скопируйте снова.</value></data>
   <data name="Pre_PathTooLong" xml:space="preserve"><value>Не скопировано: путь назначения содержал бы {0} симв.; SharePoint допускает {1}. Сократите имена папок или скопируйте в менее вложенное расположение.</value></data>
   <data name="VM_ColumnNotReadable" xml:space="preserve"><value>Столбец «{0}» не скопирован: SharePoint сообщил, что его нет в исходном списке (возможно, изменилось внутреннее имя или столбец удален). Остальные столбцы и элементы скопированы.</value></data>
+  <data name="VM_ListRootUnreadable" xml:space="preserve"><value>Не удалось прочитать адрес папки списка '{0}', поэтому его элементы не были скопированы (они потеряли бы свои папки).</value></data>
   <data name="Pre_CancelledByUser" xml:space="preserve"><value>Копирование отменено на предварительной проверке. Ничего не скопировано.</value></data>
   <data name="Pre_NotAttempted" xml:space="preserve"><value>Не скопировано: копирование отменено на предварительной проверке.</value></data>
   <data name="Ui_PrecheckPassedLine" xml:space="preserve"><value>✓ Предварительная проверка пройдена: проверено имен и путей файлов и папок в месте назначения: {0:N0} (пробелы в начале или конце, имена, заканчивающиеся точкой, имена длиннее 255 символов и пути длиннее 400 символов).</value></data>
@@ -1867,8 +1864,8 @@
   <data name="Ui_FilterMax" xml:space="preserve"><value>Не более (МБ)</value></data>
   <data name="Ui_FilterAuthor" xml:space="preserve"><value>Автор содержит</value></data>
   <data name="Flt_Summary" xml:space="preserve"><value>Только подходящие файлы: {0}.</value></data>
-  <data name="Flt_BadDate" xml:space="preserve"><value>«{0}» не является датой, понятной этому компьютеру, поэтому правило не применяется.</value></data>
-  <data name="Flt_BadSize" xml:space="preserve"><value>«{0}» не является числом мегабайт, поэтому правило не применяется.</value></data>
+  <data name="Flt_BadDate" xml:space="preserve"><value>«{0}» не является датой, понятной этому компьютеру.</value></data>
+  <data name="Flt_BadSize" xml:space="preserve"><value>«{0}» не является числом мегабайт.</value></data>
   <data name="Flt_NotIncluded" xml:space="preserve"><value>Исключено: {0} не входит в типы для копирования.</value></data>
   <data name="Flt_NoExtension" xml:space="preserve"><value>без расширения</value></data>
   <data name="Flt_Excluded" xml:space="preserve"><value>Исключено: файлы {0} не копируются.</value></data>
@@ -1974,7 +1971,7 @@ SharePointSmartCopy.exe --list-jobs                          показывае�
   <data name="Ui_ResumeCopy" xml:space="preserve"><value>Продолжить</value></data>
   <data name="Run_Paused" xml:space="preserve"><value>Приостановлено. Новые файлы не запускаются, пока вы не нажмете «Продолжить» (отправляемый файл дорабатывается до конца).</value></data>
   <data name="Run_WaitingForWindow" xml:space="preserve"><value>Ожидание окна копирования (с {0} до {1}). Копирование продолжится само.</value></data>
-  <data name="Run_BadSpeed" xml:space="preserve"><value>«{0}» не является числом мегабайт в секунду, поэтому ограничение не применяется.</value></data>
+  <data name="Run_BadSpeed" xml:space="preserve"><value>«{0}» не является числом мегабайт в секунду.</value></data>
   <data name="Run_WindowNeedsBoth" xml:space="preserve"><value>Заполните оба времени окна (или ни одного).</value></data>
   <data name="Run_BadTime" xml:space="preserve"><value>Время окна должно выглядеть как 20:00 и 06:00.</value></data>
   <data name="Link_RowNote" xml:space="preserve"><value>Ссылки исправлены: ссылок в этом файле, теперь указывающих на копию: {0:N0} (см. отчет по ссылкам).</value></data>
@@ -2426,4 +2423,93 @@ Target: полный адрес существующего сайта, в кот
   <data name="Ui_SaveJobWebhookHelp" xml:space="preserve"><value>Адрес входящего веб-перехватчика Microsoft Teams или Slack публикует результат в канале. Ни разрешений, ни регистрации не нужно.</value></data>
   <data name="Ui_SaveJobWebhookHow" xml:space="preserve"><value>Как получить этот адрес?</value></data>
   <data name="Ui_SaveJobNotifications" xml:space="preserve"><value>Уведомления (необязательно)</value></data>
+  <data name="Ui_JobImport" xml:space="preserve"><value>Импорт...</value></data>
+  <data name="Dlg_FilterJson" xml:space="preserve"><value>Файлы JSON (*.json)|*.json|Все файлы (*.*)|*.*</value></data>
+  <data name="Ui_JobImportReplace" xml:space="preserve"><value>Эти задания уже существуют:
+{0}
+
+«Да» заменяет их.  «Нет» сохраняет их и импортирует остальные.</value></data>
+  <data name="Ui_JobImportDone" xml:space="preserve"><value>Импортировано заданий: {0}</value></data>
+  <data name="Ui_JobImportSkipped" xml:space="preserve"><value>Не импортированы:</value></data>
+  <data name="Job_ImportNotArray" xml:space="preserve"><value>Файл должен содержать массив JSON с заданиями.</value></data>
+  <data name="Job_ImportEntry" xml:space="preserve"><value>Запись {0}</value></data>
+  <data name="Job_ImportNoName" xml:space="preserve"><value>Отсутствует Name.</value></data>
+  <data name="Job_ImportBadUrl" xml:space="preserve"><value>SourceUrl и TargetUrl должны быть полным адресом https:// сайта, а не страницы.</value></data>
+  <data name="Job_ImportNoPaths" xml:space="preserve"><value>В Roots нужен хотя бы один элемент, каждый с SourcePath и TargetPath.</value></data>
+  <data name="Job_ImportDuplicate" xml:space="preserve"><value>У другой записи в файле такое же имя.</value></data>
+  <data name="Job_ImportExists" xml:space="preserve"><value>Задание с таким именем уже существует.</value></data>
+  <data name="Job_ImportNull" xml:space="preserve"><value>Одно из значений равно null.</value></data>
+  <data name="Job_PathNotFound" xml:space="preserve"><value>Не найдено: {0}</value></data>
+  <data name="Job_ImportBadNumber" xml:space="preserve"><value>{0} должно быть числом от {1} до {2}.</value></data>
+  <data name="Job_ImportTwoTenants" xml:space="preserve"><value>Эти два сайта находятся в разных клиентах. Выберите на первом экране режим нескольких клиентов и обе регистрации приложений, затем повторите импорт.</value></data>
+  <data name="Job_PathIsPage" xml:space="preserve"><value>Страницы сайта нельзя скопировать в области «Файлы»: {0}</value></data>
+  <data name="VM_CopyIntoItself" xml:space="preserve"><value>«{0}» нельзя скопировать в себя. Выберите другое место назначения.</value></data>
+  <data name="Teams_Review_AllChannels" xml:space="preserve"><value>Все</value></data>
+  <data name="Teams_Result_TextFile" xml:space="preserve"><value>Текст</value></data>
+  <data name="Teams_Res_ColStatus" xml:space="preserve"><value>Состояние</value></data>
+  <data name="Teams_Res_Status_Ok" xml:space="preserve"><value>Готово</value></data>
+  <data name="Teams_Res_Status_Failed" xml:space="preserve"><value>Сбой</value></data>
+  <data name="A11y_Results" xml:space="preserve"><value>Результаты</value></data>
+  <data name="A11y_Flows" xml:space="preserve"><value>Потоки</value></data>
+  <data name="A11y_Packages" xml:space="preserve"><value>Пакеты</value></data>
+  <data name="A11y_Sites" xml:space="preserve"><value>Сайты</value></data>
+  <data name="A11y_Forms" xml:space="preserve"><value>Формы</value></data>
+  <data name="A11y_Teams" xml:space="preserve"><value>Teams</value></data>
+  <data name="A11y_Chats" xml:space="preserve"><value>Чаты</value></data>
+  <data name="A11y_Steps" xml:space="preserve"><value>Шаги</value></data>
+  <data name="Flows_Rep_TodoSolution" xml:space="preserve"><value>Пакеты решений: адреса сайтов и списков в переменных среды переписываются с тем же сопоставлением; остальные значения переменных и ссылки на подключения (customizations.xml) по-прежнему содержат значения источника. Проверьте их после импорта.</value></data>
+  <data name="Ui_JobImportTip" xml:space="preserve"><value>Создает сохраненные задания из файла JSON, написанного вручную или созданного с помощью команды «Экспорт».</value></data>
+  <data name="Job_ImportScope" xml:space="preserve"><value>Вручную можно написать только задание области Files. Задания Library и Site должны быть получены с помощью команды «Экспорт».</value></data>
+  <data name="Svc_Mig_TargetRemovedStopped" xml:space="preserve"><value>Существующий файл в целевом расположении уже был удален. SharePoint еще может завершить этот импорт; если файла нет, запустите копирование снова.</value></data>
+  <data name="VM_ApprovalSettingsTitle" xml:space="preserve"><value>Параметры утверждения и извлечения</value></data>
+  <data name="Svc_Sp_NotEmptied" xml:space="preserve"><value>{0} (в источнике пусто, но целевой объект не допускает пустого значения)</value></data>
+  <data name="Svc_ReplaceFailedRestored" xml:space="preserve"><value>Копирование не удалось, поэтому возвращено то, что было в целевом расположении раньше: {0}</value></data>
+  <data name="Svc_ReplaceFailedInBin" xml:space="preserve"><value>Копирование не удалось, а то, что было в целевом расположении раньше, находится в корзине целевого сайта; восстановите его оттуда: {0}</value></data>
+  <data name="VM_SitePagesMissing" xml:space="preserve"><value>Страницы не скопированы: библиотека «Страницы сайта» в {0} не найдена или недоступна для чтения.</value></data>
+  <data name="VM_SitePagesNone" xml:space="preserve"><value>В {0} нет библиотеки «Страницы сайта», поэтому копировать нечего.</value></data>
+  <data name="Flows_Rep_TodoChildFlows" xml:space="preserve"><value>Эти шаги запускают другой поток, который не переносится вместе с ними, поэтому они по-прежнему указывают на исходный поток. Выберите поток заново в каждом шаге: {0}</value></data>
+  <data name="Svc_Sp_ResetPermissionsFailed" xml:space="preserve"><value>Не удалось вернуть наследование разрешений ({0}): {1}</value></data>
+  <data name="Svc_Sp_RemoveRoleFailed" xml:space="preserve"><value>Не удалось удалить доступ ({0}): {1}</value></data>
+  <data name="Svc_Perm_TargetUnknown" xml:space="preserve"><value>Не удалось узнать, есть ли у целевого объекта собственные разрешения, поэтому они оставлены без изменений. Запустите снова, чтобы повторить.</value></data>
+  <data name="Svc_PermInheritsAgain" xml:space="preserve"><value>; снова наследует разрешения, как в источнике</value></data>
+  <data name="Svc_PermRemoved" xml:space="preserve"><value>; удалено {0}, которых нет в источнике</value></data>
+  <data name="Svc_PermKeptAccess" xml:space="preserve"><value>; ничего не удалено, так как не все из источника удалось сопоставить</value></data>
+  <data name="VM_MatchSource" xml:space="preserve"><value>Как в источнике</value></data>
+  <data name="Ui_MatchPermissions" xml:space="preserve"><value>Привести разрешения в соответствие с источником</value></data>
+  <data name="Ui_MatchPermissionsHelp" xml:space="preserve"><value>По умолчанию выключено, так как отнимает доступ. Без этого параметра копирование только добавляет доступ. С ним скопированные библиотеки, списки, папки, файлы и элементы теряют и тот доступ, которого источник не дает, а то, что в источнике наследует разрешения, снова их наследует. Если пользователя, группу или роль не удается сопоставить, у этого элемента ничего не удаляется. Учетная запись, выполняющая копирование, сохраняет доступ, а разрешения самого сайта только добавляются.</value></data>
+  <data name="VM_DatesInUtcTitle" xml:space="preserve"><value>Даты</value></data>
+  <data name="VM_DatesInUtc" xml:space="preserve"><value>Дат, записанных без часового пояса целевого сайта, так как его не удалось прочитать: {0}. Они могут отличаться на несколько часов. Запустите копирование снова, чтобы исправить их.</value></data>
+  <data name="Teams_OptUpdate" xml:space="preserve"><value>Если уже копировалось, скопировать и добавленное с тех пор</value></data>
+  <data name="Teams_OptUpdateTip" xml:space="preserve"><value>Для команды с тем же именем, что у прежней копии, или ранее скопированного чата: новые и измененные файлы, новые сообщения и ответы и новые участники добавляются в эту копию. Изменения сообщений и удаления не переносятся. Пока в канал или чат добавляются сообщения, писать в нем нельзя.</value></data>
+  <data name="Teams_FilterTeams" xml:space="preserve"><value>Фильтр команд</value></data>
+  <data name="Teams_FilterChats" xml:space="preserve"><value>Фильтр чатов</value></data>
+  <data name="Teams_ChannelsLoading" xml:space="preserve"><value>Чтение каналов...</value></data>
+  <data name="Teams_ChannelsUnreadable" xml:space="preserve"><value>Не удалось прочитать каналы: {0}</value></data>
+  <data name="Teams_Result_SaveReport" xml:space="preserve"><value>Сохранить отчет...</value></data>
+  <data name="Teams_Res_Status_Warning" xml:space="preserve"><value>Предупреждение</value></data>
+  <data name="Teams_Res_Status_Info" xml:space="preserve"><value>Сведения</value></data>
+  <data name="Svc_Sp_AttachmentsNotCopied" xml:space="preserve"><value>Вложения не скопированы: {0}</value></data>
+  <data name="VM_AssessmentCanceled" xml:space="preserve"><value>Оценка отменена. Ничего не сохранено.</value></data>
+  <data name="VM_SharedTarget" xml:space="preserve"><value>{0} копируются на один целевой сайт ({1}). Библиотеки и списки с одинаковыми именами там объединяются.</value></data>
+  <data name="Job_CheckSourceGone" xml:space="preserve"><value>{0}: не найдено в источнике ({1})</value></data>
+  <data name="Job_CheckTargetGone" xml:space="preserve"><value>{0}: целевая папка не найдена ({1})</value></data>
+  <data name="Job_CliUsageSeveral" xml:space="preserve"><value>SharePointSmartCopy.exe --run-jobs "job 1" "job 2" ...   выполняет несколько сохраненных заданий по очереди и завершается с худшим из их кодов</value></data>
+  <data name="Job_CliUsageCheck" xml:space="preserve"><value>SharePointSmartCopy.exe --check-job "job name"   находит все, что указано в сохраненном задании, без копирования</value></data>
+  <data name="Job_CheckOk" xml:space="preserve"><value>Проверено: все найдено.</value></data>
+  <data name="Ui_JobsStarted" xml:space="preserve"><value>Заданий запущено в фоне по очереди: {0}. Результаты будут в разделе «История».</value></data>
+  <data name="Ui_JobChecking" xml:space="preserve"><value>Проверка «{0}» ({1} из {2})...</value></data>
+  <data name="Ui_JobCheckNoAnswer" xml:space="preserve"><value>Проверка завершилась без ответа.</value></data>
+  <data name="Ui_JobChecked" xml:space="preserve"><value>Проверено заданий: {0}. С проблемами: {1}.</value></data>
+  <data name="Ui_JobExported" xml:space="preserve"><value>Экспортировано заданий: {0} ({1})</value></data>
+  <data name="Ui_JobsDeleteConfirm" xml:space="preserve"><value>Удалить эти сохраненные задания ({0}) и их расписания?
+
+{1}</value></data>
+  <data name="Ui_JobExport" xml:space="preserve"><value>Экспорт...</value></data>
+  <data name="Ui_JobExportTip" xml:space="preserve"><value>Сохраняет выбранные задания в файл JSON для другого компьютера или как резервную копию. Адреса веб-перехватчиков не включаются.</value></data>
+  <data name="Ui_JobCheck" xml:space="preserve"><value>Проверить</value></data>
+  <data name="Ui_JobCheckTip" xml:space="preserve"><value>Выполняет вход и находит сайты, библиотеки и папки выбранных заданий. Ничего не копируется.</value></data>
+  <data name="A11y_Columns" xml:space="preserve"><value>Столбцы</value></data>
+  <data name="A11y_People" xml:space="preserve"><value>Сопоставление людей</value></data>
+  <data name="A11y_Names" xml:space="preserve"><value>Имена</value></data>
+  <data name="A11y_Selected" xml:space="preserve"><value>Выбранные элементы</value></data>
 </root>

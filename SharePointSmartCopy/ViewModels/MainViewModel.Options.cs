@@ -119,12 +119,14 @@ public partial class MainViewModel : ObservableObject
                 _                       => null,
             };
             if (exists != null) summary += " " + Loc.T("VM_StartSummaryExists", exists);
+            if (IsSiteScope && SharedTargetsText.Length > 0) summary += " " + SharedTargetsText.Replace("\n", " ");
             if (BuildCopyFilter() is { } active) summary += " " + Loc.T("Flt_Summary", active.Describe());
             // the opt-in options live under Advanced options: a set one is named here so it is never a surprise
             var extras = new List<string>();
+            if (CopyPermissions && MatchSourcePermissions) extras.Add(Loc.T("Ui_MatchPermissions"));
             if (FixLinks) extras.Add(Loc.T("Ui_FixLinks"));
             if (IncrementalChanges && IsFilesScope) extras.Add(Loc.T("Ui_IncrementalChanges"));
-            if (ParseSpeedLimit() > 0) extras.Add(Loc.T("Ui_SpeedLimit"));
+            if (ParseSpeedLimit(SpeedLimitMbText) > 0) extras.Add(Loc.T("Ui_SpeedLimit"));
             if (!string.IsNullOrWhiteSpace(RunWindowFromText) && !string.IsNullOrWhiteSpace(RunWindowToText)) extras.Add(Loc.T("Ui_OnlyBetween") + " " + RunWindowFromText + "-" + RunWindowToText);
             return extras.Count > 0 ? summary + " " + Loc.T("VM_StartSummaryExtras", string.Join(", ", extras)) : summary;
         }
@@ -137,6 +139,7 @@ public partial class MainViewModel : ObservableObject
 
     partial void OnOverwriteModeChanged(OverwriteMode value)
     {
+        _modeBeforeRetry = null;
         if (value == OverwriteMode.Overwrite && !CanChooseOverwrite) { OverwriteMode = OverwriteMode.Skip; return; }
         OnPropertyChanged(nameof(StartCopySummary));
     }
@@ -181,6 +184,8 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty] private bool _fixLinks;
     // Site scope + Copy permissions: also copy group members, custom permission levels and site collection administrators.
     [ObservableProperty] private bool _copySiteGroupMembers;
+    // With Copy permissions: also take away access the source does not give (PermissionCopyService.MatchSource).
+    [ObservableProperty] private bool _matchSourcePermissions;
     // Site scope: also copy the site logo and hub association.
     [ObservableProperty] private bool _copySiteAppearance;
     // Copy only what changed since the last run (Files scope; a first run copies everything and keeps a change bookmark of the source).
@@ -200,34 +205,34 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty] private string _runControlStatus = string.Empty;
     [ObservableProperty] private bool _isRunPaused;
 
-    partial void OnSpeedLimitMbTextChanged(string value) { OnPropertyChanged(nameof(RunControlsProblem)); OnPropertyChanged(nameof(StartCopySummary)); }
+    partial void OnSpeedLimitMbTextChanged(string value) { RunControlsChanged(); OnPropertyChanged(nameof(StartCopySummary)); }
     partial void OnFixLinksChanged(bool value) => OnPropertyChanged(nameof(StartCopySummary));
     partial void OnIncrementalChangesChanged(bool value) => OnPropertyChanged(nameof(StartCopySummary));
-    partial void OnRunWindowFromTextChanged(string value) => OnPropertyChanged(nameof(RunControlsProblem));
-    partial void OnRunWindowToTextChanged(string value) => OnPropertyChanged(nameof(RunControlsProblem));
+    partial void OnRunWindowFromTextChanged(string value) => RunControlsChanged();
+    partial void OnRunWindowToTextChanged(string value) => RunControlsChanged();
+    private void RunControlsChanged() { OnPropertyChanged(nameof(RunControlsProblem)); NextCommand.NotifyCanExecuteChanged(); }
 
-    private long ParseSpeedLimit() =>
-        double.TryParse(SpeedLimitMbText, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.CurrentCulture, out var mb) && mb > 0 ? (long)(mb * 1024 * 1024) : 0;
+    private static long ParseSpeedLimit(string text) =>
+        double.TryParse(text, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.CurrentCulture, out var mb) && mb > 0 ? (long)(mb * 1024 * 1024) : 0;
     private static TimeOnly? ParseTimeOfDay(string text) =>
         TimeOnly.TryParse(text, System.Globalization.CultureInfo.CurrentCulture, out var t) ? t : null;
 
-    // A value was typed but cannot be read: said under the card instead of silently ignoring the control.
-    public string RunControlsProblem
+    // A value was typed but cannot be read: said under the card, and no copy starts until it is corrected (see CopyOptionsProblem).
+    public string RunControlsProblem => RunControlsProblemOf(SpeedLimitMbText, RunWindowFromText, RunWindowToText);
+
+    internal static string RunControlsProblemOf(string speedLimit, string windowFrom, string windowTo)
     {
-        get
-        {
-            if (!string.IsNullOrWhiteSpace(SpeedLimitMbText) && ParseSpeedLimit() == 0) return Loc.T("Run_BadSpeed", SpeedLimitMbText);
-            var from = !string.IsNullOrWhiteSpace(RunWindowFromText); var to = !string.IsNullOrWhiteSpace(RunWindowToText);
-            if (from != to) return Loc.T("Run_WindowNeedsBoth");
-            if (from && (ParseTimeOfDay(RunWindowFromText) == null || ParseTimeOfDay(RunWindowToText) == null)) return Loc.T("Run_BadTime");
-            return string.Empty;
-        }
+        if (!string.IsNullOrWhiteSpace(speedLimit) && ParseSpeedLimit(speedLimit) == 0) return Loc.T("Run_BadSpeed", speedLimit);
+        var from = !string.IsNullOrWhiteSpace(windowFrom); var to = !string.IsNullOrWhiteSpace(windowTo);
+        if (from != to) return Loc.T("Run_WindowNeedsBoth");
+        if (from && (ParseTimeOfDay(windowFrom) == null || ParseTimeOfDay(windowTo) == null)) return Loc.T("Run_BadTime");
+        return string.Empty;
     }
 
     private void ApplyRunControls()
     {
         var from = ParseTimeOfDay(RunWindowFromText); var to = ParseTimeOfDay(RunWindowToText);
-        CopyRunControl.Configure(ParseSpeedLimit(), from, to);
+        CopyRunControl.Configure(ParseSpeedLimit(SpeedLimitMbText), from, to);
         CopyRunControl.StateChanged -= OnRunControlChanged;
         CopyRunControl.StateChanged += OnRunControlChanged;
         OnRunControlChanged();
@@ -283,6 +288,7 @@ public partial class MainViewModel : ObservableObject
     private bool _copyCustomColumns = false;
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowFileCopyOptions))]
+    [NotifyCanExecuteChangedFor(nameof(NextCommand))]   // the filter counts only while content is copied
     private bool _copyLibraryContent = true;
     [ObservableProperty] private bool _remapPageWebPartUrls = true;
     [ObservableProperty] private bool _copyNavigation = true;

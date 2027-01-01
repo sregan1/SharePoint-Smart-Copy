@@ -686,7 +686,6 @@
   <data name="Ui_SkippedCount" xml:space="preserve"><value>Dilewati ({0})</value></data>
   <data name="Res_UpToDate" xml:space="preserve"><value>Sudah terbaru</value></data>
   <data name="Svc_Perm_UniqueUnknown" xml:space="preserve"><value>Tidak dapat membaca apakah sumber memiliki izin sendiri (pembatasan atau kesalahan akses) — izin tidak disalin untuk item ini. Jalankan ulang untuk mencoba lagi.</value></data>
-  <data name="Svc_Mig_TargetRemovedPrepFailed" xml:space="preserve"><value>File target yang ada telah dihapus untuk penimpaan, tetapi salinan baru tidak dapat diunggah ({0}). File saat ini hilang dari target — jalankan ulang penyalinan untuk memulihkannya.</value></data>
   <data name="Svc_Mig_LibraryGroupFailed" xml:space="preserve"><value>Satu pustaka target gagal ({0}). File-nya ditandai Gagal; pustaka lainnya tetap dilanjutkan.</value></data>
   <data name="Svc_Mig_SourceChangedRestart" xml:space="preserve"><value>{0}{1}: file sumber berubah saat diunduh — unduhan dimulai ulang.</value></data>
   <data name="Svc_Sp_MigrationJobStalled" xml:space="preserve"><value>SharePoint tidak melaporkan kemajuan untuk impor ini selama {0} menit, sehingga dihentikan. File-nya ditandai Gagal; jalankan ulang penyalinan untuk mencobanya lagi.</value></data>
@@ -1215,7 +1214,6 @@ Menyalin lagi akan membuat salinan kedua dari masing-masing. Lanjutkan?</value><
   <data name="Flows_Rep_TodoHeader" xml:space="preserve"><value>Yang perlu dilakukan setelah impor</value></data>
   <data name="Flows_Rep_TodoImport" xml:space="preserve"><value>Impor setiap paket yang telah ditambal di lingkungan target dan buat ulang koneksi (tidak pernah disalin).</value></data>
   <data name="Flows_Rep_TodoReview" xml:space="preserve"><value>{0}: {1}.</value></data>
-  <data name="Flows_Rep_TodoSolution" xml:space="preserve"><value>Paket solusi: hanya definisi alur kerja yang ditulis ulang. Nilai variabel lingkungan dan referensi koneksi dalam solusi (customizations.xml) masih berisi nilai sumber; atur setelah impor.</value></data>
   <data name="Flows_Rep_TodoOwners" xml:space="preserve"><value>Pemilik alur dan pengguna khusus-jalankan bukan bagian dari paket; bagikan alur kepada orang yang tepat setelah impor.</value></data>
   <data name="Flows_Rep_NoChanges" xml:space="preserve"><value>Tidak ada perubahan (tidak ada yang cocok dalam pemetaan).</value></data>
   <data name="Flows_Rep_Replacements" xml:space="preserve"><value>{0} penggantian</value></data>
@@ -1812,7 +1810,6 @@ Batal: kembali</value></data>
   <data name="Teams_SummaryMessages" xml:space="preserve"><value>Pesan: {0} diimpor, {1} sudah ada, {2} gagal; {3} diposting atas nama Anda karena penulisnya tidak cocok di target.</value></data>
   <data name="Teams_Target" xml:space="preserve"><value>Salinan akan dibuat di akun yang Anda gunakan untuk masuk ({0}).</value></data>
   <data name="Teams_TargetOtherTenant" xml:space="preserve"><value>Salinan akan dibuat di tenant target, sebagai {0}. Orang dicocokkan dengan akun target melalui email mereka, menggunakan pemetaan identitas Anda.</value></data>
-  <data name="Teams_UnresolvedPeople" xml:space="preserve"><value>{0} orang tidak memiliki kecocokan di target dan dikecualikan. Petakan di Pemetaan identitas, lalu jalankan penyalinan lagi:</value></data>
   <data name="Teams_Warn_Channel" xml:space="preserve"><value>Saluran {0} tidak dibuat: {1}</value></data>
   <data name="Teams_Warn_ChannelMembers" xml:space="preserve"><value>Tidak dapat membaca anggota {0}: {1}</value></data>
   <data name="Teams_Warn_FilesFailed" xml:space="preserve"><value>{0}: {1} file gagal disalin. Jalankan penyalinan lagi untuk mencoba kembali.</value></data>
@@ -1820,7 +1817,6 @@ Batal: kembali</value></data>
   <data name="Teams_Warn_MessagesFailed" xml:space="preserve"><value>{0}: {1} pesan gagal diimpor. Jalankan penyalinan lagi untuk mencoba kembali.</value></data>
   <data name="Teams_Warn_NoSourceFiles" xml:space="preserve"><value>{0}: folder file sumber tidak tersedia, sehingga file-nya tidak disalin.</value></data>
   <data name="Teams_Warn_NoTargetFiles" xml:space="preserve"><value>{0}: folder file yang baru belum siap, sehingga file-nya tidak disalin. Jalankan penyalinan lagi untuk mencoba kembali.</value></data>
-  <data name="Teams_Warnings" xml:space="preserve"><value>{0} peringatan:</value></data>
   <data name="Teams_WhatToCopy" xml:space="preserve"><value>Yang akan disalin</value></data>
   <data name="Tool_CopyForAdmin" xml:space="preserve"><value>Salin pesan ini untuk administrator Anda</value></data>
   <data name="Tool_CopyForAdminHint" xml:space="preserve"><value>Klik kanan untuk menyalin pesan ini dan mengirimkannya ke administrator Anda.</value></data>
@@ -1834,6 +1830,7 @@ Batal: kembali</value></data>
   <data name="Pre_NameTooLong" xml:space="preserve"><value>Tidak disalin: nama &apos;{0}&apos; sepanjang {1} karakter; SharePoint mengizinkan {2} karakter per nama file atau folder. Persingkat di sumber lalu salin lagi.</value></data>
   <data name="Pre_PathTooLong" xml:space="preserve"><value>Tidak disalin: jalur tujuan akan sepanjang {0} karakter; SharePoint mengizinkan {1}. Persingkat nama folder atau salin ke lokasi yang lebih dangkal.</value></data>
   <data name="VM_ColumnNotReadable" xml:space="preserve"><value>Kolom &apos;{0}&apos; tidak disalin: SharePoint melaporkan kolom tersebut tidak ada di daftar sumber (nama internalnya mungkin berubah atau kolom telah dihapus). Kolom lain dan item telah disalin.</value></data>
+  <data name="VM_ListRootUnreadable" xml:space="preserve"><value>Alamat folder daftar '{0}' tidak dapat dibaca, sehingga itemnya tidak disalin (item akan kehilangan foldernya).</value></data>
   <data name="Pre_CancelledByUser" xml:space="preserve"><value>Penyalinan dibatalkan pada pemeriksaan sebelum penyalinan. Tidak ada yang disalin.</value></data>
   <data name="Pre_NotAttempted" xml:space="preserve"><value>Tidak disalin: penyalinan dibatalkan pada pemeriksaan sebelum penyalinan.</value></data>
   <data name="Ui_PrecheckPassedLine" xml:space="preserve"><value>✓ Pemeriksaan sebelum penyalinan lulus: {0:N0} nama dan jalur file serta folder diperiksa di tujuan untuk spasi di awal atau akhir, nama yang diakhiri titik, nama lebih dari 255 karakter, dan jalur lebih dari 400 karakter.</value></data>
@@ -1867,8 +1864,8 @@ Batal: kembali</value></data>
   <data name="Ui_FilterMax" xml:space="preserve"><value>Maksimal (MB)</value></data>
   <data name="Ui_FilterAuthor" xml:space="preserve"><value>Dibuat oleh mengandung</value></data>
   <data name="Flt_Summary" xml:space="preserve"><value>Hanya file yang cocok: {0}.</value></data>
-  <data name="Flt_BadDate" xml:space="preserve"><value>&quot;{0}&quot; bukan tanggal yang dikenali komputer ini, sehingga aturan itu tidak diterapkan.</value></data>
-  <data name="Flt_BadSize" xml:space="preserve"><value>&quot;{0}&quot; bukan angka megabyte, sehingga aturan itu tidak diterapkan.</value></data>
+  <data name="Flt_BadDate" xml:space="preserve"><value>&quot;{0}&quot; bukan tanggal yang dikenali komputer ini.</value></data>
+  <data name="Flt_BadSize" xml:space="preserve"><value>&quot;{0}&quot; bukan angka megabyte.</value></data>
   <data name="Flt_NotIncluded" xml:space="preserve"><value>Dikecualikan: {0} bukan salah satu jenis yang akan disalin.</value></data>
   <data name="Flt_NoExtension" xml:space="preserve"><value>tanpa ekstensi</value></data>
   <data name="Flt_Excluded" xml:space="preserve"><value>Dikecualikan: file {0} tidak disalin.</value></data>
@@ -1974,7 +1971,7 @@ Kode keluar: 0 selesai, tidak ada yang gagal; 1 selesai, beberapa item gagal ata
   <data name="Ui_ResumeCopy" xml:space="preserve"><value>Lanjutkan</value></data>
   <data name="Run_Paused" xml:space="preserve"><value>Dijeda. Tidak ada file baru yang dimulai sampai Anda mengklik Lanjutkan (file yang sedang dikirim diselesaikan).</value></data>
   <data name="Run_WaitingForWindow" xml:space="preserve"><value>Menunggu jendela penyalinan ({0} sampai {1}). Akan berlanjut sendiri.</value></data>
-  <data name="Run_BadSpeed" xml:space="preserve"><value>&quot;{0}&quot; bukan angka megabyte per detik, sehingga tidak ada batas yang diterapkan.</value></data>
+  <data name="Run_BadSpeed" xml:space="preserve"><value>&quot;{0}&quot; bukan angka megabyte per detik.</value></data>
   <data name="Run_WindowNeedsBoth" xml:space="preserve"><value>Isi kedua waktu jendela (atau tidak sama sekali).</value></data>
   <data name="Run_BadTime" xml:space="preserve"><value>Waktu jendela harus berbentuk seperti 20:00 dan 06:00.</value></data>
   <data name="Link_RowNote" xml:space="preserve"><value>Tautan diperbaiki: {0:N0} tautan di file ini sekarang mengarah ke salinan (lihat laporan tautan).</value></data>
@@ -2426,4 +2423,93 @@ Simpan templat menulis file dengan tata letak ini sebagai awal. Ekspor CSV, di s
   <data name="Ui_SaveJobWebhookHelp" xml:space="preserve"><value>Alamat webhook masuk Microsoft Teams atau Slack memposting hasil ke sebuah saluran. Tidak perlu izin atau pendaftaran apa pun.</value></data>
   <data name="Ui_SaveJobWebhookHow" xml:space="preserve"><value>Bagaimana cara mendapatkan alamat ini?</value></data>
   <data name="Ui_SaveJobNotifications" xml:space="preserve"><value>Notifikasi (opsional)</value></data>
+  <data name="Ui_JobImport" xml:space="preserve"><value>Impor...</value></data>
+  <data name="Dlg_FilterJson" xml:space="preserve"><value>Berkas JSON (*.json)|*.json|Semua berkas (*.*)|*.*</value></data>
+  <data name="Ui_JobImportReplace" xml:space="preserve"><value>Tugas ini sudah ada:
+{0}
+
+Ya menggantinya.  Tidak mempertahankannya dan mengimpor sisanya.</value></data>
+  <data name="Ui_JobImportDone" xml:space="preserve"><value>Tugas yang diimpor: {0}</value></data>
+  <data name="Ui_JobImportSkipped" xml:space="preserve"><value>Tidak diimpor:</value></data>
+  <data name="Job_ImportNotArray" xml:space="preserve"><value>Berkas harus berisi larik JSON tugas.</value></data>
+  <data name="Job_ImportEntry" xml:space="preserve"><value>Entri {0}</value></data>
+  <data name="Job_ImportNoName" xml:space="preserve"><value>Tidak memiliki Name.</value></data>
+  <data name="Job_ImportBadUrl" xml:space="preserve"><value>SourceUrl dan TargetUrl harus berupa alamat https:// lengkap sebuah situs, bukan halaman.</value></data>
+  <data name="Job_ImportNoPaths" xml:space="preserve"><value>Roots memerlukan minimal satu item, masing-masing dengan SourcePath dan TargetPath.</value></data>
+  <data name="Job_ImportDuplicate" xml:space="preserve"><value>Entri lain dalam berkas memiliki nama yang sama.</value></data>
+  <data name="Job_ImportExists" xml:space="preserve"><value>Tugas dengan nama ini sudah ada.</value></data>
+  <data name="Job_ImportNull" xml:space="preserve"><value>Ada nilai yang null.</value></data>
+  <data name="Job_PathNotFound" xml:space="preserve"><value>Tidak ditemukan: {0}</value></data>
+  <data name="Job_ImportBadNumber" xml:space="preserve"><value>{0} harus berupa angka dari {1} sampai {2}.</value></data>
+  <data name="Job_ImportTwoTenants" xml:space="preserve"><value>Kedua situs berada di penyewa yang berbeda. Pilih multi-penyewa dan kedua pendaftaran aplikasi di layar pertama, lalu impor lagi.</value></data>
+  <data name="Job_PathIsPage" xml:space="preserve"><value>Halaman situs tidak dapat disalin dalam cakupan File: {0}</value></data>
+  <data name="VM_CopyIntoItself" xml:space="preserve"><value>"{0}" tidak dapat disalin ke dalam dirinya sendiri. Pilih tujuan lain.</value></data>
+  <data name="Teams_Review_AllChannels" xml:space="preserve"><value>Semua</value></data>
+  <data name="Teams_Result_TextFile" xml:space="preserve"><value>Teks</value></data>
+  <data name="Teams_Res_ColStatus" xml:space="preserve"><value>Status</value></data>
+  <data name="Teams_Res_Status_Ok" xml:space="preserve"><value>Selesai</value></data>
+  <data name="Teams_Res_Status_Failed" xml:space="preserve"><value>Gagal</value></data>
+  <data name="A11y_Results" xml:space="preserve"><value>Hasil</value></data>
+  <data name="A11y_Flows" xml:space="preserve"><value>Alur</value></data>
+  <data name="A11y_Packages" xml:space="preserve"><value>Paket</value></data>
+  <data name="A11y_Sites" xml:space="preserve"><value>Situs</value></data>
+  <data name="A11y_Forms" xml:space="preserve"><value>Formulir</value></data>
+  <data name="A11y_Teams" xml:space="preserve"><value>Teams</value></data>
+  <data name="A11y_Chats" xml:space="preserve"><value>Obrolan</value></data>
+  <data name="A11y_Steps" xml:space="preserve"><value>Langkah</value></data>
+  <data name="Flows_Rep_TodoSolution" xml:space="preserve"><value>Paket solusi: alamat situs dan daftar dalam variabel lingkungan ditulis ulang dengan pemetaan yang sama; nilai variabel lain dan referensi koneksi (customizations.xml) masih berisi nilai sumber. Periksa setelah impor.</value></data>
+  <data name="Ui_JobImportTip" xml:space="preserve"><value>Membuat tugas tersimpan dari file JSON, yang ditulis tangan atau dibuat dengan Ekspor.</value></data>
+  <data name="Job_ImportScope" xml:space="preserve"><value>Hanya tugas dengan cakupan Files yang dapat ditulis tangan. Tugas Library dan Site harus berasal dari Ekspor.</value></data>
+  <data name="Svc_Mig_TargetRemovedStopped" xml:space="preserve"><value>File yang ada di target sudah dihapus. SharePoint mungkin masih menyelesaikan impor ini; jalankan penyalinan lagi jika file tidak ada.</value></data>
+  <data name="VM_ApprovalSettingsTitle" xml:space="preserve"><value>Pengaturan persetujuan dan check-out</value></data>
+  <data name="Svc_Sp_NotEmptied" xml:space="preserve"><value>{0} (kosong di sumber, tetapi target tidak mengizinkan nilai kosong)</value></data>
+  <data name="Svc_ReplaceFailedRestored" xml:space="preserve"><value>Penyalinan gagal, jadi yang ada di target sebelumnya dikembalikan: {0}</value></data>
+  <data name="Svc_ReplaceFailedInBin" xml:space="preserve"><value>Penyalinan gagal, dan yang ada di target sebelumnya berada di keranjang sampah situs target; pulihkan dari sana: {0}</value></data>
+  <data name="VM_SitePagesMissing" xml:space="preserve"><value>Tidak ada halaman yang disalin: pustaka Halaman Situs di {0} tidak ditemukan atau tidak dapat dibaca.</value></data>
+  <data name="VM_SitePagesNone" xml:space="preserve"><value>{0} tidak memiliki pustaka Halaman Situs, jadi tidak ada halaman untuk disalin.</value></data>
+  <data name="Flows_Rep_TodoChildFlows" xml:space="preserve"><value>Langkah-langkah ini menjalankan alur lain yang tidak ikut dipindahkan, jadi masih mengarah ke alur sumber. Pilih kembali alur di setiap langkah: {0}</value></data>
+  <data name="Svc_Sp_ResetPermissionsFailed" xml:space="preserve"><value>Tidak dapat membuatnya mewarisi izin lagi ({0}): {1}</value></data>
+  <data name="Svc_Sp_RemoveRoleFailed" xml:space="preserve"><value>Tidak dapat menghapus akses ({0}): {1}</value></data>
+  <data name="Svc_Perm_TargetUnknown" xml:space="preserve"><value>Tidak dapat membaca apakah target memiliki izin sendiri, jadi izinnya dibiarkan apa adanya. Jalankan lagi untuk mencoba ulang.</value></data>
+  <data name="Svc_PermInheritsAgain" xml:space="preserve"><value>; mewarisi izinnya lagi, seperti di sumber</value></data>
+  <data name="Svc_PermRemoved" xml:space="preserve"><value>; {0} dihapus yang tidak ada di sumber</value></data>
+  <data name="Svc_PermKeptAccess" xml:space="preserve"><value>; tidak ada yang dihapus, karena tidak semua di sumber dapat dicocokkan</value></data>
+  <data name="VM_MatchSource" xml:space="preserve"><value>Sama dengan sumber</value></data>
+  <data name="Ui_MatchPermissions" xml:space="preserve"><value>Samakan izin dengan sumber</value></data>
+  <data name="Ui_MatchPermissionsHelp" xml:space="preserve"><value>Nonaktif secara default, karena mencabut akses. Tanpa opsi ini, penyalinan hanya menambah akses. Dengan opsi ini, pustaka, daftar, folder, file, dan item yang disalin juga kehilangan akses yang tidak diberikan sumber, dan yang mewarisi izinnya di sumber mewarisinya lagi. Jika orang, grup, atau peran tidak dapat dicocokkan, tidak ada yang dihapus dari item itu. Akun yang menyalin tetap memiliki aksesnya, dan izin situs itu sendiri hanya ditambah.</value></data>
+  <data name="VM_DatesInUtcTitle" xml:space="preserve"><value>Tanggal</value></data>
+  <data name="VM_DatesInUtc" xml:space="preserve"><value>{0} tanggal ditulis tanpa zona waktu situs target, karena tidak dapat dibaca. Tanggal tersebut bisa berbeda beberapa jam. Jalankan penyalinan lagi untuk memperbaikinya.</value></data>
+  <data name="Teams_OptUpdate" xml:space="preserve"><value>Jika pernah disalin, salin juga yang ditambahkan sejak itu</value></data>
+  <data name="Teams_OptUpdateTip" xml:space="preserve"><value>Untuk tim dengan nama yang sama seperti salinan sebelumnya, atau obrolan yang pernah disalin: file baru dan yang berubah, pesan dan balasan baru, serta anggota baru ditambahkan ke salinan itu. Perubahan pesan dan penghapusan tidak dibawa. Saluran atau obrolan ditutup untuk posting selama pesan ditambahkan.</value></data>
+  <data name="Teams_FilterTeams" xml:space="preserve"><value>Filter tim</value></data>
+  <data name="Teams_FilterChats" xml:space="preserve"><value>Filter obrolan</value></data>
+  <data name="Teams_ChannelsLoading" xml:space="preserve"><value>Membaca saluran...</value></data>
+  <data name="Teams_ChannelsUnreadable" xml:space="preserve"><value>Saluran tidak dapat dibaca: {0}</value></data>
+  <data name="Teams_Result_SaveReport" xml:space="preserve"><value>Simpan laporan...</value></data>
+  <data name="Teams_Res_Status_Warning" xml:space="preserve"><value>Peringatan</value></data>
+  <data name="Teams_Res_Status_Info" xml:space="preserve"><value>Informasi</value></data>
+  <data name="Svc_Sp_AttachmentsNotCopied" xml:space="preserve"><value>Lampiran yang tidak disalin: {0}</value></data>
+  <data name="VM_AssessmentCanceled" xml:space="preserve"><value>Penilaian dibatalkan. Tidak ada yang disimpan.</value></data>
+  <data name="VM_SharedTarget" xml:space="preserve"><value>{0} masuk ke situs target yang sama ({1}). Pustaka dan daftar dengan nama yang sama digabungkan di sana.</value></data>
+  <data name="Job_CheckSourceGone" xml:space="preserve"><value>{0}: tidak ditemukan di sumber ({1})</value></data>
+  <data name="Job_CheckTargetGone" xml:space="preserve"><value>{0}: folder targetnya tidak ditemukan ({1})</value></data>
+  <data name="Job_CliUsageSeveral" xml:space="preserve"><value>SharePointSmartCopy.exe --run-jobs "job 1" "job 2" ...   menjalankan beberapa tugas tersimpan, satu per satu, dan berakhir dengan kode terburuknya</value></data>
+  <data name="Job_CliUsageCheck" xml:space="preserve"><value>SharePointSmartCopy.exe --check-job "job name"   mencari semua yang disebut tugas tersimpan, tanpa menyalin</value></data>
+  <data name="Job_CheckOk" xml:space="preserve"><value>Diperiksa: semuanya ditemukan.</value></data>
+  <data name="Ui_JobsStarted" xml:space="preserve"><value>{0} tugas dimulai di latar belakang, satu per satu. Hasilnya akan ada di Riwayat.</value></data>
+  <data name="Ui_JobChecking" xml:space="preserve"><value>Memeriksa "{0}" ({1} dari {2})...</value></data>
+  <data name="Ui_JobCheckNoAnswer" xml:space="preserve"><value>Pemeriksaan berakhir tanpa jawaban.</value></data>
+  <data name="Ui_JobChecked" xml:space="preserve"><value>Tugas yang diperiksa: {0}. Bermasalah: {1}.</value></data>
+  <data name="Ui_JobExported" xml:space="preserve"><value>Tugas yang diekspor: {0} ({1})</value></data>
+  <data name="Ui_JobsDeleteConfirm" xml:space="preserve"><value>Hapus {0} tugas tersimpan ini (dan jadwalnya)?
+
+{1}</value></data>
+  <data name="Ui_JobExport" xml:space="preserve"><value>Ekspor...</value></data>
+  <data name="Ui_JobExportTip" xml:space="preserve"><value>Menyimpan tugas yang dipilih dalam file JSON, untuk PC lain atau sebagai cadangan. Alamat webhook tidak disertakan.</value></data>
+  <data name="Ui_JobCheck" xml:space="preserve"><value>Periksa</value></data>
+  <data name="Ui_JobCheckTip" xml:space="preserve"><value>Masuk dan mencari situs, pustaka, dan folder dari tugas yang dipilih. Tidak ada yang disalin.</value></data>
+  <data name="A11y_Columns" xml:space="preserve"><value>Kolom</value></data>
+  <data name="A11y_People" xml:space="preserve"><value>Pemetaan orang</value></data>
+  <data name="A11y_Names" xml:space="preserve"><value>Nama</value></data>
+  <data name="A11y_Selected" xml:space="preserve"><value>Item yang dipilih</value></data>
 </root>

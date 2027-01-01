@@ -12,6 +12,7 @@ namespace SharePointSmartCopy.ViewModels;
 // A site offered in the Site-scope picker (found by search, or added by its URL).
 public partial class SiteChoice : ObservableObject
 {
+    public override string ToString() => Title;   // what a screen reader calls the row
     [ObservableProperty] private string _title = string.Empty;
     [ObservableProperty] private string _url = string.Empty;
     [ObservableProperty] private bool _isChecked;
@@ -432,6 +433,11 @@ public partial class MainViewModel
     // The pre-migration assessment of the ticked sites (or just the connected one), saved as a CSV: size of every list and library, what is
     // over the 5,000-item threshold, versioning / approval / check-out settings the target must match, lists with their own permissions,
     // lookup and managed-metadata columns, and columns this app cannot recreate. Reads only.
+    private CancellationTokenSource? _assessCts;
+
+    [RelayCommand]
+    private void CancelAssessment() => _assessCts?.Cancel();
+
     [RelayCommand]
     private async Task AssessSitesAsync()
     {
@@ -439,13 +445,14 @@ public partial class MainViewModel
         if (dlg.ShowDialog() != true) return;
         var sites = AvailableSites.Where(s => s.IsChecked || s.IsConnectedSource).Select(s => s.Url).DefaultIfEmpty(SourceUrl.Trim().TrimEnd('/')).ToList();
         IsAssessing = true;
+        _assessCts = new CancellationTokenSource();
         try
         {
             var all = new List<AssessmentRow>();
             for (var i = 0; i < sites.Count; i++)
             {
                 SitesStatus = Loc.T("VM_AssessingSite", i + 1, sites.Count, SitePair.ShortUrl(sites[i]));
-                all.AddRange(await SpService.AssessSiteAsync(sites[i]));
+                all.AddRange(await SpService.AssessSiteAsync(sites[i], _assessCts.Token));
             }
             static string YesNo(bool b) => b ? Loc.T("VM_Yes") : string.Empty;
             CsvReportExport.Save(dlg.FileName, Loc.T("VM_AssessmentHeader"), all.Select(r => string.Join(",",
@@ -459,8 +466,9 @@ public partial class MainViewModel
             SitesStatus = Loc.T("VM_AssessmentDone", all.Count, over, unsup, dlg.FileName);
             System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(dlg.FileName) { UseShellExecute = true });
         }
-        catch (Exception ex) when (ex is not OperationCanceledException) { SitesStatus = Loc.T("VM_AssessmentFailed", ex.Message); }
-        finally { IsAssessing = false; }
+        catch (OperationCanceledException) when (_assessCts.IsCancellationRequested) { SitesStatus = Loc.T("VM_AssessmentCanceled"); }
+        catch (Exception ex) { SitesStatus = Loc.T("VM_AssessmentFailed", ex.Message); }
+        finally { IsAssessing = false; _assessCts.Dispose(); _assessCts = null; }
     }
 
     [RelayCommand]
@@ -503,6 +511,7 @@ public partial class MainViewModel
                     {
                         edited.TargetResolved = false;
                         edited.TargetProblem = string.Empty;
+                        OnPropertyChanged(nameof(SharedTargetsText));
                         if (!_settingPairTarget) edited.IsTargetEdited = true;
                     }
                     if (e.PropertyName == nameof(SitePair.TargetResolved)) NextCommand.NotifyCanExecuteChanged();
@@ -534,6 +543,7 @@ public partial class MainViewModel
         SitePairs.Clear();
         foreach (var p in next) SitePairs.Add(p);
         OnPropertyChanged(nameof(HasMultipleSites));
+        OnPropertyChanged(nameof(SharedTargetsText));
         NextCommand.NotifyCanExecuteChanged();
         AutoCheckSitePairs();
     }
@@ -697,6 +707,13 @@ public partial class MainViewModel
         finally { pair.IsCreatingTarget = false; }
         await CheckSitePairsAsync();
     }
+
+    // Allowed, but seldom meant: libraries and lists of the same name end up in one. Empty when every site has a target of its own.
+    public string SharedTargetsText => string.Join("\n", SitePairs.Count < 2 ? [] : SitePairs
+        .Where(p => !string.IsNullOrWhiteSpace(p.TargetUrl))
+        .GroupBy(p => p.TargetUrl.Trim().TrimEnd('/'), StringComparer.OrdinalIgnoreCase)
+        .Where(g => g.Count() > 1)
+        .Select(g => Loc.T("VM_SharedTarget", string.Join(", ", g.Select(p => p.Label)), SitePair.ShortUrl(g.Key))));
 
     // Every mapped target must be resolved before a multi-site run can start.
     // True once every picked site has a confirmed target (drives which button on the target table is the highlighted one).
